@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.cds.IpmacMapper">
+	<select id="selectIpmac" resultType="IpmacVO">
+		SELECT * FROM ipmac
+		WHERE 1=1
+		<if test="selectIpmacAllow > 0">AND location = #{selectIpmacAllow}</if>
+		<if test="selectIpmacIp != '' and selectIpmacIp != null">AND ip like CONCAT('%',#{selectIpmacIp},'%')</if>
+	</select>
+	
+	<select id="selectIpmacCnt" resultType="int">
+		SELECT count(*) FROM ipmac
+		WHERE 1=1
+		<if test="selectIpmacAllow > 0">AND location = #{selectIpmacAllow}</if>
+		<if test="selectIpmacIp != '' and selectIpmacIp != null">AND ip like CONCAT('%',#{selectIpmacIp},'%')</if>
+	</select>
+
+	<select id="insIpmac" parameterType="IpmacVO">
+		INSERT INTO ipmac
+		(enabled, location, label, ip, mac) 
+		VALUES 
+		(#{enabled}, #{location}, #{label}, #{ip}, #{mac})
+	</select>
+	
+	<select id="selectIpmacModifyView" resultType="IpmacVO" parameterType="IpmacVO">
+		SELECT * FROM ipmac
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="uptIpmac" parameterType="IpmacVO">
+		UPDATE ipmac SET
+		enabled = #{enabled}, location = #{location}, label = #{label}, ip = #{ip}, mac = #{mac}
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="delIpmac" parameterType="IpmacVO">
+		DELETE FROM ipmac WHERE idx = #{idx}
+	</select>
+</mapper>

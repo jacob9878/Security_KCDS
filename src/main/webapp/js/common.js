@@ -1,0 +1,536 @@
+$(function(){
+	var csrfToken = $("meta[name='_csrf']").attr("content");
+	 $.ajaxPrefilter(function(options, originalOptions, jqXHR){
+		 if (options['type'].toLowerCase() === "post") {
+			 jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
+		 }
+	 });
+	 
+	 var outerWidth = window.outerWidth;
+	 if(outerWidth < "1790") {
+		 $(".menuInfoDiv").css({"display":"block", "margin-left":"30px", "margin-top":"-3px"});
+		 $(".loginInfoDiv").css({"left":"50px"});
+		 $(".menuIcon").css({"vertical-align":"top"});
+		 
+	 } else {
+		 $(".menuInfoDiv").css({"display":"inline-block", "margin-left":"0px", "margin-top":"0px"});
+		 $(".loginInfoDiv").css({"left":"171px"});
+		 $(".menuIcon").css({"vertical-align":"middle"});
+	 }
+	 
+	//메뉴 클릭 이벤트
+	var sBtn = $(".sidebar-menu > .treeview");
+	
+	sBtn.find("a").click(function(){
+		sBtn.removeClass("focus");
+		$(this).parent().addClass("focus");
+	});
+	
+	//페이징 마우스 hover
+	$('.paging').find('img').hover(function() {
+		$(this).attr("src",$(this).attr("src").replace(/on\.png$/, 'off.png')); 
+	}, function() { 
+		$(this).attr("src",$(this).attr("src").replace(/off\.png$/, 'on.png')); 
+	});
+	
+	//한글
+	moment.locale('ko');
+	
+	//Date range picker
+	$('#reservation').daterangepicker({
+		timePicker: true, format: 'YYYYMMDD HH:mm:ss', timePicker24Hour: true, timePickerSeconds: true, timePickerIncrement: 1
+	});
+	
+	//Date range picker with time picker
+	//$('#reservationtime').daterangepicker({timePicker: true, timePickerIncrement: 30, format: 'MM/DD/YYYY h:mm A'});
+
+	//Date range as a button
+	$('#daterange-btn').daterangepicker({
+       ranges: {
+         'Today': [moment(), moment()],
+         'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+         'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+         'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+         'This Month': [moment().startOf('month'), moment().endOf('month')],
+         'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+       },
+       startDate: moment().subtract(29, 'days'),
+       endDate: moment()
+    },function (start, end) {
+	     $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+	});
+ 
+	 //iCheck for checkbox and radio inputs
+	 $('input[type="checkbox"].minimal, input[type="radio"].minimal').iCheck({
+	   checkboxClass: 'icheckbox_minimal-blue',
+	   radioClass: 'iradio_minimal-blue'
+	 });
+
+	 //Red color scheme for iCheck
+	 $('input[type="checkbox"].minimal-red, input[type="radio"].minimal-red').iCheck({
+	   checkboxClass: 'icheckbox_minimal-red',
+	   radioClass: 'iradio_minimal-red'
+	 });
+	 
+	 //Flat red color scheme for iCheck
+	 $('input[type="checkbox"].flat-red, input[type="radio"].flat-red').iCheck({
+	   checkboxClass: 'icheckbox_flat-green',
+	   radioClass: 'iradio_flat-green'
+	 });
+
+	 window.addEventListener('resize', e => {
+		 //$(".menuInfoDiv").css({"display":"block"});
+		 var outerWidth = window.outerWidth;
+		 if(outerWidth < "1790") {
+			 $(".menuInfoDiv").css({"display":"block", "margin-left":"30px", "margin-top":"-3px"});
+			 $(".loginInfoDiv").css({"left":"50px"});
+			 $(".menuIcon").css({"vertical-align":"top"});
+			 
+		 } else {
+			 $(".menuInfoDiv").css({"display":"inline-block", "margin-left":"0px", "margin-top":"0px"});
+			 $(".loginInfoDiv").css({"left":"171px"});
+			 $(".menuIcon").css({"vertical-align":"middle"});
+		 }
+     });
+});
+
+/**
+ * Description : mouseOverListRow 
+ * param1      : obj
+ */
+function mouseOverListRow(obj) {
+	if(obj != null){
+		if(obj.getElementsByClassName("colorTd").length > 0) {
+			obj.style.backgroundColor = '#D6CEC6'; 
+		} else {
+			obj.style.backgroundColor = '#F0F0D0';
+		}
+		obj.style.cursor = 'pointer';
+	}
+}
+
+/**
+ * Description : mouseOutListRow 
+ * param1      : obj
+ */
+function mouseOutListRow(obj) {
+	var objChk = obj.firstChild.nextSibling.firstChild.checked;
+	
+	if(obj != null && objChk != true) {
+		if(obj.getElementsByClassName("colorTd").length > 0) {
+			obj.style.backgroundColor = '#E7E2DD';
+		} else {
+			obj.style.backgroundColor = 'transparent';
+		}
+	}
+}
+
+function clickListEvent(obj, id){
+	var objValue = obj.firstChild.nextSibling.firstChild.value;
+	
+	for (var i = 0; i < obj.parentNode.children.length; i++) {
+		if(obj.parentNode.children[i].getElementsByClassName("colorTd").length > 0) {
+			obj.parentNode.children[i].style.backgroundColor = '#E7E2DD';
+		} else {
+			obj.parentNode.children[i].style.backgroundColor = 'transparent';
+		}
+	}
+	
+	$("input:radio[name="+id+"]:radio[value='"+objValue+"']").prop('checked', true);
+
+	if(obj.getElementsByClassName("colorTd").length > 0) {
+		obj.style.backgroundColor = '#D6CEC6';
+	} else {
+		obj.style.backgroundColor = '#F0F0D0';
+	}
+}
+
+/**
+ * 메시지 값 변경 후 가져오기
+ * @returns
+ */
+function getMsg( text, replcaeArr ){
+	replcaeArr.forEach(function(item, idx){
+		text = text.replace("["+idx+"]", item);
+	});
+	return text;
+}
+
+function logout( value ){
+	var form = $('<form></form>');
+    form.attr('action', "/login/logout");
+    form.attr('method', 'post');
+    form.appendTo('body');
+    var idx = $("<input type='hidden' value='"+value+"' name='key'>");
+    var csrf = $("<input type='hidden' name='${_csrf.parameterName}' value='${_csrf.token}'>");
+    form.append(idx);
+    form.append(csrf);
+    form.submit();
+}
+
+function selectRow(selName, idx){
+	//click 유지
+	$("input:radio[name='"+selName+"']:radio[value='"+idx+"']").prop('checked', true);
+	$('#'+selName).css("background-color", "#F0F0D0");
+}
+
+function showdropdown() {
+	if($(".loginInfoDiv").css("display") == "none"){
+		$(".loginInfoDiv").slideDown("fast");
+		$(".loginInfoDiv").css("top",$(".my_info").offset().top+35);
+	} else{
+		$(".loginInfoDiv").slideUp("fast");
+	}
+}
+
+function changePswd(){
+	pswdModalClear();
+	$('#pswdModal').modal('show');
+}
+
+function pswdModalClear(){
+	$("#pswdModalBefore").val("");
+	$("#pswdModalAfter").val("");
+	$("#pswdModalAfterChk").val("");
+	$(".pswdModalWarnText").hide();
+}
+
+function pswdModalBtn(){
+	var id = $(".hidden-xs").text(),
+		pswd_before = $("#pswdModalBefore").val(),
+		pswd = $("#pswdModalAfter").val(),
+		pswd_chk = $("#pswdModalAfterChk").val();
+	
+	var msg = "관리자 Password 변경 : id = "+id;
+	
+	//패스워드 최대 길이
+	var pswdLen = $("#modalPswdLen").val();
+
+	//비밀번호 암호화
+	var encPswd = CryptoJS.SHA512(pswd);
+	var encBeforePswd = CryptoJS.SHA512(pswd_before);
+	
+	var dataObj = {
+		id: id,
+		pswd_before : encBeforePswd.toString(),
+		pswd: encPswd.toString(),
+		msg: msg
+	}
+
+	//필수 값 체크
+	var pswdObjArr = [
+		{ key : "ALLTEXT", value : pswd_before, min:9, max:100, text:"이전 Password" },
+		{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:"변경 Password" },
+		{ key : "PASSWORD01_PATTERN", value : pswd_chk, min:9, max:pswdLen, text:"Password 확인" },
+	 ];
+	
+	var retObj = nullChk(pswdObjArr);
+	if (!retObj.ret){
+		event.stopPropagation();
+        event.preventDefault();
+		
+		$(".pswdModalWarnText").show();
+		$(".pswdModalWarnText > span").text(retObj.msg);
+		
+		return;
+	}
+	
+	//유효성 검사
+	retObj = validChk(pswdObjArr);
+	if (!retObj.ret){
+		event.stopPropagation();
+        event.preventDefault();
+        
+		$(".pswdModalWarnText").show();
+		$(".pswdModalWarnText > span").text(retObj.msg);
+		
+		return;
+    }
+	
+	//Password 일치 여부 체크
+	if(pswd != pswd_chk) {
+		event.stopPropagation();
+        event.preventDefault();
+        
+		$(".pswdModalWarnText").show();
+		$(".pswdModalWarnText > span").text("Password가 일치하지 않습니다.");
+		
+		return;
+	} else {
+		//Password 유효성 검사
+		$(".pswdModalWarnText").hide();
+		event.stopPropagation();
+        event.preventDefault();
+		
+		//Password 길이 체크
+		if(pswd.length < 9 || pswd.length > pswdLen) {
+			event.stopPropagation();
+	        event.preventDefault();
+	        
+			$(".pswdModalWarnText").show();
+			$(".pswdModalWarnText > span").text("Password는 9~"+pswdLen+"자를 사용하세요.");
+			
+			return;
+		}
+		
+		//Password ID 포함여부 체크
+		if (pswd.search(id) > -1 ){
+			event.stopPropagation();
+	        event.preventDefault();
+	        
+			$(".pswdModalWarnText").show();
+			$(".pswdModalWarnText > span").text("Password에 ID가 포함되어 있습니다.");
+			
+			return ;
+		}
+		
+		//Password 키보드 연속문자 포함여부 체크
+		if(!vaildKeyBoard(pswd)) {
+			event.stopPropagation();
+	        event.preventDefault();
+	        
+			$(".pswdModalWarnText").show();
+			$(".pswdModalWarnText > span").text("Password에 연속되는 문자가 포함되어 있습니다.");
+			
+			vaildChk = 0;
+			return ;
+		}
+	}
+	
+	$(".pswdModalWarnText").hide();
+	
+	$.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: "/admPswdChange",
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("admPswdChange err : "+e.responseText);
+			alert("변경에 실패하였습니다.");
+		},
+		success: function(result) {
+		   	if(result > 0){
+		   		alert("변경에 성공하였습니다.");
+		   		window.location.reload();
+		   	} else if(result > -2) {
+		   		alert("이전 Password가 일치하지 않습니다.");
+		   	} else if (result < -1){
+		   		alert("이전에 사용하신 Password(은/는) 사용이 불가합니다.");
+		   	} else {
+		   		alert("변경에 실패하였습니다.");
+		   	}
+		}
+	});
+}
+
+function StringBuilder(value){
+    this.strings = new Array("");
+    this.append(value);
+}
+
+// Appends the given value to the end of this instance.
+StringBuilder.prototype.append = function (value){
+    if (value){
+        this.strings.push(value);
+    }
+}
+
+// Clears the string buffer
+StringBuilder.prototype.clear = function (){
+    this.strings.length = 1;
+}
+
+// Converts this instance to a String.
+StringBuilder.prototype.toString = function (){
+    return this.strings.join("");
+}
+
+function reverselt(source) {
+	var i, len = source.length;
+	var dest = new StringBuilder();
+	
+	for (i=(len-1); i>=0; i--) {
+		dest.append(source.charAt(i));
+	}
+	
+	return dest.toString();
+}
+
+function vaildKeyBoard(pswd) {
+	var returnCode = true;
+	var val_con = "~!@#$%^&*()_+`1234567890-=QWERTYUIOP{}ASDFGHJKL:\"ZXCVBNM<>?qwertyuiop[]asdfghjkl;'zxcvbnm,./";
+	
+	var pwArr = new Array();
+	pwArr.push(val_con);
+	pwArr.push(reverselt(val_con));
+	
+	var checkItem = "";
+	
+	for (var i=0; i<pswd.length-3; i++) {
+		checkItem = pswd.charAt(i)+""+pswd.charAt(i+1)+""+pswd.charAt(i+2)+"";
+		
+		for(var j=0; j<pwArr.length; j++) {
+			if(pwArr[j].indexOf(checkItem) != -1 ) {
+				returnCode = false;
+			}
+		}
+	}
+	
+	return returnCode;
+}
+
+//비밀번호 동일문자 체크 (3회까지)
+function samePswdChk(pswd) {
+	var returnCode = false;
+	var cnt = 0;
+	
+	for(var i=0; i<pswd.length-1; i++) {
+		if(pswd.charAt(i) == pswd.charAt(i+1)) {
+			cnt = cnt+1;
+		}
+	}
+	
+	if(cnt > 2) {
+		returnCode = true;
+	}
+	
+	return returnCode;
+}
+
+function logMaskCheckBox(value){
+	switch(value){
+		case 0: case "0": 
+			break;
+		case 1: case "1": 
+			$("input:checkbox[name='logMaskINFO']").prop("checked", true);
+			break;
+		case 2: case "2": 
+			$("input:checkbox[name='logMaskDEBUG']").prop("checked", true);
+			break;
+		case 4: case "4":
+			$("input:checkbox[name='logMaskWARNING']").prop("checked", true);
+			break;
+		case 8: case "8": 
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			break;
+		case 9: case "9": 
+			$("input:checkbox[name='logMaskINFO']").prop("checked", true);
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			break;
+		case 10: case "10":  
+			$("input:checkbox[name='logMaskDEBUG']").prop("checked", true);
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			break;
+		case 11: case "11":  
+			$("input:checkbox[name='logMaskINFO']").prop("checked", true);
+			$("input:checkbox[name='logMaskDEBUG']").prop("checked", true);
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			break;
+		case 12: case "12":  
+			$("input:checkbox[name='logMaskWARNING']").prop("checked", true);
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			break;
+		case 13: case "13":
+			$("input:checkbox[name='logMaskINFO']").prop("checked", true);
+			$("input:checkbox[name='logMaskWARNING']").prop("checked", true);
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			break;
+		case 14: case "14":  
+			$("input:checkbox[name='logMaskDEBUG']").prop("checked", true);
+			$("input:checkbox[name='logMaskWARNING']").prop("checked", true);
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			break;
+		case 15: case "15":  
+			$("input:checkbox[name='logMaskINFO']").prop("checked", true);
+			$("input:checkbox[name='logMaskDEBUG']").prop("checked", true);
+			$("input:checkbox[name='logMaskWARNING']").prop("checked", true);
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			break;
+		case 16	: case "16":  
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		case 17	: case "17":  
+			$("input:checkbox[name='logMaskINFO']").prop("checked", true);
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		case 18	: case "18":  
+			$("input:checkbox[name='logMaskDEBUG']").prop("checked", true);
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		case 19	: case "19":
+			$("input:checkbox[name='logMaskINFO']").prop("checked", true);
+			$("input:checkbox[name='logMaskDEBUG']").prop("checked", true);
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		case 20	: case "20":
+			$("input:checkbox[name='logMaskWARNING']").prop("checked", true);
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		case 21	: case "21":
+			$("input:checkbox[name='logMaskINFO']").prop("checked", true);
+			$("input:checkbox[name='logMaskWARNING']").prop("checked", true);
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		case 22	: case "22":
+			$("input:checkbox[name='logMaskDEBUG']").prop("checked", true);
+			$("input:checkbox[name='logMaskWARNING']").prop("checked", true);
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		case 23	: case "23":
+			$("input:checkbox[name='logMaskINFO']").prop("checked", true);
+			$("input:checkbox[name='logMaskDEBUG']").prop("checked", true);
+			$("input:checkbox[name='logMaskWARNING']").prop("checked", true);
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		case 24	: case "24":
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		case 25	: case "25":
+			$("input:checkbox[name='logMaskINFO']").prop("checked", true);
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		case 26	: case "26":
+			$("input:checkbox[name='logMaskDEBUG']").prop("checked", true);
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		case 27	: case "27":
+			$("input:checkbox[name='logMaskINFO']").prop("checked", true);
+			$("input:checkbox[name='logMaskDEBUG']").prop("checked", true);
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		case 28	: case "28":
+			$("input:checkbox[name='logMaskWARNING']").prop("checked", true);
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		case 29	: case "29":
+			$("input:checkbox[name='logMaskINFO']").prop("checked", true);
+			$("input:checkbox[name='logMaskWARNING']").prop("checked", true);
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		case 30	: case "30":
+			$("input:checkbox[name='logMaskDEBUG']").prop("checked", true);
+			$("input:checkbox[name='logMaskWARNING']").prop("checked", true);
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		case 31	: case "31":
+			$("input:checkbox[name='logMaskINFO']").prop("checked", true);
+			$("input:checkbox[name='logMaskDEBUG']").prop("checked", true);
+			$("input:checkbox[name='logMaskWARNING']").prop("checked", true);
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			$("input:checkbox[name='logMaskPACKET']").prop("checked", true);
+			break;
+		default: 
+			$("input:checkbox[name='logMaskINFO']").prop("checked", true);
+			$("input:checkbox[name='logMaskERROR']").prop("checked", true);
+			break;
+	}
+}

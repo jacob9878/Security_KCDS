@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.cds.CdsCodeMapper">
+	<select id="selectPolicyCodeList" parameterType="String" resultType="CodeVO">
+		SELECT key_code, msg_code, note FROM code
+		WHERE grp = 'policy'
+		AND grp_name = #{grp_name}
+		AND use_yn = 1
+		ORDER BY sort
+	</select>
+	
+	<select id="selectSrcProtocolList" parameterType="String" resultType="CodeVO">
+		SELECT key_code, msg_code, note FROM code
+		WHERE grp = 'policy'
+		AND grp_name = #{grp_name}
+		AND use_yn = 1
+		ORDER BY sort
+	</select>
+	
+	<select id="selectLogProtocolCodeList" parameterType="String" resultType="CodeVO">
+		SELECT key_code, msg_code, note FROM code
+		WHERE grp = 'log'
+		AND grp_name = #{grp_name}
+		AND use_yn = 1
+		ORDER BY sort
+	</select>
+	
+	<select id="selectLogDistCode" resultType="CodeVO">
+		SELECT key_code, msg_code FROM code
+		WHERE grp = 'log'
+		AND grp_name = 'LOGDIST'
+		AND use_yn = 1
+		ORDER BY sort
+	</select>
+	
+	<select id="selectProxyCodeList" parameterType="String" resultType="CodeVO">
+		SELECT key_code, msg_code, note FROM code
+		WHERE grp = 'proxy'
+		AND grp_name = #{grp_name}
+		AND use_yn = 1
+		ORDER BY sort
+	</select>
+</mapper>

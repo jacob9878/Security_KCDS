@@ -1,0 +1,40 @@
+package com.secrab.na.util;
+
+public class ConstUtil {
+	
+	/** 성공 */
+	public static final int SUCCESS = 0;
+	/** 실패 */
+	public static final int	FAIL = 1;
+	/** 정책 사용여부 : 미사용*/
+	public static final int UNUSE = -1;
+	/** 사용여부 : 사용*/
+	public static final int Y = 1;
+	/** 사용여부 : 미사용*/
+	public static final int N = 2;
+	/** 관리자 권한 : 최고 관리자*/
+	public static final int LV1 = 1;
+	/** 관리자 권한 : 일반 사용자*/
+	public static final int LV2 = 2;
+	/** 관리자 권한 : 엔지니어*/
+	public static final int LV999 = 999;
+	
+	/** Log Level */
+	public static final int INFO = 0x01;
+	public static final int DEBUG = 0x02;
+	public static final int WARNING = 0x04;
+	public static final int ERROR = 0x08;
+	public static final int PACKET = 0x10;
+	
+	/** Log TYPE */
+	public static final int GENERAL = 1;
+	public static final int START = 2;
+	public static final int STOP = 3;
+	
+	/** Elasticsearch Index */
+	public static final String ES_SYSTEM =     "secrab-system";
+	public static final String ES_PROCESS =    "secrab-process";
+	public static final String ES_CONNECTION = "secrab-connection";
+	public static final String ES_INTEGRITY =  "secrab-integrity";
+	public static final String ES_DBBACKUP =  "secrab-dbbackup";
+}

@@ -1,0 +1,83 @@
+$(function() {
+	var csrfToken = $("meta[name='_csrf']").attr("content");
+	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
+		if (options['type'].toLowerCase() === "post") {
+			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
+		}
+	});
+	
+	var errCode = $("#errCode").val();
+	
+	if(errCode == 500){
+		$(".modalWarnMsg").text("Elasticsearch의 상태를 확인하세요.");
+		$(".modalWarnSubMsg").text("* Elasticsearch와 연결이 실패하였습니다.");
+		
+		$('#integrityLogWarnModal').modal('show');
+	}
+	
+	$("#pageNumList").change(function(){
+		var page = $("#page").val(),
+			listCount = $("#pageNumList option:selected").val();
+		
+		var form = document.getElementById("integrityLogForm");
+		
+		document.getElementById("page").value = page;
+		
+		form.submit();
+	});
+});
+
+function search() {
+	var form = document.getElementById("integrityLogForm");
+
+	form.submit();
+
+	return false;
+}
+
+function goPage(page) {
+	var form = document.getElementById("integrityLogForm");
+	
+	document.getElementById("page").value = page;
+	
+	form.submit();
+}
+
+function doExcel() {
+	var form = document.getElementById("integrityLogForm");
+	
+	form.action = "/integrityLogExcel";
+	
+	form.submit();
+
+	return false;
+}
+
+
+function send(){
+	$.ajax({
+		url: "/checkSum",
+		contentType: "application/json; charset=utf-8",
+		type: "POST",
+		dataType: "text",
+		error: function(e){
+			if (e.responseText !="") {
+				alert("checkSum Error : "+e.responseText);
+			}
+		},
+		success: function(responseData) {
+			var myJObject = eval('('+responseData+')');
+			var result = myJObject.result;
+			
+			if ( result == "ok" ){
+				alert("무결성 검증 수동검사 성공.");
+				window.location.reload();
+			} else if ( result == "ng" ){
+				alert("무결성 검증 수동검사 성공.\n ※ 파일해시값이 다른파일이 검출되었습니다.\n ※ 로그를 확인해주세요.");
+				window.location.reload();
+			} else{
+				alert("무결성 검증 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason>"+result);
+			}
+		}
+	});
+}

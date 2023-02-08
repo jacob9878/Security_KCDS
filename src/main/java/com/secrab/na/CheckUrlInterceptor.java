@@ -1,0 +1,102 @@
+package com.secrab.na;
+
+import java.util.Arrays;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.secrab.na.session.SessionConfig;
+import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.MsgUtil;
+import com.secrab.na.vo.AdmUserVO;
+import com.secrab.na.vo.RetuenVO;
+
+@Component
+public class CheckUrlInterceptor extends HandlerInterceptorAdapter{
+	private static final String[] allowedUrls = new String[] {"/","/login", "/loginChk", "/static", "/main", "/firstLogin", "/firstLoginUpd", "/pswdChange", "/pswdChangeUpd"
+															 ,"/login/logout", "/duplicate"
+															 };
+	private static final String[] loginUrls = new String[] {"/","/login", "/loginChk", "/firstLogin", "/firstLoginUpd", "/pswdChange", "/pswdChangeUpd", "/duplicate"};
+	private static Logger logger = LoggerFactory.getLogger(CheckUrlInterceptor.class);
+	
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+    	
+    	String urlPath = request.getServletPath();
+        for (String urls : allowedUrls) {
+            if(urls.startsWith(urlPath) || urls.equalsIgnoreCase("/")) {
+            	//login 관련 예외처리
+            	if ( Arrays.asList(loginUrls).contains(urlPath) ) {
+            		if ( SessionConfig.sessionChk(request.getSession().getId()) ) {
+            			request.getSession().setAttribute("ret", null);
+                	}
+            		logger.info("url path : {}, pass success1", urlPath);
+            		request.getSession().setAttribute("scriptMsgs", new ObjectMapper().writeValueAsString(MsgUtil.getMsgMap()));
+                	request.getSession().setAttribute("msgs", MsgUtil.getMsgMap());
+            		return true;
+            	}
+            	else{
+            		HttpSession reqSession = request.getSession();
+            		String isLogin = (String) reqSession.getAttribute(SessionConfig.IS_LOGIN_KEY);
+            		
+            		if ( isLogin == null) { //로그인 한적이 없는 경우 오류 페이지 전송
+            			RetuenVO retVO = new RetuenVO();
+            			String ip = CommonUtil.getIp(request);
+            			retVO.setError(MsgUtil.getCodeMsg("LO020", 0, ip));
+            			request.getSession().setAttribute("ret", retVO);
+            			response.sendRedirect("/error/404");
+            	        return false;
+            		}
+            		else if (isLogin.equals("duplicate")) {//세션 확인 후 중복로그인 처리
+            			RetuenVO retVO = new RetuenVO();
+            			String ip = CommonUtil.getIp(request);
+            			AdmUserVO admUserVO = (AdmUserVO) reqSession.getAttribute(SessionConfig.USER_INFO_KEY);
+            			
+            			SessionConfig.removeSession(request.getSession().getId());
+            			retVO.setError(MsgUtil.getCodeMsg("LO005", 0, ip));
+                		request.getSession().setAttribute("ret", retVO);
+                		request.getSession().setAttribute("user", admUserVO);
+                		//response.sendRedirect("/login");
+                		response.sendRedirect("/duplicate");
+                		
+                        return false;
+            		}
+            		
+            		//referer 체크
+            		String referer = (String) request.getHeader("REFERER");
+            		if(referer == null) {
+            			response.sendRedirect("/error/404");
+            	        return false;
+            		}
+            	}
+            	
+            	HttpSession session = request.getSession();
+            	AdmUserVO vo = (AdmUserVO) session.getAttribute(SessionConfig.USER_INFO_KEY);
+            	
+            	//메시지 넘겨주기
+            	request.getSession().setAttribute("menuList", vo.getUserMenuList());
+            	request.getSession().setAttribute("scriptMsgs", new ObjectMapper().writeValueAsString(MsgUtil.getMsgMap()));
+            	request.getSession().setAttribute("msgs", MsgUtil.getMsgMap());
+            	logger.info("url path : {}, pass success2", urlPath);
+                return true;
+            }
+        }
+        response.sendRedirect("/error/404");
+        return false;
+    }
+    
+    @Override
+    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
+    		ModelAndView modelAndView) throws Exception {
+    	super.postHandle(request, response, handler, modelAndView);
+    }
+}
+ 

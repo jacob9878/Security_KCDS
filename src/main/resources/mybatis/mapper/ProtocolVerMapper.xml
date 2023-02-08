@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.ProtocolVerMapper">
+	<select id="selectProtocolVer" resultType="ProtocolVersionVO">
+		SELECT version_idx, protocol, version, use_yn, note, DATE_FORMAT(ins_date,'%Y-%m-%d %H:%i:%s') as ins_date, DATE_FORMAT(upd_date,'%Y-%m-%d %H:%i:%s') as upd_date
+		FROM protocol_version
+		WHERE 1=1
+		AND version_idx > 2
+		<if test="selectProtocol != '' and selectProtocol != null">AND protocol like CONCAT('%',#{selectProtocol},'%')</if>
+		<if test="selectProtocolVerUse > 0">AND use_yn = #{selectProtocolVerUse}</if>
+		ORDER BY version_idx
+		LIMIT #{pageIndex}, #{listCount}
+	</select>
+	
+	<select id="selectProtocolVerCnt" resultType="int">
+		SELECT count(*) FROM protocol_version
+		WHERE 1=1
+		AND version_idx > 2
+		<if test="selectProtocol != '' and selectProtocol != null">AND protocol like CONCAT('%',#{selectProtocol},'%')</if>
+		<if test="selectProtocolVerUse > 0">AND use_yn = #{selectProtocolVerUse}</if>
+	</select>
+	
+	<select id="insProtocolVer" parameterType="ProtocolVersionVO">
+		INSERT INTO protocol_version
+		(protocol, version, use_yn, note, ins_date, upd_date) 
+		VALUES 
+		(#{protocol}, #{version}, #{use_yn}, #{note}, now(), now())
+	</select>
+	
+	<select id="selectProtocolVerModifyView" resultType="ProtocolVersionVO" parameterType="ProtocolVersionVO">
+		SELECT * FROM protocol_version
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="uptProtocolVer" parameterType="ProtocolVersionVO">
+		UPDATE protocol_version SET
+		protocol = #{protocol}, version = #{version}, use_yn = #{use_yn}, note = #{note}, upd_date =now()
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="delProtocolVer" parameterType="ProtocolVersionVO">
+		DELETE FROM protocol_version WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectPolicyProtocolVer" resultType="ProtocolVersionVO">
+		SELECT version_idx, version FROM protocol_version
+		WHERE protocol = #{protocol}
+		AND version_idx > 2
+	</select>
+	
+	<select id="selectProtocolVer2" resultType="ProtocolVersionVO">
+		SELECT version_idx, version FROM protocol_version
+		WHERE version_idx > 2
+		AND protocol = #{protocol}
+	</select>
+	
+	<select id="selectCvipProtocolVer" resultType="ProtocolVersionVO">
+		SELECT version_idx, version FROM protocol_version
+		WHERE version_idx > 2
+		AND protocol = #{protocol}
+	</select>
+	
+	<select id="selectRaswsProtocolVer" resultType="ProtocolVersionVO">
+		SELECT version_idx, version FROM protocol_version
+		WHERE version_idx > 2
+		AND protocol = 'raws'
+	</select>
+
+	<select id="selectPolicyProtocolVerName" parameterType="ProtocolListVO" resultType="String">
+		SELECT version FROM protocol_version
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectCvipProtocolVerName" parameterType="CvipListVO" resultType="String">
+		SELECT version FROM protocol_version
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectProtocolVerExcel" resultType="ProtocolVersionVO">
+		SELECT version_idx, protocol, version, use_yn, note, DATE_FORMAT(ins_date,'%Y-%m-%d %H:%i:%s') as ins_date, DATE_FORMAT(upd_date,'%Y-%m-%d %H:%i:%s') as upd_date 
+		FROM protocol_version
+		WHERE 1=1
+		AND version_idx > 2
+		<if test="selectProtocol != '' and selectProtocol != null">AND key_code like CONCAT('%',#{selectProtocol},'%')</if>
+		<if test="selectProtocolVerUse > 0">AND use_yn = #{selectProtocolVerUse}</if>
+		ORDER BY version_idx
+	</select>
+	
+	<select id="chkProcotolVer" parameterType="ProtocolVersionVO" resultType="int">
+		SELECT count(*) FROM protocol_version
+		WHERE version = #{version}
+	</select>
+</mapper>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.cds.ProxyMapper">
+	<select id="selectProxy" resultType="ConfigProxyVO">
+		SELECT * FROM config_proxy
+		WHERE 1=1
+		<if test="selectProxyLocation > 0">AND location = #{selectProxyLocation}</if>
+		<if test="selectProxyName != '' and selectProxyName != null">AND name like CONCAT('%',#{selectProxyName},'%')</if>
+	</select>
+	
+	<select id="selectProxyCnt" resultType="int">
+		SELECT count(*) FROM config_proxy
+		WHERE 1=1
+		<if test="selectProxyLocation > 0">AND location = #{selectProxyLocation}</if>
+		<if test="selectProxyName != '' and selectProxyName != null">AND name like CONCAT('%',#{selectProxyName},'%')</if>
+	</select>
+
+	<select id="insProxy" parameterType="ConfigProxyVO">
+		INSERT INTO config_proxy
+		(location, name, value, description) 
+		VALUES 
+		(#{location}, #{name}, #{value}, #{description})
+	</select>
+	
+	<select id="selectProxyModifyView" resultType="ConfigProxyVO" parameterType="ConfigProxyVO">
+		SELECT * FROM config_proxy
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="uptProxy" parameterType="ConfigProxyVO">
+		UPDATE config_proxy SET
+		location = #{location}, name = #{name}, value = #{value}, description = #{description}
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="delProxy" parameterType="ConfigProxyVO">
+		DELETE FROM config_proxy WHERE idx = #{idx}
+	</select>
+</mapper>

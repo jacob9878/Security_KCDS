@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.AdmActionLogMapper">
+	<select id="selectAdmLog" resultType="AdmActionLogVO">
+		SELECT idx, adm_id, adm_ip, code, msg, SUBSTRING(DATE_FORMAT(ins_date,'%Y-%m-%d %H:%i:%s.%f'),1,23) as ins_date2
+		FROM adm_action_log
+		WHERE 1=1
+		<if test="selectAdmLogId != '' and selectAdmLogId != null">AND adm_id like CONCAT('%',#{selectAdmLogId},'%')</if>
+		<if test="selectAdmLogIp != '' and selectAdmLogIp != null">AND adm_ip like CONCAT('%',#{selectAdmLogIp},'%')</if>
+		<if test="selectAdmLogDist != '' and selectAdmLogDist != null">AND code like CONCAT('%',#{selectAdmLogDist},'%')</if>
+		<if test="selectAdmLogDate != '' and selectAdmLogDate != null">AND date_format(ins_date, '%Y-%m-%d %H:%i:%s.%f') between #{filterStartDate} and #{filterEndDate}</if>
+		ORDER BY ins_date DESC
+		LIMIT #{pageIndex}, #{listCount}
+	</select>
+	
+	<select id="selectAdmLogCnt" resultType="int">
+		SELECT count(*) FROM adm_action_log
+		WHERE 1=1
+		<if test="selectAdmLogId != '' and selectAdmLogId != null">AND adm_id like CONCAT('%',#{selectAdmLogId},'%')</if>
+		<if test="selectAdmLogIp != '' and selectAdmLogIp != null">AND adm_ip like CONCAT('%',#{selectAdmLogIp},'%')</if>
+		<if test="selectAdmLogDist != '' and selectAdmLogDist != null">AND code like CONCAT('%',#{selectAdmLogDist},'%')</if>
+		<if test="selectAdmLogDate != '' and selectAdmLogDate != null">AND date_format(ins_date, '%Y-%m-%d %H:%i:%s.%f') between #{filterStartDate} and #{filterEndDate}</if>
+	</select>
+	
+	<select id="selectAdmLogExcel" resultType="AdmActionLogVO">
+		SELECT * FROM adm_action_log
+		WHERE 1=1
+		<if test="selectAdmLogId != '' and selectAdmLogId != null">AND adm_id like CONCAT('%',#{selectAdmLogId},'%')</if>
+		<if test="selectAdmLogIp != '' and selectAdmLogIp != null">AND adm_ip like CONCAT('%',#{selectAdmLogIp},'%')</if>
+		<if test="selectAdmLogDist != '' and selectAdmLogDist != null">AND code like CONCAT('%',#{selectAdmLogDist},'%')</if>
+		<if test="selectAdmLogDate != '' and selectAdmLogDate != null">AND date_format(ins_date, '%Y-%m-%d %H:%i:%s.%f') between #{filterStartDate} and #{filterEndDate}</if>
+		ORDER BY ins_date DESC
+	</select>
+</mapper>

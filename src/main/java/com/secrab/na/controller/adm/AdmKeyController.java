@@ -1,0 +1,259 @@
+package com.secrab.na.controller.adm;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.security.KeyFactory;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.PrivateKey;
+import java.security.PublicKey;
+import java.security.SecureRandom;
+import java.security.spec.RSAPublicKeySpec;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+
+import org.apache.poi.ss.usermodel.BorderStyle;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.FillPatternType;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.VerticalAlignment;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFCellStyle;
+import org.apache.poi.xssf.usermodel.XSSFColor;
+import org.apache.poi.xssf.usermodel.XSSFFont;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.secrab.na.elastic.ElasticUtil;
+import com.secrab.na.mapper.AdmKeyMapper;
+import com.secrab.na.mapper.LogMapper;
+import com.secrab.na.mapper.MenuMapper;
+import com.secrab.na.mapper.UserMapper;
+import com.secrab.na.session.SessionConfig;
+import com.secrab.na.session.UserSessionChk;
+import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.ConfigUtil;
+import com.secrab.na.util.ConstUtil;
+import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
+import com.secrab.na.util.SocketUtil;
+import com.secrab.na.vo.AdmActionLogVO;
+import com.secrab.na.vo.AdmKeyListVO;
+import com.secrab.na.vo.AdmSessionVO;
+import com.secrab.na.vo.AdmUserVO;
+import com.secrab.na.vo.ElasticLogVO;
+import com.secrab.na.vo.MenuVO;
+
+
+@Controller
+public class AdmKeyController {
+	private static Logger logger = LoggerFactory.getLogger(AdmKeyController.class);
+	private static String os = System.getProperty("os.name").toLowerCase();
+	
+	@Autowired
+	UserSessionChk userSessionChk;
+	
+	@Resource(name="com.secrab.na.mapper.AdmKeyMapper")
+	AdmKeyMapper admKeyMapper;
+	
+	@Resource(name="com.secrab.na.mapper.MenuMapper")
+	MenuMapper menuMapper;
+	
+	@Resource(name="com.secrab.na.mapper.LogMapper")
+	LogMapper logMapper;
+	
+	@Resource(name="com.secrab.na.mapper.UserMapper")
+	UserMapper userMapper;
+	
+	@Resource(name="com.secrab.na.elastic.ElasticUtil")
+	ElasticUtil elasticUtils = new ElasticUtil();
+	
+	@RequestMapping(value={"/admKey"}, method= {RequestMethod.GET})
+	public @ResponseBody ModelAndView admKeyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("admKeyListInfo") AdmKeyListVO vo, HttpSession httpSession) throws Exception {
+		int menuLevel = 0;
+		MenuVO menuVO = new MenuVO();
+		ModelAndView mav = new ModelAndView();
+		
+		String sessionChk = userSessionChk.getUserSessionInfo(req, res, httpSession);
+		
+		//referer Check
+		String refererURL = req.getHeader("referer");
+		String urlStr[] = refererURL.split("\\?");
+		
+		AdmUserVO userVO2 = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		String sessonIp = (userVO2.getIp());
+		
+		if(req.getHeader("referer") != "") {
+			logger.info("admKeyList Session ID Check Start");
+			
+			List<AdmSessionVO> sessionList = userMapper.selAdmSessionIp(sessonIp);
+			String sessionId = sessionList.get(0).getAdm_session_id();
+			
+			boolean isValidSessionID = false;
+			try {
+				isValidSessionID = Pbkdf2PasswordEncoderUtil.matches(sessionId, urlStr[1]);
+			} catch (Exception e) {
+				try {
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+				} catch (IOException ioe) {
+					logger.error(ioe.getMessage());
+				}
+			}
+			
+			if(isValidSessionID == false) {
+				mav.setViewName("error/405");
+			} else {
+				logger.info("admKeyList Session ID Check End");
+		
+				if(sessionChk.equals("OK")) {
+					AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+					
+					menuVO.setUrl("/admKey");
+					menuLevel = menuMapper.chkUserAuth(menuVO);
+					
+					if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
+						logger.info("admKeyList Start");
+						
+						mav.setViewName("adm/adm_key_list");
+						
+						int nTotalCount = admKeyMapper.selectAdmKeyCnt(vo);
+						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
+						
+						if ( nTotalPages < vo.getPage() ) {
+							vo.setPage(1);
+						}
+						
+						// 현재 페이지 시작점
+						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
+						
+						vo.setSelectAdmKeyMsg2("보안저장매체 키 정보 변경");
+						
+						List<AdmActionLogVO> admKeyList = admKeyMapper.selectAdmKey(vo);
+						vo.setAdmKeyList(admKeyList);
+						vo.setCount(nTotalCount);
+						vo.setPages(nTotalPages);
+						
+						//RSA
+						SecureRandom secureRandom = new SecureRandom();
+						KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
+						generator.initialize(2048, secureRandom);
+						KeyPair keyPair = generator.genKeyPair();
+						KeyFactory keyFactory = KeyFactory.getInstance("RSA");
+						PublicKey publicKey = keyPair.getPublic();
+						PrivateKey privateKey = keyPair.getPrivate();
+							
+						httpSession.setAttribute("_RSA_WEB_Key_", privateKey);   //세션에 RSA 개인키를 세션에 저장한다.
+						RSAPublicKeySpec publicSpec = (RSAPublicKeySpec) keyFactory.getKeySpec(publicKey, RSAPublicKeySpec.class);
+						String publicKeyModulus = publicSpec.getModulus().toString(16);
+						String publicKeyExponent = publicSpec.getPublicExponent().toString(16);
+					 
+						req.setAttribute("RSAModulus", publicKeyModulus); 
+						req.setAttribute("RSAExponent", publicKeyExponent);
+						
+						mav.addObject("admKeyListInfo", vo);
+						
+						logger.info("admKeyList End");
+					} else {
+						mav.setViewName("error/405");
+					}
+				} else {
+					mav.setViewName(sessionChk);
+				}
+			}
+		} else {
+			mav.setViewName("error/405");
+		}
+		
+		return mav;
+	}
+	
+	@RequestMapping(value={"/admKey"}, method= {RequestMethod.POST})
+	public String ipmacIpListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("admKeyListInfo") AdmKeyListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
+		logger.info("admKeyList Redirect Start");
+		
+		if(null != params) {
+			vo = (AdmKeyListVO) params.get("admKeyListInfo");
+		}
+		
+		redirectAttributes.addFlashAttribute("admKeyListInfo", vo);
+		
+		String encdeSessionID = "";
+		try {
+			encdeSessionID = Pbkdf2PasswordEncoderUtil.encode(httpSession.getId());
+			
+		} catch (Exception e) {
+			try {
+				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+			} catch (IOException ioe) {
+				logger.error(ioe.getMessage());
+			}
+		}
+		
+		logger.info("admKeyList Redirect End");
+		
+		return "redirect:/admKey?"+encdeSessionID;
+	}
+	
+	@RequestMapping(value={"/admKeyConn"}, method=RequestMethod.POST)
+	public ModelAndView checkSumProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> admKey, HttpSession httpSession) throws Exception {
+		String sourceIP = CommonUtil.getIp(req);
+		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		int index = (int) admKey.get("index");
+		String pswd = (String) admKey.get("pswd");
+		String msg = (String) admKey.get("msg");
+		String strResult = "fail";
+		
+		try {
+			logger.info("admKeyConn Start");
+			
+			PrivateKey privateKey = (PrivateKey) httpSession.getAttribute("_RSA_WEB_Key_"); //세션에 저장된 개인키를 가져온다.
+			pswd = CommonUtil.decryptRsa(privateKey, pswd);
+			
+			//입력 값 적용
+			strResult = ConfigUtil.setSudConfigData(index, pswd);
+			
+			msg += " : "+strResult;
+		} catch (Exception e) {
+			msg += " : "+strResult;
+			logger.error("admKeyConn Err " + e);
+		}
+		
+		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Key", msg));
+		
+		JSONObject jsonObj = new JSONObject();
+		jsonObj.put("result", strResult);
+		
+		PrintWriter out = res.getWriter(); 
+		out.print(jsonObj.toJSONString());
+		out.flush();
+		out.close();
+		
+		logger.info("admKeyConn End");
+		
+		return new ModelAndView("adm/adm_key_list");
+	}
+}

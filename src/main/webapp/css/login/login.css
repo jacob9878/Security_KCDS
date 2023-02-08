@@ -1,0 +1,134 @@
+.login_body {
+  background-color: #1e140b;
+  line-height: 1;
+}
+.login_contents {
+  width: 442px;
+  height: 524px;
+  border: solid 1px #858076;
+  border-radius: 12px;
+  margin: auto;
+  transform: translateY(50%);
+  margin-top: -110px;
+  text-align: center;
+  display: block;
+  box-sizing: border-box;
+  position: relative;
+}
+.login_logo {
+  margin-top: 73px;
+  margin-bottom: 16px;
+}
+.login_body{
+	margin: 0;
+	color: #fff;
+	box-sizing: border-box;
+}
+.login_input:not(select) {
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+}
+.login_form_group {
+  margin-bottom: 23px;
+  position: relative;
+}
+.login_form_group input::placeholder {
+	color: #a7a6a6;
+}
+.login_form_group input {
+  height: 32px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.3px;
+  color: #c6c0a8;
+  font-family: NotoSansKR;
+  background: #465773;
+  border: solid 1px #919caf;
+  border-radius: 6px;
+  background-position: 11px center;
+  background-repeat: no-repeat;
+  padding-left: 31px;
+  background-image: url(/img/icon-kiy.png);
+  width: 100%;
+}
+.login_form_group:nth-child(1) input {
+  background-image: url(/img/icon-man.png);
+}
+.form-group.has-success label {
+  color: #00a65a;
+}
+.form-group.has-success .login_input {
+  border-color: #bcbcbc;
+  box-shadow: none;
+}
+.login_form {
+  width: 340px;
+  margin: auto;
+}
+.login_input {
+  border-radius: 0;
+  box-shadow: none;
+  border-color: #bcbcbc;
+  width: 100%;
+}
+.login_input:focus {
+  border-color: #3c8dbc;
+  box-shadow: none;
+}
+.login_input::-moz-placeholder,
+.login_input:-ms-input-placeholder,
+.login_input::-webkit-input-placeholder {
+  color: #bbb;
+  opacity: 1;
+}
+@media (max-width: 768px) {
+  .login_contents,
+  .register-box {
+    width: 90%;
+    margin-top: 20px;
+  }
+}
+.login_err {
+	color: #e65454;
+	font-weight: 500;
+}
+.login_notice {
+	color: #b6a24e;
+	margin-bottom: 13px;
+} 
+.login_btn {
+ width: 199px;
+ height: 39px;
+ font-family: NotoSansKR;
+ font-size: 20px !important;
+ color: #fefefe;
+ background: #e9c31e;
+ border-radius: 6px;
+ border: none;
+ padding-bottom: 5px;
+ position: absolute;
+ left: 121px;
+ bottom: 27px;
+}
+.copyright {
+  width: 428px;
+  height: 26px;
+  margin: auto;
+  display: block;
+  margin-top: 11px;
+  transform: translateY(1000%);
+}
+.copyright > p {
+  font-family: sans-serif;
+  font-weight: 500;
+  font-size: 12px;
+  color: #727272;
+  display: inline-block;
+  margin-right: 76px;
+  vertical-align: super; 
+}
+.copyright > img {
+  vertical-align: baseline;
+}

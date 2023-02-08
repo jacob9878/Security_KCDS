@@ -1,0 +1,558 @@
+<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
+<%@ taglib prefix="navi" uri="/tld/navi.tld"%>
+<html>
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<head>
+		<meta name="_csrf" content="${_csrf.token}"/>
+		<%@include file="/WEB-INF/includes/common.jsp"%>
+		<script src="/js/policy/policy.js"></script>
+	</head>
+	<body>
+		<div class="wrapper">
+			<aside class="main-sidebar">
+				<jsp:include page="/WEB-INF/includes/header.jsp" flush="false">
+					<jsp:param name="page" value="policy"/>
+				</jsp:include>
+			</aside>
+			
+			<%@ include file="/WEB-INF/includes/info.jsp" %>
+			
+			<div class="content-wrapper">
+				<form id="policyForm" commandName="policyInfo" action="policy" method="POST">
+					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+					<input type="hidden" id="page" name="page" value="${policyListInfo.page}"/>
+					
+					<section class="content-header">
+						<ol>
+							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
+						    <li><a href="#"><span>/ 정책 설정</span></a></li>
+						    <li><a href="#"><span>/ 정책 관리</span></a></li>
+						</ol>
+						
+						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
+					</section>
+					
+					<section class="content">
+						<div class="box-header">
+							<h3 class="box-title">정책 관리</h3>
+							<div class="excelDiv">
+								<span id="policySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
+								<!-- <span id="policyExportBtn" class="exportBtn" onclick="doExcel()"></span>
+	                			<span id="policyImportBtn" class="importBtn"></span> -->
+							</div>
+						</div>
+						
+						<div class="box-body">
+	                       	<div class="content">
+	                       		<div class="tableDiv">
+	                       			<table class="table">
+										<tbody>
+											<tr>
+											    <th>정책명</th>
+											    <td><input class="form-control" type="text" id="selectPolicyName" name="selectPolicyName" value="${policyListInfo.selectPolicyName}" ></td>
+											    <th>방향</th>
+											    <td>
+													<select id="selectPolicyAllow" name="selectPolicyAllow" class="form-control">
+														<option value="0">전체</option>
+													  	<option value="1" <c:if test="${policyListInfo.selectPolicyAllow eq 1}">selected</c:if>>N->C</option>
+													  	<option value="2" <c:if test="${policyListInfo.selectPolicyAllow eq 2}">selected</c:if>>C->N</option>
+													</select>
+											    </td>
+											    <th>상태</th>
+											    <td>
+													<select id="selectPolicyStatus" name="selectPolicyStatus" class="form-control">
+													  <option value="-1">전체</option>
+													  <option value="0" <c:if test="${policyListInfo.selectPolicyStatus eq 0}">selected</c:if>>정지</option>
+													  <option value="1" <c:if test="${policyListInfo.selectPolicyStatus eq 1}">selected</c:if>>기동</option>
+													</select>
+											    </td>
+											    <th>사용여부</th>
+											    <td>
+											    	<select id="selectPolicyUse" name="selectPolicyUse" class="form-control">
+													  <option value="0">전체</option>
+													  <option value="2" <c:if test="${policyListInfo.selectPolicyUse eq 2}">selected</c:if>>미사용</option>
+													  <option value="1" <c:if test="${policyListInfo.selectPolicyUse eq 1}">selected</c:if>>사용</option>
+													</select>
+											    </td>
+											</tr>
+											
+											<tr>
+											    <th>Bind PORT</th>
+											    <td><input class="form-control" type="text" id="selectPolicyPort" name="selectPolicyPort" value="${policyListInfo.selectPolicyPort}"/></td>
+											    <th>목적지 IP</th>
+											    <td><input class="form-control" type="text" id="selectPolicyDestIp" name="selectPolicyDestIp" value="${policyListInfo.selectPolicyDestIp}" /></td>
+											</tr>
+										</tbody>
+									</table>
+		                       	
+		                       		<div class="search_btn">
+										<button class="btn" onclick="search()">검색</button>
+									</div>
+	                       		</div>
+		                       	
+	                            <div class="mt-10">
+	                            	<div class="btnDiv">
+	                            		<span id="policyRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
+		                				<!-- <span id="policyCopyBtn" class="copyBtn"></span> -->
+			                            <span id="policyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
+			                            <span id="policyDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
+			                            <span id="policyStartBtn" class="iconBtn startBtn" data-toggle="tooltip" data-placement="top" title="기동"></span>
+			                            <span id="policyStopBtn" class="iconBtn stopBtn" data-toggle="tooltip" data-placement="top" title="정지"></span>
+	                            	</div>
+	                            	
+	                          		<div class="listBox">
+	                          			<div class="page_count">
+										  	<div class="total_box">Total <c:out value="${policyListInfo.count}" /></div>
+										  	
+										  	<select class="page_box" id="pageNumList" name="listCount">
+												<option value="10" <c:out value="${policyListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
+												<option value="20" <c:out value="${policyListInfo.listCount eq '20'?'selected':''}"/>>20개씩</option>
+												<option value="30" <c:out value="${policyListInfo.listCount eq '30'?'selected':''}"/>>30개씩</option>
+												<option value="40" <c:out value="${policyListInfo.listCount eq '40'?'selected':''}"/>>40개씩</option>
+												<option value="50" <c:out value="${policyListInfo.listCount eq '50'?'selected':''}"/>>50개씩</option>									
+											</select>
+										</div>
+										
+										<div class="tableSubDiv">
+											<table class="table-bordered tableList" id="selectTable">
+												<colgroup>
+													<col width="1%" />
+													<col width="2%" />
+													<col width="6%" />
+													<col width="6%" />
+													<col width="6%" />
+													<col width="2%" />
+													<col width="2%" />
+													<col width="5%" />
+													<col width="12%" />
+													<col width="8%" />
+													<col width="8%" />
+													<col width="8%" />
+													<col width="10%" />
+													<col width="10%" />
+													<col width="10%" />
+													<col width="4%" />
+												</colgroup>
+												<thead>
+											          <tr class="title">
+											          	<th width="1%">&nbsp;</th>
+											            <th width="2%">No</th>
+											            <th width="6%">서비스<br/>번호</th>
+											            <th width="6%">방향</th>
+											            <th width="6%">요청<br/>상태</th>
+											            <th width="2%">기동<br/>상태</th>
+											            <th width="2%">사용<br/>여부</th>
+											            <th width="5%">프로세스</th>
+											            <th width="12%">정책명</th>
+											            <th width="8%">반입</th>
+											            <th width="8%">반출</th>
+											            <th width="8%">Bind IP</th>
+											            <th width="10%">Bind<br/>PORT</th>
+											            <th width="10%">목적지 IP</th>
+											            <th width="10%">목적지<br/>PORT</th>
+											            <th width="4%">로그<br/>모드</th>
+											          </tr>
+											      </thead>
+											      <tbody>
+												<c:choose>
+													<c:when test="${policyListInfo.count eq 0 }">
+														<tr>
+															<td colspan="12" class="nosearch_row">검색 결과가 없습니다.</td>
+														</tr>
+													</c:when>
+													<c:otherwise>
+														<c:set var="index" value="${1 + ((policyListInfo.page - 1) * policyListInfo.listCount)}"/>
+														<c:forEach var="policyList" items="${policyListInfo.policyList}" varStatus="policy" >
+															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectPolicyNo")'>	
+																<td class="hiddenRadio"><input type=radio id="selectPolicyNo" class="hiddenRadio" name="selectPolicyNo" value="${policyList.policy_no}"></td>
+																<td><c:out value="${index}" /></td>
+																<td><c:out value="${policyList.policy_no}" /></td>
+																<c:if test="${policyList.direct eq '1'}">
+																	<td>N->C</td>
+																</c:if>
+																<c:if test="${policyList.direct eq '2'}">
+																	<td>C->N</td>
+																</c:if>
+																<c:if test="${policyList.demand eq '0'}">
+																	<td>정지요청</td>
+																</c:if>
+																<c:if test="${policyList.demand eq '1'}">
+																	<td>기동요청</td>
+																</c:if>
+																<c:if test="${policyList.status eq '0'}">
+																	<td>정지</td>
+																</c:if>
+																<c:if test="${policyList.status eq '1'}">
+																	<td>기동</td>
+																</c:if>
+																<c:if test="${policyList.use_yn eq '2'}">
+																	<td>미사용</td>
+																</c:if>
+																<c:if test="${policyList.use_yn eq '1'}">
+																	<td>사용</td>
+																</c:if>
+																<td><c:out value="${policyList.process}" /></td>
+																<%-- <c:set var="i" value="0" />
+																<c:set var="length" value="${fn:length(policyListInfo.protocolCodeList)}"/>
+																<c:forEach var="protocolCodeList" items="${policyListInfo.protocolCodeList}" varStatus="protocolCode" >
+																	<c:set var="i" value="${i+1}"/>
+																	<c:choose>
+																		<c:when test="${policyList.protocol ne 'cvip' and policyList.protocol eq protocolCodeList.key_code}">
+																			<td><c:out value="${protocolCodeList.msg_code}" /></td>
+																			<c:set var="i" value="${i+1}"/>
+																		</c:when>
+																		<c:when test="${policyList.protocol eq 'cvip' and 'mpp' eq protocolCodeList.key_code}">
+																			<td>TCP-MPP</td>
+																		</c:when>
+																		<c:when test="${policyList.protocol ne 'cvip' and i eq length}">
+																			<td><c:out value="${policyList.protocol}" /></td>
+																		</c:when>
+																	</c:choose>
+																</c:forEach> --%>
+																<td><c:out value="${policyList.name}" /></td>
+																<c:choose>
+																	<c:when test="${policyList.flow_in eq '1'}">
+																		<td>ByPass</td>
+																	</c:when>
+																	<c:when test="${policyList.flow_in eq '2'}">
+																		<td>Block</td>
+																	</c:when>
+																	<c:otherwise>
+																		<td><c:out value="${policyList.flow_in_ver}" /></td>
+																	</c:otherwise>
+																</c:choose>
+																<c:choose>
+																	<c:when test="${policyList.flow_out eq '1'}">
+																		<td>ByPass</td>
+																	</c:when>
+																	<c:when test="${policyList.flow_out eq '2'}">
+																		<td>Block</td>
+																	</c:when>
+																	<c:otherwise>
+																		<td><c:out value="${policyList.flow_out_ver}" /></td>
+																	</c:otherwise>
+																</c:choose>
+																<td><c:out value="${policyList.b_ip}" /></td>
+																<td><c:out value="${policyList.b_port}" /></td>
+																<td><c:out value="${policyList.d_ip}" /></td>
+																<td><c:out value="${policyList.d_port}" /></td>
+																<td><c:out value="${policyList.log_mode}" /></td>
+																<td style="display: none;"><c:out value="${policyList.process}" /></td>
+															</tr>
+															<c:set var="index" value="${index+1}"/>
+														</c:forEach>
+													</c:otherwise>
+												</c:choose>
+												</tbody>
+											</table>
+	                          			</div>
+	                          			
+	                          			<div class="pagingWrap">
+											<c:if test="${policyListInfo.count ne 0}">
+												<div class="paging">
+													<navi:pager totalCnt="${policyListInfo.count}" pg="${policyListInfo.page}"
+														groupSize="${policyListInfo.listCount}" pagingSize="10"
+														jsFuncNm="goPage"
+														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
+														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+														styleNo="1" />
+												</div>
+											</c:if>
+										</div>
+	                          		</div>
+	                          	</div>
+			                </div>
+			          	</div>
+					</section>
+				</form>
+			</div>
+			
+			<!-- 등록/수정 Modal -->
+			<div class="modal fade" id="policyModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog modal-policy-dialog">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title">정책 등록</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body modal-policy-body">
+			        <ul>
+			        	<li class="modalPolicyNoDiv" style="display: none;">
+			        		<span class="madalSub">* 서비스 번호</span>
+			        		<p class="modalPolicyNo modalPText"></p>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">* 방향</span>
+			        		<select class="form-control modalInput modalInput7" id="modalPolicyDirect" name="modalPolicyDirect">
+								<option value="">선택</option>
+							  	<option value="1">N->C</option>
+							  	<option value="2">C->N</option>
+							</select>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">사용여부</span>
+			        		<label class="switch modalInput modalInput7">
+								<input class="switch-input" type="checkbox" id="modalPolicyUse" name="modalPolicyUse" checked="checked"/>
+								<span class="switch-label"></span> 
+								<span class="switch-handle"></span> 
+							</label>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">* 정책명</span>
+			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyName" name="modalPolicyName" />
+			        	</li>
+			        	<li id="modalPolicyProtocolDiv">
+			        		<span class="madalSub">* 프로세스</span>
+							<select class="form-control modalInput modalInput7" id="modalPolicyFlowProtocol" name="modalPolicyFlowProtocol"></select>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">* 반입</span>
+			        		<select class="form-control modalInput modalInput7" id="modalPolicyFlowIn" name="modalPolicyFlowIn">
+			        			<option value="">선택</option>
+							  	<option value="1">ByPass</option>
+							  	<option value="2">Block</option>
+							  	<option value="3">Protocol</option>
+			        		</select>
+			        	</li>
+			        	<li id="modalPolicyFlowInProtocolVerDiv" style="display: none;" >
+			        		<span class="madalSub">* 프로토콜 버전</span>
+			        		<select class="form-control modalInput modalInput7" id="modalPolicyFlowInProtocolVer" name="modalPolicyFlowInProtocolVer"></select>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">* 반출</span>
+			        		<select class="form-control modalInput modalInput7" id="modalPolicyFlowOut" name="modalPolicyFlowOut">
+			        			<option value="">선택</option>
+							  	<option value="1">ByPass</option>
+							  	<option value="2">Block</option>
+							  	<option value="3">Protocol</option>
+			        		</select>
+			        	</li>
+			        	<!-- <li id="modalPolicyFlowOutProtocolDiv" style="display: none;">
+			        		<span class="madalSub">* 프로토콜</span>
+							<select class="form-control modalInput modalInput7" id="modalPolicyFlowOutProtocol" name="modalPolicyFlowOutProtocol"></select>
+							<input class="form-control modalInput" type="hidden" id="modalPolicyFlowOutProtocol2" name="modalPolicyFlowOutProtocol2" />
+			        	</li> -->
+			        	<li id="modalPolicyFlowOutProtocolVerDiv" style="display: none;">
+			        		<span class="madalSub">* 프로토콜 버전</span>
+			        		<select class="form-control modalInput modalInput7" id="modalPolicyFlowOutProtocolVer" name="modalPolicyFlowOutProtocolVer"></select>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">* Bind IP</span>
+			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyBindIp" name="modalPolicyBindIp" placeholder="any" disabled="disabled"/>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">* Bind PORT</span>
+			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyBindPort" name="modalPolicyBindPort" />
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">* 목적지 IP</span>
+			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyDIp" name="modalPolicyDIp" placeholder="dst" />
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">* 목적지 PORT</span>
+			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyDport" name="modalPolicyDport" placeholder="dst" />
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">로그 모드</span>
+			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyLogMode" name="modalPolicyLogMode" placeholder="7" />
+			        	</li>
+			        	 <p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        	
+			        	<!-- <input class="form-control modalInput" type="hidden" id="modalPolicyLogMode" name="modalPolicyLogMode" /> -->
+			        	<input class="form-control modalInput" type="hidden" id="modalPolicyDemand" name="modalPolicyDemand" />
+			        	<input class="form-control modalInput" type="hidden" id="modalPolicyState" name="modalPolicyState" />
+			        </ul>
+			       
+			        <ul class="modalSourceIpDiv">
+			        	<li>
+			        		<span class="iconBtn registBtn modalButtonList" id="modalSIpReg" data-toggle="tooltip" data-placement="top" title="등록"></span>
+			        		<span class="iconBtn delBtn modalButtonList" id="modalSIpDel" data-toggle="tooltip" data-placement="top" title="삭제"></span>
+			        		<span class="iconBtn syncBtn modalButtonList" id="modalGetSrc" data-toggle="tooltip" data-placement="top" title="자동등록"></span>
+			        		<span class="modalFilterIpWarnText" id="modalSipErrorMsg"></span>
+			        	</li>
+			        	<!-- <li>
+			        		<input class="form-control modalInput modalInput8" type="text" id="modalSourceIpSearch" name="modalSourceIpSearch" />
+			        	</li> -->
+			        	<li>
+			        		<div class="modalTableSubDiv">
+								<table class="modalSourceIpTable tableList" id="selectTable">
+									<thead>
+								    	<tr class="modalSubTitle modalSubTitle2">
+								            <th><input type=checkbox name='checkAll' id="checkAll"/></th>
+								            <th>정책 IP</th>
+								            <th>정책 MAC</th>
+								        </tr>
+								     </thead>
+								     <tbody>
+								     </tbody>
+								</table>			        		
+			        		</div>
+			        	</li>
+			        	
+			        	<p class="modalSourceIpWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        </ul>
+			        <!-- 
+			        <ul class="modalSourceIpDiv">
+			        	<li>
+			        		<input class="form-control modalInput modalInput8" type="text" id="modalSourceIpSearch" name="modalSourceIpSearch" />
+			        	</li>
+			        	
+			        	<li>
+			        		<div class="modalTableSubDiv">
+								<table class="modalSourceIpTable tableList" id="selectTable">
+									<thead>
+								    	<tr class="modalSubTitle">
+								        	<th>&nbsp;</th>
+								            <th>정책-IP</th>
+								        </tr>
+								     </thead>
+								     <tbody></tbody>
+								</table>			        		
+			        		</div>
+			        	</li>
+			        	
+			        	<p class="modalSourceIpWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        </ul>
+			        
+			        <ul class="modalallowDiv">
+			        	<span id="modalAllowRightBtn" class="modalAllowRightBtn"></span>
+			        	<span id="modalAllowLeftBtn" class="modalAllowLeftBtn"></span>
+			        </ul>
+			        
+			        <ul class="modalPolicyIpDiv">
+			        	<li>
+			        		<input class="form-control modalInput modalInput8" type="text" id="modalPolicyIpSearch" name="modalPolicyIpSearch" />
+			        	</li>
+			        	
+			        	<li>
+			        		<div class="modalTableSubDiv">
+								<table class="modalPolicyIpTable tableList" id="selectTable">
+									<thead>
+								    	<tr class="modalSubTitle">
+								        	<th>&nbsp;</th>
+								            <th>Source-IP</th>
+								        </tr>
+								     </thead>
+								     <tbody></tbody>
+								</table>			        		
+			        		</div>
+			        	</li>
+			        	
+			        	<p class="modalFilterIpWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			      	</ul> -->
+			      </div>
+			      <div class="modal-footer">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="modalRegistBtn()">등록</button>
+			      </div>
+			    </div>
+			  </div>
+			</div>
+			
+			<!-- 삭제 Modal -->
+			<div class="modal fade" id="policyDelModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog2">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title3">알림</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body">
+			      	<img class="modalImg" src="/img/img-notice.png" />
+			      	<p class="modalDelMsg">삭제하시겠습니까?</p>
+			      	<ul class="modalDelSubMsgDiv">
+			      		<li class="modalDelSubMsg">* 삭제한 정책(은/는) 복구하실 수 없습니다.</li>
+			      	</ul>
+			      	<hr class="modal-hr2"/>
+			      </div>
+			      <div class="modal-footer2">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalDeleteBtn()">확인</button>
+			      </div>
+			    </div>
+			  </div>
+			</div>
+			
+			<!-- 경고 Modal -->
+			<div class="modal fade" id="policyWarnModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog2">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title3">알림</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body">
+			      	<img class="modalImg" src="/img/img-notice_err.png" />
+			      	<p class="modalWarnMsg">정책을 선택하세요.</p>
+			      	<ul class="modalWarnSubMsgDiv">
+			      		<li class="modalWarnSubMsg">* 정책 수정 시 정책이 선택되어야 합니다.</li>
+			      	</ul>
+			      	<hr class="modal-hr2"/>
+			      </div>
+			      <div class="modal-footer2">
+			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>
+			      </div>
+			    </div>
+			  </div>
+			</div>
+			
+			<!-- 기동/정지 Modal -->
+			<div class="modal fade" id="policyDemandModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog2">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title3">알림</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body">
+			      	<img class="modalImg" src="/img/img-notice_help.png" />
+			      	<p class="modalDemandMsg">기동 요청하시겠습니까?</p>
+			      	<ul class="modalDemandSubMsgDiv">
+			      		<li class="modalDemandSubMsg">* 동기화 전에는 정책이 기동되지 않습니다.</li>
+			      	</ul>
+			      	<hr class="modal-hr2"/>
+			      </div>
+			      <div class="modal-footer2">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalDemandBtn()">확인</button>
+			      </div>
+			    </div>
+			  </div>
+			</div>
+			
+			<!-- 동기화 Modal -->
+			<div class="modal fade" id="policySyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog2">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title3">알림</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body">
+			      	<img class="modalImg" src="/img/img-notice_help.png" />
+			      	<p class="modalSyncMsg">동기화하시겠습니까?</p>
+			      	<ul class="modalSyncSubMsgDiv">
+			      		<li class="modalSyncSubMsg">* 동기화 전에는 정책이 반영되지 않습니다.</li>
+			      	</ul>
+			      	<hr class="modal-hr2"/>
+			      </div>
+			      <div class="modal-footer2">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">확인</button>
+			      </div>
+			    </div>
+			  </div>
+			</div>
+			
+			<%@include file="/WEB-INF/includes/footer.jsp"%>
+		</div>
+	</body>
+</html>

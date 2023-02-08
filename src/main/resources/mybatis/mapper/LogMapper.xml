@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.LogMapper">
+	<insert id="insAdmActionLog" parameterType="AdmActionLogVO" > 
+		INSERT INTO `adm_action_log` (`adm_id`, `adm_ip`, `code`, `msg`, `ins_date`) 
+		VALUES (#{adm_id}, #{adm_ip}, #{code}, #{msg}, now(3));
+	</insert>
+	
+	<select id="selAdminFailCnt" parameterType="AdmActionLogVO" resultType="int"> 
+		SELECT 
+			COUNT(alog.idx)
+		FROM adm_action_log alog
+		WHERE alog.adm_id = #{adm_id}
+		<if test="code!=null">
+			AND alog.code = #{code}
+		</if>
+		AND alog.code in ("LO002", "LO003")
+		AND alog.ins_date > IFNULL( (
+									SELECT last_login 
+									FROM adm_user 
+									WHERE id = alog.adm_id
+									),DATE(000000))
+	</select>
+	
+	<select id="selAdminPswdHistoryChk" parameterType="AdmUserVO" resultType="String"> 
+		SELECT 
+			adm_pswd AS pswd
+		FROM adm_pswd_history
+		WHERE adm_id=#{id}
+		ORDER BY ins_date DESC
+		LIMIT #{adm_history}
+	</select>
+	
+	<select id="selAdminPswdHistory" parameterType="AdmUserVO" resultType="String"> 
+		SELECT
+			IFNULL(ins_date, now())
+		FROM adm_pswd_history
+		WHERE adm_id=#{id}
+		ORDER BY ins_date DESC
+		LIMIT 1
+	</select>
+	
+	<update id="updAdmPswdHistory" parameterType="AdmUserVO" > 
+		UPDATE `adm_pswd_history` 
+		SET `adm_id` = #{id2} 
+		WHERE adm_id=#{id}
+	</update>
+	
+	<insert id="insAdmPswdHistory" parameterType="AdmUserVO" > 
+		INSERT INTO `adm_pswd_history` (`adm_id`, `adm_pswd`, `ins_date`)
+		<if test="id2!=null">
+			VALUES (#{id2}, #{pswd}, now())
+		</if>
+		<if test="id2==null">
+			VALUES (#{id}, #{pswd}, now())
+		</if>
+	</insert>
+	
+	<delete id="delAdmPswdHistory" parameterType="AdmUserVO" >
+		DELETE FROM adm_pswd_history WHERE adm_id = #{id}
+	</delete>
+	
+	<select id="selAdmActionLogDaysCnt" parameterType="AdmUserVO" resultType="int"> 
+		SELECT
+			COUNT(*)
+		FROM adm_action_log
+		WHERE ins_date &lt;= DATE(#{ins_date})
+	</select>
+	
+	<delete id="delAdmActionLog" parameterType="AdmUserVO">
+		DELETE FROM adm_action_log
+		WHERE ins_date &lt;= DATE(#{ins_date})
+		<if test="del_cnt!=0">
+			LIMIT #{del_cnt}
+		</if>
+	</delete>
+
+	<delete id="delpswdHistoryLog" parameterType="int">
+		DELETE FROM adm_pswd_history
+		WHERE adm_id IN 
+						( 
+							SELECT
+								admHistory.adm_id
+							FROM
+							(
+							SELECT 
+								adm_id,
+								COUNT(*) AS cnt
+							FROM adm_pswd_history
+							GROUP BY adm_id
+							) admHistory
+							LEFT JOIN adm_pswd_history history
+							ON admHistory.adm_id = history.adm_id
+							WHERE admHistory.cnt > (SELECT `value` FROM adm_policy WHERE pkey='lock_cnt')
+						)
+		AND ins_date &lt;= DATE_SUB(NOW(), INTERVAL ${date} DAY)
+	</delete>
+	
+	<insert id="insInitAdmPswdHistory" parameterType="AdmUserVO" > 
+		INSERT INTO `adm_pswd_history` (`adm_id`, `adm_pswd`, `ins_date`)
+			VALUES (#{id}, (SELECT value FROM adm_policy p WHERE pkey = 'default_pswd'), now())
+	</insert>
+	
+	<select id="selTables" resultType="String"> 
+		SELECT TABLE_NAME
+		FROM INFORMATION_SCHEMA.TABLES
+		WHERE TABLE_SCHEMA='na'
+	</select>
+</mapper>

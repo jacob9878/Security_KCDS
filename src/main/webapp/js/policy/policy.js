@@ -1,0 +1,875 @@
+//0: 등록, 1: 수정
+var mode = 0;
+var demandMode = 0; //0: 정지, 1: 기동
+
+$(function() {
+	var csrfToken = $("meta[name='_csrf']").attr("content");
+	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
+		if (options['type'].toLowerCase() === "post") {
+			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
+		}
+	});
+	
+	$("#pageNumList").change(function(){
+		var page = $("#page").val(),
+			listCount = $("#pageNumList option:selected").val();
+		
+		var form = document.getElementById("policyForm");
+		
+		document.getElementById("page").value = page;
+		
+		form.submit();
+	});
+	
+	var i = 0;
+	//checkbox 전체 선택
+	$("#checkAll").click(function(){ 
+		if($(this).is(":checked") == true){
+			$("input[name=checkIpMacIdx]:checkbox").prop("checked", true);
+		}
+		else{
+			$("input[name=checkIpMacIdx]:checkbox").prop("checked", false);
+		}
+	});
+	
+	//SIP&MAC 추가 버튼
+	$("#modalSIpReg").click(function(){
+		var contents = "<tr class='modalSubTitle2'>"+
+				   "<td><input type=checkbox name='checkIpMacIdx' id='idx"+i+"'/></td>"+
+				   "<td><input type='text' class='form-control modalInput modalInput9'></td>"+
+				   "<td><input type='text' class='form-control modalInput modalInput9'></td>"+
+				   "</tr>";
+		$(".modalSourceIpWarnText").hide();
+		$("input[name=checkIpMacIdx]:checkbox").prop("checked", false);
+		$("input[name=checkAll]:checkbox").prop("checked", false);
+		$(".modalSourceIpTable > tbody").append(contents);
+	});
+	
+	//SIP&MAC 삭제 버튼
+	$("#modalSIpDel").click(function(){
+		if ($("input:checkbox[name=checkIpMacIdx]").is(":checked") == false){
+			$(".modalSourceIpWarnText").show();
+			$(".modalSourceIpWarnText > span").text("삭제하실 IP&MAC을 선택하세요.");
+		}
+		else{
+			$(".modalSourceIpWarnText").hide();
+		}
+		
+		$("input:checkbox[name=checkIpMacIdx]").each(function() {
+			if($(this).is(":checked") == true){
+				$(this).parents("tr").remove();
+			}
+		});
+		$("input[name=checkIpMacIdx]:checkbox").prop("checked", false);
+		$("input[name=checkAll]:checkbox").prop("checked", false);
+	});
+	
+	$.ajax({
+		url: "/policyProtocolList",
+		contentType: "application/json",
+		type: "POST",
+		dataType: "json",
+		error: function(e){
+			console.log("search err : "+e.responseText);
+		},
+		success: function(result){
+			//select box 초기화
+			$("#modalPolicyFlowProtocol").find("option").remove().end().append("<option value=''>전체</option>");
+			
+			var protocolData = result.policyProtocolList;
+			
+			$.each(protocolData, function(i){
+				$("#modalPolicyFlowProtocol").append("<option value='"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>")
+			});   
+		}
+	});
+	
+	//등록 버튼
+	$("#policyRegistBtn").click(function(){
+		modalClear();
+		$('#policyModal').modal('show');
+	});
+
+	//수정 버튼
+	$("#policyModifyBtn").click(function(){
+		var policyNo = $(":input:radio[name=selectPolicyNo]:checked").val();
+			protocol = $(":input:radio[name=selectPolicyNo]:checked").parent().parent().children().eq(16).text();
+			
+		var dataObj = {
+				policy_no: Number(policyNo),
+				protocol: protocol
+		}
+		
+		if(!policyNo){
+			$(".modalWarnMsg").text("정책을 선택하세요.");
+			$(".modalWarnSubMsg").text("* 정책 수정 시 정책이 선택되어야 합니다.");
+			
+			$('#policyWarnModal').modal('show');
+		} else {
+			$.ajax({
+				url: "/policyProtocolVerList",
+				contentType: "application/json",
+				data: JSON.stringify(dataObj),
+				type: "POST",
+				dataType: "json",
+				error: function(e){
+					console.log("search err : "+e.responseText);
+				},
+				success: function(result){
+					$("#modalPolicyFlowProtocol").find("option").remove().end().append("<option value=''>선택</option>");
+					//$("#modalPolicyFlowOutProtocol").find("option").remove().end().append("<option value=''>전체</option>");
+					
+					$("#modalPolicyFlowInProtocolVer").find("option").remove().end().append("<option value=''>선택</option>");
+					$("#modalPolicyFlowOutProtocolVer").find("option").remove().end().append("<option value=''>선택</option>");
+					
+					var protocolVerData = result.protocolVerList;
+					var protocolData = result.policyProtocolList;
+					
+					$.each(protocolVerData, function(i){
+						$("#modalPolicyFlowInProtocolVer").append("<option value='"+protocolVerData[i].version_idx+"'>"+protocolVerData[i].version+"</option>")
+						$("#modalPolicyFlowOutProtocolVer").append("<option value='"+protocolVerData[i].version_idx+"'>"+protocolVerData[i].version+"</option>")
+					});
+					
+					$.each(protocolData, function(i){
+						$("#modalPolicyFlowProtocol").append("<option value='"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>")
+						//$("#modalPolicyFlowOutProtocol").append("<option value='"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>")
+					});
+				
+					$.ajax({
+						url: "/policyModifyView",
+						contentType: "application/json; charset=utf-8",
+						data: JSON.stringify(dataObj),
+						type: "POST",
+						error: function(e){
+							console.log("policyModifyView err : "+e.responseText);
+						},
+						success: function(data){
+							var policyData = data.policyList;
+							var policyIpDate = data.policyIpList;
+							
+							mode = 1;
+							
+							$(".modalSourceIpTable > tbody").find("tr").remove();
+							$(".modalPolicyIpTable > tbody").find("tr").remove();
+							
+							$(".modal-title").text("정책 수정");
+							$("#modalRegistBtn").text("수정");
+							$(".modalPolicyNoDiv").css("display","block");
+							
+							$(".modalPolicyNo").text(policyData[0].policy_no);
+							
+							$('#modalPolicyDirect').val(policyData[0].direct).prop("selected", true);
+							
+							if(policyData[0].use_yn != 2) {
+								$('#modalPolicyUse').prop("checked", true);
+							} else {
+								$('#modalPolicyUse').prop("checked", false);
+							}
+							
+							$('#modalPolicyName').val(policyData[0].name);
+							$('#modalPolicyFlowProtocol').val(policyData[0].process).prop("selected", true);
+							
+							if(policyData[0].flow_in > 2){
+								$('#modalPolicyFlowIn').val(3).prop("selected", true);
+//								$('#modalPolicyFlowInProtocol').val(flow_in_protocol).prop("selected", true);
+								$("#modalPolicyFlowInProtocolVerDiv").show();
+								$('#modalPolicyFlowInProtocolVer').val(policyData[0].flow_in).prop("selected", true);
+							} else {
+								$('#modalPolicyFlowIn').val(policyData[0].flow_in).prop("selected", true);
+								//$("#modalPolicyFlowInProtocolDiv").hide();
+								$("#modalPolicyFlowInProtocolVerDiv").hide();
+							}
+							
+							if(policyData[0].flow_out > 2){
+								$('#modalPolicyFlowOut').val(3).prop("selected", true);
+								$("#modalPolicyFlowOutProtocolVerDiv").show();
+								$('#modalPolicyFlowOutProtocolVer').val(policyData[0].flow_out).prop("selected", true);
+							} else {
+								$('#modalPolicyFlowOut').val(policyData[0].flow_out).prop("selected", true);
+								//$("#modalPolicyFlowOutProtocolDiv").hide();
+								$("#modalPolicyFlowOutProtocolVerDiv").hide();
+							}
+							
+							if(policyData[0].flow_in > 2 && policyData[0].flow_out > 2){
+								$(".modalTableSubDiv").css("height","460px");
+							} else if(policyData[0].flow_in > 2 || policyData[0].flow_out > 2){
+								$(".modalTableSubDiv").css("height","425px");
+							} else {
+								$(".modalTableSubDiv").css("height","386px");
+							}
+							
+							$('#modalPolicyBindIp').val(policyData[0].b_ip);
+							$('#modalPolicyBindPort').val(policyData[0].b_port);
+							$('#modalPolicyDIp').val(policyData[0].d_ip);
+							$('#modalPolicyDport').val(policyData[0].d_port);
+							
+							$('#modalPolicyProtocol').val(policyData[0].process);
+							$('#modalPolicyLogMode').val(policyData[0].log_mode);
+							$('#modalPolicyDemand').val(policyData[0].demand);
+							$('#modalPolicyState').val(policyData[0].status);
+							
+							$.each(policyIpDate, function(i){
+								$(".modalSourceIpTable > tbody").append(
+										"<tr class='modalSubTitle2'>"+
+										   "<td><input type=checkbox name='checkIpMacIdx' id='idx"+i+"' value='"+policyIpDate[i].idx+"'/></td>"+
+										   "<td><input type='text' class='form-control modalInput modalInput9' value='"+policyIpDate[i].s_ip+"'></td>"+
+										   "<td><input type='text' class='form-control modalInput modalInput9' value='"+policyIpDate[i].s_mac+"'></td>"+
+										"</tr>");
+							});
+							
+//							$('#modalPolicyFlowInProtocol2').val(flow_in_protocol);
+//							$('#modalPolicyFlowOutProtocol2').val(flow_out_protocol);
+						},
+						complete: function(response, textStatus) {
+							$(".modalWarnText").hide();
+							$('#policyModal').modal('show');
+						}
+					});
+				}
+			});
+		}
+	});
+	
+	//삭제 버튼
+	$("#policyDeleteBtn").click(function(){
+		//필수 값 체크
+		var selectChk = $(":input:radio[name=selectPolicyNo]:checked").val(),
+			status = $(":input:radio[name=selectPolicyNo]:checked").parent().parent().children().eq(5).text();
+		
+		if(status == "기동"){
+			$(".modalWarnMsg").text("정책을 정지하세요.");
+			$(".modalWarnSubMsg").text("* 기동중인 정책은 삭제할 수 없습니다.");
+			
+			$('#policyWarnModal').modal('show');
+			
+			return;
+		}
+		
+		if(!selectChk){
+			$(".modalWarnMsg").text("정책을 선택하세요.");
+			$(".modalWarnSubMsg").text("* 정책 삭제 시 정책이 선택되어야 합니다.");
+			
+			$('#policyWarnModal').modal('show');
+		} else {
+			$('#policyDelModal').modal('show');
+		}
+	});
+	
+	//동기화 버튼
+	$("#policySynctBtn").click(function(){
+		$('#policySyncModal').modal('show');
+	});
+	
+	//SRC 자동등록 버튼
+	$("#modalGetSrc").click(function(){
+		$.ajax({
+			url: "/getSrcList",
+			contentType: "application/json; charset=utf-8",
+			type: "POST",
+			error: function(e){
+				console.log("policySourceIpList err : "+e.responseText);
+			},
+			success: function(data){
+				var srcData = data.srcList;
+				$(".modalSourceIpTable > tbody").html("");
+				$.each(srcData, function(i){
+					var contents = "<tr class='modalSubTitle2'>"+
+					   "<td><input type=checkbox name='checkIpMacIdx' id='idx"+i+"'/></td>"+
+					   "<td><input type='text' class='form-control modalInput modalInput9' value='"+srcData[i].s_ip+"'></td>"+
+					   "<td><input type='text' class='form-control modalInput modalInput9' value='"+srcData[i].s_mac+"'></td>"+
+					   "</tr>";
+					$(".modalSourceIpTable > tbody").append(contents);
+				});
+			}
+		});
+	});
+	
+	//기동 버튼
+	$("#policyStartBtn").click(function(){
+		//필수 값 체크
+		var selectChk = $(":input:radio[name=selectPolicyNo]:checked").val(),
+			demand = $(":input:radio[name=selectPolicyNo]:checked").parent().parent().children().eq(4).text();
+		
+		if(demand == "기동요청"){
+			$(".modalWarnMsg").text("기동 요청 중인 정책입니다.");
+			$(".modalWarnSubMsg").text("* 정책 기동 요청 중입니다. 잠시만 기다려주세요.");
+			
+			$('#policyWarnModal').modal('show');
+			
+			return;
+		}
+		
+		if(!selectChk){
+			$(".modalWarnMsg").text("정책을 선택하세요.");
+			$(".modalWarnSubMsg").text("* 정책 기동 시 정책이 선택되어야 합니다.");
+			
+			$('#policyWarnModal').modal('show');
+		} else {
+			demandMode = 1;
+			$(".modalDemandMsg").text("기동 요청하시겠습니까?");
+			$(".modalDemandSubMsg").text("* 동기화 전에는 정책이 기동되지 않습니다.");
+			
+			$('#policyDemandModal').modal('show');
+		}
+	});
+	
+	//정지 버튼
+	$("#policyStopBtn").click(function(){
+		//필수 값 체크
+		var selectChk = $(":input:radio[name=selectPolicyNo]:checked").val(),
+			demand = $(":input:radio[name=selectPolicyNo]:checked").parent().parent().children().eq(4).text();
+		
+		if(demand == "정지요청"){
+			$(".modalWarnMsg").text("정지 요청 중인 정책입니다.");
+			$(".modalWarnSubMsg").text("* 정책 정지 요청 중입니다. 잠시만 기다려주세요.");
+			
+			$('#policyWarnModal').modal('show');
+			
+			return;
+		}
+		
+		if(!selectChk){
+			$(".modalWarnMsg").text("정책을 선택하세요.");
+			$(".modalWarnSubMsg").text("* 정책 정지 시 정책이 선택되어야 합니다.");
+			
+			$('#policyWarnModal').modal('show');
+		} else {
+			demandMode = 0;
+			$(".modalDemandMsg").text("정지 요청하시겠습니까?");
+			$(".modalDemandSubMsg").text("* 동기화 전에는 정책이 정지되지 않습니다.");
+			
+			$('#policyDemandModal').modal('show');
+		}
+	});
+	
+	$("#modalPolicyFlowProtocol").change(function(){
+		var protocol = $(this).val();
+		
+		var dataObj = {
+				protocol: protocol
+		}
+		
+		$.ajax({
+			url: "/policyProtocolVerList",
+			contentType: "application/json",
+			type: "POST",
+			data: JSON.stringify(dataObj),
+			dataType: "json",
+			error: function(e){
+				console.log("search err : "+e.responseText);
+			},
+			success: function(result){
+				//select box 초기화
+				$("#modalPolicyFlowInProtocolVer").find("option").remove().end().append("<option value=''>선택</option>");
+				$("#modalPolicyFlowOutProtocolVer").find("option").remove().end().append("<option value=''>선택</option>");
+				
+				var protocolData = result.protocolVerList;
+
+				$.each(protocolData, function(i){
+					$("#modalPolicyFlowInProtocolVer").append("<option value='"+protocolData[i].version_idx+"'>"+protocolData[i].version+"</option>");
+					$("#modalPolicyFlowOutProtocolVer").append("<option value='"+protocolData[i].version_idx+"'>"+protocolData[i].version+"</option>");
+				});
+			}
+		});
+	});
+	
+	$("#modalPolicyFlowIn").change(function(){
+		var flowInType = $("#modalPolicyFlowIn option:selected").val();
+		var flowOutType = $("#modalPolicyFlowOut option:selected").val();
+		var protocolType = $("#modalPolicyFlowProtocol option:selected").val();
+		
+		if(flowInType > 2){
+			if(protocolType == ""){
+				$(".modalWarnText").show();
+				$(".modalWarnText > span").text("프로토콜을 먼저 선택해주세요.");
+				$('#modalPolicyFlowIn').val("");
+				return;
+			}
+			else{
+				$(".modalWarnText").hide();
+				$(".modalWarnText > span").text("");
+			}
+			
+			if(flowOutType > 2 && mode == 1){
+				$(".modalTableSubDiv").css("height","460px");
+				//$("#modalPolicyFlowInProtocolDiv").show();
+				$("#modalPolicyFlowInProtocolVerDiv").show();
+			} else if(flowOutType > 2 && mode == 0){
+				$(".modalTableSubDiv").css("height","427px");
+				//$("#modalPolicyFlowInProtocolDiv").show();
+				$("#modalPolicyFlowInProtocolVerDiv").show();
+			} else if(flowOutType < 2 && mode == 0){
+				$(".modalTableSubDiv").css("height","385px");
+				//$("#modalPolicyFlowInProtocolDiv").show();
+				$("#modalPolicyFlowInProtocolVerDiv").show();
+			} else {
+				$(".modalTableSubDiv").css("height","427px");
+				//$("#modalPolicyFlowInProtocolDiv").show();
+				$("#modalPolicyFlowInProtocolVerDiv").show();
+			}
+		} else {
+			if(flowOutType > 2 && mode == 1){
+				$(".modalTableSubDiv").css("height","427px");
+				//$("#modalPolicyFlowInProtocolDiv").hide();
+				$("#modalPolicyFlowInProtocolVerDiv").hide();
+			} else if(flowOutType > 2 && mode == 0) {
+				$(".modalTableSubDiv").css("height","390px");
+				//$("#modalPolicyFlowInProtocolDiv").hide();
+				$("#modalPolicyFlowInProtocolVerDiv").hide();
+			} else if(flowOutType < 2 && mode == 0){
+				$(".modalTableSubDiv").css("height","350px");
+				//$("#modalPolicyFlowInProtocolDiv").hide();
+				$("#modalPolicyFlowInProtocolVerDiv").hide();
+			} else {
+				$(".modalTableSubDiv").css("height","390px");
+				//$("#modalPolicyFlowInProtocolDiv").hide();
+				$("#modalPolicyFlowInProtocolVerDiv").hide();
+			}
+		}
+	});
+	
+	$("#modalPolicyFlowOut").change(function(){
+		var flowOutType = $("#modalPolicyFlowOut option:selected").val();
+		var flowInType = $("#modalPolicyFlowIn option:selected").val();
+		var protocolType = $("#modalPolicyFlowProtocol option:selected").val();
+		
+		if(flowOutType > 2){
+			if(protocolType == ""){
+				$(".modalWarnText").show();
+				$(".modalWarnText > span").text("프로토콜을 먼저 선택해주세요.");
+				$('#modalPolicyFlowOut').val("");
+				return;
+			}
+			else{
+				$(".modalWarnText").hide();
+				$(".modalWarnText > span").text("");
+			}
+			
+			if(flowInType > 2 && mode == 1){
+				$(".modalTableSubDiv").css("height","460px");
+				//$("#modalPolicyFlowOutProtocolDiv").show();
+				$("#modalPolicyFlowOutProtocolVerDiv").show();
+			} else if(flowInType > 2 && mode == 0) {
+				$(".modalTableSubDiv").css("height","425px");
+				//$("#modalPolicyFlowOutProtocolDiv").show();
+				$("#modalPolicyFlowOutProtocolVerDiv").show();
+			} else if(flowInType < 2 && mode == 0){
+				$(".modalTableSubDiv").css("height","386px");
+				//$("#modalPolicyFlowOutProtocolDiv").show();
+				$("#modalPolicyFlowOutProtocolVerDiv").show();
+			} else {
+				$(".modalTableSubDiv").css("height","425px");
+				//$("#modalPolicyFlowOutProtocolDiv").show();
+				$("#modalPolicyFlowOutProtocolVerDiv").show();
+			}
+			
+//			$.ajax({
+//				url: "/policyProtocolList",
+//				contentType: "application/json",
+//				type: "POST",
+//				dataType: "json",
+//				error: function(e){
+//					console.log("search err : "+e.responseText);
+//				},
+//				success: function(result){
+//					//select box 초기화
+//					$("#modalPolicyFlowOutProtocol").find("option").remove().end().append("<option value=''>전체</option>");
+//					
+//					var protocolData = result.policyProtocolList;
+//					
+//					$.each(protocolData, function(i){
+//						$("#modalPolicyFlowOutProtocol").append("<option value='"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>")
+//					});   
+//				}
+//			});
+		} else {
+			if(flowInType > 2 && mode == 1){
+				$(".modalTableSubDiv").css("height","425px");
+				//$("#modalPolicyFlowOutProtocolDiv").hide();
+				$("#modalPolicyFlowOutProtocolVerDiv").hide();
+			} else if(flowInType > 2 && mode == 0) {
+				$(".modalTableSubDiv").css("height","387px");
+				//$("#modalPolicyFlowOutProtocolDiv").hide();
+				$("#modalPolicyFlowOutProtocolVerDiv").hide();
+			} else if(flowInType < 2 && mode == 0) {
+				$(".modalTableSubDiv").css("height","350px");
+				//$("#modalPolicyFlowOutProtocolDiv").hide();
+				$("#modalPolicyFlowOutProtocolVerDiv").hide();
+			} else {
+				$(".modalTableSubDiv").css("height","387px");
+				//$("#modalPolicyFlowOutProtocolDiv").hide();
+				$("#modalPolicyFlowOutProtocolVerDiv").hide();
+			}
+		}
+	});
+});
+
+function search() {
+	var form = document.getElementById("policyForm");
+
+	form.submit();
+
+	return false;
+}
+
+function goPage(page) {
+	var form = document.getElementById("policyForm");
+	
+	document.getElementById("page").value = page;
+	
+	form.submit();
+}
+
+function doExcel() {
+	var form = document.getElementById("policyForm");
+	
+	form.action = "/policyExcel";
+	
+	form.submit();
+
+	return false;
+}
+
+//등록/수정 모달
+function modalRegistBtn(){
+	event.stopPropagation();
+    event.preventDefault();
+	
+	var policy_no = $(".modalPolicyNo").text(),
+		direct = $("#modalPolicyDirect option:selected").val(),
+		use_yn = ($("input:checkbox[name=modalPolicyUse]").is(":checked") == true) ? 1 : 2,
+		name = $("#modalPolicyName").val(),
+        flow_in = (Number($("#modalPolicyFlowIn option:selected").val()) > 2) ? $("#modalPolicyFlowInProtocolVer option:selected").val() : $("#modalPolicyFlowIn option:selected").val(),
+		flow_out = (Number($("#modalPolicyFlowOut option:selected").val()) > 2) ? $("#modalPolicyFlowOutProtocolVer option:selected").val() : $("#modalPolicyFlowOut option:selected").val(),
+		b_ip = "any",
+		b_port = $("#modalPolicyBindPort").val(),
+		//d_ip = "dst",
+		//d_port = "dst",
+		d_ip = ($("#modalPolicyDIp").val() != "") ? $("#modalPolicyDIp").val() : "dst",
+		d_port = ($("#modalPolicyDport").val() != "") ? $("#modalPolicyDport").val() : "dst",
+		//log_mode = $("#modalPolicyLogMod option:selected").val(),
+		log_mode = $("#modalPolicyLogMode").val(),
+		version_idx = $("#modalPolicyProtocolVer").val(),
+		demand = $("#modalPolicyDemand").val(),
+		status = $("#modalPolicyState").val(),
+		mode_text = (mode < 1) ? "등록" : "수정",
+		direct_text = (direct == 2) ? "연동->체계" : "체계->연동",
+		useyn_text = (use_yn == 2) ? "미사용" : "사용";
+	var process = $("#modalPolicyFlowProtocol option:selected").val();
+
+	var policyIpTable = $(".modalSourceIpTable > tbody > tr"),
+		sourceIpList = [];
+	
+	if (policyIpTable.length > 0) {
+        for (var i=0; i < policyIpTable.length; i++ ) {
+        	var tr = policyIpTable.eq(i).children();
+        	var sourceIpObj = {};
+        	sourceIpObj.sip = tr.eq(1).children().val();
+        	sourceIpObj.smac = tr.eq(2).children().val();
+        	
+        	//필수 값 체크
+        	var objArr = [
+        		{ key : "IP_PATTERN", value : sourceIpObj.sip, min:1, max:32, text:"정책 IP("+(i+1)+") " },
+        		{ key : "MAC_PATTERN", value : sourceIpObj.smac, min:1, max:32, text:"정책 MAC("+(i+1)+") " }
+        	 ];
+
+        	var retObj = nullChk(objArr);
+        	if (!retObj.ret){
+        		$(".modalWarnText").show();
+        		$(".modalWarnText > span").text(retObj.msg);
+        		return;
+        	}
+        	
+        	//유효성 검사
+        	retObj = validChk(objArr);
+        	if (!retObj.ret){
+        		$(".modalWarnText").show();
+        		$(".modalWarnText > span").text(retObj.msg);
+        		return;
+            }
+        	sourceIpList.push(sourceIpObj);
+        }
+    } 
+
+	var msg = "정책 "+mode_text+" : 방향 = "+direct_text+", 사용여부 = "+useyn_text+", 정책명 = "+name+", 반입 = "+flow_in+", 반출 = "+flow_out+", Bind IP = "+b_ip+", Bind PORT = "+b_port;
+	
+	var dataObj = {
+			policy_no: Number(policy_no),
+			direct: Number(direct),
+			use_yn: Number(use_yn),
+			name: name,
+			process: process,
+			flow_in: Number(flow_in),
+			flow_out: Number(flow_out),
+			b_ip: b_ip,
+			b_port: b_port,
+			d_ip: d_ip,
+			d_port: d_port,
+			log_mode: Number(log_mode),
+			demand: Number(demand),
+			status: Number(status),
+			msg: msg,
+			sourceIpList: sourceIpList
+	}
+	
+	//필수 값 체크
+	var objArr = [
+		{ key : "NUM", value : direct, min:1, max:32, text:"방향" },
+		{ key : "TEXT02_PATTERN", value : name, min:1, max:32, text:"정책명" },
+		{ key : "ENG", value : process, min:1, max:32, text:"프로세스" },
+		{ key : "NUM", value : flow_in, min:1, max:32, text:"반입" },
+		{ key : "NUM", value : flow_out, min:1, max:32, text:"반출" },
+		{ key : "PORT_PATTERN", value : b_port, min:1, max:32, text:"Bind PORT" },
+		{ key : "DESTIPSP_PATTERN", value : d_ip, min:1, max:32, text:"목적지 IP" },
+		{ key : "DESTPORT_PATTERN", value : d_port, min:1, max:32, text:"목적지 PORT" },
+		{ key : "NUM", value : log_mode, min:1, max:2, text:"로그 모드" }
+	 ];
+	
+	//필수 값 체크 (cvip)
+	var objArr2 = [
+		{ key : "NUM", value : direct, min:1, max:32, text:"방향" },
+		{ key : "TEXT02_PATTERN", value : name, min:1, max:32, text:"정책명" },
+		{ key : "ENG", value : process, min:1, max:32, text:"프로세스" },
+		{ key : "NUM", value : flow_in, min:1, max:32, text:"반입" },
+		{ key : "NUM", value : flow_out, min:1, max:32, text:"반출" },
+		{ key : "PORT_PATTERN", value : b_port, min:1, max:32, text:"Bind PORT" },
+		{ key : "DESTIPSPCVIP_PATTERN", value : d_ip, min:1, max:256, text:"목적지 IP" },
+		{ key : "DESTPORT_PATTERN", value : d_port, min:1, max:32, text:"목적지 PORT" },
+		{ key : "NUM", value : log_mode, min:1, max:2, text:"로그 모드" }
+		];
+
+	var retObj = nullChk(objArr);
+	if (!retObj.ret){
+		event.stopPropagation();
+        event.preventDefault();
+		
+		$(".modalWarnText").show();
+		$(".modalWarnText > span").text(retObj.msg);
+		
+		return;
+	}
+	
+	if(process == 'cvip' || process == 'udp'){
+		//유효성 검사
+		retObj = validChk(objArr2);
+		if (!retObj.ret){
+			event.stopPropagation();
+	        event.preventDefault();
+	        
+			$(".modalWarnText").show();
+			$(".modalWarnText > span").text(retObj.msg);
+			
+			return;
+	    }
+	} else {
+		//유효성 검사
+		retObj = validChk(objArr);
+		if (!retObj.ret){
+			event.stopPropagation();
+	        event.preventDefault();
+	        
+			$(".modalWarnText").show();
+			$(".modalWarnText > span").text(retObj.msg);
+			
+			return;
+	    }
+	}
+	
+	//등록
+	if(mode < 1) {
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/policyRegist",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("regist err : "+e.responseText);
+				alert("등록에 실패하였습니다.")
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+			    var result = myJObject.result;
+			    
+			   	if(result == "success"){
+			   		alert("등록에 성공하였습니다.");
+			   		window.location.reload();
+			   	} else {
+			   		alert("등록에 실패하였습니다.");
+			   	}
+			}
+		});
+	} else { //수정
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/policyModify",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("modify err : "+e.responseText);
+				alert("수정에 실패하였습니다.");
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+			    var result = myJObject.result;
+			    
+			   	if(result == "success"){
+			   		alert("수정에 성공하였습니다.");
+			   		window.location.reload();
+			   	} else {
+			   		alert("수정에 실패하였습니다.");
+			   	}
+			}
+		});
+	}
+}
+
+//삭제 모달
+function modalDeleteBtn(){
+	var policyNo = $(":input:radio[name=selectPolicyNo]:checked").val(),
+		name = $(":input:radio[name=selectPolicyNo]:checked").parent().parent().children().eq(7).text(),
+		msg = "정책 삭제 : 정책명 = "+name;
+	
+	var dataObj = {
+			policy_no: Number(policyNo),
+			msg: msg
+	}
+	
+	$.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: "/policyDelete",
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("delete err : "+e.responseText);
+			alert("삭제에 실패하였습니다.");
+		},
+		success: function(responseData) {
+			var myJObject = eval(responseData);
+		    var result = myJObject.result;
+		    
+		   	if(result == "success"){
+		   		alert("삭제에 성공하였습니다.");
+		   		window.location.reload();
+		   	} else {
+		   		alert("삭제에 실패하였습니다.");
+		   	}
+		}
+	});
+}
+
+//기동/정지 모달
+function modalDemandBtn(){
+	var policyNo = $(":input:radio[name=selectPolicyNo]:checked").val(),
+		name = $(":input:radio[name=selectPolicyNo]:checked").parent().parent().children().eq(7).text(),
+		demandMode_text = (demandMode > 0) ? "기동" : "정지",
+		msg = "정책 "+demandMode_text+" 요청 : 정책명 = "+name;
+	
+	var dataObj = {
+			policy_no: Number(policyNo),
+			demand: Number(demandMode),
+			msg: msg
+	}
+	
+	$.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: "/policyDemand",
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("policyDemand err : "+e.responseText);
+			alert(demandMode_text+" 요청에 실패하였습니다.");
+		},
+		success: function(responseData) {
+			var myJObject = eval(responseData);
+			var result = myJObject.result;
+			
+			if(result == "success"){
+				alert(demandMode_text+" 요청에 성공하였습니다.");
+				window.location.reload();
+			} else {
+				alert(demandMode_text+" 요청에 실패하였습니다.");
+			}
+		}
+	});
+}
+
+//기동/정지 모달
+function modalSyncBtn(){
+	var msg = "정책 동기화 요청";
+	
+	var dataObj = {
+			msg: msg
+	}
+	
+	$.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: "/policySync",
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("policySync err : "+e.responseText);
+			alert("동기화 요청에 실패하였습니다.");
+		},
+		success: function(responseData) {
+			var myJObject = eval(responseData);
+			var result = myJObject.result;
+			
+			if(result == "success"){
+				alert("동기화 요청에 성공하였습니다.");
+				window.location.reload();
+			} else {
+				alert("동기화 요청에 실패하였습니다. Result >> "+result);
+			}
+		}
+	});
+}
+
+//모달 초기화
+function modalClear(){
+	mode = 0;
+	
+	$(".modal-title").text("정책 등록");
+	$("#modalRegistBtn").text("등록");
+	$(".modalPolicyNoDiv").css("display","none");
+	
+	$(".modalPolicyNo").text("");
+	
+	$('#modalPolicyDirect').val("");
+	
+	$('#modalPolicyUse').prop("checked", true);
+	
+	$('#modalPolicyName').val("");
+
+	$('#modalPolicyFlowIn').val("");
+	//$("#modalPolicyFlowInProtocolDiv").hide();
+	$("#modalPolicyFlowInProtocolVerDiv").hide();
+	$('#modalPolicyFlowInProtocolVer').val("");
+	
+	$('#modalPolicyFlowOut').val("");
+	//$("#modalPolicyFlowOutProtocolDiv").hide();
+	$("#modalPolicyFlowOutProtocolVerDiv").hide();
+	$('#modalPolicyFlowOutProtocolVer').val("");
+	$(".modalSourceIpTable > tbody").html("");
+	$(".modalTableSubDiv").css("height","348px");
+	
+	$('#modalPolicyBindIp').val("");
+	$('#modalPolicyBindPort').val("");
+	$('#modalPolicyDIp').val("");
+	$('#modalPolicyDport').val("");
+	$('#modalPolicyLogMode').val("");
+	$('#modalPolicyDemand').val("");
+	$('#modalPolicyState').val("");
+	
+//	$('#modalPolicyFlowInProtocol2').val("");
+//	$('#modalPolicyFlowOutProtocol2').val("");
+}

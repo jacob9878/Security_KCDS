@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.SvrPolicyMapper">
+	<select id="selectSvrPolicy" resultType="PolicyConfigVO">
+		SELECT pc.idx, pc.policy_no, p.name, pc.conf_key, pc.conf_value, pc.conf_name, pc.use_yn, pc.note FROM policy_config pc
+		LEFT JOIN policy p
+		ON pc.policy_no = p.policy_no
+		WHERE 1=1
+		<if test="selectSvrPolicyNo != '' and selectSvrPolicyNo != null">AND pc.policy_no like CONCAT('%',#{selectSvrPolicyNo},'%')</if>
+		<if test="selectSvrPolicyKey != '' and selectSvrPolicyKey != null">AND pc.conf_key like CONCAT('%',#{selectSvrPolicyKey},'%')</if>
+		<if test="selectSvrPolicyUse > 0">AND pc.use_yn = #{selectSvrPolicyUse}</if>
+		ORDER BY pc.policy_no, pc.conf_key
+		LIMIT #{pageIndex}, #{listCount}
+	</select>
+	
+	<select id="selectSvrPolicyCnt" resultType="int">
+		SELECT count(*) FROM policy_config pc
+		LEFT JOIN policy p
+		ON pc.policy_no = p.policy_no
+		WHERE 1=1
+		<if test="selectSvrPolicyNo != '' and selectSvrPolicyNo != null">AND pc.policy_no like CONCAT('%',#{selectSvrPolicyNo},'%')</if>
+		<if test="selectSvrPolicyKey != '' and selectSvrPolicyKey != null">AND pc.conf_key like CONCAT('%',#{selectSvrPolicyKey},'%')</if>
+		<if test="selectSvrPolicyUse > 0">AND pc.use_yn = #{selectSvrPolicyUse}</if>
+	</select>
+	
+	<select id="insSvrPolicy" parameterType="PolicyConfigVO">
+		INSERT INTO policy_config
+		(policy_no, conf_key, conf_value, conf_name, use_yn, note, ins_date, upd_date) 
+		VALUES 
+		(#{policy_no}, #{conf_key}, #{conf_value}, #{conf_name}, #{use_yn}, #{note}, now(), now())
+	</select>
+	
+	<select id="selectSvrPolicyModifyView" resultType="PolicyConfigVO" parameterType="PolicyConfigVO">
+		SELECT * FROM policy_config
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="uptSvrPolicy" parameterType="PolicyConfigVO">
+		UPDATE policy_config SET
+		policy_no = #{policy_no}, conf_key = #{conf_key}, conf_value = #{conf_value}, conf_name = #{conf_name}, use_yn = #{use_yn}, note = #{note}, upd_date =now()
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="delSvrPolicy" parameterType="PolicyConfigVO">
+		DELETE FROM policy_config WHERE idx = #{idx}
+	</select>
+	
+	<insert id="syncSvrPolicy">
+		INSERT INTO table_event_sync
+		(event, demand, status, note, ins_date, upd_date) 
+		VALUES 
+		('policy_config', 1, 0, 'policy config event', now(), now())
+	</insert>
+	
+	<select id="delSvrPolicy2" parameterType="int">
+		DELETE FROM policy_config WHERE policy_no = #{policy_no}
+	</select>
+</mapper>

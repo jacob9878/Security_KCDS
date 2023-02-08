@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<taglib xmlns="http://java.sun.com/xml/ns/j2ee" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee; http://java.sun.com/xml/ns/j2ee/web-jsptaglibrary_2_0.xsd"
+	version="2.0">
+
+	<description>paging tag library</description>
+	<display-name>paging tag</display-name>
+	<tlib-version>1.0</tlib-version>
+	<short-name>navi</short-name>
+	<uri>/tld/navi.tld</uri>
+
+	<tag>
+		<name>pager</name>
+		<tag-class>com.secrab.na.util.PagerTagLib</tag-class>
+		<body-content>empty</body-content>
+
+		<attribute>
+			<description>total count</description>
+			<name>totalCnt</name>
+			<required>true</required>
+			<rtexprvalue>true</rtexprvalue>
+		</attribute>
+
+		<attribute>
+			<description>now page</description>
+			<name>pg</name>
+			<required>true</required>
+			<rtexprvalue>true</rtexprvalue>
+		</attribute>
+
+		<attribute>
+			<description>must have call javascript function name</description>
+			<name>jsFuncNm</name>
+			<required>true</required>
+			<rtexprvalue>true</rtexprvalue>
+		</attribute>
+
+		<attribute>
+			<description>group size</description>
+			<name>groupSize</name>
+			<required>true</required>
+			<rtexprvalue>true</rtexprvalue>
+		</attribute>
+
+		<attribute>
+			<description>paging size</description>
+			<name>pagingSize</name>
+			<required>true</required>
+			<rtexprvalue>true</rtexprvalue>
+		</attribute>
+
+		<attribute>
+			<description>previous image</description>
+			<name>prevImg</name>
+			<required>true</required>
+			<rtexprvalue>true</rtexprvalue>
+		</attribute>
+
+		<attribute>
+			<description>next image</description>
+			<name>nextImg</name>
+			<required>true</required>
+			<rtexprvalue>true</rtexprvalue>
+		</attribute>
+
+		<attribute>
+			<description>text decoration no</description>
+			<name>styleNo</name>
+			<required>false</required>
+			<rtexprvalue>true</rtexprvalue>
+		</attribute>
+
+	</tag>
+</taglib>

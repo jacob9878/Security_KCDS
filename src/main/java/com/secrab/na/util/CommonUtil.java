@@ -1,0 +1,182 @@
+package com.secrab.na.util;
+
+import java.net.Inet6Address;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+import java.security.PrivateKey;
+import java.util.ArrayList;
+
+import javax.crypto.Cipher;
+import javax.servlet.http.HttpServletRequest;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+public class CommonUtil {
+
+	private static Logger logger = LoggerFactory.getLogger(CommonUtil.class);
+	/**
+	 * 
+	 * @param request
+	 * @return
+	 */
+	public static String getIp(HttpServletRequest request) {
+		 
+        String ip = request.getHeader("X-Forwarded-For");
+ 
+        logger.info(">>>> X-FORWARDED-FOR : " + ip);
+ 
+        if (ip == null) {
+            ip = request.getHeader("Proxy-Client-IP");
+            logger.info(">>>> Proxy-Client-IP : " + ip);
+        }
+        if (ip == null) {
+            ip = request.getHeader("WL-Proxy-Client-IP"); // 웹로직
+            logger.info(">>>> WL-Proxy-Client-IP : " + ip);
+        }
+        if (ip == null) {
+            ip = request.getHeader("HTTP_CLIENT_IP");
+            logger.info(">>>> HTTP_CLIENT_IP : " + ip);
+        }
+        if (ip == null) {
+            ip = request.getHeader("HTTP_X_FORWARDED_FOR");
+            logger.info(">>>> HTTP_X_FORWARDED_FOR : " + ip);
+        }
+        if (ip == null) {
+            ip = request.getRemoteAddr();
+        }
+        
+        logger.info(">>>> Result : IP Address : "+ip);
+ 
+        return ip;
+ 
+    }
+	
+	/**
+	 * String 데이터를 Integer형으로 변환하여 전달, 빈값 혹은 NULL인 경우 default값으로 변경하여 전달.
+	 * @param value 데이터
+	 * @param defaults
+	 * @return
+	 */
+	public static int getStringtoIntDefault(String value, int defaults) {
+		return isNotNULL(value) ? Integer.parseInt(value) : defaults;
+	}
+	
+	/**
+	 * 데이터가 빈값 혹은 NULL인 경우 default값으로 변경하여 전달.
+	 * @param value 데이터
+	 * @param defaults
+	 * @return
+	 */
+	public static String getStringDefault(String value, String defaults) {
+		return isNotNULL(value) ? value : defaults;
+	}
+	
+	/**
+	 * NULL여부 체크 ( NULL인 경우 True )
+	 * @param value
+	 * @return
+	 */
+	public static Boolean isNULL(Object value) {
+		return value == null;
+	}
+	
+	/**
+	 * NULL여부 체크 ( NULL이 아닌경우 True )
+	 * @param value
+	 * @return
+	 */
+	public static Boolean isNotNULL(Object value) {
+		return value != null;
+	}
+	
+	public static ArrayList<String> arraySplit( String[] array) {
+		ArrayList<String> retArr = new ArrayList<String>();
+		for (String str : array) {
+			if (!str.trim().equals("")) {
+				retArr.add(str);
+			}
+		}
+		return retArr;
+	}
+	
+	/**
+	 * 서버 IP형식 체크
+	 * @param value
+	 * @return
+	 * @throws UnknownHostException 
+	 */
+	public static String getHostAddr(String host) throws UnknownHostException {
+		String addr = null;
+		
+		InetAddress[] Adress = InetAddress.getAllByName(host);
+        for (InetAddress inetAddress : Adress) {
+        	if(inetAddress instanceof Inet6Address) {
+        		addr = inetAddress.getHostAddress();
+        		break;
+        	}
+        	else if(addr == null)
+        		addr = inetAddress.getHostAddress();
+        }
+ 
+        return addr;
+    }
+	
+	public static String decryptRsa(PrivateKey privateKey, String securedValue) {
+		String decryptedValue = "";
+	
+		try {
+			Cipher cipher = Cipher.getInstance("RSA");
+			/**
+			* 암호화 된 값은 byte 배열이다.
+			* 이를 문자열 폼으로 전송하기 위해 16진 문자열(hex)로 변경한다. 
+			* 서버측에서도 값을 받을 때 hex 문자열을 받아서 이를 다시 byte 배열로 바꾼 뒤에 복호화 과정을 수행한다.
+			*/
+			byte[] encryptedBytes = hexToByteArray(securedValue);
+			cipher.init(Cipher.DECRYPT_MODE, privateKey);
+			byte[] decryptedBytes = cipher.doFinal(encryptedBytes);
+			decryptedValue = new String(decryptedBytes, "utf-8"); // 문자 인코딩 주의.
+		} catch(Exception e){
+			System.out.println("decryptRsa Exception Error : "+e.getMessage());
+		}
+		
+		return decryptedValue;
+	} 
+	
+	/** 
+	 * 16진 문자열을 byte 배열로 변환한다. 
+	 */
+	public static byte[] hexToByteArray(String hex) {
+		if (hex == null || hex.length() % 2 != 0) {
+			return new byte[]{};
+		}
+	 
+		byte[] bytes = new byte[hex.length() / 2];
+		for (int i = 0; i < hex.length(); i += 2) {
+			byte value = (byte)Integer.parseInt(hex.substring(i, i + 2), 16);
+			bytes[(int) Math.floor(i / 2)] = value;
+		}
+		
+		return bytes;
+	}
+	
+	/**
+	 * DISK 단위 계산
+	 */
+	public static double stringDiskToDouble(String diskVal) {
+		if ( diskVal == null ) {
+			return 0;
+		}
+		String Type = diskVal.substring(diskVal.length()-2);
+		double value = Double.parseDouble(diskVal.substring(0, diskVal.length()-2));
+		
+		switch (Type) {
+		case "tb":case"TB":
+			value = value * 1000;
+			break;
+		default:
+			break;
+		}
+		return value;
+	}
+}

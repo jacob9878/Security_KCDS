@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.FilterSrcMapper">
+	<select id="selectFilterSrc" resultType="FilterSrcVO">
+		SELECT idx, s_ip, s_mac FROM filter_src
+		WHERE policy_no = #{policy_no}
+	</select>
+
+	<select id="insFilterSrc" parameterType="FilterSrcVO">
+		INSERT INTO filter_src
+		(policy_no, s_ip, s_mac, use_yn, ins_date, upd_date) 
+		VALUES 
+		(#{policy_no}, #{s_ip}, #{s_mac}, 1, now(), now())
+	</select>
+	
+	<select id="delFilterSrc" parameterType="FilterSrcVO">
+		DELETE FROM filter_src WHERE policy_no = #{policy_no}
+	</select>
+</mapper>
