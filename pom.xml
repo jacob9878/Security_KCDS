@@ -9,11 +9,11 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.secrab</groupId>
-	<artifactId>NA-Guard</artifactId>
+	<artifactId>KCDS-Guard</artifactId>
 	<version>1.0</version>
 	<packaging>war</packaging>
-	<name>NA-Guard</name>
-	<description>NA-Guard WEB</description>
+	<name>KCDS-Guard</name>
+	<description>KCDS-Guard WEB</description>
 	
 	<properties>
 		<spring.boot.version>2.5.13</spring.boot.version>
