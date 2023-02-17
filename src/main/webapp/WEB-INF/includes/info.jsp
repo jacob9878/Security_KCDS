@@ -14,7 +14,9 @@
 		<p>마지막 접속 시간 : <span><% out.print(vo.getLast_login()); %></span></p>
 		<p>접속 IP : <span><% out.print(vo.getIp()); %></span></p>
 		<p>KCDS-GUARD v1.2 버전 정보 : <span>v<% out.print(vo.getVersion2()); %></span></p>
-		<p>KCDS-WEB 버전 정보 : <span><% out.print(vo.getVersion()); %></span></p>
+		<p>CDS-Proxy H 버전 정보 : <span><% out.print(vo.getProxy_h_ver()); %></span></p>
+		<p>CDS-Proxy N 버전 정보 : <span><% out.print(vo.getProxy_n_ver()); %></span></p>
+		<p>NA-Proxy 버전 정보 : <span><% out.print(vo.getProxy_ver()); %></span></p>
 	</div>
 	
 	<p class="pswdChangeBtn" onclick="changePswd()">Password 변경</p>

@@ -49,6 +49,13 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
+												<th>구분</th>
+											    <td>
+													<select id="selectIntegrityLogServer" name="selectIntegrityLogServer" class="form-control">
+													  <option value="1" <c:if test="${integrityLogListInfo.selectIntegrityLogServer eq 1}">selected</c:if>>범용보안통제장비</option>
+													  <option value="2" <c:if test="${integrityLogListInfo.selectIntegrityLogServer eq 2}">selected</c:if>>체계연동통제모듈</option>
+													</select>
+											    </td>
 												<th>등록일시</th>
 											    <td><input class="form-control form-control3" type="text" id="reservation" name="selectIntegrityLogDate" value="${integrityLogListInfo.selectIntegrityLogDate}" /></td>
 											    <th>요청자</th>
@@ -68,6 +75,16 @@
 													</select>
 											    </td>
 											</tr>
+											<tr>
+												<th>도메인</th>
+											    <td>
+													<select id="selectIntegrityLogLocation" name="selectIntegrityLogLocation" class="form-control">
+													  <option value="-1">전체</option>
+													  <option value="1" <c:if test="${integrityLogListInfo.selectIntegrityLogLocation eq 1}">selected</c:if>>H</option>
+													  <option value="2" <c:if test="${integrityLogListInfo.selectIntegrityLogLocation eq 2}">selected</c:if>>N</option>
+													</select>
+											    </td>
+											</tr>
 										</tbody>
 									</table>
 		                       	
@@ -79,6 +96,7 @@
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
 	                            		<span id="integrityLogChkBtn" class="iconBtn startBtn sendStartBtn" onclick="send()" data-toggle="tooltip" data-placement="right" title="무결성 수동검사"></span>
+	                            		<div class="integrityLodingDiv" style="display: none;"><div class="loader"></div><p>무결성 수동검사가 진행중입니다. 잠시만 기다려주세요.</p></div>
 	                            	</div>
 	                            
 	                          		<div class="listBox">
@@ -98,6 +116,7 @@
 											<table class="table-bordered tableList" id="selectTable">
 												<colgroup>
 													<col width="4%" />
+													<col width="4%" />
 													<col width="6%" />
 													<col width="4%" />
 													<col width="4%" />
@@ -109,6 +128,7 @@
 												<thead>
 											          <tr class="title">
 											            <th width="4%">No</th>
+											            <th width="4%">구분</th>
 											            <th width="6%">Node</th>
 											            <th width="4%">도메인</th>
 											            <th width="4%">요청자</th>
@@ -131,6 +151,20 @@
 															<tr>	
 																<td><c:out value="${index}" /></td>
 																<c:choose>
+																	<c:when test="${integrityLogList.server eq 1}">
+																		<td class="colorTd2">범용</td>
+																	</c:when>
+																	<c:when test="${integrityLogList.server eq 2}">
+																		<td>체계</td>
+																	</c:when>
+																	<c:when test="${integrityLogList.server eq -1}">
+																		<td></td>
+																	</c:when>
+																	<c:otherwise>
+																		<td><c:out value="${integrityLogList.server}" /></td>
+																	</c:otherwise>
+																</c:choose>
+																<c:choose>
 																	<c:when test="${integrityLogList.node eq -1}">
 																		<td></td>
 																	</c:when>
@@ -140,10 +174,10 @@
 																</c:choose>
 																<c:choose>
 																	<c:when test="${integrityLogList.location eq 1}">
-																		<td class="colorTd">N</td>
+																		<td class="colorTd">H</td>
 																	</c:when>
 																	<c:when test="${integrityLogList.location eq 2}">
-																		<td>C</td>
+																		<td>N</td>
 																	</c:when>
 																	<c:when test="${integrityLogList.location eq -1}">
 																		<td></td>

@@ -15,6 +15,7 @@ public class SystemLogListVO {
 	private List<SystemLogVO> systemLogList;
 	//private String filterLanguage;
 	
+	private int selectSystemLogServer = 2;
 	private int selectSystemLogLocation = -1;
 	private String selectSystemLogType = "";
 	private String selectSystemLogDate;

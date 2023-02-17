@@ -32,7 +32,7 @@
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
 						    <li><a href="#"><span>/ 시스템 설정</span></a></li>
-						    <li><a href="#"><span>/ 데이터 관리</span></a></li>
+						    <li><a href="#"><span>/ 로그 데이터 관리</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -40,7 +40,7 @@
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">데이터 관리</h3>
+							<h3 class="box-title">로그 데이터 관리</h3>
 							<!-- <div class="excelDiv">
 								<span id="admKeySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
 								<span id="admKeyExportBtn" class="exportBtn" onclick="doExcel()"></span>

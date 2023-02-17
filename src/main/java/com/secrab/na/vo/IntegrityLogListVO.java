@@ -15,11 +15,14 @@ public class IntegrityLogListVO {
 	private List<IntegrityLogVO> integrityLogList;
 	//private String filterLanguage;
 	
+	private int selectIntegrityLogServer = 2;
 	private int selectIntegrityLogReq = -1;
 	private int selectIntegrityLogStatus = -1;
 	private String selectIntegrityLogDate;
 	private String filterStartDate;
 	private String filterEndDate;
+	
+	private int selectIntegrityLogLocation = -1;
 
 	/* 현재 페이지 */
 	private int page = 1;

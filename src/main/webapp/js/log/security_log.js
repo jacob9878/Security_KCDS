@@ -16,6 +16,7 @@ $(function() {
 	}
 	
 	$(".colorTd").parent().css("background-color", "#E7E2DD");
+	$(".colorTd2").parent().css("background-color", "#d9d9d9");
 	
 	$("#pageNumList").change(function(){
 		var page = $("#page").val(),
@@ -33,7 +34,7 @@ $(function() {
 			$('input:checkbox[id="all"]').prop("checked", false);
 		} else if($('input:checkbox[name="securityLogType"]:checked').length < 1){
 			$('input:checkbox[id="all"]').prop("checked", true);
-		} else if($('input:checkbox[name="securityLogType"]:checked').length > 3){
+		} else if($('input:checkbox[name="securityLogType"]:checked').length > 5){
 			$('input:checkbox[id="all"]').prop("checked", true);
 		}
 	});

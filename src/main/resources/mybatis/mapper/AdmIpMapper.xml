@@ -91,4 +91,8 @@
 		WHERE ip = #{ip}
 		AND adm_id != #{adm_id}
 	</select>
+	
+	<select id="selectAccessAdmIp" resultType="String">
+		SELECT ip FROM adm_ip
+	</select>
 </mapper>

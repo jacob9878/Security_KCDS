@@ -38,17 +38,21 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.secrab.na.elastic.ElasticService;
 import com.secrab.na.elastic.ElasticUtil;
+import com.secrab.na.mapper.LogMapper;
 import com.secrab.na.mapper.MenuMapper;
 import com.secrab.na.mapper.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.FileView;
+import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
+import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
+import com.secrab.na.vo.RetuenVO;
 import com.secrab.na.vo.SelfTestLogListVO;
 import com.secrab.na.vo.SelfTestLogVO;
 
@@ -69,6 +73,9 @@ public class SelfTestLogController {
 	
 	@Resource(name="com.secrab.na.mapper.UserMapper")
 	UserMapper userMapper;
+	
+	@Resource(name="com.secrab.na.mapper.LogMapper")
+	LogMapper logMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
@@ -100,7 +107,7 @@ public class SelfTestLogController {
 			} catch (Exception e) {
 				try {
 					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 				} catch (IOException ioe) {
 					logger.error(ioe.getMessage());
 				}
@@ -143,7 +150,9 @@ public class SelfTestLogController {
 						// 현재 페이지 시작점
 						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 						
-						Map<String, Object> map = elasticService.selfTestLogSearch("secrab-process", vo.getPageIndex(), vo.getListCount(), vo);
+						int selfTestLogServer = vo.getSelectSelfTestLogServer();
+						
+						Map<String, Object> map = elasticService.selfTestLogSearch("secrab-process", vo.getPageIndex(), vo.getListCount(), vo, selfTestLogServer);
 						
 						int nTotalCount = (int) map.get("total");
 						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
@@ -154,6 +163,7 @@ public class SelfTestLogController {
 						
 						if(nTotalCount > -1) {
 							vo.setSelfTestLogList((List<SelfTestLogVO>) map.get("logList"));
+							vo.setErrCode(200);
 						} else {
 							if(nTotalCount == -2) { //no such index
 								vo.setErrCode(404);	
@@ -174,7 +184,20 @@ public class SelfTestLogController {
 						mav.setViewName("error/405");
 					}
 				} else {
-					mav.setViewName(sessionChk);
+					if(sessionChk.equals("duplicate")) {
+						//사용자 세션 삭제
+				    	userMapper.delAdmSession(userVO2.getId());
+				    	
+				    	RetuenVO retVO = new RetuenVO();
+						SessionConfig.removeSession(req.getSession().getId());
+		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
+		    			req.getSession().setAttribute("ret", retVO);
+		    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO2.getId(), userVO2.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
+						req.getSession().removeAttribute("user");
+						mav.setViewName("login/duplicate");
+					} else {
+						mav.setViewName(sessionChk);
+					}
 				}
 			}
 		} else {
@@ -201,7 +224,7 @@ public class SelfTestLogController {
 		} catch (Exception e) {
 			try {
 				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 			} catch (IOException ioe) {
 				logger.error(ioe.getMessage());
 			}
@@ -234,7 +257,9 @@ public class SelfTestLogController {
 		
 		vo.setSelectSelfTestLogDate(selfTestLogDate);
 		
-		Map<String, Object> map = elasticService.selfTestLogSearch("secrab-process", 0, 10000, vo);
+		int selfTestLogServer = vo.getSelectSelfTestLogServer();
+		
+		Map<String, Object> map = elasticService.selfTestLogSearch("secrab-process", 0, 10000, vo, selfTestLogServer);
 		
 		int nTotalCount = (int) map.get("total");
 		
@@ -244,7 +269,7 @@ public class SelfTestLogController {
 		
 		try {
 			String realName = "selfTestLog.xls";
-			SaveExcel(selfTestLogList, realName);
+			SaveExcel(selfTestLogList, realName, selfTestLogServer);
 			File fileContext = new File(realName);
 			if (fileContext.exists()) {
 				mav = new ModelAndView(new FileView());
@@ -263,7 +288,7 @@ public class SelfTestLogController {
 		return mav;
 	}
 	
-	private void SaveExcel(List<SelfTestLogVO> listVO, String filePath) {
+	private void SaveExcel(List<SelfTestLogVO> listVO, String filePath, int server) {
 		try {
 			Workbook workbook = new XSSFWorkbook();
 			Sheet sheet = workbook.createSheet("자체 시험 로그");
@@ -304,17 +329,18 @@ public class SelfTestLogController {
 
 			// Column 너비 지정
 		    sheet.setColumnWidth(0, 3500);
-			sheet.setColumnWidth(1, 3500);
+		    sheet.setColumnWidth(1, 3500);
 			sheet.setColumnWidth(2, 3500);
 			sheet.setColumnWidth(3, 3500);
-			sheet.setColumnWidth(4, 9000);
-			sheet.setColumnWidth(5, 7000);
+			sheet.setColumnWidth(4, 3500);
+			sheet.setColumnWidth(5, 9000);
+			sheet.setColumnWidth(6, 7000);
 			
 			//Row 생성
 			Row row = sheet.createRow(0);
 
 			// Cell 생성
-			String [] colNames = { "Node", "도메인", "요청자", "상태코드", "메세지", "등록일시" };
+			String [] colNames = { "구분", "Node", "도메인", "요청자", "상태코드", "메세지", "등록일시" };
 			for (int i = 0; i < colNames.length; i++) {
 				Cell cell = row.createCell(i);
 				cell.setCellValue(colNames[i]);
@@ -327,10 +353,18 @@ public class SelfTestLogController {
 					row = sheet.createRow(i+1);
 
 					Cell cell = row.createCell(0);
-					cell.setCellValue(vo.getNode());
+					if (server < 2 ) {
+			        	cell.setCellValue("범용");
+			        } else {
+			        	cell.setCellValue("체계");	
+			        }
 					cell.setCellStyle(cellStyle);
 					
 					cell = row.createCell(1);
+					cell.setCellValue(vo.getNode());
+					cell.setCellStyle(cellStyle);
+					
+					cell = row.createCell(2);
 					if (vo.getLocation() == 1 ) {
 			        	cell.setCellValue("H");
 			        } else if(vo.getLocation() == 2) {
@@ -340,7 +374,7 @@ public class SelfTestLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 					
-					cell = row.createCell(2);
+					cell = row.createCell(3);
 					if (vo.getType() == 1 ) {
 			        	cell.setCellValue("Schedule");
 			        } else if(vo.getType() == 2) {
@@ -350,7 +384,7 @@ public class SelfTestLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 					
-					cell = row.createCell(3);
+					cell = row.createCell(4);
 					if (vo.getCode() == 1 ) {
 			        	cell.setCellValue("Success");
 			        } else if(vo.getCode() == 2) {
@@ -360,11 +394,11 @@ public class SelfTestLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 					
-					cell = row.createCell(4);
+					cell = row.createCell(5);
 					cell.setCellValue(vo.getMessage());
 					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(5);
+					cell = row.createCell(6);
 					cell.setCellValue(vo.getTimestamp());
 					cell.setCellStyle(cellStyle);
 

@@ -24,7 +24,6 @@
 				<form:checkbox path="/SelfTestLog"/>
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${selfTestLogListInfo.page}"/>
-					<input type="hidden" id="selectSelfTestLogType" name="selectSelfTestLogType" value="${selfTestLogListInfo.selectSelfTestLogType}"/>
 					<input type="hidden" id="errCode" name="errCode" value="${selfTestLogListInfo.errCode}"/>
 					
 					<section class="content-header">
@@ -51,8 +50,33 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
+												<th>구분</th>
+											    <td>
+													<select id="selectSelfTestLogServer" name="selectSelfTestLogServer" class="form-control">
+													  <option value="1" <c:if test="${selfTestLogListInfo.selectSelfTestLogServer eq 1}">selected</c:if>>범용보안통제장비</option>
+													  <option value="2" <c:if test="${selfTestLogListInfo.selectSelfTestLogServer eq 2}">selected</c:if>>체계연동통제모듈</option>
+													</select>
+											    </td>
 												<th>등록일시</th>
 											    <td><input class="form-control form-control3" type="text" id="reservation" name="selectSelfTestLogDate" value="${selfTestLogListInfo.selectSelfTestLogDate}"></td>
+											    <th>요청자</th>
+											    <td>
+													<select id="selectSelfTestLogReq" name="selectSelfTestLogReq" class="form-control">
+													  <option value="-1">전체</option>
+													  <option value="1" <c:if test="${selfTestLogListInfo.selectSelfTestLogReq eq 1}">selected</c:if>>자동</option>
+													  <option value="2" <c:if test="${selfTestLogListInfo.selectSelfTestLogReq eq 2}">selected</c:if>>수동</option>
+													</select>
+											    </td>
+											    <th>상태코드</th>
+											    <td>
+													<select id="selectSelfTestLogStatus" name="selectSelfTestLogStatus" class="form-control">
+													  <option value="-1">전체</option>
+													  <option value="1" <c:if test="${selfTestLogListInfo.selectSelfTestLogStatus eq 1}">selected</c:if>>성공</option>
+													  <option value="2" <c:if test="${selfTestLogListInfo.selectSelfTestLogStatus eq 2}">selected</c:if>>실패</option>
+													</select>
+											    </td>
+											</tr>
+											<tr>
 											    <th>도메인</th>
 											    <td>
 													<select id="selectSelfTestLogLocation" name="selectSelfTestLogLocation" class="form-control">
@@ -60,26 +84,6 @@
 													  <option value="1" <c:if test="${selfTestLogListInfo.selectSelfTestLogLocation eq 1}">selected</c:if>>H</option>
 													  <option value="2" <c:if test="${selfTestLogListInfo.selectSelfTestLogLocation eq 2}">selected</c:if>>N</option>
 													</select>
-											    </td>
-											    <th>Type</th>
-											    <td>
-													<%-- <select id="selectSelfTestLogType" name="selectSelfTestLogType" class="form-control">
-													  <option value="-1">전체</option>
-													  <option value="1" <c:if test="${selfTestLogListInfo.selectSelfTestLogType eq 1}">selected</c:if>>general</option>
-													  <option value="2" <c:if test="${selfTestLogListInfo.selectSelfTestLogType eq 2}">selected</c:if>>start</option>
-													  <option value="3" <c:if test="${selfTestLogListInfo.selectSelfTestLogType eq 3}">selected</c:if>>stop</option>
-													</select> --%>
-													<div class="form-control" id="selectSelfTestLogTypeGrp">
-									        			<div class="selectSelfTestLogTypeDiv">
-										        			<input type="checkbox" id="all" name="selfTestLogType" data-toggle="checkbox" value="0" <c:if test="${fn:contains(selfTestLogListInfo.selectSelfTestLogType, '0')}">checked="checked"</c:if>>All</input>
-										        		</div>
-									        			<div class="selectSelfTestLogTypeDiv">
-										        			<input type="checkbox" id="schedule" name="selfTestLogType" data-toggle="checkbox" value="1" <c:if test="${fn:contains(selfTestLogListInfo.selectSelfTestLogType, '1')}">checked="checked"</c:if>>Schedule</input>
-										        		</div>
-									        			<div class="selectSelfTestLogTypeDiv">
-										        			<input type="checkbox" id="manual" name="selfTestLogType" data-toggle="checkbox" value="2" <c:if test="${fn:contains(selfTestLogListInfo.selectSelfTestLogType, '2')}">checked="checked"</c:if>>Manual</input>
-										        		</div>
-									        		</div>
 											    </td>
 											</tr>
 										</tbody>
@@ -113,19 +117,21 @@
 												<colgroup>
 													<col width="4%" />
 													<col width="6%" />
-													<col width="6%" />
-													<col width="6%" />
-													<col width="6%" />
+													<col width="8%" />
+													<col width="8%" />
+													<col width="8%" />
+													<col width="8%" />
 													<col/>
 													<col width="10%" />
 												</colgroup>
 												<thead>
 											          <tr class="title">
 											            <th width="4%">No</th>
-											            <th width="6%">Node</th>
-											            <th width="6%">도메인</th>
-											            <th width="6%">요청자</th>
-											            <th width="6%">상태코드</th>
+											            <th width="6%">구분</th>
+											            <th width="8%">Node</th>
+											            <th width="8%">도메인</th>
+											            <th width="8%">요청자</th>
+											            <th width="8%">상태코드</th>
 											            <th>메세지</th>
 											            <th width="10%">등록일시</th>
 											          </tr>
@@ -142,6 +148,20 @@
 														<c:forEach var="selfTestLogList" items="${selfTestLogListInfo.selfTestLogList}" varStatus="log" >
 															<tr>	
 																<td><c:out value="${index}" /></td>
+																<c:choose>
+																	<c:when test="${selfTestLogList.server eq 1}">
+																		<td class="colorTd2">범용</td>
+																	</c:when>
+																	<c:when test="${selfTestLogList.server eq 2}">
+																		<td>체계</td>
+																	</c:when>
+																	<c:when test="${selfTestLogList.server eq -1}">
+																		<td></td>
+																	</c:when>
+																	<c:otherwise>
+																		<td><c:out value="${selfTestLogList.server}" /></td>
+																	</c:otherwise>
+																</c:choose>
 																<c:choose>
 																	<c:when test="${selfTestLogList.node eq -1}">
 																		<td></td>
@@ -164,12 +184,13 @@
 																		<td><c:out value="${selfTestLogList.location}" /></td>
 																	</c:otherwise>
 																</c:choose>
+																
 																<c:choose>
 																	<c:when test="${selfTestLogList.type eq 1}">
-																		<td>Schedule</td>
+																		<td>자동</td>
 																	</c:when>
 																	<c:when test="${selfTestLogList.type eq 2}">
-																		<td>Manual</td>
+																		<td>수동</td>
 																	</c:when>
 																	<c:when test="${selfTestLogList.type eq -1}">
 																		<td></td>
@@ -180,10 +201,10 @@
 																</c:choose>
 																<c:choose>
 																	<c:when test="${selfTestLogList.code eq 1}">
-																		<td>Success</td>
+																		<td>성공</td>
 																	</c:when>
 																	<c:when test="${selfTestLogList.code eq 2}">
-																		<td>Fail</td>
+																		<td>실패</td>
 																	</c:when>
 																	<c:when test="${selfTestLogList.code eq -1}">
 																		<td></td>

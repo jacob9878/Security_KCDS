@@ -28,7 +28,7 @@
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
 						    <li><a href="#"><span>/ 시스템 설정</span></a></li>
-						    <li><a href="#"><span>/ 정책 설정</span></a></li>
+						    <li><a href="#"><span>/ 정책 관리</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>

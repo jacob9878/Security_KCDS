@@ -17,9 +17,13 @@ public class SecurityLogListVO {
 	private List<CodeVO> dstProtocolList;
 	//private String filterLanguage;
 	
+	private int selectSecurityLogServer = 2;
 	private int selectSecurityLogLocation = -1;
 	private String selectSecurityLogType = "";
-	private String selectSecurityLogSrcIp;
+	private String selectSecurityLogSrcIp = "";
+	private String selectSecurityLogSrcPort = "";
+	private String selectSecurityLogDstIp = "";
+	private String selectSecurityLogDstPort = "";
 	private String selectSecurityLogDate;
 	private String filterStartDate;
 	private String filterEndDate;

@@ -50,6 +50,7 @@ public class UserSessionChk {
 			} else {
 				String userIp = sessionVO.get(0).getAdm_ip();
 				String userSession = sessionVO.get(0).getAdm_session_id();
+				String userBrowser = sessionVO.get(0).getAdm_browser();
 				
 				if(userIp.equals(userVO.getIp()) == false) {
 	    			//로그아웃 이력 기록
@@ -75,6 +76,12 @@ public class UserSessionChk {
 	        		result = "/login";
 				} else {
 					logger.info(">> getUserSessionInfo Session Pass");
+				}
+				
+				if(userBrowser.equals("duplicate")) {
+	        		result = "duplicate";
+				} else {
+					logger.info(">> Lv1 User Duplicate Login Pass");
 				}
 			}
 			

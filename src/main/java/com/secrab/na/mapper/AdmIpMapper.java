@@ -27,4 +27,6 @@ public interface AdmIpMapper {
 	public List<AdmIpVO> selectAdmIdIpModifyChk(Map<String, Object> admIp) throws Exception;
 	public int selectAdmIdCnt(AdmIpVO vo) throws Exception;
 	public int selectAdmIpCnt2(AdmIpVO vo) throws Exception;
+	
+	public List<String> selectAccessAdmIp() throws Exception;
 }

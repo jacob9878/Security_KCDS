@@ -59,7 +59,10 @@
 											    <td>
 													<select id="selectAdmKeyMsg" name="selectAdmKeyMsg" class="form-control">
 														<option value="0">전체</option>
-														<option value="4" <c:if test="${admKeyListInfo.selectAdmKeyMsg eq 4}">selected</c:if>>보안저장매체 키 정보 변경</option>
+														<option value="1" <c:if test="${admKeyListInfo.selectAdmKeyMsg eq 1}">selected</c:if>>키 생성</option>
+														<option value="2" <c:if test="${admKeyListInfo.selectAdmKeyMsg eq 2}">selected</c:if>>전체 키가져오기</option>
+														<option value="3" <c:if test="${admKeyListInfo.selectAdmKeyMsg eq 3}">selected</c:if>>전체 키내보내기</option>
+														<option value="4" <c:if test="${admKeyListInfo.selectAdmKeyMsg eq 4}">selected</c:if>>보안저장매체 키수령</option>
 													</select>
 											    </td>
 											</tr>
@@ -73,7 +76,10 @@
 		                       	
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
-	                            		<span id="admKeyIssueBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="정보 변경"></span>
+	                            		<span id="admKeyGenerateBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="키생성"></span>
+	                            		<span id="admKeyImportBtn" class="iconBtn allImportBtn" data-toggle="tooltip" data-placement="top" title="전체 키가져오기"></span>
+	                            		<span id="admKeyExportBtn" class="iconBtn allExportBtn" data-toggle="tooltip" data-placement="top" title="전체 키내보내기"></span>
+	                            		<span id="admKeyIssueBtn" class="iconBtn issueImportBtn" data-toggle="tooltip" data-placement="top" title="보안저장매체 키수령"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
@@ -167,13 +173,19 @@
 			        	<p class="admPswdChkModalText">키 생성을 위해 Password를 입력해주세요.</p>
 			        	<li>
 			        		<span class="admPswdMadalSub">* Password</span>
-							<input class="form-control modalInput" type="password" id="admPswdChk" name="admPswdChk" onkeyup="enterKeyEvent('pswd')" />
+							<input class="form-control modalInput" type="password" id="admPswdChk" name="admPswdChk" />
 						</li>
 						<li>
 			        		<span class="madalSub">* Group Index</span>
 			        		<input class="form-control modalInput" type="text" id="modalAdmKeyIndex" name="modalAdmKeyIndex" />
 			        	</li>
-						
+			        	
+			        	<div class="keyProgressDiv">
+							<div class="loadingDiv"><img src="/img/loading.gif"/></div>
+							<p>약 1분 이상의 시간이 소요될 수 있습니다.</p>
+						</div>
+			        	
+			        	<input class="form-control modalInput" type="hidden" id="modalAdmKeyCommand" name="modalAdmKeyCommand" />
 			        	<input class="form-control modalInput" type="hidden" id="modalAdmKeyMsg" name="modalAdmKeyMsg" />
 			        	<input type="hidden" id="RSAModulus" value="${RSAModulus}" />
 						<input type="hidden" id="RSAExponent" value="${RSAExponent}" />
@@ -182,7 +194,7 @@
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="admPswdChkModalBtn" data-dismiss="modal" onclick="admPswdChkModalBtn()">확인</button>
+			        <button type="button" class="btn btn-default" id="admPswdChkModalBtn" data-dismiss="modal">확인</button>
 			      </div>
 			    </div>
 			  </div>

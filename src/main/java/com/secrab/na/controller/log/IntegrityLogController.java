@@ -33,6 +33,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -42,12 +43,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.FileView;
+import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.elastic.ElasticService;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.LogMapper;
 import com.secrab.na.mapper.MenuMapper;
+import com.secrab.na.mapper.ProxyConfigMapper;
 import com.secrab.na.mapper.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
@@ -58,6 +61,7 @@ import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.IntegrityLogListVO;
 import com.secrab.na.vo.IntegrityLogVO;
 import com.secrab.na.vo.MenuVO;
+import com.secrab.na.vo.RetuenVO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -73,6 +77,9 @@ public class IntegrityLogController {
 	
 	@Resource(name="com.secrab.na.mapper.MenuMapper")
 	MenuMapper menuMapper;
+	
+	@Resource(name="com.secrab.na.mapper.ProxyConfigMapper")
+	ProxyConfigMapper proxyConfigMapper;
 	
 	@Resource(name="com.secrab.na.mapper.UserMapper")
 	UserMapper userMapper;
@@ -110,7 +117,7 @@ public class IntegrityLogController {
 			} catch (Exception e) {
 				try {
 					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 				} catch (IOException ioe) {
 					logger.error(ioe.getMessage());
 				}
@@ -139,9 +146,7 @@ public class IntegrityLogController {
 							String startDate = integrityLogDateArr[0].trim();
 							String endDate = integrityLogDateArr[1].trim();
 							
-							//String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T00:00:00.000KST";
 							String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T"+startDate.substring(9,17)+".000KST";
-							//String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T23:59:59.000KST";
 							String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T"+endDate.substring(9,17)+".999KST";
 							
 							vo.setFilterStartDate(startfullDate);
@@ -153,7 +158,9 @@ public class IntegrityLogController {
 						// 현재 페이지 시작점
 						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 						
-						Map<String, Object> map = elasticService.integrityLogSearch("secrab-integrity", vo.getPageIndex(), vo.getListCount(), vo);
+						int integrityLogServer = vo.getSelectIntegrityLogServer();
+						
+						Map<String, Object> map = elasticService.integrityLogSearch("secrab-integrity", vo.getPageIndex(), vo.getListCount(), vo, integrityLogServer);
 						
 						int nTotalCount = (int) map.get("total");
 						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
@@ -164,6 +171,7 @@ public class IntegrityLogController {
 						
 						if(nTotalCount > -1) {
 							vo.setIntegrityLogList((List<IntegrityLogVO>) map.get("logList"));
+							vo.setErrCode(200);
 						} else {
 							if(nTotalCount == -2) { //no such index
 								vo.setErrCode(404);	
@@ -184,7 +192,20 @@ public class IntegrityLogController {
 						mav.setViewName("error/405");
 					}
 				} else {
-					mav.setViewName(sessionChk);
+					if(sessionChk.equals("duplicate")) {
+						//사용자 세션 삭제
+				    	userMapper.delAdmSession(userVO2.getId());
+				    	
+				    	RetuenVO retVO = new RetuenVO();
+						SessionConfig.removeSession(req.getSession().getId());
+		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
+		    			req.getSession().setAttribute("ret", retVO);
+		    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO2.getId(), userVO2.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
+						req.getSession().removeAttribute("user");
+						mav.setViewName("login/duplicate");
+					} else {
+						mav.setViewName(sessionChk);
+					}
 				}
 			}
 		} else {
@@ -211,7 +232,7 @@ public class IntegrityLogController {
 		} catch (Exception e) {
 			try {
 				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 			} catch (IOException ioe) {
 				logger.error(ioe.getMessage());
 			}
@@ -233,9 +254,7 @@ public class IntegrityLogController {
 			String startDate = integrityLogDateArr[0].trim();
 			String endDate = integrityLogDateArr[1].trim();
 			
-			//String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T00:00:00.000KST";
 			String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T"+startDate.substring(9,17)+".000KST";
-			//String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T23:59:59.000KST";
 			String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T"+endDate.substring(9,17)+".999KST";
 			
 			vo.setFilterStartDate(startfullDate);
@@ -244,7 +263,9 @@ public class IntegrityLogController {
 		
 		vo.setSelectIntegrityLogDate(integrityLogDate);
 		
-		Map<String, Object> map = elasticService.integrityLogSearch("secrab-integrity", 0, 10000, vo);
+		int integrityLogServer = vo.getSelectIntegrityLogServer();
+		
+		Map<String, Object> map = elasticService.integrityLogSearch("secrab-integrity", 0, 10000, vo, integrityLogServer);
 		
 		int nTotalCount = (int) map.get("total");
 		
@@ -254,7 +275,7 @@ public class IntegrityLogController {
 		
 		try {
 			String realName = "integrityLog.xls";
-			SaveExcel(integrityLogList, realName);
+			SaveExcel(integrityLogList, realName, integrityLogServer);
 			File fileContext = new File(realName);
 			if (fileContext.exists()) {
 				mav = new ModelAndView(new FileView());
@@ -274,24 +295,46 @@ public class IntegrityLogController {
 	}
 	
 	@RequestMapping(value={"/checkSum"}, method=RequestMethod.POST)
-	public ModelAndView checkSumProcess (HttpServletRequest req, HttpServletResponse res, HttpSession httpSession) throws Exception {
+	public ModelAndView checkSumProcess (HttpServletRequest req, HttpServletResponse res, HttpSession httpSession, @RequestBody Map<String, Object> param) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = "무결성 수동 검사";
 		String strResult = "fail";
+		String outResult = "fail";
+		int server = (int) param.get("server");
 		
 		try {
 			logger.info("checkSum Start");
 			
-			String in = SocketUtil.syncRequest(1022, "integrity check\n", 60, "");
-			JSONParser jsonParser = new JSONParser();
-			JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
-			strResult = inJsonObject.get("result").toString();
-			
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
-			
 			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
+			
+			if(server < 2) { //cds
+				String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+				
+				String in = SocketUtil.syncRequest(1022, "integrity check\n", 60, ip);
+				String out = SocketUtil.syncRequest(1023, "integrity check\n", 60, ip);
+				
+				JSONParser jsonParser = new JSONParser();
+				JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
+				JSONObject outJsonObject = (JSONObject) jsonParser.parse(out);
+				
+				strResult = inJsonObject.get("result").toString();
+				outResult = outJsonObject.get("result").toString();
+			
+				logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
+				
+				jsonObj.put("result", strResult);
+				jsonObj.put("outResult", outResult);
+			} else {
+				String in = SocketUtil.syncRequest(1022, "integrity check\n", 60, "");
+				JSONParser jsonParser = new JSONParser();
+				JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
+				strResult = inJsonObject.get("result").toString();
+				
+				logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
+				
+				jsonObj.put("result", strResult);
+			}
 			
 			PrintWriter out = res.getWriter(); 
 			out.print(jsonObj.toJSONString());
@@ -302,6 +345,7 @@ public class IntegrityLogController {
 			logger.error("checkSum Err " + e);
 			JSONObject jsonObj = new JSONObject();
 			jsonObj.put("result", strResult);
+			jsonObj.put("outResult", outResult);
 			
 			PrintWriter out = res.getWriter(); 
 			out.print(jsonObj.toJSONString());
@@ -314,7 +358,7 @@ public class IntegrityLogController {
 		return new ModelAndView("log/integrity_log_list");
 	}
 	
-	private void SaveExcel(List<IntegrityLogVO> listVO, String filePath) {
+	private void SaveExcel(List<IntegrityLogVO> listVO, String filePath, int server) {
 		try {
 			Workbook workbook = new XSSFWorkbook();
 			Sheet sheet = workbook.createSheet("무결성 검증 로그");
@@ -357,16 +401,17 @@ public class IntegrityLogController {
 			sheet.setColumnWidth(0, 5000);
 			sheet.setColumnWidth(1, 5000);
 			sheet.setColumnWidth(2, 5000);
-			sheet.setColumnWidth(3, 5000); //상태코드
-			sheet.setColumnWidth(4, 12000);
-			sheet.setColumnWidth(5, 5000);
-			sheet.setColumnWidth(6, 7000);
+			sheet.setColumnWidth(3, 5000);
+			sheet.setColumnWidth(4, 5000); //상태코드
+			sheet.setColumnWidth(5, 12000);
+			sheet.setColumnWidth(6, 5000);
+			sheet.setColumnWidth(7, 7000);
 			
 			//Row 생성
 			Row row = sheet.createRow(0);
 
 			// Cell 생성
-			String [] colNames = { "Node", "도메인", "요청자", "상태코드", "메세지", "파일명", "등록일시" };
+			String [] colNames = { "구분", "Node", "도메인", "요청자", "상태코드", "메세지", "파일명", "등록일시" };
 			for (int i = 0; i < colNames.length; i++) {
 				Cell cell = row.createCell(i);
 				cell.setCellValue(colNames[i]);
@@ -377,11 +422,20 @@ public class IntegrityLogController {
 			if(listVO != null) {
 				for (IntegrityLogVO vo : listVO) {
 					row = sheet.createRow(i+1);
+					
 					Cell cell = row.createCell(0);
-					cell.setCellValue(vo.getNode());
+					if (server < 2 ) {
+			        	cell.setCellValue("범용");
+			        } else {
+			        	cell.setCellValue("체계");	
+			        }
 					cell.setCellStyle(cellStyle);
 					
 					cell = row.createCell(1);
+					cell.setCellValue(vo.getNode());
+					cell.setCellStyle(cellStyle);
+					
+					cell = row.createCell(2);
 					if (vo.getLocation() == 1 ) {
 			        	cell.setCellValue("N");
 			        } else if(vo.getLocation() == 2) {
@@ -391,7 +445,7 @@ public class IntegrityLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 					
-					cell = row.createCell(2);
+					cell = row.createCell(3);
 					if (vo.getType() == 1 ) {
 			        	cell.setCellValue("자동");
 			        } else if(vo.getType() == 2) {
@@ -401,7 +455,7 @@ public class IntegrityLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 					
-					cell = row.createCell(3);
+					cell = row.createCell(4);
 					if (vo.getCode() == 1 ) {
 			        	cell.setCellValue("성공");
 			        } else if(vo.getCode() == 2) {
@@ -411,15 +465,15 @@ public class IntegrityLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 					
-					cell = row.createCell(4);
+					cell = row.createCell(5);
 					cell.setCellValue(vo.getMessage());
 					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(5);
+					cell = row.createCell(6);
 					cell.setCellValue(vo.getFilename());
 					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(6);
+					cell = row.createCell(7);
 					cell.setCellValue(vo.getTimestamp());
 					cell.setCellStyle(cellStyle);
 

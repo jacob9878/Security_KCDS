@@ -37,4 +37,5 @@ public class ConstUtil {
 	public static final String ES_CONNECTION = "secrab-connection";
 	public static final String ES_INTEGRITY =  "secrab-integrity";
 	public static final String ES_DBBACKUP =  "secrab-dbbackup";
+	//자체시험로그 템플릿 추가
 }

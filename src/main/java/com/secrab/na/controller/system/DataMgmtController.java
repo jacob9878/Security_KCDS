@@ -42,19 +42,23 @@ import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.DataMgmtMapper;
 import com.secrab.na.mapper.LogMapper;
 import com.secrab.na.mapper.MenuMapper;
+import com.secrab.na.mapper.ProxyConfigMapper;
 import com.secrab.na.mapper.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
+import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
+import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.DataMgmtListVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
+import com.secrab.na.vo.RetuenVO;
 
 
 @Controller
@@ -69,11 +73,18 @@ public class DataMgmtController {
     @Resource(name = "naRootDatasource")
     private DataSource naRootDatasource;
 	
+	@Autowired
+	@Resource(name = "cdsRootDatasource")
+	private DataSource cdsRootDatasource;
+	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
 	@Resource(name="com.secrab.na.mapper.DataMgmtMapper")
 	DataMgmtMapper dataMgmtMapper;
+	
+	@Resource(name="com.secrab.na.mapper.ProxyConfigMapper")
+	ProxyConfigMapper proxyConfigMapper;
 	
 	@Resource(name="com.secrab.na.mapper.MenuMapper")
 	MenuMapper menuMapper;
@@ -111,7 +122,7 @@ public class DataMgmtController {
 			} catch (Exception e) {
 				try {
 					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 				} catch (IOException ioe) {
 					logger.error(ioe.getMessage());
 				}
@@ -183,7 +194,20 @@ public class DataMgmtController {
 						mav.setViewName("error/405");
 					}
 				} else {
-					mav.setViewName(sessionChk);
+					if(sessionChk.equals("duplicate")) {
+						//사용자 세션 삭제
+				    	userMapper.delAdmSession(userVO2.getId());
+				    	
+				    	RetuenVO retVO = new RetuenVO();
+						SessionConfig.removeSession(req.getSession().getId());
+		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
+		    			req.getSession().setAttribute("ret", retVO);
+		    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO2.getId(), userVO2.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
+						req.getSession().removeAttribute("user");
+						mav.setViewName("login/duplicate");
+					} else {
+						mav.setViewName(sessionChk);
+					}
 				}
 			}
 		} else {
@@ -210,7 +234,7 @@ public class DataMgmtController {
 		} catch (Exception e) {
 			try {
 				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 			} catch (IOException ioe) {
 				logger.error(ioe.getMessage());
 			}
@@ -229,6 +253,7 @@ public class DataMgmtController {
 		String pswd = (String) dataMgmt.get("pswd");
 		String msg = (String) dataMgmt.get("msg");
 		String strResult = "fail";
+		String inResult = "fail";
 		
 		try {
 			logger.info("dataMgmtProcess Start");
@@ -246,21 +271,67 @@ public class DataMgmtController {
 				if(beforePswd.equals(pswd)) {
 					strResult = "error";
 				} else {
-					try (Connection connection = naRootDatasource.getConnection()){
-						Statement statement = connection.createStatement();
+					//cds db
+					try (Connection connection = cdsRootDatasource.getConnection()) {
+			            Statement statement = connection.createStatement();
 			            
 			            statement.addBatch(sql);
 			            int[] updCnt = statement.executeBatch();
 			            
 			            statement.close();
-			            
+			         
 			            if(updCnt.length > 0) {
 			            	strResult = ConfigUtil.setConfigData(pswd, command);
-			            }
-			            
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
+			            	
+                            try {
+                                logger.info("Mysql conf change H Start ");
+                                
+                                String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+                                String inInfo = SocketUtil.syncRequest(1022, "config modify mysql.conf client password "+pswd+"\n", ip);
+                                
+                                if(inInfo == "error") {
+                                    inInfo = "{ \"result\": \"error\", \"cause\":\"Unknown request\" } }";
+                                } 
+                                
+                                JSONParser inJsonParser = new JSONParser();
+                                JSONObject inJsonObject = (JSONObject) inJsonParser.parse(inInfo);
+                                inResult = inJsonObject.get("result").toString();
+                                
+                                if(inResult.equals("ok")) {
+                                	//na db
+                                	logger.info("Mysql conf change NA Start ");
+                                	
+                					try (Connection naConnection = naRootDatasource.getConnection()){
+                						Statement naStatement = connection.createStatement();
+                			            
+                			            statement.addBatch(sql);
+                			            int[] naUpdCnt = statement.executeBatch();
+                			            
+                			            statement.close();
+                			            
+                			            if(naUpdCnt.length > 0) {
+                			            	strResult = ConfigUtil.setConfigData(pswd, command);
+                			            }
+                			            
+                					} catch (Exception e) {
+                						e.printStackTrace();
+                					}
+                					
+                					logger.info("Mysql conf change NA End ");
+                                } else {
+                                    //패스워드 롤백
+                                    statement = connection.createStatement();
+                                    statement.addBatch(rollbackSql);
+                                    statement.executeBatch();
+                                    statement.close();
+                                }
+                                
+                                logger.info("Mysql conf change H End ");
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+			            } 
+			        }
 				}
 			} else if (command.equals("es")) {
 				HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
@@ -268,6 +339,7 @@ public class DataMgmtController {
 				int PORT = Integer.parseInt(map.get("port"));
 				String ID = map.get("user");
 				String PW = map.get("password");
+				String CDSIP = proxyConfigMapper.selectProxyConfigValue("cds_ip");
 				
 				if(PW.equals(pswd)) {
 					//이전 패스워드 검사
@@ -275,12 +347,48 @@ public class DataMgmtController {
 				} else {
 					logger.info("Elastic getElasticDisk :>> " +HOST+":"+PORT);
 					
-					Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl  -X POST --insecure -u "+ID+":"+PW+" 'https://"+HOST+":"+PORT+"/_security/user/_password' -H 'Content-Type: application/json' -d'{ \"password\" : \""+pswd+"\"}'"});
+					Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl  -X POST --insecure -u "+ID+":"+PW+" 'https://"+CDSIP+":"+PORT+"/_security/user/_password' -H 'Content-Type: application/json' -d'{ \"password\" : \""+pswd+"\"}'"});
 					BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
 					String jsonData = input.readLine();
 					
 					if(jsonData.trim().equals("{}")) {
-						strResult = ConfigUtil.setConfigData(pswd, command);
+						try {
+							logger.info("Elastic conf change H Start ");
+							
+							String inInfo = SocketUtil.syncRequest(1022, "config modify elastic.conf * "+pswd+"\n", CDSIP);
+							
+							if(inInfo == "error") {
+								inInfo = "{ \"result\": \"error\", \"cause\":\"Unknown request\" } }";
+							}
+							
+							JSONParser inJsonParser = new JSONParser();
+							JSONObject inJsonObject = (JSONObject) inJsonParser.parse(inInfo);
+							inResult = inJsonObject.get("result").toString();
+							
+							if(inResult.equals("ok")) {
+								logger.info("Elastic conf change NA Start ");
+								
+								Process naP = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl  -X POST --insecure -u "+ID+":"+PW+" 'https://"+HOST+":"+PORT+"/_security/user/_password' -H 'Content-Type: application/json' -d'{ \"password\" : \""+pswd+"\"}'"});
+								BufferedReader naInput = new BufferedReader(new InputStreamReader(p.getInputStream()));
+								String naJsonData = naInput.readLine();
+								
+								if(naJsonData.trim().equals("{}")) {
+									//na es
+									strResult = ConfigUtil.setConfigData(pswd, command);
+								}
+								
+								logger.info("Elastic conf change NA End ");
+							} else {
+								Process p2 = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl  -X POST --insecure -u "+ID+":"+PW+" 'https://"+CDSIP+":"+PORT+"/_security/user/_password' -H 'Content-Type: application/json' -d'{ \"password\" : \""+PW+"\"}'"});
+								BufferedReader input2 = new BufferedReader(new InputStreamReader(p.getInputStream()));
+								String jsonData2 = input2.readLine();
+							}
+							
+							logger.info("Elastic conf change H End ");
+							
+						} catch (Exception e) {
+							e.printStackTrace();
+						}
 					}
 				}
 			}

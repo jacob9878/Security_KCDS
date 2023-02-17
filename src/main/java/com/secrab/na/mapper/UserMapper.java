@@ -28,4 +28,7 @@ public interface UserMapper {
 	public void delAdmSession(String id) throws Exception;
 	public List<AdmSessionVO> selAdmSession(String id) throws Exception;
 	public List<AdmSessionVO> selAdmSessionIp(String ip) throws Exception;
+	
+	public String selAdmSessionLv1User(String id) throws Exception;
+	public void updAdmSessionDuplicateLv1(String id) throws Exception;
 }

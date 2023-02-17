@@ -47,28 +47,26 @@
 						<div class="box-body">
 	                       	<div class="content">
 	                       		<div class="tableDiv">
-	                       			<table class="table">
+	                       			<table class="table securityLogTable">
 										<tbody>
 											<tr>
-												<th>등록일시</th>
-											    <td><input class="form-control form-control3" type="text" id="reservation" name="selectSecurityLogDate" value="${securityLogListInfo.selectSecurityLogDate}"></td>
-											    <th>접속 방향</th>
+												<th class="securityLogTh">구분</th>
 											    <td>
-													<select id="selectSecurityLogLocation" name="selectSecurityLogLocation" class="form-control">
-														<option value="-1">전체</option>
-													  	<option value="1" <c:if test="${securityLogListInfo.selectSecurityLogLocation eq 1}">selected</c:if>>N->C</option>
-													  	<option value="2" <c:if test="${securityLogListInfo.selectSecurityLogLocation eq 2}">selected</c:if>>C->N</option>
+													<select id="selectSecurityLogServer" name="selectSecurityLogServer" class="form-control form-control5">
+													  <option value="1" <c:if test="${securityLogListInfo.selectSecurityLogServer eq 1}">selected</c:if>>범용보안통제장비</option>
+													  <option value="2" <c:if test="${securityLogListInfo.selectSecurityLogServer eq 2}">selected</c:if>>체계연동통제모듈</option>
 													</select>
 											    </td>
-											    <th>Type</th>
+											    <th class="securityLogTh">접속 방향</th>
 											    <td>
-													<%-- <select id="selectSecurityLogType" name="selectSecurityLogLogType" class="form-control">
+													<select id="selectSecurityLogLocation" name="selectSecurityLogLocation" class="form-control form-control5">
 														<option value="-1">전체</option>
-													  	<option value="1" <c:if test="${securityLogListInfo.selectSecurityLogLogType eq 1}">selected</c:if>>general</option>
-													  	<option value="2" <c:if test="${securityLogListInfo.selectSecurityLogLogType eq 2}">selected</c:if>>unauthorized access</option>
-													  	<option value="3" <c:if test="${securityLogListInfo.selectSecurityLogLogType eq 3}">selected</c:if>>accept</option>
-													  	<option value="4" <c:if test="${securityLogListInfo.selectSecurityLogLogType eq 4}">selected</c:if>>disconnect</option>
-													</select> --%>
+													  	<option value="1" <c:if test="${securityLogListInfo.selectSecurityLogLocation eq 1}">selected</c:if>>H->N</option>
+													  	<option value="2" <c:if test="${securityLogListInfo.selectSecurityLogLocation eq 2}">selected</c:if>>N->H</option>
+													</select>
+											    </td>
+											    <th class="securityLogTh">Type</th>
+											    <td>
 													<div class="form-control form-control2" id="selectSecurityLogTypeGrp">
 									        			<div class="selectSecurityLogTypeDiv">
 										        			<input type="checkbox" id="all" name="securityLogType" data-toggle="checkbox" value="0" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '0')}">checked="checked"</c:if>>all</input>
@@ -93,6 +91,18 @@
 										        		</div>
 									        		</div>
 											    </td>
+											    <th class="securityLogTh">등록일시</th>
+											    <td><input class="form-control form-control3" type="text" id="reservation" name="selectSecurityLogDate" value="${securityLogListInfo.selectSecurityLogDate}"></td>
+											</tr>
+											<tr>
+												<th>출발지 IP</th>
+											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogSrcIp" name="selectSecurityLogSrcIp" value="${securityLogListInfo.selectSecurityLogSrcIp}" ></td>
+												<th>Bind PORT</th>
+											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogSrcPort" name="selectSecurityLogSrcPort" value="${securityLogListInfo.selectSecurityLogSrcPort}" ></td>
+												<th>목적지 IP</th>
+											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogDstIp" name="selectSecurityLogDstIp" value="${securityLogListInfo.selectSecurityLogDstIp}" ></td>
+												<th>목적지 PORT</th>
+											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogDstPort" name="selectSecurityLogDstPort" value="${securityLogListInfo.selectSecurityLogDstPort}" ></td>
 											</tr>
 										</tbody>
 									</table>
@@ -120,6 +130,7 @@
 											<table class="table-bordered tableList" id="selectTable">
 												<colgroup>
 													<col width="3%" />
+													<col width="3%" />
 													<col width="4%" />
 													<col width="4%" />
 													<col width="8%" />
@@ -139,6 +150,7 @@
 												<thead>
 											          <tr class="title">
 											            <th width="3%">No</th>
+											            <th width="3%">구분</th>
 											            <th width="4%">접속 방향</th>
 											            <th width="4%">Node</th>
 											            <th width="8%">Type</th>
@@ -169,11 +181,25 @@
 															<tr>	
 																<td><c:out value="${index}" /></td>
 																<c:choose>
+																	<c:when test="${securityLogList.server eq 1}">
+																		<td class="colorTd2">범용</td>
+																	</c:when>
+																	<c:when test="${securityLogList.server eq 2}">
+																		<td>체계</td>
+																	</c:when>
+																	<c:when test="${securityLogList.server eq -1}">
+																		<td></td>
+																	</c:when>
+																	<c:otherwise>
+																		<td><c:out value="${securityLogList.server}" /></td>
+																	</c:otherwise>
+																</c:choose>
+																<c:choose>
 																	<c:when test="${securityLogList.location eq 1}">
-																		<td class="colorTd">N->C</td>
+																		<td class="colorTd">H->N</td>
 																	</c:when>
 																	<c:when test="${securityLogList.location eq 2}">
-																		<td>C->N</td>
+																		<td>N->H</td>
 																	</c:when>
 																	<c:when test="${securityLogList.location eq -1}">
 																		<td></td>
@@ -217,6 +243,12 @@
 																	</c:otherwise>
 																</c:choose>
 																<c:choose>
+																	<c:when test="${securityLogList.type eq 1 and securityLogList.code eq 0}">
+																		<td>Normal</td>
+																	</c:when>
+																	<c:when test="${securityLogList.type eq 1 and securityLogList.code eq 2}">
+																		<td>L7 Protocol</td>
+																	</c:when>
 																	<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 0}">
 																		<td>Normal</td>
 																	</c:when>
@@ -225,6 +257,9 @@
 																	</c:when>
 																	<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 2}">
 																		<td>MAC</td>
+																	</c:when>
+																	<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 4}">
+																		<td>Threat</td>
 																	</c:when>
 																	<c:when test="${securityLogList.code eq -1}">
 																		<td></td>

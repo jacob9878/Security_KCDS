@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.secrab.na.vo.SelfTestLogListVO;
 import com.secrab.na.vo.SelfTestLogVO;
+import com.secrab.na.vo.SnapshotVO;
 import com.secrab.na.vo.IntegrityLogListVO;
 import com.secrab.na.vo.IntegrityLogVO;
 import com.secrab.na.vo.SecurityLogListVO;
@@ -25,26 +26,27 @@ import com.secrab.na.vo.SystemLogListVO;
 import com.secrab.na.vo.SystemLogVO;
 
 import co.elastic.clients.elasticsearch.core.search.Hit;
+import co.elastic.clients.elasticsearch.snapshot.GetSnapshotRequest;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
 public class ElasticService {
-	private static Logger logger = LoggerFactory.getLogger(ElasticUtil.class);
+	private static Logger logger = LoggerFactory.getLogger(ElasticService.class);
 	private final ElasticsearchRepository repository;
 	
-	public Map<String, Object> systemLogSearch(String index, int pageStart, int listCount, SystemLogListVO vo) throws IOException, ParseException {
+	public Map<String, Object> systemLogSearch(String index, int pageStart, int listCount, SystemLogListVO vo, int server) throws IOException, ParseException {
 		Map<String, Object> map = new HashMap<>();
 		List<SystemLogVO> logList = new ArrayList<>();
 		List<SystemLogVO> productList = new ArrayList<>(); 
 		
-		int total = repository.systemLogTotal(index, pageStart, listCount, vo);
+		int total = repository.systemLogTotal(index, pageStart, listCount, vo, server);
 		if (total < listCount) {
 			pageStart = 0;
 		} 
 		
 		if (total > -1) {
-			List<Hit<Object>> hits = repository.systemLogSearch(index, pageStart, listCount, vo);
+			List<Hit<Object>> hits = repository.systemLogSearch(index, pageStart, listCount, vo, server);
 			
 	        for (Hit<Object> hit: hits) {
 	        	Object product = hit.source();
@@ -98,6 +100,7 @@ public class ElasticService {
 		        }
 	            
 	            productList.add(SystemLogVO.builder()
+	            		.server(server)
 						.level(result.containsKey("level") ? Integer.valueOf(result.get("level").toString()) : -1)
 						.node(result.containsKey("node") ? Integer.valueOf(result.get("node").toString()) : -1)
 						.location(result.containsKey("location") ? Integer.valueOf(result.get("location").toString()) : -1)
@@ -117,18 +120,18 @@ public class ElasticService {
         return map;
     }
 	
-	public Map<String, Object> integrityLogSearch(String index, int pageStart, int listCount, IntegrityLogListVO vo) throws IOException, ParseException {
+	public Map<String, Object> integrityLogSearch(String index, int pageStart, int listCount, IntegrityLogListVO vo, int server) throws IOException, ParseException {
 		Map<String, Object> map = new HashMap<>();
 		List<IntegrityLogVO> logList = new ArrayList<>();
 		List<IntegrityLogVO> productList = new ArrayList<>();
 		
-		int total = repository.integrityLogTotal(index, pageStart, listCount, vo);
+		int total = repository.integrityLogTotal(index, pageStart, listCount, vo, server);
 		if (total < listCount) {
 			pageStart = 0;
 		} 
 		
 		if (total > -1) {
-			List<Hit<Object>> hits = repository.integrityLogSearch(index, pageStart, listCount, vo);
+			List<Hit<Object>> hits = repository.integrityLogSearch(index, pageStart, listCount, vo, server);
 			
 	        for (Hit<Object> hit: hits) {
 	        	Object product = hit.source();
@@ -182,6 +185,7 @@ public class ElasticService {
 		        }
 	            
 	            productList.add(IntegrityLogVO.builder()
+	            		.server(server)
 	            		.level(result.containsKey("level") ? Integer.valueOf(result.get("level").toString()) : -1)
 						.node(result.containsKey("node") ? Integer.valueOf(result.get("node").toString()) : -1)
 						.location(result.containsKey("location") ? Integer.valueOf(result.get("location").toString()) : -1)
@@ -201,18 +205,18 @@ public class ElasticService {
         return map;
     }
 	
-	public Map<String, Object> securityLogSearch(String index, int pageStart, int listCount, SecurityLogListVO vo) throws IOException, ParseException {
+	public Map<String, Object> securityLogSearch(String index, int pageStart, int listCount, SecurityLogListVO vo, int server) throws IOException, ParseException {
 		Map<String, Object> map = new HashMap<>();
 		List<SecurityLogVO> logList = new ArrayList<>();
 		List<SecurityLogVO> productList = new ArrayList<>();
 		
-		int total = repository.securityLogTotal(index, pageStart, listCount, vo);
+		int total = repository.securityLogTotal(index, pageStart, listCount, vo, server);
 		if (total < listCount) {
 			pageStart = 0;
 		} 
 		
 		if (total > -1) {
-			List<Hit<Object>> hits = repository.securityLogSearch(index, pageStart, listCount, vo);
+			List<Hit<Object>> hits = repository.securityLogSearch(index, pageStart, listCount, vo, server);
 			
 			for (Hit<Object> hit: hits) {
 	        	Object product = hit.source();
@@ -266,6 +270,7 @@ public class ElasticService {
 		        }
 	            
 	            productList.add(SecurityLogVO.builder()
+	            		.server(server)
 	            		.level(result.containsKey("level") ? Integer.valueOf(result.get("level").toString()) : -1)
 						.node(result.containsKey("node") ? Integer.valueOf(result.get("node").toString()) : -1)
 						.location(result.containsKey("location") ? Integer.valueOf(result.get("location").toString()) : -1)
@@ -293,18 +298,18 @@ public class ElasticService {
         return map;
     }
 	
-	public Map<String, Object> selfTestLogSearch(String index, int pageStart, int listCount, SelfTestLogListVO vo) throws IOException, ParseException {
+	public Map<String, Object> selfTestLogSearch(String index, int pageStart, int listCount, SelfTestLogListVO vo, int server) throws IOException, ParseException {
 		Map<String, Object> map = new HashMap<>();
 		List<SelfTestLogVO> logList = new ArrayList<>();
 		List<SelfTestLogVO> productList = new ArrayList<>(); 
 		
-		int total = repository.selfTestLogTotal(index, pageStart, listCount, vo);
+		int total = repository.selfTestLogTotal(index, pageStart, listCount, vo, server);
 		if (total < listCount) {
 			pageStart = 0;
 		} 
 		
 		if (total > -1) {
-			List<Hit<Object>> hits = repository.selfTestLogSearch(index, pageStart, listCount, vo);
+			List<Hit<Object>> hits = repository.selfTestLogSearch(index, pageStart, listCount, vo, server);
 			
 	        for (Hit<Object> hit: hits) {
 	        	Object product = hit.source();
@@ -358,6 +363,7 @@ public class ElasticService {
 		        }
 	            
 	            productList.add(SelfTestLogVO.builder()
+	            		.server(server)
 						.level(result.containsKey("level") ? Integer.valueOf(result.get("level").toString()) : -1)
 						.node(result.containsKey("node") ? Integer.valueOf(result.get("node").toString()) : -1)
 						.location(result.containsKey("location") ? Integer.valueOf(result.get("location").toString()) : -1)
@@ -377,30 +383,43 @@ public class ElasticService {
         return map;
     }
 	
-	public int searchIntegrityDashboard(String index) throws IOException, ParseException {
+	public int searchIntegrityDashboard(String index, int location, int server) throws IOException, ParseException {
 		List<IntegrityLogVO> productList = new ArrayList<>();
 		int code = -1;
 		
-		List<Hit<Object>> hits = repository.searchIntegrityDashboard(index);
-		
-        for (Hit<Object> hit: hits) {
-        	Object product = hit.source();
-            
-            ObjectMapper objectMapper = new ObjectMapper();
-            
-            Map<String, Object> result = objectMapper.convertValue(product, Map.class);
+		try {
+			int elaChk = repository.integrityChk(index, server);
+			
+			if(elaChk > 0) {
+				List<Hit<Object>> hits = repository.searchIntegrityDashboard(index, location, server);
+				
+		        for (Hit<Object> hit: hits) {
+		        	Object product = hit.source();
+		            
+		            ObjectMapper objectMapper = new ObjectMapper();
+		            
+		            Map<String, Object> result = objectMapper.convertValue(product, Map.class);
 
-            productList.add(IntegrityLogVO.builder().code(Integer.valueOf(result.get("code").toString())).build());
-            
-            IntegrityLogVO tempVO = productList.get(0);
-            
-            code = tempVO.getCode();
-        }
-        
+		            productList.add(IntegrityLogVO.builder().code(Integer.valueOf(result.get("code").toString())).build());
+		            
+		            IntegrityLogVO tempVO = productList.get(0);
+		            
+		            code = tempVO.getCode();
+		        }
+			}
+		} catch (Exception e) {
+			logger.error(e.getMessage());
+		}
+		
         return code;
     }
 	
-	public void snapshot() throws IOException {
-		repository.snapshot();
+	public SnapshotVO snapshot(String server) throws IOException {
+		SnapshotVO snapVO = repository.snapshot(server);
+		return snapVO;
     }
+	
+	public void snapshotDel(String snapName, String server) throws IOException {
+		repository.snapshotDel(snapName, server);
+	}
 }

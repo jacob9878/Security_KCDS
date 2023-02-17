@@ -39,18 +39,22 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.secrab.na.elastic.ElasticService;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.CodeMapper;
+import com.secrab.na.mapper.LogMapper;
 import com.secrab.na.mapper.MenuMapper;
 import com.secrab.na.mapper.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.FileView;
+import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
+import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
+import com.secrab.na.vo.RetuenVO;
 import com.secrab.na.vo.SecurityLogListVO;
 import com.secrab.na.vo.SecurityLogVO;
 
@@ -74,6 +78,9 @@ public class SecurityLogController {
 	
 	@Resource(name="com.secrab.na.mapper.UserMapper")
 	UserMapper userMapper;
+	
+	@Resource(name="com.secrab.na.mapper.LogMapper")
+	LogMapper logMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
@@ -105,7 +112,7 @@ public class SecurityLogController {
 			} catch (Exception e) {
 				try {
 					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 				} catch (IOException ioe) {
 					logger.error(ioe.getMessage());
 				}
@@ -150,7 +157,9 @@ public class SecurityLogController {
 						// 현재 페이지 시작점
 						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 						
-						Map<String, Object> map = elasticService.securityLogSearch("secrab-connection", vo.getPageIndex(), vo.getListCount(), vo);
+						int securityLogServer = vo.getSelectSecurityLogServer();
+						
+						Map<String, Object> map = elasticService.securityLogSearch("secrab-connection", vo.getPageIndex(), vo.getListCount(), vo, securityLogServer);
 						
 						int nTotalCount = (int) map.get("total");
 						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
@@ -166,6 +175,7 @@ public class SecurityLogController {
 							vo.setSecurityLogList((List<SecurityLogVO>) map.get("logList"));
 							vo.setSrcProtocolList(srcProtocolList);
 							vo.setDstProtocolList(dstProtocolList);
+							vo.setErrCode(200);
 						} else {
 							if(nTotalCount == -2) { //no such index
 								vo.setErrCode(404);	
@@ -186,7 +196,20 @@ public class SecurityLogController {
 						mav.setViewName("error/405");
 					}
 				} else {
-					mav.setViewName(sessionChk);
+					if(sessionChk.equals("duplicate")) {
+						//사용자 세션 삭제
+				    	userMapper.delAdmSession(userVO2.getId());
+				    	
+				    	RetuenVO retVO = new RetuenVO();
+						SessionConfig.removeSession(req.getSession().getId());
+		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
+		    			req.getSession().setAttribute("ret", retVO);
+		    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO2.getId(), userVO2.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
+						req.getSession().removeAttribute("user");
+						mav.setViewName("login/duplicate");
+					} else {
+						mav.setViewName(sessionChk);
+					}
 				}
 			}
 		} else {
@@ -213,7 +236,7 @@ public class SecurityLogController {
 		} catch (Exception e) {
 			try {
 				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 			} catch (IOException ioe) {
 				logger.error(ioe.getMessage());
 			}
@@ -249,7 +272,9 @@ public class SecurityLogController {
 		
 		vo.setSelectSecurityLogDate(securityLogDate);
 		
-		Map<String, Object> map = elasticService.securityLogSearch("secrab-connection", 0, 10000, vo);
+		int securityLogServer = vo.getSelectSecurityLogServer();
+		
+		Map<String, Object> map = elasticService.securityLogSearch("secrab-connection", 0, 10000, vo, securityLogServer);
 		
 		int nTotalCount = (int) map.get("total");
 		
@@ -259,7 +284,7 @@ public class SecurityLogController {
 		
 		try {
 			String realName = "securityLog.xls";
-			SaveExcel(securityLogList, realName, srcProtocolList, dstProtocolList);
+			SaveExcel(securityLogList, realName, srcProtocolList, dstProtocolList, securityLogServer);
 			File fileContext = new File(realName);
 			if (fileContext.exists()) {
 				mav = new ModelAndView(new FileView());
@@ -278,7 +303,7 @@ public class SecurityLogController {
 		return mav;
 	}
 	
-	private void SaveExcel(List<SecurityLogVO> listVO, String filePath, List<CodeVO> srcProtocolList, List<CodeVO> dstProtocolList)  {
+	private void SaveExcel(List<SecurityLogVO> listVO, String filePath, List<CodeVO> srcProtocolList, List<CodeVO> dstProtocolList, int server)  {
 		try {
 			Workbook workbook = new XSSFWorkbook();
 			Sheet sheet = workbook.createSheet("보안 통제 로그");
@@ -318,27 +343,28 @@ public class SecurityLogController {
 		    sheet.setDisplayGridlines(false);
 
 			// Column 너비 지정
-		    sheet.setColumnWidth(0, 3500); //접속 방향
-		    sheet.setColumnWidth(1, 3500); //Node
-		    sheet.setColumnWidth(2, 5000); //Type
-		    sheet.setColumnWidth(3, 3500); //Code
-		    sheet.setColumnWidth(4, 3500); //권한
-		    sheet.setColumnWidth(5, 5000); //반입
-		    sheet.setColumnWidth(6, 5000); //출발지 ip
-		    sheet.setColumnWidth(7, 3500); //bind port
-		    sheet.setColumnWidth(8, 5000); //반출
-		    sheet.setColumnWidth(9, 5000); //목적지 ip
-		    sheet.setColumnWidth(10, 5000); //목적지 port
-		    sheet.setColumnWidth(11, 5000); //tx 
-		    sheet.setColumnWidth(12, 5000); //rx
-			sheet.setColumnWidth(13, 19000); 
-			sheet.setColumnWidth(14, 7000);
+		    sheet.setColumnWidth(0, 3500); //구분
+		    sheet.setColumnWidth(1, 3500); //접속 방향
+		    sheet.setColumnWidth(2, 3500); //Node
+		    sheet.setColumnWidth(3, 5000); //Type
+		    sheet.setColumnWidth(4, 3500); //Code
+		    sheet.setColumnWidth(5, 3500); //권한
+		    sheet.setColumnWidth(6, 5000); //반입
+		    sheet.setColumnWidth(7, 5000); //출발지 ip
+		    sheet.setColumnWidth(8, 3500); //bind port
+		    sheet.setColumnWidth(9, 5000); //반출
+		    sheet.setColumnWidth(10, 5000); //목적지 ip
+		    sheet.setColumnWidth(11, 5000); //목적지 port
+		    sheet.setColumnWidth(12, 5000); //tx 
+		    sheet.setColumnWidth(13, 5000); //rx
+			sheet.setColumnWidth(14, 19000); 
+			sheet.setColumnWidth(15, 7000);
 			
 			//Row 생성
 			Row row = sheet.createRow(0);
 
 			// Cell 생성
-			String [] colNames = { "접속 방향", "Node", "Type", "Code", "권한", "반입", "출발지 IP", "Bind PORT", "반출", "목적지 IP", "목적지 PORT", "송신 bytes", "수신 bytes", "메세지", "등록일시"};
+			String [] colNames = { "구분", "접속 방향", "Node", "Type", "Code", "권한", "반입", "출발지 IP", "Bind PORT", "반출", "목적지 IP", "목적지 PORT", "송신 bytes", "수신 bytes", "메세지", "등록일시"};
 			for (int i = 0; i < colNames.length; i++) {
 				Cell cell = row.createCell(i);
 				cell.setCellValue(colNames[i]);
@@ -351,6 +377,14 @@ public class SecurityLogController {
 					row = sheet.createRow(i+1);
 
 					Cell cell = row.createCell(0);
+					if (server < 2 ) {
+			        	cell.setCellValue("범용");
+			        } else {
+			        	cell.setCellValue("체계");	
+			        }
+					cell.setCellStyle(cellStyle);
+					
+					cell = row.createCell(1);
 					if (vo.getLocation() == 1 ) {
 			        	cell.setCellValue("N->C");
 			        } else if(vo.getLocation() == 2) {
@@ -360,7 +394,7 @@ public class SecurityLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(1);
+					cell = row.createCell(2);
 					cell.setCellValue(vo.getNode());
 					if (vo.getNode() == -1 ) {
 			        	cell.setCellValue("");
@@ -369,7 +403,7 @@ public class SecurityLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(2);
+					cell = row.createCell(3);
 					if (vo.getType() == 1 ) {
 			        	cell.setCellValue("general");
 			        } else if(vo.getType() == 2) {
@@ -387,7 +421,7 @@ public class SecurityLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(3);
+					cell = row.createCell(4);
 					if (vo.getType() == 2 && vo.getCode() == 0) {
 			        	cell.setCellValue("Normal");
 			        } else if(vo.getType() == 2 && vo.getCode() == 1) {
@@ -399,7 +433,7 @@ public class SecurityLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(4);
+					cell = row.createCell(5);
 					if (vo.getPermission() == 1 ) {
 			        	cell.setCellValue("송신");
 			        } else if(vo.getPermission() == 2) {
@@ -413,7 +447,7 @@ public class SecurityLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 					
-					cell = row.createCell(5);
+					cell = row.createCell(6);
 					String temp = "";
 					
 					for (CodeVO vo2 : srcProtocolList) { 
@@ -433,11 +467,11 @@ public class SecurityLogController {
 					
 					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(6);
+					cell = row.createCell(7);
 					cell.setCellValue(vo.getSrc_ip());
 					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(7);
+					cell = row.createCell(8);
 					if (vo.getProxy_port() == -1 ) {
 			        	cell.setCellValue("");
 			        } else {
@@ -445,7 +479,7 @@ public class SecurityLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(8);
+					cell = row.createCell(9);
 					String temp02 = "";
 					
 					for (CodeVO vo2 : dstProtocolList) { 
@@ -463,11 +497,11 @@ public class SecurityLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(9);
+					cell = row.createCell(10);
 					cell.setCellValue(vo.getDst_ip());
 					cell.setCellStyle(cellStyle);
 					
-					cell = row.createCell(10);
+					cell = row.createCell(11);
 					if (vo.getDst_port() == -1 ) {
 			        	cell.setCellValue("");
 			        } else {
@@ -475,7 +509,7 @@ public class SecurityLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(11);
+					cell = row.createCell(12);
 					if (vo.getTx_bytes() == -1 ) {
 			        	cell.setCellValue("");
 			        } else {
@@ -483,7 +517,7 @@ public class SecurityLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(12);
+					cell = row.createCell(13);
 					if (vo.getRx_bytes() == -1 ) {
 			        	cell.setCellValue("");
 			        } else {
@@ -491,11 +525,11 @@ public class SecurityLogController {
 			        }
 					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(13);
+					cell = row.createCell(14);
 					cell.setCellValue(vo.getMessage());
 					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(14);
+					cell = row.createCell(15);
 					cell.setCellValue(vo.getTimestamp());
 					cell.setCellStyle(cellStyle);
 

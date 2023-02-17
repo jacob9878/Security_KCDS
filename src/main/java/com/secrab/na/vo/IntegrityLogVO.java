@@ -21,4 +21,6 @@ public class IntegrityLogVO {
 	private String message;
 	private String filename;
 	private String timestamp;
+	
+	private int server;
 }

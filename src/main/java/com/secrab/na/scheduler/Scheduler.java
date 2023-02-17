@@ -19,22 +19,30 @@ import javax.annotation.Resource;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.Trigger;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.scheduling.support.PeriodicTrigger;
 import org.springframework.stereotype.Component;
 
+import com.secrab.na.elastic.ElasticService;
 import com.secrab.na.elastic.ElasticUtil;
+import com.secrab.na.elastic.ElasticsearchRepository;
 import com.secrab.na.mapper.LogMapper;
 import com.secrab.na.mapper.MessageMapper;
+import com.secrab.na.mapper.ProxyConfigMapper;
 import com.secrab.na.mapper.UserMapper;
+import com.secrab.na.mapper.cds.CdsCodeMapper;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
+import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmPolicyVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MessagesVO;
+import com.secrab.na.vo.SnapshotVO;
+
 
 @Component
 public class Scheduler {
@@ -43,39 +51,48 @@ public class Scheduler {
 	static String MODULE1 = "CHECK_SCHEDULER";
 	static String MODULE2 = "DB_SCHEDULER";
 	
-	 private ThreadPoolTaskScheduler scheduler;
-	 private static Logger logger = LoggerFactory.getLogger(Scheduler.class);
+	private ThreadPoolTaskScheduler scheduler;
+	
+	@Autowired
+	private ElasticService elasticService;
+	
+	private static Logger logger = LoggerFactory.getLogger(Scheduler.class);
 	 
-	 @Resource(name="com.secrab.na.mapper.UserMapper")
-	 UserMapper userMapper;
+	@Resource(name="com.secrab.na.mapper.UserMapper")
+	UserMapper userMapper;
 	 
-	 @Resource(name="com.secrab.na.mapper.LogMapper")
+	@Resource(name="com.secrab.na.mapper.LogMapper")
 	LogMapper logMapper;
 	 
-	 @Resource(name="com.secrab.na.mapper.MessageMapper")
+	@Resource(name="com.secrab.na.mapper.MessageMapper")
 	MessageMapper msgMapper;
 	 
-	 @Resource(name="com.secrab.na.elastic.ElasticUtil")
-	 ElasticUtil elasticUtils = new ElasticUtil();
-	
-	 //비밀번호 정책 가져오기
-	 Map<String, String> pswdPolicy = new HashMap<String, String>();
+	@Resource(name="com.secrab.na.mapper.ProxyConfigMapper")
+	ProxyConfigMapper proxyConfigMapper;
+	 
+	@Resource(name="com.secrab.na.mapper.cds.CdsCodeMapper")
+	CdsCodeMapper cdsCodeMapper;
+	 
+	@Resource(name="com.secrab.na.elastic.ElasticUtil")
+	ElasticUtil elasticUtils = new ElasticUtil();
+	 
+	//비밀번호 정책 가져오기
+	Map<String, String> pswdPolicy = new HashMap<String, String>();
 
-    public Scheduler() {
+    public Scheduler() {}
+	 
+	public void stopScheduler() {
+	    scheduler.shutdown();
+	}
+ 
+    public void startScheduler() {
+        scheduler = new ThreadPoolTaskScheduler();
+        scheduler.initialize();
+        // 스케쥴러가 시작되는 부분 
+        scheduler.schedule(getRunnable(), getTrigger());
     }
 	 
-	 public void stopScheduler() {
-        scheduler.shutdown();
-	 }
-	 
-	    public void startScheduler() {
-	        scheduler = new ThreadPoolTaskScheduler();
-	        scheduler.initialize();
-	        // 스케쥴러가 시작되는 부분 
-	        scheduler.schedule(getRunnable(), getTrigger());
-	    }
-	 
-	    private Runnable getRunnable(){
+	private Runnable getRunnable(){
 	        return () -> {
 	        	
 	        	//로그 정책 & 메시지 DB에서 불러오기
@@ -101,345 +118,448 @@ public class Scheduler {
 		    	int logCycleDays = CommonUtil.getStringtoIntDefault(pswdPolicy.get("log_cycle_days"), 360); //오래된 로그 
 		    	int logDiskCnt = CommonUtil.getStringtoIntDefault(pswdPolicy.get("log_disk_cnt"), 100); // 로그 삭제 갯수
 		    	logger.info("========> log cycle used : "+logCycleUsed + " / Days : "+logCycleDays);
+		    	
+		    	String ip = "";
+				try {
+					ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+				} catch (Exception e1) {
+					logger.error(e1.getMessage());
+				}
+		    	
 	        	//보관 주기에 따라 로그삭제
 		    	if ( logCycleUsed.equals("Y")) {
-		    		logCheck(logCycleDays);
+		    		logCheck(logCycleDays, ip);
 		    	}
+				
+				double persent = getElsPercents("");
+		    	logger.info("========> NA-Guard log Els Persent : "+persent+ "/ log Disk Percent : "+logDiskMaxPercent);
 		    	
-		    	double persent = getElsPercents();
-		    	logger.info("========> log Els Persent : "+persent+ "/ log Disk Percent : "+logDiskMaxPercent);
-	        	
-		    	
-		    	//디스크 임계 도달시 로그 기록
+		    	//디스크 임계 도달시 로그 기록 na
 		    	if ( persent >= logDiskPercent && persent < logDiskMaxPercent) {
 		    		try {
 						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-						         .message(MsgUtil.getCodeMsg("DK003")).module(MODULE).build());
+						         .message(MsgUtil.getCodeMsg("DK003")).module(MODULE).build(), "");
 					} catch (IOException e) {
 						logger.error(e.getMessage());
 					}
 		    	}
 		    	else if ( persent >= logDiskMaxPercent ) { // 디스크 포화시 로그 삭제 및 
-		    		logDeleteByDisk(logDiskDownPercent, logFullDays, logDiskCnt);
+		    		logDeleteByDisk(logDiskDownPercent, logFullDays, logDiskCnt, "");
+		    	}
+		    	
+		    	double cdsPersent = getElsPercents(ip);
+		    	logger.info("========> CDS-Guard log Els Persent : "+cdsPersent+ "/ log Disk Percent : "+logDiskMaxPercent);
+		    	
+		    	//디스크 임계 도달시 로그 기록 cds
+		    	if ( cdsPersent >= logDiskPercent && cdsPersent < logDiskMaxPercent) {
+		    		try {
+		    			elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+		    					.message(MsgUtil.getCodeMsg("DK003")).module(MODULE).build(), ip);
+		    		} catch (IOException e) {
+		    			logger.error(e.getMessage());
+		    		}
+		    	}
+		    	else if ( cdsPersent >= logDiskMaxPercent ) { // 디스크 포화시 로그 삭제 및 
+		    		try {
+						logDeleteByDisk(logDiskDownPercent, logFullDays, logDiskCnt, ip);
+					} catch (Exception e) {
+						logger.error(e.getMessage());
+					}
 		    	}
 		    	
 		    	//DB 백업 주기
 	            int dbBackupDays = CommonUtil.getStringtoIntDefault(pswdPolicy.get("db_backup_days"), 30);
-	            dbCheck(dbBackupDays);
+	            dbCheck(dbBackupDays, ip);
 	            logger.debug("========> db backup days : "+dbBackupDays);
 	            
 		    	//프로세스 상태체크
 		    	checkProcess();
+		    	checkCdsProcess(ip);
 	        };
-	    }
+	}
 	 
-	    /**
-	     * Scheduler 주기설정
-	     * @return
-	     */
-	    private Trigger getTrigger() {
-	    	
-	    	List<AdmPolicyVO> pswdPolicyList;
-	    	try {
-	    		pswdPolicyList = userMapper.selAdmPolicy(new AdmPolicyVO());
-				pswdPolicy = pswdPolicyList.stream().collect(Collectors.toMap(AdmPolicyVO::getPkey, AdmPolicyVO::getValue));
-			} catch (NullPointerException e) {
-				pswdPolicyList = new ArrayList<AdmPolicyVO>();
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-	        // 작업 주기 설정 
-			String logCycleType = CommonUtil.getStringDefault(pswdPolicy.get("log_cycle_type"), "day");
-			int logCycleNum = CommonUtil.getStringtoIntDefault(pswdPolicy.get("log_cycle_num"), 1);
-			logger.info("logcheck cycle >>> "+logCycleNum+logCycleType);
-			
-			if(logCycleType.equals("hour")) {
-				return new PeriodicTrigger(logCycleNum, TimeUnit.HOURS);	
-			}
-			else if (logCycleType.equals("minutes")) {
-				return new PeriodicTrigger(logCycleNum, TimeUnit.MINUTES);
-			}
-			else {
-				return new PeriodicTrigger(logCycleNum, TimeUnit.DAYS);
-			}
-			
-	    }
-	    
-	    /**
-	     * 로그 삭제 주기에 맞춰 로그 삭제
-	     * @param logCycleDays
-	     */
-		private void logCheck( int logCycleDays ) {
-            Calendar cal = Calendar.getInstance();
-            cal.setTime(new Date());
-	    	cal.add(Calendar.DATE, -logCycleDays);
-            SimpleDateFormat format = new SimpleDateFormat ( "yyyy-MM-dd HH:mm:ss");
-            AdmUserVO admVO = new AdmUserVO();
-            int cnt = 0,intergrityCnt=0, systemCnt=0, processCnt=0, connCnt=0, backupCnt=0;
-            ArrayList<String> fileNames = new ArrayList<String>();
-            
-	    	try {
-	    		
-	    		//파일 로그 삭제
-                fileNames.addAll(delFiles(cal.getTime()));
-	    		//엘라스틱서치 로그 삭제
-	    		intergrityCnt += elasticUtils.deleteLogs(ConstUtil.ES_INTEGRITY, logCycleDays,  0);
-    	    	systemCnt += elasticUtils.deleteLogs(ConstUtil.ES_SYSTEM, logCycleDays, 0);
-    	    	processCnt += elasticUtils.deleteLogs(ConstUtil.ES_PROCESS, logCycleDays, 0);
-    	    	connCnt += elasticUtils.deleteLogs(ConstUtil.ES_CONNECTION, logCycleDays, 0);
-    	    	backupCnt += elasticUtils.deleteLogs(ConstUtil.ES_DBBACKUP, logCycleDays, 0);
-	    		
-    	    	//관리자 이력 삭제
-	    		admVO.setIns_date(format.format(cal.getTime()));
-            	admVO.setDel_cnt(0);
-	    		cnt = logMapper.selAdmActionLogDaysCnt(admVO);
-            	if ( cnt == 0 ) {
-            		System.out.println("==================>Log is None");
-            	}
-				else {
-					logMapper.delAdmActionLog(admVO);
-				}
-	    		
-				//관리자 비밀번호 변경이력 로그 삭제
-				logMapper.delpswdHistoryLog(logCycleDays);
-				logger.info("==================> log cycle date : "+format.format(cal.getTime()));
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message(MsgUtil.getCodeMsg("DK001", 0, fileNames, systemCnt, connCnt, processCnt, intergrityCnt, backupCnt)).module(MODULE).build());
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
+    /**
+     * Scheduler 주기설정
+     * @return
+     */
+    private Trigger getTrigger() {
+    	
+    	List<AdmPolicyVO> pswdPolicyList;
+    	try {
+    		pswdPolicyList = userMapper.selAdmPolicy(new AdmPolicyVO());
+			pswdPolicy = pswdPolicyList.stream().collect(Collectors.toMap(AdmPolicyVO::getPkey, AdmPolicyVO::getValue));
+		} catch (NullPointerException e) {
+			pswdPolicyList = new ArrayList<AdmPolicyVO>();
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
-	    
-	    /**
-	     * 포화시 로그 삭제.
-	     * @param min_percents 목표 게이지
-	     * @param logFullDays 최소 보관일수
-	     * @param delCnt 삭제 갯수
-	     */
-	    private void logDeleteByDisk( int min_percents, int logFullDays, int delCnt ) {
+        // 작업 주기 설정 
+		String logCycleType = CommonUtil.getStringDefault(pswdPolicy.get("log_cycle_type"), "day");
+		int logCycleNum = CommonUtil.getStringtoIntDefault(pswdPolicy.get("log_cycle_num"), 1);
+		logger.info("logcheck cycle >>> "+logCycleNum+logCycleType);
+		
+		if(logCycleType.equals("hour")) {
+			return new PeriodicTrigger(logCycleNum, TimeUnit.HOURS);	
+		}
+		else if (logCycleType.equals("minutes")) {
+			return new PeriodicTrigger(logCycleNum, TimeUnit.MINUTES);
+		}
+		else {
+			return new PeriodicTrigger(logCycleNum, TimeUnit.DAYS);
+		}
+		
+    }
+    
+    /**
+     * 로그 삭제 주기에 맞춰 로그 삭제
+     * @param logCycleDays
+     */
+	private void logCheck( int logCycleDays, String server ) {
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(new Date());
+    	cal.add(Calendar.DATE, -logCycleDays);
+        SimpleDateFormat format = new SimpleDateFormat ( "yyyy-MM-dd HH:mm:ss");
+        AdmUserVO admVO = new AdmUserVO();
+        int cnt = 0,intergrityCnt=0, systemCnt=0, processCnt=0, connCnt=0, backupCnt=0;
+        int cdsIntergrityCnt=0, cdsSystemCnt=0, cdsProcessCnt=0, cdsConnCnt=0, cdsBackupCnt=0;
+        ArrayList<String> fileNames = new ArrayList<String>();
+        
+    	try {
+    		
+    		//파일 로그 삭제
+            fileNames.addAll(delFiles(cal.getTime())); //na
             
-            SimpleDateFormat format = new SimpleDateFormat ( "yyyy-MM-dd HH:mm:ss");
-            ArrayList<String> fileNames = new ArrayList<String>();
-            int cnt = 0, admCnt = 0, intergrityCnt=0, systemCnt=0, processCnt=0, connCnt=0, backupCnt=0;
-            double elsPercent=0;
-            AdmUserVO admVO = new AdmUserVO();
-            Calendar cal = Calendar.getInstance();
-            cal.setTime(new Date());
-			cal.add(Calendar.DATE, -logFullDays);
-			
-		   // 디스크 포화게이지가 설정된 포화기준과 동일하거나 큰경우
-			while(true) {
-				elsPercent = getElsPercents();
-			  logger.info("========> Els disk Used :"+elsPercent+"% /log disk down percent : "+min_percents+"%");
-              if (  elsPercent >= min_percents ) { //안전 게이지까지 떨어지는 지 확인.
-            		try {
-            			logger.info("=================================Disk Check Then Delete========================================");
-                    	
-            			//파일 로그 삭제
-                    	fileNames = delFiles(cal.getTime());
-                    	logger.info("Delete Files : "+fileNames.toString());
-                    	
-                    	//엘라스틱서치 로그 삭제.
-            	    	intergrityCnt += elasticUtils.deleteLogs(ConstUtil.ES_INTEGRITY, logFullDays,  delCnt);
-            	    	systemCnt += elasticUtils.deleteLogs(ConstUtil.ES_SYSTEM, logFullDays, delCnt);
-            	    	processCnt += elasticUtils.deleteLogs(ConstUtil.ES_PROCESS, logFullDays, delCnt);
-            	    	connCnt += elasticUtils.deleteLogs(ConstUtil.ES_CONNECTION, logFullDays, delCnt);
-            	    	backupCnt += elasticUtils.deleteLogs(ConstUtil.ES_DBBACKUP, logFullDays, delCnt);
-            	    	
-                    	admVO.setIns_date(format.format(cal.getTime()));
-                    	admVO.setDel_cnt(delCnt);
-        				//관리자 접속이력 로그 삭제
-                    	cnt = logMapper.selAdmActionLogDaysCnt(admVO);
-                    	if ( cnt == 0 ) {
-                    		logger.info("==================>Log is None");
-                    	}
-                    	else if ( cnt != 0 ) {
-                    		logger.info("==================>Delete Log Cnt:"+cnt+" / Date : "+admVO.getIns_date());
-        					logMapper.delAdmActionLog(admVO);
-        					admCnt++;
-        				}
-                    	
-                    	//관리자 비밀번호 변경 이력 로그 삭제
-                    	logMapper.delpswdHistoryLog(logFullDays);
-        				logger.info("=================================Disk Check Then Delete========================================");
-        				Thread.sleep(100);
-            		} catch (Exception e) {
-        				e.printStackTrace();
-        			}
-            	}
-            	else {
-            		break;
+    		//엘라스틱서치 로그 삭제
+            //na-guard
+    		intergrityCnt += elasticUtils.deleteLogs(ConstUtil.ES_INTEGRITY, logCycleDays, 0, "");
+	    	systemCnt += elasticUtils.deleteLogs(ConstUtil.ES_SYSTEM, logCycleDays, 0, "");
+	    	processCnt += elasticUtils.deleteLogs(ConstUtil.ES_PROCESS, logCycleDays, 0, "");
+	    	connCnt += elasticUtils.deleteLogs(ConstUtil.ES_CONNECTION, logCycleDays, 0, "");
+	    	backupCnt += elasticUtils.deleteLogs(ConstUtil.ES_DBBACKUP, logCycleDays, 0, "");
+	    	//cds-guard
+	    	cdsIntergrityCnt += elasticUtils.deleteLogs(ConstUtil.ES_INTEGRITY, logCycleDays, 0, server);
+	    	cdsSystemCnt += elasticUtils.deleteLogs(ConstUtil.ES_SYSTEM, logCycleDays, 0, server);
+	    	cdsProcessCnt += elasticUtils.deleteLogs(ConstUtil.ES_PROCESS, logCycleDays, 0, server);
+	    	cdsConnCnt += elasticUtils.deleteLogs(ConstUtil.ES_CONNECTION, logCycleDays, 0, server);
+	    	cdsBackupCnt += elasticUtils.deleteLogs(ConstUtil.ES_DBBACKUP, logCycleDays, 0, server);
+	    	
+    		
+	    	//관리자 이력 삭제
+    		admVO.setIns_date(format.format(cal.getTime()));
+        	admVO.setDel_cnt(0);
+    		cnt = logMapper.selAdmActionLogDaysCnt(admVO);
+        	if ( cnt == 0 ) {
+        		System.out.println("==================>Log is None");
+        	}
+			else {
+				logMapper.delAdmActionLog(admVO);
+			}
+    		
+			//관리자 비밀번호 변경이력 로그 삭제
+			logMapper.delpswdHistoryLog(logCycleDays);
+			logger.info("==================> log cycle date : "+format.format(cal.getTime()));
+			elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+			         .message(MsgUtil.getCodeMsg("DK001", 0, fileNames, systemCnt, connCnt, processCnt, intergrityCnt, backupCnt)).module(MODULE).build(), "");
+			elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+			         .message(MsgUtil.getCodeMsg("DK001", 0, cdsSystemCnt, cdsConnCnt, cdsProcessCnt, cdsIntergrityCnt, cdsBackupCnt)).module(MODULE).build(), server);
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+	}
+	    
+    /**
+     * 포화시 로그 삭제.
+     * @param min_percents 목표 게이지
+     * @param logFullDays 최소 보관일수
+     * @param delCnt 삭제 갯수
+     * @throws Exception 
+     */
+    private void logDeleteByDisk( int min_percents, int logFullDays, int delCnt, String server ) {
+        
+    	SimpleDateFormat format = new SimpleDateFormat ( "yyyy-MM-dd HH:mm:ss");
+        ArrayList<String> fileNames = new ArrayList<String>();
+        int cnt = 0, admCnt = 0, intergrityCnt=0, systemCnt=0, processCnt=0, connCnt=0, backupCnt=0;
+        double elsPercent=0;
+        AdmUserVO admVO = new AdmUserVO();
+        Calendar cal = Calendar.getInstance();
+        cal.setTime(new Date());
+		cal.add(Calendar.DATE, -logFullDays);
+		
+		// 디스크 포화게이지가 설정된 포화기준과 동일하거나 큰경우
+		while(true) {
+			elsPercent = getElsPercents(server);
+			logger.info("========> Els disk Used :"+elsPercent+"% /log disk down percent : "+min_percents+"%");
+			SnapshotVO snapVO;
+			if ( elsPercent >= min_percents ) { //안전 게이지까지 떨어지는 지 확인.
+        		try {
+        			logger.info("=================================Disk Check Then Delete========================================");
+        			int snapCnt = 0;
+                	
+        			snapVO = elasticService.snapshot(server);
+    				snapCnt = snapVO.getTotal();
+    				
+    				if(snapCnt > 2) {
+    					//스냅샷 삭제
+    					elasticService.snapshotDel(snapVO.getSnapshot(), server);
+    				} else {
+    					//엘라스틱서치 로그 삭제.
+    	    	    	intergrityCnt += elasticUtils.deleteLogs(ConstUtil.ES_INTEGRITY, logFullDays,  delCnt, server);
+    	    	    	systemCnt += elasticUtils.deleteLogs(ConstUtil.ES_SYSTEM, logFullDays, delCnt, server);
+    	    	    	processCnt += elasticUtils.deleteLogs(ConstUtil.ES_PROCESS, logFullDays, delCnt, server);
+    	    	    	connCnt += elasticUtils.deleteLogs(ConstUtil.ES_CONNECTION, logFullDays, delCnt, server);
+    	    	    	backupCnt += elasticUtils.deleteLogs(ConstUtil.ES_DBBACKUP, logFullDays, delCnt, server);
+    	    	    	
+    	            	admVO.setIns_date(format.format(cal.getTime()));
+    	            	admVO.setDel_cnt(delCnt);
+    					//관리자 접속이력 로그 삭제
+    	            	cnt = logMapper.selAdmActionLogDaysCnt(admVO);
+    	            	if ( cnt == 0 ) {
+    	            		logger.info("==================>Log is None");
+    	            	}
+    	            	else if ( cnt != 0 ) {
+    	            		logger.info("==================>Delete Log Cnt:"+cnt+" / Date : "+admVO.getIns_date());
+    						logMapper.delAdmActionLog(admVO);
+    						admCnt++;
+    					}
+    	            	
+    	            	//관리자 비밀번호 변경 이력 로그 삭제
+    	            	logMapper.delpswdHistoryLog(logFullDays);
+    					logger.info("=================================Disk Check Then Delete========================================");
+    					Thread.sleep(100);
+    				}
+        		} catch (Exception e) {
+    				e.printStackTrace();
+    			}
+        	}
+        	else {
+        		break;
+        	}
+        }
+		try {
+			elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+			         .message(MsgUtil.getCodeMsg("DK002", 0, fileNames, systemCnt, connCnt, processCnt, intergrityCnt, backupCnt, admCnt)).module(MODULE).build(), server);
+		} catch (IOException e) {
+			logger.error(e.getMessage());
+		}
+	  }
+    
+	/**
+     * 디스크 총량 및 사용량 체크
+     * @return
+     */
+    public static double getElsPercents(String server) {
+	
+    	String[] strElsDisk = ElasticUtil.getElasticDisk(server).toString().split("/"); 
+		double elsPercents = 0; 
+		double elsUsed = CommonUtil.stringDiskToDouble(strElsDisk[0]);
+		double elsTotal = CommonUtil.stringDiskToDouble(strElsDisk[2]);
+		if( elsUsed!= 0 && elsTotal != 0) { 
+			elsPercents =(elsUsed/elsTotal)*100; 
+		}
+		return Math.floor(elsPercents);
+	}
+    
+    
+    /**
+     * 날짜보다 이전에 생성된 파일 삭제
+     * @param delDate
+     */
+    private ArrayList<String> delFiles( Date delDate ) {	 
+    	
+    	File conf = new File("/etc/elasticsearch/elasticsearch.yml");
+    	String dirPath = "/var/log/elasticsearch";
+    	SimpleDateFormat format = new SimpleDateFormat ( "yyyy-MM-dd HH:mm:ss" );
+    	ArrayList<String> fileNames = new ArrayList<String>();
+		
+    	try {
+	    	 // 로그 디렉토리를 /etc/elasticsearch/elasticsearch.yml에서 읽어온다.
+	    	BufferedReader bufReader = new BufferedReader(new FileReader(conf));
+	    	String line = "";
+            while((line = bufReader.readLine()) != null){
+            	if(line.indexOf("path.logs") > -1) {
+            		line = line.replace("path.logs:","").trim();
+            		dirPath = line;
             	}
             }
-			try {
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message(MsgUtil.getCodeMsg("DK002", 0, fileNames, systemCnt, connCnt, processCnt, intergrityCnt, backupCnt, admCnt)).module(MODULE).build());
-			} catch (IOException e) {
-				logger.error(e.getMessage());
-			}
-		  }
-	    
-		/**
-	     * 디스크 총량 및 사용량 체크
-	     * @return
-	     */
-	    public static double getElsPercents() {
-			
-	    	String[] strElsDisk = ElasticUtil.getElasticDisk().toString().split("/"); 
-			double elsPercents = 0; 
-			double elsUsed = CommonUtil.stringDiskToDouble(strElsDisk[0]);
-			double elsTotal = CommonUtil.stringDiskToDouble(strElsDisk[2]);
-			if( elsUsed!= 0 && elsTotal != 0) { 
-				elsPercents =(elsUsed/elsTotal)*100; 
-			}
-			return Math.floor(elsPercents);
+            bufReader.close();
+		}catch(Exception e) {
+			logger.debug(e.getMessage());
 		}
-	    
-	    
-	    /**
-	     * 날짜보다 이전에 생성된 파일 삭제
-	     * @param delDate
-	     */
-	    private ArrayList<String> delFiles( Date delDate ) {	 
-	    	
-	    	File conf = new File("/etc/elasticsearch/elasticsearch.yml");
-	    	String dirPath = "/var/log/elasticsearch";
-	    	SimpleDateFormat format = new SimpleDateFormat ( "yyyy-MM-dd HH:mm:ss" );
-	    	ArrayList<String> fileNames = new ArrayList<String>();
-			
-	    	try {
-		    	 // 로그 디렉토리를 /etc/elasticsearch/elasticsearch.yml에서 읽어온다.
-		    	BufferedReader bufReader = new BufferedReader(new FileReader(conf));
-		    	String line = "";
-	            while((line = bufReader.readLine()) != null){
-	            	if(line.indexOf("path.logs") > -1) {
-	            		line = line.replace("path.logs:","").trim();
-	            		dirPath = line;
-	            	}
-	            }
-	            bufReader.close();
-			}catch(Exception e) {
-				logger.debug(e.getMessage());
-			}
-	    	
-	    	logger.debug("log Path :: "+dirPath + "/ delDate :: "+format.format(delDate));
-	        
-	    	try{    
-				File dir = new File(dirPath);
-				if(dir.exists()) {
-					if (dir.isDirectory()) {
-						File[] files = dir.listFiles();
-						
-						if(files == null) {
-							logger.debug("Is Not Directory.");
-						}
-						else {
-				            //04. 로그 디렉토리에서 보관일자보다 이전에 생긴파일에 대해서 삭제한다.
-							for (File file : files) {
-								if(file.exists() && file.isFile()) {
-								    Date fileDate = new Date( file.lastModified());
-									if (fileDate.before(delDate)) {
-										if(file.delete()) {
-											fileNames.add(file.getName());
-										}
+    	
+    	logger.debug("log Path :: "+dirPath + "/ delDate :: "+format.format(delDate));
+        
+    	try{    
+			File dir = new File(dirPath);
+			if(dir.exists()) {
+				if (dir.isDirectory()) {
+					File[] files = dir.listFiles();
+					
+					if(files == null) {
+						logger.debug("Is Not Directory.");
+					}
+					else {
+			            //04. 로그 디렉토리에서 보관일자보다 이전에 생긴파일에 대해서 삭제한다.
+						for (File file : files) {
+							if(file.exists() && file.isFile()) {
+							    Date fileDate = new Date( file.lastModified());
+								if (fileDate.before(delDate)) {
+									if(file.delete()) {
+										fileNames.add(file.getName());
 									}
 								}
 							}
 						}
 					}
 				}
-			}catch(Exception e) {
-				logger.debug(e.getMessage());
 			}
-	    	return fileNames;
+		}catch(Exception e) {
+			logger.debug(e.getMessage());
 		}
+    	return fileNames;
+	}
 	    
 	    
-	    /**
-	     * DB 백업 주기에 맞춰 DB 데이터 엘라스틱서치에 백업
-	     * @param logCycleDays
-	     */
-	    private void dbCheck( int dbBackupDays) {
-	    	Calendar getToday = Calendar.getInstance();
-            String result = "fail";
-           
-	    	try {
-	    		String lastBackDate = elasticUtils.searchDBBackupDate(ConstUtil.ES_DBBACKUP);
-	    		//백업할 DB Table 정보 불러오기
-	    		List<String> dbLists = logMapper.selTables();
-	    		
-				//02. 엘라스틱서치에 백업된 데이터가 없을 시 백업
-				if(lastBackDate.equals("-2")) {
-					logger.info("================================= First DB data Backup Start ========================================");
-					result = elasticUtils.insertDBData(dbLists);
+    /**
+     * DB 백업 주기에 맞춰 DB 데이터 엘라스틱서치에 백업
+     * @param logCycleDays
+     */
+    private void dbCheck( int dbBackupDays, String server ) {
+    	Calendar getToday = Calendar.getInstance();
+        String result = "fail";
+        String cdsResult = "fail";
+       
+    	try {
+    		String lastBackDate = elasticUtils.searchDBBackupDate(ConstUtil.ES_DBBACKUP);
+    		//백업할 DB Table 정보 불러오기
+    		List<String> dbLists = logMapper.selTables();
+    		List<String> cdsDbLists = cdsCodeMapper.selTables();
+    		
+			//02. 엘라스틱서치에 백업된 데이터가 없을 시 백업
+			if(lastBackDate.equals("-2")) {
+				logger.info("================================= First DB data Backup Start ========================================");
+				result = elasticUtils.insertDBData(dbLists, server); //na
+				if(result.equals("success")){
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_DBBACKUP).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(0).message(MsgUtil.getCodeMsg("DK004")).module(MODULE).build(), "");
+				}
+				
+				cdsResult = elasticUtils.insertDBData(cdsDbLists, server); //cds
+				if(cdsResult.equals("success")){
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_DBBACKUP).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(0).message(MsgUtil.getCodeMsg("DK004")).module(MODULE).build(), server);
+				}
+				
+				logger.info("================================= First DB data Backup End ========================================");
+			} else if (lastBackDate.equals("-1")) {
+				logger.info("ElasticSearch Conn Fail");
+			} else {
+				getToday.setTime(new Date()); //금일 날짜
+				Date date = new SimpleDateFormat("yyyy-MM-dd").parse(lastBackDate);
+				Calendar cmpDate = Calendar.getInstance();
+				cmpDate.setTime(date);
+				
+				long diffSec = (getToday.getTimeInMillis() - cmpDate.getTimeInMillis()) / 1000;
+				long diffDays = diffSec / (24*60*60); //일자수 차이
+				
+				//03. 가장 최신에 등록된 로그의 timestamp 값 확인 후 날짜 계산 (dbBackupDays)
+				if(diffDays >= dbBackupDays) {
+					logger.info("================================= DB data Backup Start ========================================");
 					
+					result = elasticUtils.insertDBData(dbLists, server); //na
 					if(result.equals("success")){
-						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_DBBACKUP).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(0).message(MsgUtil.getCodeMsg("DK004")).module(MODULE).build());
+						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_DBBACKUP).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(0).message(MsgUtil.getCodeMsg("DK004")).module(MODULE).build(), "");
 					}
-					logger.info("================================= First DB data Backup End ========================================");
-				} else if (lastBackDate.equals("-1")) {
-					logger.info("ElasticSearch Conn Fail");
-				} else {
-					getToday.setTime(new Date()); //금일 날짜
-					Date date = new SimpleDateFormat("yyyy-MM-dd").parse(lastBackDate);
-					Calendar cmpDate = Calendar.getInstance();
-					cmpDate.setTime(date);
 					
-					long diffSec = (getToday.getTimeInMillis() - cmpDate.getTimeInMillis()) / 1000;
-					long diffDays = diffSec / (24*60*60); //일자수 차이
-					
-					//03. 가장 최신에 등록된 로그의 timestamp 값 확인 후 날짜 계산 (dbBackupDays)
-					if(diffDays >= dbBackupDays) {
-						logger.info("================================= DB data Backup Start ========================================");
-						
-						result = elasticUtils.insertDBData(dbLists);
-						
-						if(result.equals("success")){
-							elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_DBBACKUP).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(0).message(MsgUtil.getCodeMsg("DK004")).module(MODULE).build());
-						}
+					cdsResult = elasticUtils.insertDBData(cdsDbLists, server); //cds
+					if(cdsResult.equals("success")){
+						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_DBBACKUP).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(0).message(MsgUtil.getCodeMsg("DK004")).module(MODULE).build(), server);
+					}
 
-						logger.info("================================= DB data Backup End ========================================");
-					}
-					
+					logger.info("================================= DB data Backup End ========================================");
 				}
-			} catch (Exception e) {
-				e.printStackTrace();
+				
 			}
+		} catch (Exception e) {
+			e.printStackTrace();
 		}
+	}
+    
+    /**
+     * check Process status
+     */
+    private void checkProcess() {
+    	logger.info("NA-Guard Process Status Check Start ");
+    	String os = System.getProperty("os.name").toLowerCase();
+    	int result = 0;
+		try {
+			if (os.contains("win")) { 
+				result = 1;
+			}
+			else {
+				Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "ps -e | egrep 'na_mng' | grep -v grep"});
+				BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
+				
+				while(input.readLine() != null) {
+					result++;
+				}
+				
+				if (result < 1) {
+					logger.info("Process Status Check Result Err :  "+result);
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+							.message(MsgUtil.getCodeMsg("PS001", 0, MsgUtil.getCodeMsg("TX007"), "na_mng is down")).module(MODULE1).build(), "");
+				} else {
+					logger.info("Process Status Check Result OK:  "+result);
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+							.message(MsgUtil.getCodeMsg("PS001", 0, MsgUtil.getCodeMsg("TX006"), "check ok")).module(MODULE1).build(), "");
+				}
+			}
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+		
+		logger.info("NA-Guard Process Status Check End");
+	}
 	    
-	    /**
-	     * check Process status
-	     */
-	    private void checkProcess() {
-	    	logger.info("Process Status Check Start ");
-	    	String os = System.getProperty("os.name").toLowerCase();
-	    	int result = 0;
-			try {
-				if (os.contains("win")) { 
-					result = 1;
-				}
-				else {
-					Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "ps -e | egrep 'na_mng' | grep -v grep"});
-					BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
-					
-					while(input.readLine() != null) {
-						result++;
-					}
-					
-					if (result < 1) {
-						logger.info("Process Status Check Result Err :  "+result);
-						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-								.message(MsgUtil.getCodeMsg("PS001", 0, MsgUtil.getCodeMsg("TX007"), "na_mng is down")).module(MODULE1).build());
-					} else {
-						logger.info("Process Status Check Result OK:  "+result);
-						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-								.message(MsgUtil.getCodeMsg("PS001", 0, MsgUtil.getCodeMsg("TX006"), "check ok")).module(MODULE1).build());
-					}
-				}
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
-			
-			logger.info("Process Status Check End");
-		}
+    private void checkCdsProcess(String ip) {
+          logger.info("CDS-Guard Process Status Check Start ");
+          String os = System.getProperty("os.name").toLowerCase();
+          String inInfo ="", outInfo = "";
+          boolean inResult = false, outResult = false;
+          int result = 0;
+         try {
+            if (os.contains("win")) { 
+               result = 1;
+            }
+            else {
+               
+               inInfo = SocketUtil.syncRequest(1022, "si hwstat\n", ip);
+               if(inInfo != "error") {
+                  inResult = true;
+               }
+               
+               outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
+               if(outInfo != "error") {
+                  outResult = true;
+               }
+               
+               if (inResult && outResult ) {
+                  logger.info("Process Status Check Result OK:  "+inResult+"/"+outResult);
+                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+							.message(MsgUtil.getCodeMsg("PS001", 0, MsgUtil.getCodeMsg("TX006"), "H check ok")).module(MODULE1).build(), ip);
+                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.GENERAL).code(0)
+							.message(MsgUtil.getCodeMsg("PS001", 0, MsgUtil.getCodeMsg("TX006"), "N check ok")).module(MODULE1).build(), ip);
+               } 
+               else {
+                  logger.warn("Process Status Check Result Error:  "+inResult+"/"+outResult);logger.info("Process Status Check Result Err :  "+result);
+                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+                           .message(MsgUtil.getCodeMsg("PS001", 0, MsgUtil.getCodeMsg("TX007"), "cds-proxy is down / H :"+(inResult?"on":"off"))).module(MODULE1).build(), ip);
+                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(2).type(ConstUtil.GENERAL).code(0)
+                           .message(MsgUtil.getCodeMsg("PS001", 0, MsgUtil.getCodeMsg("TX007"), "cds-proxy is down / N: "+(outResult?"on":"off"))).module(MODULE1).build(), ip);
+                  
+               }
+            }
+         } catch (IOException e) {
+            e.printStackTrace();
+         }
+         
+         logger.info("CDS-Guard Process Status Check End");
+      }
 }

@@ -317,18 +317,70 @@ li.treeview.focus > a > .tree_drop {
 	display: inline-block;
 	width: 250px;
 }
-.dashboard_log_error, .dashboard_disk_error, .dashboard_memory_error, .dashboard_cpu_error, .dashboard_error {
+.box-title2 {
+	display: inline-block;
+	width: auto;
+	margin-left: 10px;
+	text-align: left;
+	margin-right: 10px;
+}
+.box-title3 {
+	margin-bottom: 8px;
+	float: left;
+}
+.dashboard-title {
+	padding-top: 0;
+	margin-right: 25px;
+    vertical-align: middle;
+}
+.dashboard_log_error, .dashboard_out_disk_error, .dashboard_out_memory_error, .dashboard_out_cpu_error, .dashboard_error,
+.dashboard_in_disk_error, .dashboard_in_memory_error, .dashboard_in_cpu_error, .dashboard_na_disk_error, .dashboard_na_memory_error, 
+.dashboard_na_cpu_error, .dashboard_na_log_error, .dashboard_na_error {
 	display: inline-block;
     font-size: 15px !important;
     vertical-align: bottom;
     color: #cb3e4b;
     font-weight: 500;
+    word-break: break-all;
+    line-height: 2;
+}
+.dashboard_in_disk_error, .dashboard_out_disk_error, .dashboard_in_memory_error, .dashboard_out_memory_error,
+.dashboard_in_cpu_error, .dashboard_out_cpu_error, .dashboard_na_disk_error, .dashboard_na_memory_error, .dashboard_na_cpu_error {
+	vertical-align: baseline;
+	line-height: 1.6;
+	float: right;
+}
+.dashboard_in_cpu_error, .dashboard_out_cpu_error {
+	float: none;
+	margin-left: 10px;
+}
+.dashboard_log_error {
+	line-height: 4;
+	display: inline-block;
+}
+.dashboard_na_log_error {
+	vertical-align: baseline;
+}
+.dashboard_error {
+	vertical-align: text-top;
+    line-height: 1;
+}
+.dashboard_na_error {
+	float: left;
+	line-height: 3;
+}
+.dashboard_cpu_temperature {
+	line-height: 1;
+	text-align: right;
+    font-weight: 500;
+    margin-top: 6px;
+}
+.dashboardNaTitleDiv {
+	width: 100%;
+	height: 45px;
 }
 .tableDiv {
 	margin-bottom: 44px;
-}
-.tableDiv2 {
-	margin-bottom: 16px;
 }
 .btnDiv {
 	position: absolute;
@@ -349,16 +401,10 @@ li.treeview.focus > a > .tree_drop {
 	margin-right: 1%;
 	vertical-align: top;
 }
-.div_right_top, .div_right_bottom, .div_left_bottom {
+.div_right_top, .div_right_bottom {
 	height: 30%;
 }
-.div_left_top {
-	height: 8%;
-}
-.div_cvip_right_top {
-	height: 19%;
-}
-.div_right_bottom, .div_left_bottom {
+.div_right_bottom {
 	position: absolute;
 	width: 100%;
 }
@@ -404,6 +450,9 @@ li.treeview.focus > a > .tree_drop {
 	height: 34px;
     line-height: 34px;
     padding-right: 13px;
+}
+.securityLogTable > tbody > tr > .securityLogTh {
+	width: 7%;	
 }
 .table > tbody > tr > th,
 .table > tbody > tr > td {
@@ -463,6 +512,12 @@ li.treeview.focus > a > .tree_drop {
 .form-control4 {
 	width: 222px;
 }
+.form-control5 {
+	width: 165px;	
+}
+.form-control6 {
+	width: 234px;	
+}
 .selectSystemLogTypeDiv, .selectSecurityLogTypeDiv, .selectSelfTestLogTypeDiv {
 	display: inline-block;
 	margin-right: 5px;
@@ -488,7 +543,7 @@ li.treeview.focus > a > .tree_drop {
 .btn:hover {
 	color: #fff;
 }
-.registBtn, .modifybtn, .delBtn, .copyBtn, .exportBtn, .importBtn, .startBtn, .stopBtn, .infoBtn, .syncBtn, .issueBtn {
+.registBtn, .modifybtn, .delBtn, .copyBtn, .exportBtn, .importBtn, .startBtn, .stopBtn, .infoBtn, .syncBtn, .chkBtn, .usbBtn, .allImportBtn, .allExportBtn, .issueBtn, .issueImportBtn {
 	width: 29px;
 	height: 29px;
 	display: inline-block;
@@ -523,8 +578,23 @@ li.treeview.focus > a > .tree_drop {
 .syncBtn {
 	background: url(/img/btn_donggi.png) no-repeat left center;
 }
+.chkBtn {
+	background: url(/img/btn_chk.png) no-repeat left center;
+}
+.usbBtn {
+	background: url(/img/btn_usb.png) no-repeat left center;
+}
+.allImportBtn {
+	background: url(/img/btn_all_import.png) no-repeat left center;
+}
+.allExportBtn {
+	background: url(/img/btn_all_export.png) no-repeat left center;
+}
 .issueBtn {
 	background: url(/img/btn_issue.png) no-repeat left center;
+}
+.issueImportBtn {
+	background: url(/img/btn_issue_import.png) no-repeat left center;
 }
 .registBtn:hover {
 	background: url(/img/btn_add_over.png) no-repeat left center;
@@ -566,8 +636,28 @@ li.treeview.focus > a > .tree_drop {
 	background: url(/img/btn_donggi_over.png) no-repeat left center;
 	cursor: pointer;
 }
+.chkBtn:hover {
+	background: url(/img/btn_chk_over.png) no-repeat left center;
+	cursor: pointer;
+}
+.usbBtn:hover {
+	background: url(/img/btn_usb_over.png) no-repeat left center;
+	cursor: pointer;
+}
+.allImportBtn:hover {
+	background: url(/img/btn_all_import_over.png) no-repeat left center;
+	cursor: pointer;
+}
+.allExportBtn:hover {
+	background: url(/img/btn_all_export_over.png) no-repeat left center;
+	cursor: pointer;
+}
 .issueBtn:hover {
 	background: url(/img/btn_issue_over.png) no-repeat left center;
+	cursor: pointer;
+}
+.issueImportBtn:hover {
+	background: url(/img/btn_issue_import_over.png) no-repeat left center;
 	cursor: pointer;
 }
 .excelDiv {
@@ -886,26 +976,38 @@ th#border {
 
 /* dashboard */
 .systemStatus {
-	width: 100%;
+	width: 48%;
 	display: inline-block;
-    margin: 0px 15px;
+    margin: 0px 8px;
 }
-.systemStatus {
-	width: 98%;
+.naSystemStatus {
+	width: 97%;
 }
 .dashboard_title {
 	font-size: 18px !important;
 	color: #383838;
 	margin-right: 9px;
 }
-.dashboardDiv > .title, .dashboardSystemDiv > .title, .dashboardSystemSubDiv > .title {
+.dashboardDiv > .title, .dashboardSystemDiv > .title, .dashboardSystemSubDiv > .title, .dashboardSystemSubDiv2 > .title {
 	border-bottom: 1px solid #c3c3c3;
 	height: 50px; 
 	margin: 0 17px;
 }
+.dashboardDiv > .title {
+	margin-bottom: 10px;
+	text-align: left;
+}
+.dashboard_title {
+	font-size: 18px !important;
+	color: #383838;
+	display: inline-block;
+	float: left;
+}
 .dashboard_subTitle {
-	color: 7e7e7e;
+	font-size: 12px !important;
+	color: #7e7e7e;
 	font-weight: 300;
+	line-height: 4;
 }
 .dashboardDiv {
 	width: 100%;
@@ -913,39 +1015,91 @@ th#border {
 	background: #efeae5;
 	overflow: hidden;
 	margin-top: 13px;
-	margin-bottom: 15px;
+	padding: 0px 10px 10px 10px;
+	text-align: center;
+}
+.systemStatus1 > .dashboardDiv, .systemStatus2 > .dashboardDiv {
+	margin-top: 0;
 }
 .dashboardDiv > ul {
-	margin-top: 63px;
-	margin-left: 11%;
+	margin-top: 25px;
+	margin-left: 10%;
 }
 .dashboardDiv > ul > li {
 	display: inline-block;
 	vertical-align: middle;
 }
 .dashboardCpuDiv {
-	margin-right: 140px;
+	display: inline-block;
+    background: rgb(225,215,205,0.8);
+    width: 303px;
+    height: 260px;
+    vertical-align: top;
+    margin-right: 8px;
+    border-radius: 5px;
 }
-.dashboardCpuDiv > div {
-	width: 150px;
-	height: 150px;
+.dashboardNaCpuDiv {
+	width: 336px;
+}
+.dashboardNaLogDiv {
+	margin-left: 8px;
+}
+.dashboardNaLogDiv > ul {
+	padding: 0;
+	margin-top: 45px;
+}
+.dashboardNaLogDiv > ul > li {
+	display: inline-block;
+	width: 100px;
+}
+.dashboardNaLogDiv > ul > li > .chartTextDiv{
+	text-align: left;
+}
+.dashboardSubdiv {
+	display: inline-block;
+	height: 280px;
+    width: 55%;
+    text-align: center;
+}
+.dashboardNaSubdiv {
+    width: auto;
+    vertical-align: top;
+}
+.dashboardNaSubdiv > div > .title > span {
+	display: inline-block;
+	float: left;
+}
+.dashboardNaSubdiv > div > .title {
+	height: 50px;
+}
+.dashboardMemoryDiv, .dashboardDiskDiv {
+	display: block;
+    background: rgb(225,215,205,0.8);
+    border-radius: 5px;
+}
+.dashboardMemoryDiv {
+	margin-bottom: 10px;
 }
 .dashboardSubdiv > div {
-	width: 415px;
-	height: 150px;
+	height: 125px;
 }
-.dashboardElasticSubdiv > div {
-	width: 375px;
-	height: 120px;
-	margin-top: 27px;
-	margin-left: 78px;
+.dashboardSubdiv > div {
+	width: 430px;
 }
-.cpuChartBack {
-	border: 6px solid #baae9e;
-    border-radius: 50%;
-    width: 150px;
-    height: 150px;
-    position: absolute;
+.dashboardDivSubTitle {
+	color: #60aac6;
+	font-size: 20px !important;
+	line-height: 1;
+	margin: 5px 5px 0px;
+	text-align: left;
+}
+.dashboardNaLogTitleDiv > .dashboardDivSubTitle {
+	display: inline-block;
+	float: left;
+}
+.dashboardNaLogTitleDiv {
+	width: 100%;
+	height: 32px;
 }
 .cpuPie-chart {
 	position: relative;
@@ -953,94 +1107,96 @@ th#border {
 	border-radius: 50%;
 	transition: 0.3s;
 }
-.chartBack {
+.cpuChartBack, .chartBack, .cpuTemperatureChartBack {
 	border: 6px solid #baae9e;
     border-radius: 50%;
-    width: 150px;
-    height: 150px;
+    width: 100px;
+    height: 100px;
     position: absolute;
+}
+.cpuDiv {
+	display: inline-block;
+}
+div.cpuDiv:nth-first-child(1) {
+	margin-right: 15px;
+}
+.cpuSubDiv {
+	text-align: center;
+    transform: translateY(50%);
+    margin-top: -28px;	
+}
+.dashboardNaCpuDiv .cpuSubDiv {
+	float: right;
+    width: 100%;
+}
+.memorySubDiv, .diskSubDiv {
+	text-align: center;
+}
+.cpuSubTitle {
+	text-align: center;
+    font-size: 14px !important;
+    font-weight: 500;
+    line-height: 2;
 }
 .pie-chart {
   position: relative;
   display:inline-block;
-  width: 150px;
-  height: 150px;
+  width: 100px;
+  height: 100px;
   border-radius: 50%;
   transition: 0.3s;
   vertical-align: middle;
 }
-.logChart {
-  position: relative;
-  display:inline-block;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  transition: 0.3s;
-  vertical-align: middle;
-}
-.chartBack2 {
-	border: 6px solid #baae9e;
-    border-radius: 50%;
-    width: 120px;
-    height: 120px;
-    position: absolute;
-}
-span.chartText{
-	background: #efeae5;
+div.dashboardText, div.outCpuText, span.chartText{
+	background: #e4dbd2;
     display: block;
     position: absolute;
     top: 50%;
     left: 50%;
-    width: 120px;
-    height: 120px;
+    width: 75px;
+    height: 75px;
     border-radius: 50%;
     text-align: center;
     line-height: 75px;
     font-size: 30px !important;
     transform: translate(-50%, -50%);
 }
-.logChart > span.chartText{
+.dashboardCdsElasticSubdiv > div > .logChart > span.chartText {
 	background: #efeae5;
-    display: block;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 100px;
-    height: 100px;
-    border-radius: 50%;
-    text-align: center;
-    line-height: 75px;
-    font-size: 30px !important;
-    transform: translate(-50%, -50%);
 }
 .chartTextDiv {
-	margin-left: 32px;
 	height: 60px;
-	width: 220px;
-    display: inline-block;
+    display: block;
     vertical-align: middle;
 }
 .chartTextDiv2 {
+	width: 100%;
 	height: 90px;
-}
-.cpuTitle, .logTitle {
-	color: #60aac6;
-	font-size: 20px !important;
-	line-height: 1;
+	display: inline-block;
+    margin-left: 15px;
 }
 .memoryTitle {
 	color: #6ABC64;
 	font-size: 20px !important;
 	line-height: 1;
+	margin: 0px 5px;
+    text-align: left;
 }
-.cpuData, .memoryData, .diskData, .logData {
-	font-size: 36px !important;
+.dashboardData, .memoryData, .diskData, .logData, .naLogData {
+	font-size: 32px !important;
 	color: #3f3e3e;
 	font-weight: 500;
 	line-height: 1;
 	margin-top: 5px;
 }
-.logData2 {
+.memoryData, .diskData {
+	font-size: 28px !important;
+}
+.dashboardData {
+	font-size: 20px !important;
+    margin-top: 26px;
+}
+.logData2, .naLogData2 {
 	font-size: 14px !important;
 	color: #baae9e;
 	font-weight: 500;
@@ -1051,55 +1207,76 @@ span.chartText{
 	color: #db9346;
 	font-size: 20px !important;
 	line-height: 1;
+	margin: 0px 5px;
+    padding-bottom: 2px;
+    text-align: left;
+}
+.logTitle  {
+	color: #60aac6;
+	font-size: 20px !important;
+	line-height: 1;
+}
+.dashboardElasticSubdiv > div {
+	width: 375px;
+    height: 100px;
+    margin-top: 10px;
+    margin-left: 50px;
+}
+.dashboardNaElasticSubdiv > div {
+	width: 100px;
+	margin-left: 0;
 }
 .dashboardSystemDiv > .dashboard_title {
 	width: 100%;
 	margin-left: 15px;
 }
-.dashboardSystemSubDiv {
-	width: 32%;
-	height: 230px;
+.dashboardSystemSubDiv, .dashboardSystemSubDiv2 {
+	width: 392px;
+	height: 180px;
 	display: inline-block;
 	background-color: #efeae5;
-	margin: 0px 15px;
+	margin: -5px 10px;
 	vertical-align: middle;
 }
-.dashboardSystemSubDiv:nth-child(1) {
-	margin-right: 0px;
-	vertical-align: top;
-	margin-left: 15px;
+.dashboardSystemSubDiv2 {
+	height: 180px;
 }
-.dashboardSystemSubDiv:nth-last-child(1) {
-	margin: 0;
+.dashboardSystemSubDiv, .dashboardSystemSubDiv2 {
+	margin-right: 0;
 }
-.dashboardSystemSubDiv > .title > ul, .dashboardSystemSubDiv > .title > ul > li {
+.dashboardSystemSubDiv > .title > ul, .dashboardSystemSubDiv > .title > ul > li, .dashboardSystemSubDiv2 > .title > ul, .dashboardSystemSubDiv2 > .title > ul > li, .dashboardNaSubdiv > div > .title > ul > li {
 	display: inline-block;
 	color: #9ba1a6;
 }
-.dashboardSystemSubDiv > .title > ul {
-    width: 245px;
-    float: right;
-    margin-top: revert;
+.dashboardSystemSubDiv:nth-last-child(1) > .title > ul, .dashboardSystemSubDiv2:nth-last-child(1) > .title > ul {
+	margin-left: 103px;
+	width: 242px;
 }
-.dashboardSystemSubDiv:nth-last-child(3) > .title > ul {
-	margin-left: 218px;
-    width: 150px;
+.dashboardSystemSubDiv > .title > ul > li:nth-child(1), .dashboardSystemSubDiv2 > .title > ul > li:nth-child(1) {
+	margin-right: 15px;
 }
-.dashboardSystemSubDiv:nth-last-child(1) > .title > ul {
-	margin-left: 368px;
-    width: 258px;
+.dashboardSystemDiv:nth-last-child(1) > .dashboardSystemSubDiv2:nth-last-child(2) > .title > ul {
+	margin-left: 184px;
+    width: 159px;
 }
-.dashboardSystemSubDiv > .title > ul > li:nth-child(1) {
-	margin-right: 30px;
+.dashboardSubFirstDiv {
+	margin-left: 8px;
 }
-.dashboardSystemSubDiv > .title > ul > li:nth-child(3) {
-	margin-left: 30px;
+.dashboardSubFirstDiv > .title > ul, .dashboardSystemSubDiv > .title > ul, .dashboardSystemSubDiv2 > .title > ul, .dashboardNaSubdiv > div > .title > ul {
+	display: inline-block;
+	float: right;
+	margin: 0;
+	margin-top: 10px;
 }
-p.top_blue {
+.dashboardNaSubdiv > div > .title > ul  {
+	margin-top: 0;
+	margin-right: 10px;
+}
+p.top_green {
 	width: 10px;
 	height: 10px;
 	border-radius: 50%;
-	background: #3286bd;
+	background: #86b34d;
 	margin-right: 6px;
 	display: inline-block;
 }
@@ -1107,7 +1284,7 @@ p.top_red {
 	width: 10px;
 	height: 10px;
 	border-radius: 50%;
-	background: #cd2332;
+	background: #cb3e4b;
 	margin-right: 6px;
 	display: inline-block;
 }
@@ -1119,39 +1296,55 @@ p.top_yellow {
 	margin-right: 6px;
 	display: inline-block;
 }
+p.top_blue {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: #3286bd;
+	margin-right: 6px;
+	display: inline-block;
+}
 .lealtime_state {
-	display: block;
-	text-align: center;
 	height: 52px;
 	padding: 0;
-	margin-top: 40px;
+	margin-top: 20px;
+    display: block;
+    text-align: center;
+}
+.state_li {
+	display: inline-block;
+}
+.state_li:nth-last-child(1) {
+	margin-left: 20px;
 }
 .states {
 	margin-top: 20px;
     display: inline-block;
-    width: 101px;
+    width: auto;
 }
-.state_blue {
-	background: #3286bd;
+.state_green {
+	background: #86b34d;
     margin-right: 20px;
     width: 26px;
     display: inline-block;
     line-height: 1;
     height: 26px;
     border-radius: 50%;
-    box-shadow: 0px 0px 0px 13px #d7e7f2;
+    box-shadow: 0px 0px 0px 13px #eaf0e3;
     vertical-align: middle;
+    margin-left: 25px;
 }
 .state_red {
-	background: #cd2332;
+	background: #cb3e4b;
     margin-right: 20px;
     width: 26px;
     display: inline-block;
     line-height: 1;
     height: 26px;
     border-radius: 50%;
-    box-shadow: 0px 0px 0px 13px #f0dfe1;
+    box-shadow: 0px 0px 0px 13px #f4eaeb;
     vertical-align: middle;
+    margin-left: 25px;
 }
 .state_yellow {
 	background: #e1bc19;
@@ -1163,12 +1356,35 @@ p.top_yellow {
     border-radius: 50%;
     box-shadow: 0px 0px 0px 13px #e7dbb2;
     vertical-align: middle;
+    margin-left: 25px;
+}
+.state_blue {
+	background: #3286bd;
+    margin-right: 20px;
+    width: 26px;
+    display: inline-block;
+    line-height: 1;
+    height: 26px;
+    border-radius: 50%;
+    box-shadow: 0px 0px 0px 13px #d7e7f2;
+    vertical-align: middle;
+    margin-left: 25px;
+}
+.state_red2 {
+	background: #cd2332;
+    margin-right: 20px;
+    width: 26px;
+    display: inline-block;
+    line-height: 1;
+    height: 26px;
+    border-radius: 50%;
+    box-shadow: 0px 0px 0px 13px #f0dfe1;
+    vertical-align: middle;
 }
 .states > span {
 	font-size: 14px !important;
 	color: #383838;
 	vertical-align: middle;
-	font-weight: 500;
 }
 .processChkBtn {
 	text-align: center;
@@ -1186,9 +1402,6 @@ p.top_yellow {
     color: #ffd002;
 	cursor: pointer;
 }
-.dashboard_log_error {
-	width: 235px;
-}
 #modalPolicySrcOptions, #modalPolicyDstOptions {
 	line-height: 2.5;
 }
@@ -1200,6 +1413,41 @@ p.top_yellow {
 .modalPolicyLogMaskDiv > input, .modalProxyLogMaskDiv > input, .modalPolicyPermissionDiv > input, .modalPolicySrcOptionsDiv > input, .modalPolicyDstOptionsDiv > input {
 	margin-right: 3px;
 	vertical-align: text-top;
+}
+#outDisk, #outMemory, #inDisk, #inMemory, #naMemory, #naDisk {
+	appearance: none;
+	display: inline-block;
+	width: 70%;
+	height: 18px;
+}
+#outDisk::-webkit-progress-bar, #outMemory::-webkit-progress-bar,
+#inDisk::-webkit-progress-bar, #inMemory::-webkit-progress-bar,
+#naMemory::-webkit-progress-bar, #naDisk::-webkit-progress-bar {
+    background: #f0f0f0;
+    border-radius: 10px;
+    box-shadow: inset 3px 3px 10px #ccc;
+}
+#outDisk::-webkit-progress-value, #inDisk::-webkit-progress-value, #naDisk::-webkit-progress-value {
+    border-radius:10px;
+    background: #1D976C;
+    background: -webkit-linear-gradient(to right, #f3cfa8, #db9346);
+    background: linear-gradient(to right, #f3cfa8, #db9346);
+}
+#outMemory::-webkit-progress-value, #inMemory::-webkit-progress-value, #naMemory::-webkit-progress-value {
+    border-radius:10px;
+    background: #1D976C;
+    background: -webkit-linear-gradient(to right, #b3d7b0, #6ABC64);
+    background: linear-gradient(to right, #b3d7b0, #6ABC64);
+}
+.outDisk, .outMemory, .inDisk, .inMemory, .naMemory, .naDisk {
+	display: inline-block;
+}
+.outDiskData, .outMemoryData, .inDiskData, .inMemoryData, .naMemoryData, .naDiskData {
+	line-height: 0.8;
+	margin: 0;
+}
+.naProcessStatus, .naProcessStatus > .state_li > .states, .naIntegrityStatus, .naIntegrityStatus > .state_li > .states {
+	margin-top: 0;
 }
 
 
@@ -1475,6 +1723,42 @@ p.top_yellow {
 	display: inline-block;
 	margin-left: 0;
 }
+.keyProgressDiv {
+	margin-top: 20px;
+    text-align: center;
+}
+.keyProgressDiv > .loadingDiv > img {
+	width: 30px;
+}
+.keyProgressDiv > p {
+	color: #e65454;
+	font-weight: 500;
+}
+#ProgressBar {
+  width: 95%;
+    height: 20px;
+    border: 1px solid #bcbcbc;
+    border-radius: 5px;
+}
+#Progress {
+  width: 100%;
+  background-color: #bcbcbc;
+  height: 100%;
+  border-top-left-radius: 5px;
+  border-bottom-left-radius: 5px;
+  border-color: #bcbcbc;
+}
+.effct {
+	animation: progressbar 62s ease-out;
+}
+@keyframes progressbar  { 
+  0%  { 
+    width: 0%;
+  } 
+  100% { 
+    width: 100%;
+  }  
+}
 
 
 /* Switch css */
@@ -1606,8 +1890,15 @@ p.top_yellow {
 .setting_btn + .tooltip > .tooltip-inner {
 	width: 75px;
 }
-.sendStartBtn + .tooltip > .tooltip-inner {
+.sendStartBtn + .tooltip > .tooltip-inner, .allImportBtn + .tooltip > .tooltip-inner, .allExportBtn + .tooltip > .tooltip-inner {
 	width: 100px;
+}
+#admKeyGenerateBtn + .tooltip > .tooltip-inner {
+	width: 60px;
+	text-align: right;
+}
+.issueBtn + .tooltip > .tooltip-inner, .issueImportBtn + .tooltip > .tooltip-inner {
+	width: 120px;
 }
 #admKeyIssueBtn + .tooltip > .tooltip-inner {
 	width: 90px;
@@ -1650,7 +1941,7 @@ tr.modalSubTitle2{
 	padding-right:11px;
 }
 
-/*checkbox ¼³Á¤ */
+/*checkbox ï¿½ï¿½ï¿½ï¿½ */
 input[type="checkbox"] {
   color:#ffffff;
   border:1px solid #898989;

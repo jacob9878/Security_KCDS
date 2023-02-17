@@ -112,4 +112,18 @@
 	<delete id="delAdmSession">
 		 DELETE FROM adm_session WHERE adm_id = #{id}
 	</delete>
+	
+	<select id="selAdmSessionLv1User" resultType="String"> 
+		SELECT adm_id FROM adm_session ads
+		JOIN adm_user adu
+		ON ads.adm_id=adu.id
+		WHERE adu.`level` = 1
+		AND ads.adm_id != #{id}
+	</select>
+	
+	<update id="updAdmSessionDuplicateLv1">
+		UPDATE adm_session SET adm_browser = 'duplicate'
+		WHERE adm_id = #{id}
+	</update>
+	
 </mapper>

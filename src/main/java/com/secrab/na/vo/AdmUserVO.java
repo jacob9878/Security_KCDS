@@ -43,4 +43,11 @@ public class AdmUserVO {
 	private int del_cnt; //삭제 개수
 	
 	private String proxy_ver;
+	private String proxy_h_ver;
+	private String proxy_n_ver;
+	
+	private String scm_h_ver;
+	private String scm_n_ver;
+	private String vaccine;
+	private String vaccine_db;
 }

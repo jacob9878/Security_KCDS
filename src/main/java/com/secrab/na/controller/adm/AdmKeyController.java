@@ -51,12 +51,14 @@ import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.AdmKeyMapper;
 import com.secrab.na.mapper.LogMapper;
 import com.secrab.na.mapper.MenuMapper;
+import com.secrab.na.mapper.ProxyConfigMapper;
 import com.secrab.na.mapper.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
+import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
@@ -65,6 +67,7 @@ import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
+import com.secrab.na.vo.RetuenVO;
 
 
 @Controller
@@ -77,6 +80,9 @@ public class AdmKeyController {
 	
 	@Resource(name="com.secrab.na.mapper.AdmKeyMapper")
 	AdmKeyMapper admKeyMapper;
+	
+	@Resource(name="com.secrab.na.mapper.ProxyConfigMapper")
+	ProxyConfigMapper proxyConfigMapper;
 	
 	@Resource(name="com.secrab.na.mapper.MenuMapper")
 	MenuMapper menuMapper;
@@ -117,7 +123,7 @@ public class AdmKeyController {
 			} catch (Exception e) {
 				try {
 					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 				} catch (IOException ioe) {
 					logger.error(ioe.getMessage());
 				}
@@ -138,6 +144,19 @@ public class AdmKeyController {
 						logger.info("admKeyList Start");
 						
 						mav.setViewName("adm/adm_key_list");
+						
+						switch (vo.getSelectAdmKeyMsg()) {
+						case 1: vo.setSelectAdmKeyMsg2("키 생성");
+							break;
+						case 2: vo.setSelectAdmKeyMsg2("전체 키가져오기");
+							break;
+						case 3: vo.setSelectAdmKeyMsg2("전체 키내보내기");
+							break;
+						case 4: vo.setSelectAdmKeyMsg2("보안저장매체 키수령");
+							break;
+						default: vo.setSelectAdmKeyMsg2(" ");
+							break;
+						}
 						
 						int nTotalCount = admKeyMapper.selectAdmKeyCnt(vo);
 						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
@@ -180,7 +199,21 @@ public class AdmKeyController {
 						mav.setViewName("error/405");
 					}
 				} else {
-					mav.setViewName(sessionChk);
+					if(sessionChk.equals("duplicate")) {
+						//사용자 세션 삭제
+				    	userMapper.delAdmSession(userVO2.getId());
+				    	
+				    	RetuenVO retVO = new RetuenVO();
+						SessionConfig.removeSession(req.getSession().getId());
+		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
+		    			req.getSession().setAttribute("ret", retVO);
+		    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO2.getId(), userVO2.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
+						req.getSession().removeAttribute("user");
+						mav.setViewName("login/duplicate");
+					} else {
+						mav.setViewName(sessionChk);
+					}
+
 				}
 			}
 		} else {
@@ -207,7 +240,7 @@ public class AdmKeyController {
 		} catch (Exception e) {
 			try {
 				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 			} catch (IOException ioe) {
 				logger.error(ioe.getMessage());
 			}
@@ -222,19 +255,47 @@ public class AdmKeyController {
 	public ModelAndView checkSumProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> admKey, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		int index = (int) admKey.get("index");
-		String pswd = (String) admKey.get("pswd");
+		String command = (String) admKey.get("command");
 		String msg = (String) admKey.get("msg");
 		String strResult = "fail";
 		
 		try {
 			logger.info("admKeyConn Start");
 			
-			PrivateKey privateKey = (PrivateKey) httpSession.getAttribute("_RSA_WEB_Key_"); //세션에 저장된 개인키를 가져온다.
-			pswd = CommonUtil.decryptRsa(privateKey, pswd);
-			
-			//입력 값 적용
-			strResult = ConfigUtil.setSudConfigData(index, pswd);
+			if (os.contains("win")) { 
+				strResult = "conn_fail";
+			} else {
+				String in = "";
+				String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+				
+				if (command.equals("generate")) {
+					in = SocketUtil.syncRequest(1022, "sk "+command+"\n", ip);
+				} else {
+					String pswd = (String) admKey.get("pswd");
+					int index = (int) admKey.get("index");
+					
+					PrivateKey privateKey = (PrivateKey) httpSession.getAttribute("_RSA_WEB_Key_"); //세션에 저장된 개인키를 가져온다.
+					pswd = CommonUtil.decryptRsa(privateKey, pswd);
+					
+					if (command.equals("issue")) {
+						in = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+" aria "+index+"\n", 2, ip);
+						
+						//na-sud.conf 값 저장
+						ConfigUtil.setSudConfigData(index, pswd);
+					} else {
+						in = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+"\n", 62, ip);
+					}
+				}
+				
+				JSONParser jsonParser = new JSONParser();
+				JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
+				
+				if(inJsonObject.get("result").toString().equals("ok")) {
+					strResult = inJsonObject.get("result").toString();
+				} else {
+					strResult = inJsonObject.get("result").toString()+" "+inJsonObject.get("cause").toString();
+				}
+			}
 			
 			msg += " : "+strResult;
 		} catch (Exception e) {

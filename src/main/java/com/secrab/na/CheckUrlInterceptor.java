@@ -19,6 +19,10 @@ import com.secrab.na.util.MsgUtil;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.RetuenVO;
 
+import lombok.RequiredArgsConstructor;
+
+
+@RequiredArgsConstructor
 @Component
 public class CheckUrlInterceptor extends HandlerInterceptorAdapter{
 	private static final String[] allowedUrls = new String[] {"/","/login", "/loginChk", "/static", "/main", "/firstLogin", "/firstLoginUpd", "/pswdChange", "/pswdChangeUpd"
@@ -26,9 +30,19 @@ public class CheckUrlInterceptor extends HandlerInterceptorAdapter{
 															 };
 	private static final String[] loginUrls = new String[] {"/","/login", "/loginChk", "/firstLogin", "/firstLoginUpd", "/pswdChange", "/pswdChangeUpd", "/duplicate"};
 	private static Logger logger = LoggerFactory.getLogger(CheckUrlInterceptor.class);
+	private final IpAddressMatcherManager ipAddressMatcherManager;
 	
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+    	//접근 IP
+    	String clientIpAddress = CommonUtil.getIp(request);
+    	
+    	if(!ipAddressMatcherManager.isAccessible(clientIpAddress)) {
+    		String requestURI = request.getRequestURI();
+    		logger.info("Forbidden access. request uri={}, client ip={}", requestURI, clientIpAddress);
+    		response.sendRedirect("/error/error_access");
+    		return false;
+    	}
     	
     	String urlPath = request.getServletPath();
         for (String urls : allowedUrls) {

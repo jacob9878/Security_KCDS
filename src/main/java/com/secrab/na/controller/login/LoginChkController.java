@@ -34,6 +34,7 @@ import com.secrab.na.common.CommonService;
 import com.secrab.na.common.MailService;
 import com.secrab.na.mapper.LogMapper;
 import com.secrab.na.mapper.MessageMapper;
+import com.secrab.na.mapper.ProxyConfigMapper;
 import com.secrab.na.mapper.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.CommonUtil;
@@ -60,6 +61,9 @@ public class LoginChkController {
 	
 	@Resource(name="com.secrab.na.mapper.MessageMapper")
 	MessageMapper msgMapper;
+	
+	@Resource(name="com.secrab.na.mapper.ProxyConfigMapper")
+	ProxyConfigMapper proxyConfigMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
@@ -122,7 +126,7 @@ public class LoginChkController {
 				} catch (Exception e) {
 					try {
 						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-						         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+						         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 					} catch (IOException ioe) {
 						logger.error(ioe.getMessage());
 					}
@@ -198,6 +202,19 @@ public class LoginChkController {
 	            
 	            //프록시 버전
 	            String proxyVer = CommonService.getProxyVersion();
+	            
+	            String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+	            AdmUserVO inVerVO = CommonService.getInProxyVersion(ip);
+	            AdmUserVO outVerVO = CommonService.getOutProxyVersion(ip);
+	            
+	            String proxyVerH = inVerVO.getProxy_h_ver();
+	            String proxyVerN = outVerVO.getProxy_n_ver();
+	            
+	            proxyVerH = (proxyVerH.equals("unknown")) ? proxyVerH : "v"+proxyVerH;
+	            proxyVerN = (proxyVerN.equals("unknown")) ? proxyVerH : "v"+proxyVerN;
+	            
+	            admUserVO.setProxy_h_ver(proxyVerH);
+	            admUserVO.setProxy_n_ver(proxyVerN);
 	            admUserVO.setProxy_ver("v"+proxyVer);
 	            
 	            //패스워드 최대길이
@@ -262,7 +279,7 @@ public class LoginChkController {
 						} catch (Exception e) {
 							try {
 								elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-								         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+								         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 							} catch (IOException ioe) {
 								logger.error(ioe.getMessage());
 							}
@@ -307,7 +324,7 @@ public class LoginChkController {
 						} catch (Exception e) {
 							try {
 								elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-								         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+								         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 							} catch (IOException ioe) {
 								logger.error(ioe.getMessage());
 							}
@@ -347,6 +364,15 @@ public class LoginChkController {
 						//로그인 성공 시 last login update
 						reqUser.setLast_login("1");
 						
+						//Lv1 관리자 로그인 시 접속 중인 Lv1 관리자 있는지 확인
+						if ( admUserVO.getLevel() == ConstUtil.LV1 ) {
+							String loginLv1UseId = (userMapper.selAdmSessionLv1User(reqUser.getId()) != null) ? userMapper.selAdmSessionLv1User(reqUser.getId()) : "";
+							
+							if(loginLv1UseId != "") {
+								userMapper.updAdmSessionDuplicateLv1(loginLv1UseId);
+							}
+						}
+						
 						//로그인 세션 ID 암호화
 						String encdeSessionID = "";
 						try {
@@ -355,7 +381,7 @@ public class LoginChkController {
 						} catch (Exception e) {
 							try {
 								elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-								         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+								         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 							} catch (IOException ioe) {
 								logger.error(ioe.getMessage());
 							}

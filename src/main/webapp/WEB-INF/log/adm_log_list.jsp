@@ -54,7 +54,7 @@
 											    <td><input class="form-control" type="text" id="selectAdmLogId" name="selectAdmLogId" value="${admLogListInfo.selectAdmLogId}" /></td>
 												<th>접속 IP</th>
 											    <td><input class="form-control" type="text" id="selectAdmLogIp" name="selectAdmLogIp" value="${admLogListInfo.selectAdmLogIp}" /></td>
-											    <th>작업 구분</th>
+											    <th>Type</th>
 											    <td>
 													<select id="selectAdmLogDist" name="selectAdmLogDist" class="form-control form-control4"></select>
 											    </td>

@@ -29,4 +29,6 @@ public class SecurityLogVO {
 	private int tx_bytes;
 	private int rx_bytes;
 	private String timestamp;
+	
+	private int server;
 }

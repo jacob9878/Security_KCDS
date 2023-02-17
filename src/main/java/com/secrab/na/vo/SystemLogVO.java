@@ -21,4 +21,6 @@ public class SystemLogVO {
 	private String message;
 	private String module;
 	private String timestamp;
+	
+	private int server;
 }

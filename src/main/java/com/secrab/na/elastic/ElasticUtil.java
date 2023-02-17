@@ -29,6 +29,7 @@ import java.util.Map;
 import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
+import javax.annotation.Resource;
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
@@ -82,6 +83,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
+import org.springframework.security.web.server.authorization.ServerAccessDeniedHandler;
 import org.springframework.stereotype.Repository;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -95,6 +97,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.SystemLogVO;
+import com.secrab.na.mapper.ProxyConfigMapper;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.PreserializedJson;
@@ -137,11 +140,15 @@ public class ElasticUtil {
 	private static int PORT = 1026;
 	private static String ID = "elastic"; 
 	private static String PW = "korea212$"; 
+	private static String CDSIP = "";
 	private SSLContext sslContext;
 	ElasticsearchClient client;
 	
 	@Value("${na.database.name}")
 	private String database;
+	
+	@Resource(name="com.secrab.na.mapper.ProxyConfigMapper")
+	ProxyConfigMapper proxyConfigMapper;
 	
 	public ElasticUtil() {
 		HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
@@ -248,8 +255,12 @@ public class ElasticUtil {
 	 * @param index
 	 * @throws IOException 
 	 */
-	public int deleteLogs(String index, int days, int cnt) throws IOException {
+	public int deleteLogs(String index, int days, int cnt, String server) throws IOException {
 		int ret = 0;
+		
+		if(!server.equals("")) {
+			HOST = server;
+    	} 
 		
 		Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" -X POST 'https://"+HOST+":"+PORT+"/"+index+"/_delete_by_query' -H 'Content-Type: application/json' -d' { \"sort\" : [ { \"timestamp\" : \"asc\" } ], \"query\": { \"range\": { \"timestamp\": { \"lte\": \"now-"+days+"d\" } } }, \"max_docs\" : "+cnt+"}'"});
 		
@@ -494,8 +505,12 @@ public class ElasticUtil {
 	 * @param index
 	 * @throws IOException 
 	 */
-	public void insertElsLogs(ElasticLogVO elasticLogVO) throws IOException {
+	public void insertElsLogs(ElasticLogVO elasticLogVO, String server) throws IOException {
 		try {
+			if (!server.equals("")) {
+				HOST = server;
+			}
+			
 			logger.info("Elasticsearch INFO :: Connect Host : "+HOST+"/ Port : "+PORT);
 			
 			// 계정 설정 
@@ -562,11 +577,13 @@ public class ElasticUtil {
 	 * @param index
 	 * @throws IOException 
 	 */
-	public String insertDBData(List<String> dbList) throws IOException {
+	public String insertDBData(List<String> dbList, String server) throws IOException {
 		String index = "secrab-dbbackup";
 		String result = "fail";
 		
 		try {
+			HOST = (server.equals("")) ? HOST : server;
+			
 			logger.info("Elasticsearch INFO :: Connect Host : "+HOST+"/ Port : "+PORT);
 			
 			// 계정 설정 
@@ -902,61 +919,18 @@ public class ElasticUtil {
 	    return ret; 
 	}
 	
-	public static StringBuilder getElasticDisk() {
+	public static StringBuilder getElasticDisk(String ip) {
 		String used = "0GB";
 		String avail = "0GB";
 		String total = "0GB";
 		StringBuilder result = new StringBuilder();
 		
 		HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
-		HOST = map.get("host"); //ipv6 대응
+		HOST = (ip.equals("")) ? map.get("host") : ip;
 		
 		logger.info("Elastic getElasticDisk :>> " +HOST+":"+PORT);
 		
 		try {
-//			String url = "https://["+HOST+"]:"+PORT+"/_cat/allocation?v&format=json";
-//			
-//			TrustManager[] trustAllCerts = new TrustManager[] { 
-//					new X509TrustManager() {		
-//						public X509Certificate[] getAcceptedIssuers() {			
-//							return null;		
-//						}		
-//						public void checkClientTrusted(X509Certificate[] certs, String authType) {
-//						}		
-//						public void checkServerTrusted(X509Certificate[] certs, String authType) {
-//						}	
-//					} 
-//			};	
-//			
-//			SSLContext sc = SSLContext.getInstance("SSL");	
-//			sc.init(null, trustAllCerts, new SecureRandom());	
-//			HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
-//			
-//			HttpsURLConnection con = (HttpsURLConnection) new URL(url).openConnection();
-//
-//			URL urlObject = null;
-//	        StringBuffer response = new StringBuffer();
-//
-//	        try {
-//	            urlObject = new URL(url);
-//	            //con = (HttpURLConnection) urlObject.openConnection();
-//	            con.setRequestMethod("GET");
-//
-//	            int responseCode = con.getResponseCode();
-//	            System.out.println("Response Code : " + responseCode);
-//
-//	            BufferedReader iny = new BufferedReader(
-//	                    new InputStreamReader(con.getInputStream()));
-//	            String output;
-//
-//	            while ((output = iny.readLine()) != null) {
-//	                response.append(output);
-//	            }
-//	            iny.close();
-//	        } catch (Exception e) {
-//	            e.printStackTrace();
-//	        }
-	          
 			Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" 'https://"+HOST+":"+PORT+"/_cat/allocation?v&format=json'"});
 			BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
 			
@@ -982,11 +956,11 @@ public class ElasticUtil {
 					e.printStackTrace();
 				}
 			}
-			
-			result.append(used+"/"+avail+"/"+total);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+		
+		result.append(used+"/"+avail+"/"+total);
 		
 		logger.info("Elastic >> " +result);
 		

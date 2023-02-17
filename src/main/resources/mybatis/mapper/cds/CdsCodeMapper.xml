@@ -43,4 +43,10 @@
 		AND use_yn = 1
 		ORDER BY sort
 	</select>
+	
+	<select id="selTables" resultType="String"> 
+		SELECT TABLE_NAME
+		FROM INFORMATION_SCHEMA.TABLES
+		WHERE TABLE_SCHEMA='cds'
+	</select>
 </mapper>

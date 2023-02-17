@@ -15,9 +15,11 @@ public class SelfTestLogListVO {
 	private List<SelfTestLogVO> selfTestLogList;
 	//private String filterLanguage;
 	
+	
+	private int selectSelfTestLogServer = 2;
 	private int selectSelfTestLogLocation = -1;
-	private String selectSelfTestLogType = "";
-	private String selectSelfTestLogCode = "";
+	private int selectSelfTestLogReq = -1;
+	private int selectSelfTestLogStatus = -1;
 	private String selectSelfTestLogDate;
 	private String filterStartDate;
 	private String filterEndDate;

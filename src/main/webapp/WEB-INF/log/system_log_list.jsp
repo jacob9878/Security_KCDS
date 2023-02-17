@@ -51,24 +51,17 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
-											    <%-- <th>도메인</th>
+											    <th>구분</th>
 											    <td>
-													<select id="selectSystemLogLocation" name="selectSystemLogLocation" class="form-control">
-													  <option value="-1">전체</option>
-													  <option value="1" <c:if test="${systemLogListInfo.selectSystemLogLocation eq 1}">selected</c:if>>H</option>
-													  <option value="2" <c:if test="${systemLogListInfo.selectSystemLogLocation eq 2}">selected</c:if>>N</option>
+													<select id="selectSystemLogServer" name="selectSystemLogServer" class="form-control">
+													  <option value="1" <c:if test="${systemLogListInfo.selectSystemLogServer eq 1}">selected</c:if>>범용보안통제장비</option>
+													  <option value="2" <c:if test="${systemLogListInfo.selectSystemLogServer eq 2}">selected</c:if>>체계연동통제모듈</option>
 													</select>
-											    </td> --%>
+											    </td>
 											    <th>등록일시</th>
 											    <td><input class="form-control form-control3" type="text" id="reservation" name="selectSystemLogDate" value="${systemLogListInfo.selectSystemLogDate}"></td>
 											    <th>Type</th>
 											    <td>
-													<%-- <select id="selectSystemLogType" name="selectSystemLogType" class="form-control">
-													  <option value="-1">전체</option>
-													  <option value="1" <c:if test="${systemLogListInfo.selectSystemLogType eq 1}">selected</c:if>>general</option>
-													  <option value="2" <c:if test="${systemLogListInfo.selectSystemLogType eq 2}">selected</c:if>>start</option>
-													  <option value="3" <c:if test="${systemLogListInfo.selectSystemLogType eq 3}">selected</c:if>>stop</option>
-													</select> --%>
 													<div class="form-control" id="selectSystemLogTypeGrp">
 									        			<div class="selectSystemLogTypeDiv">
 										        			<input type="checkbox" id="all" name="systemLogType" data-toggle="checkbox" value="0" <c:if test="${fn:contains(systemLogListInfo.selectSystemLogType, '0')}">checked="checked"</c:if>>All</input>
@@ -113,6 +106,7 @@
 											<table class="table-bordered tableList" id="selectTable">
 												<colgroup>
 													<col width="4%" />
+													<col width="4%" />
 													<col width="6%" />
 													<col width="6%" />
 													<col width="6%" />
@@ -125,6 +119,7 @@
 												<thead>
 											          <tr class="title">
 											            <th width="4%">No</th>
+											            <th width="4%">구분</th>
 											            <th width="6%">Level</th>
 											            <th width="6%">Node</th>
 											            <th width="6%">도메인</th>
@@ -147,6 +142,20 @@
 														<c:forEach var="systemLogList" items="${systemLogListInfo.systemLogList}" varStatus="log" >
 															<tr>	
 																<td><c:out value="${index}" /></td>
+																<c:choose>
+																	<c:when test="${systemLogList.server eq 1}">
+																		<td class="colorTd2">범용</td>
+																	</c:when>
+																	<c:when test="${systemLogList.server eq 2}">
+																		<td>체계</td>
+																	</c:when>
+																	<c:when test="${systemLogList.server eq -1}">
+																		<td></td>
+																	</c:when>
+																	<c:otherwise>
+																		<td><c:out value="${systemLogList.server}" /></td>
+																	</c:otherwise>
+																</c:choose>
 																<c:choose>
 																	<c:when test="${systemLogList.level eq -1}">
 																		<td></td>

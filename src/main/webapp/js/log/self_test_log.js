@@ -16,6 +16,7 @@ $(function() {
 	} 
 	
 	$(".colorTd").parent().css("background-color", "#E7E2DD");
+	$(".colorTd2").parent().css("background-color", "#d9d9d9");
 	
 	$("#pageNumList").change(function(){
 		var page = $("#page").val(),
@@ -28,16 +29,6 @@ $(function() {
 		form.submit();
 	});
 	
-	$('input:checkbox[name="selfTestLogType"]').click(function(){
-		if($('input:checkbox[name="selfTestLogType"]:checked').length > 1 && $('input[id="all"]').is(":checked") && $(this).val() != 0){
-			$('input:checkbox[id="all"]').prop("checked", false);
-		} else if($('input:checkbox[name="selfTestLogType"]:checked').length < 1){
-			$('input:checkbox[id="all"]').prop("checked", true);
-		} else if($('input:checkbox[name="selfTestLogType"]:checked').length > 2){
-			$('input:checkbox[id="all"]').prop("checked", true);
-		}
-	});
-	
 	$("#processChkBtn").click(function(){
 		$('#dashboardProcessChkModal').modal('show');
 	});
@@ -46,8 +37,6 @@ $(function() {
 function search() {
 	var form = document.getElementById("selfTestLogForm");
 	
-	checkboxValue();
-
 	form.submit();
 
 	return false;
@@ -58,8 +47,6 @@ function goPage(page) {
 	
 	document.getElementById("page").value = page;
 	
-	checkboxValue();
-	
 	form.submit();
 }
 
@@ -69,49 +56,51 @@ function doExcel() {
 	
 	form.action = "/selfTestLogExcel";
 	
-	checkboxValue();
-	
 	form.submit();
 	
 	form.action = act;
 }
 
-function checkboxValue() {
-	var chkValue = "";
-	if($('input[id="all"]').is(":checked")){
-		document.getElementById("selectSelfTestLogType").value = $('input[id="all"]').val();
-	} else {
-		if($('input[id="schedule"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[id="schedule"]').val())+",";
-		}
-		if($('input[id="manual"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[id="manual"]').val())+",";
-		}
-		
-		document.getElementById("selectSelfTestLogType").value = chkValue;
-	}
-}
-
 function modalProcessChkBtn(){
+	var server = $("#selectSelfTestLogServer option:selected").val();
+	
+	var dataObj = {
+		server: Number(server)
+	}
+	
 	$.ajax({
 		contentType: "application/json; charset=utf-8",
 		url: "/getProcessStatus",
 		type: "POST",
 		cache: false,
+		data: JSON.stringify(dataObj),
 		dataType: "json",
 		error: function(e){
 			alert("프로세스 수동 검사에 실패하였습니다.");
 			console.log("getProcessStatus err : "+e.responseText);
 		},
 		success: function(responseData) {
-			var statusData = responseData.status;
-			
-			if ( statusData > 0 ){
-				alert("프로세스 수동검사 성공.");
-				window.location.reload();
+			if (server < 2) { //cds
+				var inResult = responseData.inResult,
+					outResult = responseData.outResult;
+				
+				if ( inResult==outResult && inResult == "success" ){
+					alert("프로세스 수동검사 성공.");
+					window.location.reload();
+				} else {
+					alert("프로세스 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason > H : "+inResult+" / N : "+outResult);
+					window.location.reload();
+				}
 			} else{
-				alert("프로세스 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason>"+statusData);
-				window.location.reload();
+				var statusData = responseData.status;
+				
+				if ( statusData > 0 ){
+					alert("프로세스 수동검사 성공.");
+					window.location.reload();
+				} else{
+					alert("프로세스 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason>"+statusData);
+					window.location.reload();
+				}
 			}
 		}
 	});

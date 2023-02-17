@@ -15,6 +15,8 @@ $(function() {
 		$('#integrityLogWarnModal').modal('show');
 	}
 	
+	$(".colorTd2").parent().css("background-color", "#d9d9d9");
+	
 	$("#pageNumList").change(function(){
 		var page = $("#page").val(),
 			listCount = $("#pageNumList option:selected").val();
@@ -55,28 +57,60 @@ function doExcel() {
 
 
 function send(){
+	$(".integrityLodingDiv").show();
+	$("#integrityLogChkBtn").hide();
+	
+	var server = $('#selectSelfTestLogServer').prop("checked", true);
+	
+	var dataObj = {
+		server: server
+	}
+	
 	$.ajax({
 		url: "/checkSum",
 		contentType: "application/json; charset=utf-8",
 		type: "POST",
-		dataType: "text",
+		data: JSON.stringify(dataObj),
+		dataType: "json",
 		error: function(e){
 			if (e.responseText !="") {
-				alert("checkSum Error : "+e.responseText);
+				alert("checkSumTest Error : "+e.responseText);
+				
+				$(".integrityLodingDiv").hide();
+				$("#integrityLogChkBtn").show();
 			}
 		},
 		success: function(responseData) {
-			var myJObject = eval('('+responseData+')');
-			var result = myJObject.result;
-			
-			if ( result == "ok" ){
-				alert("무결성 검증 수동검사 성공.");
-				window.location.reload();
-			} else if ( result == "ng" ){
-				alert("무결성 검증 수동검사 성공.\n ※ 파일해시값이 다른파일이 검출되었습니다.\n ※ 로그를 확인해주세요.");
-				window.location.reload();
-			} else{
-				alert("무결성 검증 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason>"+result);
+			if(server < 2) { //cds
+				var myJObject = eval(responseData);
+				var result = myJObject.result,
+					outResult = myJObject.outResult;
+				
+				if ( result==outResult && result == "ok" ){
+					alert("무결성 검증 수동검사 성공.");
+					window.location.reload();
+				} else if ( result==outResult && result == "ng" ){
+					alert("무결성 검증 수동검사 성공.\n ※ 파일해시값이 다른파일이 검출되었습니다.\n ※ 로그를 확인해주세요.");
+					window.location.reload();
+				} else {
+					alert("무결성 검증 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason > H : "+result+" / N : "+outResult);
+				}
+				
+				$(".integrityLodingDiv").hide();
+				$("#integrityLogChkBtn").show();
+			} else {
+				var myJObject = eval('('+responseData+')');
+				var result = myJObject.result;
+				
+				if ( result == "ok" ){
+					alert("무결성 검증 수동검사 성공.");
+					window.location.reload();
+				} else if ( result == "ng" ){
+					alert("무결성 검증 수동검사 성공.\n ※ 파일해시값이 다른파일이 검출되었습니다.\n ※ 로그를 확인해주세요.");
+					window.location.reload();
+				} else{
+					alert("무결성 검증 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason>"+result);
+				}
 			}
 		}
 	});

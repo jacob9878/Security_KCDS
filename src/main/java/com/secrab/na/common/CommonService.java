@@ -3,6 +3,7 @@ package com.secrab.na.common;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Service;
 import com.secrab.na.mapper.AdmPolicyMapper;
 import com.secrab.na.mapper.LogMapper;
 import com.secrab.na.mapper.MenuMapper;
+import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.MenuListVO;
@@ -88,6 +90,77 @@ public class CommonService {
 		logger.info("admPolicyPswdLen End");
 		
 		return chkValue;
+	}
+	
+	public static AdmUserVO getInProxyVersion(String ip) throws Exception {
+		String ver = "";
+		String verInfo = "";
+		AdmUserVO vo = new AdmUserVO();
+		
+		logger.info("getInProxyVersion Start");
+		
+		/*if (os.contains("win")) { 
+			verInfo = "{ \"result\": \"fail\", \"proxy\":{ \"version\":\"unknown\", \"date\":\"0\" }, \"scm\":{ \"version\":\"unknown\" }, \"vaccine\":{ \"product\":\"unknown\", \"version\":\"unknown\", \"database\":\"unknown\"} }";
+		} else {*/
+			verInfo = SocketUtil.syncRequest(1022, "ver\n", ip);
+		//}
+		
+		if(verInfo == "error") {
+			verInfo = "{ \"result\": \"fail\", \"proxy\":{ \"version\":\"unknown\", \"date\":\"0\" }, \"scm\":{ \"version\":\"unknown\" }, \"vaccine\":{ \"product\":\"unknown\", \"version\":\"unknown\", \"database\":\"unknown\"} }";
+		}
+		
+		try {
+			JSONParser jsonParser = new JSONParser();
+			JSONObject jsonObject = (JSONObject) jsonParser.parse(verInfo);
+			JSONObject proxyObject = (JSONObject) jsonParser.parse(jsonObject.get("proxy").toString());
+			JSONObject scmObject = (JSONObject) jsonParser.parse(jsonObject.get("scm").toString());
+			JSONObject vaccineObject = (JSONObject) jsonParser.parse(jsonObject.get("vaccine").toString());
+			
+			vo.setProxy_h_ver(proxyObject.get("version").toString());
+			vo.setScm_h_ver(scmObject.get("version").toString());
+			vo.setVaccine(vaccineObject.get("product").toString()+" "+vaccineObject.get("version").toString());
+			vo.setVaccine_db(vaccineObject.get("database").toString());
+		} catch (ParseException e) {
+			e.printStackTrace();
+		} 
+		
+		logger.info("getInProxyVersion End");
+		
+		return vo;
+	}
+	
+	public static AdmUserVO getOutProxyVersion(String ip) throws Exception {
+		String ver = "";
+		String verInfo = "";
+		AdmUserVO vo = new AdmUserVO();
+		
+		logger.info("getOutProxyVersion Start");
+		
+		/*if (os.contains("win")) { 
+			verInfo = "{ \"result\": \"fail\", \"proxy\":{ \"version\":\"unknown\", \"date\":\"0\" }, \"scm\":{ \"version\":\"unknown\" } }";
+		} else {*/
+			verInfo = SocketUtil.syncRequest(1023, "ver\n", ip);
+		//}
+		
+		if(verInfo == "error") {
+			verInfo = "{ \"result\": \"fail\", \"proxy\":{ \"version\":\"unknown\", \"date\":\"0\" }, \"scm\":{ \"version\":\"unknown\" } }";
+		}
+		
+		try {
+			JSONParser jsonParser = new JSONParser();
+			JSONObject jsonObject = (JSONObject) jsonParser.parse(verInfo);
+			JSONObject proxyObject = (JSONObject) jsonParser.parse(jsonObject.get("proxy").toString());
+			JSONObject scmObject = (JSONObject) jsonParser.parse(jsonObject.get("scm").toString());
+			
+			vo.setProxy_n_ver(proxyObject.get("version").toString());
+			vo.setScm_n_ver(scmObject.get("version").toString());
+		} catch (ParseException e) {
+			e.printStackTrace();
+		} 
+		
+		logger.info("getOutProxyVersion End");
+		
+		return vo;
 	}
 	
 	public static String getKCDSVersion() {
@@ -174,7 +247,8 @@ public class CommonService {
 				
 				String result = sb.toString().trim();
 				
-				ver = (result.length() > 10) ? result.substring(9, 17) : result;
+				ver = (result.length() > 10) ? result.substring(9, 16) : result;
+				//na-proxy-1.2.3.3-rel.el8.x86_64
 			}
 		} catch (IOException e) {
 			e.printStackTrace();

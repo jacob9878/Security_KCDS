@@ -15,6 +15,8 @@ $(function() {
 		$('#systemLogWarnModal').modal('show');
 	} 
 	
+	$(".colorTd2").parent().css("background-color", "#d9d9d9");
+	
 	$("#pageNumList").change(function(){
 		var page = $("#page").val(),
 			listCount = $("#pageNumList option:selected").val();

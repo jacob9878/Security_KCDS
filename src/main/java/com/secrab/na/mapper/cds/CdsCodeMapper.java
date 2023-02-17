@@ -14,4 +14,6 @@ public interface CdsCodeMapper {
 	public List<CodeVO> selectSrcProtocolList(String grp_name) throws Exception;
 	public List<CodeVO> selectProxyCodeList(String grp_name) throws Exception;
 	public List<CodeVO> selectLogProtocolCodeList(String grp_name) throws Exception;
+	
+	public List<String> selTables() throws Exception;
 }

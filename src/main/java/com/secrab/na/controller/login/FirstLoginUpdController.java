@@ -91,7 +91,7 @@ public class FirstLoginUpdController {
 				} catch (Exception e) {
 					try {
 						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-						         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+						         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 					} catch (IOException ioe) {
 						logger.error(ioe.getMessage());
 					}
@@ -130,7 +130,7 @@ public class FirstLoginUpdController {
 					} catch (Exception e) {
 						try {
 							elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-							         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build());
+							         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 						} catch (IOException ioe) {
 							logger.error(ioe.getMessage());
 						}
