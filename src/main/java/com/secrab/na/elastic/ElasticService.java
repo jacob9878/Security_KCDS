@@ -10,23 +10,26 @@ import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 
+import javax.annotation.Resource;
+
+import org.json.simple.JSONArray;
+import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.secrab.na.vo.SelfTestLogListVO;
-import com.secrab.na.vo.SelfTestLogVO;
-import com.secrab.na.vo.SnapshotVO;
 import com.secrab.na.vo.IntegrityLogListVO;
 import com.secrab.na.vo.IntegrityLogVO;
 import com.secrab.na.vo.SecurityLogListVO;
 import com.secrab.na.vo.SecurityLogVO;
+import com.secrab.na.vo.SelfTestLogListVO;
+import com.secrab.na.vo.SelfTestLogVO;
+import com.secrab.na.vo.SnapshotVO;
 import com.secrab.na.vo.SystemLogListVO;
 import com.secrab.na.vo.SystemLogVO;
 
 import co.elastic.clients.elasticsearch.core.search.Hit;
-import co.elastic.clients.elasticsearch.snapshot.GetSnapshotRequest;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -34,6 +37,9 @@ import lombok.RequiredArgsConstructor;
 public class ElasticService {
 	private static Logger logger = LoggerFactory.getLogger(ElasticService.class);
 	private final ElasticsearchRepository repository;
+
+	@Resource(name="com.secrab.na.elastic.ElasticUtil")
+	ElasticUtil elasticUtils = new ElasticUtil();
 	
 	public Map<String, Object> systemLogSearch(String index, int pageStart, int listCount, SystemLogListVO vo, int server) throws IOException, ParseException {
 		Map<String, Object> map = new HashMap<>();
@@ -210,16 +216,23 @@ public class ElasticService {
 		List<SecurityLogVO> logList = new ArrayList<>();
 		List<SecurityLogVO> productList = new ArrayList<>();
 		
-		int total = repository.securityLogTotal(index, pageStart, listCount, vo, server);
-		if (total < listCount) {
+		//int total = repository.securityLogTotal(index, pageStart, listCount, vo, server);
+		int total = elasticUtils.securityLogTotal(index, pageStart, listCount, vo, server);
+		if (total < pageStart) {
 			pageStart = 0;
 		} 
 		
 		if (total > -1) {
-			List<Hit<Object>> hits = repository.securityLogSearch(index, pageStart, listCount, vo, server);
-			
-			for (Hit<Object> hit: hits) {
-	        	Object product = hit.source();
+			//List<Hit<Object>> hits = repository.securityLogSearch(index, pageStart, listCount, vo, server);
+			JSONArray hitsArr = elasticUtils.securityLogSearch(index, pageStart, listCount, vo, server);
+			for (Object hitObj : hitsArr) {
+				JSONObject obj = (JSONObject) hitObj;
+				Object product = obj.get("_source");
+//			}
+//			
+//			
+//			for (Hit<Object> hit: hits) {
+//	        	Object product = hit.source();
 	            
 	            ObjectMapper objectMapper = new ObjectMapper();
 	            Map<String, Object> result = objectMapper.convertValue(product, Map.class);
