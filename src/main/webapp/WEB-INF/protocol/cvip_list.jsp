@@ -178,7 +178,7 @@
 		                          	</div>
 		                          	
 		                            <div class="mt-10 div_left_bottom">
-		                            	<div class="btnDiv">
+		                            	<div class="btnDiv" style="top:-106px;">
 		                            		<span id="frameMemRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
 		                            		<!-- <span id="bodyCopyBtn" class="copyBtn"></span> -->
 				                            <span id="frameMemModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
@@ -186,7 +186,7 @@
 		                            	</div>
 		                            	
 		                          		<div class="rightBottomlistBox">
-		                          			<div class="page_count2">
+		                          			<div class="page_count2" style="top:-106px;">
 											  	<div class="total_box">Total <c:out value="${cvipListInfo.frameMemCount}" /></div>
 											</div>
 											
@@ -327,8 +327,8 @@
 		                          	</div>
 	                          	</div>
 	                          	
-	                          	<div class="mt-10 div_right">
-	                          		<div class="div_right_top div_cvip_right_top">
+	                          	<div class="mt-10 div_right" style="height: 88%">
+	                          		<div class="div_right_top div_cvip_right_top" style="height: 15%;">
 		                            	<div class="btnDiv">
 		                            		<span id="typeRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
 		                            		<!-- <span id="headerCopyBtn" class="copyBtn"></span> -->

@@ -341,7 +341,7 @@ function modalRegistBtn(){
 			{ key : "IP_PATTERN", value : ip, min:7, max:32, text:"IP" },
 			{ key : "TEL_PATTERN", value : hp, required:false, min:11, max:13, text:"HP" },
 			{ key : "TEL_PATTERN", value : tel, required:false, min:9, max:12, text:"TEL" },
-			{ key : "EMAIL_PATTERN", value : mail, min:10, max:50, text:"이메일" }
+			{ key : "MAIL_PATTERN", value : mail, min:10, max:50, text:"이메일" }
 		 ];
 		
 		admVaild(objArr, id, pswd, pswd_chk, pswdLen);
@@ -448,7 +448,7 @@ function modalRegistBtn(){
 				{ key : "IP_PATTERN", value : ip, min:7, max:32, text:"IP" },
 				{ key : "TEL_PATTERN", value : hp, required:false, min:11, max:13, text:"HP" },
 				{ key : "TEL_PATTERN", value : tel, required:false, min:9, max:12, text:"TEL" },
-				{ key : "EMAIL_PATTERN", value : mail, min:10, max:50, text:"이메일" }
+				{ key : "MAIL_PATTERN", value : mail, min:10, max:50, text:"이메일" }
 			 ];
 			 
 			admVaild(objArr, id, pswd, pswd_chk, pswdLen);
@@ -558,7 +558,7 @@ function modalRegistBtn(){
 				{ key : "IP_PATTERN", value : ip, min:7, max:32, text:"IP" },
 				{ key : "TEL_PATTERN", value : hp, required:false, min:11, max:13, text:"HP" },
 				{ key : "TEL_PATTERN", value : tel, required:false, min:9, max:12, text:"TEL" },
-				{ key : "EMAIL_PATTERN", value : mail, min:10, max:50, text:"이메일" }
+				{ key : "MAIL_PATTERN", value : mail, min:10, max:50, text:"이메일" }
 			 ];
 			
 			var retObj = nullChk(objArr);

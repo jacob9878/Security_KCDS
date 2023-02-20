@@ -879,22 +879,22 @@ public class CvipController {
 			
 			String frameResult = SocketUtil.syncRequest(1031, "cvip_frame\n", 3, "");
 			
-			if(!frameResult.equals("ok")) {
+			if(frameResult.indexOf("ok") == -1) {
 				strResult = "frame : "+frameResult;
 			} else {
 				String frameMemResult = SocketUtil.syncRequest(1031, "cvip_frame_memb\n", 3, "");
 				
-				if(!frameMemResult.equals("ok")) {
+				if(frameMemResult.indexOf("ok") == -1) {
 					strResult = "frame member : "+frameMemResult;
 				} else {
 					String typeResult = SocketUtil.syncRequest(1031, "cvip_type\n", 3, "");
 					
-					if(!typeResult.equals("ok")) {
+					if(typeResult.indexOf("ok") == -1) {
 						strResult = "type : "+typeResult;
 					} else {
 						String typeMemResult = SocketUtil.syncRequest(1031, "cvip_type_memb\n", 3, "");
 						
-						if(!typeMemResult.equals("ok")) {
+						if(typeMemResult.indexOf("ok") == -1) {
 							strResult = "type member : "+typeMemResult;
 						} else {
 							strResult = "success";

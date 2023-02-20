@@ -974,34 +974,16 @@ public class ElasticUtil {
 		//logger.info("sort ok");
 		
 		//query
+		JSONObject searchData = new JSONObject();
 		JSONObject qyeryObj = new JSONObject();
 		JSONObject boolObj = new JSONObject();
-		JSONObject mustObj = new JSONObject();
 		JSONArray mustArr = new JSONArray();
 		JSONObject matchObj = new JSONObject();
 		JSONArray termsArr = new JSONArray();
 		JSONObject termsObj = new JSONObject();
-		JSONObject dataObj = new JSONObject();
-		
-		//등록일시
-		JSONObject searchData = new JSONObject();
 		JSONObject rangeObj = new JSONObject();
-		if(vo.getSelectSecurityLogDate() != "") {
-			Date to = null, from = null;
-			try {
-				to = transFormat.parse(vo.getFilterStartDate());
-				from = transFormat.parse(vo.getFilterEndDate());
-			} catch (java.text.ParseException e) {
-				e.printStackTrace();
-			}
-			dataObj = new JSONObject();
-			dataObj.put("gte", transFormat.format(to));
-			dataObj.put("lte", transFormat.format(from));
-			rangeObj.put("timestamp", dataObj);
-			qyeryObj.put("range", rangeObj);
-		}
-		
-		//logger.info("date ok");
+		JSONObject rdataObj = new JSONObject();
+		JSONObject dataObj = new JSONObject();
 		
 		// 접속방향
 		if ( vo.getSelectSecurityLogLocation() > -1 ) {
@@ -1073,6 +1055,25 @@ public class ElasticUtil {
 		}
 		
 		//logger.info("dst port ok"+mustArr.toJSONString());
+		
+		//등록일시
+		if(vo.getSelectSecurityLogDate() != "") {
+			Date to = null, from = null;
+			try {
+				to = transFormat.parse(vo.getFilterStartDate());
+				from = transFormat.parse(vo.getFilterEndDate());
+			} catch (java.text.ParseException e) {
+				e.printStackTrace();
+			}
+			dataObj = new JSONObject();
+			dataObj.put("gte", transFormat.format(to));
+			dataObj.put("lte", transFormat.format(from));
+			rdataObj.put("timestamp", dataObj);
+			rangeObj.put("range", rdataObj);
+			mustArr.add(rangeObj);
+		}
+
+		//logger.info("date ok");
 		
 		if ( mustArr.size() != 0 ) {
 			boolObj.put("must", mustArr);
@@ -1187,33 +1188,16 @@ public class ElasticUtil {
 		JSONObject searchData = new JSONObject();
 		JSONObject qyeryObj = new JSONObject();
 		JSONObject boolObj = new JSONObject();
-		JSONObject mustObj = new JSONObject();
 		JSONArray mustArr = new JSONArray();
 		JSONObject matchObj = new JSONObject();
 		JSONArray termsArr = new JSONArray();
 		JSONObject termsObj = new JSONObject();
+		JSONObject rangeObj = new JSONObject();
+		JSONObject rdataObj = new JSONObject();
 		JSONObject dataObj = new JSONObject();
 		
 		//전체 총 갯수 불러옴
 		searchData.put("track_total_hits", true);
-		
-		//등록일시
-		JSONObject rangeObj = new JSONObject();
-		if(vo.getSelectSecurityLogDate() != "") {
-			Date to = null, from = null;
-			try {
-				to = transFormat.parse(vo.getFilterStartDate());
-				from = transFormat.parse(vo.getFilterEndDate());
-			} catch (java.text.ParseException e) {
-				e.printStackTrace();
-			}
-			
-			dataObj = new JSONObject();
-			dataObj.put("gte", transFormat.format(to));
-			dataObj.put("lte", transFormat.format(from));
-			rangeObj.put("timestamp", dataObj);
-			qyeryObj.put("range", rangeObj);
-		}
 		
 		// 접속방향
 		if ( vo.getSelectSecurityLogLocation() > -1 ) {
@@ -1285,6 +1269,23 @@ public class ElasticUtil {
 		}
 		
 		//logger.info("dst port ok"+mustArr.toJSONString());
+		
+		//등록일시
+		if(vo.getSelectSecurityLogDate() != "") {
+			Date to = null, from = null;
+			try {
+				to = transFormat.parse(vo.getFilterStartDate());
+				from = transFormat.parse(vo.getFilterEndDate());
+			} catch (java.text.ParseException e) {
+				e.printStackTrace();
+			}
+			dataObj = new JSONObject();
+			dataObj.put("gte", transFormat.format(to));
+			dataObj.put("lte", transFormat.format(from));
+			rdataObj.put("timestamp", dataObj);
+			rangeObj.put("range", rdataObj);
+			mustArr.add(rangeObj);
+		}
 		
 		if ( mustArr.size() != 0 ) {
 			boolObj.put("must", mustArr);
