@@ -3,7 +3,6 @@ package com.secrab.na.common;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -93,8 +92,8 @@ public class CommonService {
 	}
 	
 	public static AdmUserVO getInProxyVersion(String ip) throws Exception {
-		String ver = "";
 		String verInfo = "";
+		String failStr = "{ \"result\": \"fail\", \"proxy\":{ \"version\":\"unknown\", \"date\":\"0\" }, \"scm\":{ \"version\":\"unknown\" }, \"vaccine\":{ \"product\":\"unknown\", \"version\":\"unknown\", \"database\":\"unknown\"} }";
 		AdmUserVO vo = new AdmUserVO();
 		
 		logger.info("getInProxyVersion Start");
@@ -105,13 +104,16 @@ public class CommonService {
 			verInfo = SocketUtil.syncRequest(1022, "ver\n", ip);
 		//}
 		
-		if(verInfo == "error") {
-			verInfo = "{ \"result\": \"fail\", \"proxy\":{ \"version\":\"unknown\", \"date\":\"0\" }, \"scm\":{ \"version\":\"unknown\" }, \"vaccine\":{ \"product\":\"unknown\", \"version\":\"unknown\", \"database\":\"unknown\"} }";
+		if( verInfo == "error") { 
+			verInfo = failStr;
 		}
 		
 		try {
 			JSONParser jsonParser = new JSONParser();
 			JSONObject jsonObject = (JSONObject) jsonParser.parse(verInfo);
+			if(jsonObject.get("result").toString().equals("error")) {
+				jsonObject = (JSONObject) jsonParser.parse(failStr);
+			}
 			JSONObject proxyObject = (JSONObject) jsonParser.parse(jsonObject.get("proxy").toString());
 			JSONObject scmObject = (JSONObject) jsonParser.parse(jsonObject.get("scm").toString());
 			JSONObject vaccineObject = (JSONObject) jsonParser.parse(jsonObject.get("vaccine").toString());
@@ -130,8 +132,8 @@ public class CommonService {
 	}
 	
 	public static AdmUserVO getOutProxyVersion(String ip) throws Exception {
-		String ver = "";
 		String verInfo = "";
+		String failStr = "{ \"result\": \"fail\", \"proxy\":{ \"version\":\"unknown\", \"date\":\"0\" }, \"scm\":{ \"version\":\"unknown\" }, \"vaccine\":{ \"product\":\"unknown\", \"version\":\"unknown\", \"database\":\"unknown\"} }";
 		AdmUserVO vo = new AdmUserVO();
 		
 		logger.info("getOutProxyVersion Start");
@@ -141,14 +143,17 @@ public class CommonService {
 		} else {*/
 			verInfo = SocketUtil.syncRequest(1023, "ver\n", ip);
 		//}
-		
-		if(verInfo == "error") {
-			verInfo = "{ \"result\": \"fail\", \"proxy\":{ \"version\":\"unknown\", \"date\":\"0\" }, \"scm\":{ \"version\":\"unknown\" } }";
+			
+		if(verInfo.equals("error")) {
+			verInfo = failStr;
 		}
 		
 		try {
 			JSONParser jsonParser = new JSONParser();
 			JSONObject jsonObject = (JSONObject) jsonParser.parse(verInfo);
+			if(jsonObject.get("result").toString().equals("error")) {
+				jsonObject = (JSONObject) jsonParser.parse(failStr);
+			}
 			JSONObject proxyObject = (JSONObject) jsonParser.parse(jsonObject.get("proxy").toString());
 			JSONObject scmObject = (JSONObject) jsonParser.parse(jsonObject.get("scm").toString());
 			

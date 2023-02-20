@@ -219,11 +219,11 @@
 										
 										<ul>
 											<li class="dashboardElasticSubdiv dashboardCdsElasticSubdiv">
-												<div>
+												<div style="margin-left: 0px;">
 													<div class="chartBack"></div>
 													<div class="pie-chart logChart"><span class="chartText"></span></div>
 													
-													<div class="chartTextDiv chartTextDiv2">
+													<div class="chartTextDiv chartTextDiv2" style="width: 60%;">
 														<p class="logTitle">LOG</p>
 														<p class="logData"></p>
 														<p class="logData2"></p>

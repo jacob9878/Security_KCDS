@@ -134,10 +134,10 @@ public class SocketUtil {
 			sslSocket.close();
 		} catch (IOException e) {
 			logger.error("socketTest Err : "+e);
-			sockResult = e.getMessage();
+			sockResult = "error";
 		} catch (Exception e) {
 			logger.error("socketTest Err : "+e);
-			sockResult = e.getMessage();
+			sockResult = "error";
 		}
 		
 		logger.info("socketTest End");

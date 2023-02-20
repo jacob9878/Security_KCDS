@@ -950,7 +950,7 @@ public class ElasticUtil {
 		
         HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
 		try {
-			NA_HOST = CommonUtil.getHostAddr(map.get("host"));
+			NA_HOST = map.get("host");
 			CDS_HOST = proxyConfigMapper.selectProxyConfigValue("cds_ip");
 		} catch (Exception e1) {
 			logger.error(e1.getMessage());
@@ -1162,7 +1162,7 @@ public class ElasticUtil {
 		
         HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
 		try {
-			NA_HOST = CommonUtil.getHostAddr(map.get("host"));
+			NA_HOST = map.get("host");
 			CDS_HOST = proxyConfigMapper.selectProxyConfigValue("cds_ip");
 		} catch (Exception e1) {
 			logger.error(e1.getMessage());
