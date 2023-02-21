@@ -56,6 +56,7 @@
 	<select id="selectAdmIpChk" resultType="int">
 		SELECT count(*) FROM adm_ip
 		WHERE ip = #{ip}
+		AND adm_id != #{adm_id}
 	</select>
 	
 	<select id="selectAdmIpLvNumCnt" resultType="int">

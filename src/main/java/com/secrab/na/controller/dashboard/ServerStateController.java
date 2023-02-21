@@ -38,6 +38,7 @@ import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.SocketUtil;
+import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.sun.management.OperatingSystemMXBean;
@@ -151,11 +152,12 @@ public class ServerStateController {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		int server = (int) param.get("server");
+		String msg = "자체시험 수동 검사";
 		
 		String inResult = "fail";
 		String outResult = "fail";
 		
-		logger.info("processStatus Start");
+		logger.info("processStatus Start  server : "+server);
 		
 		if(server < 2) { //cds
 			String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
@@ -182,6 +184,7 @@ public class ServerStateController {
 			elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.START).code(code)
 					.message("프로세스 수동검사 요청").module("CHECK_WEB").build(), "");
 		}
+		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
 		
 		logger.info("processStatus end");
 		

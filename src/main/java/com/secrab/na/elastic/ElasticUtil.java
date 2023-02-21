@@ -482,8 +482,9 @@ public class ElasticUtil {
 	 */
 	public void insertElsLogs(ElasticLogVO elasticLogVO, String server) throws IOException {
 		try {
+			String host = NA_HOST;
 			if (!server.equals("")) {
-				NA_HOST = server;
+				host = server;
 			}
 			
 			logger.info("Elasticsearch INFO :: Connect Host : "+NA_HOST+"/ Port : "+PORT);
@@ -512,7 +513,7 @@ public class ElasticUtil {
 			
 			// client 설정 
 			RestClient restClient = RestClient.builder( 
-					new HttpHost(NA_HOST, PORT, "https"))
+					new HttpHost(host, PORT, "https"))
 					.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider).setSSLContext(sslContext).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)).build(); 
 			
 	        ObjectMapper mapper = new ObjectMapper()
@@ -901,12 +902,12 @@ public class ElasticUtil {
 		StringBuilder result = new StringBuilder();
 		
 		HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
-		NA_HOST = (ip.equals("")) ? map.get("host") : ip;
+		String host = (ip.equals("")) ? map.get("host") : ip;
 		
-		logger.info("Elastic getElasticDisk :>> " +NA_HOST+":"+PORT);
+		logger.info("Elastic getElasticDisk :>> " +host+":"+PORT);
 		
 		try {
-			Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" 'https://"+NA_HOST+":"+PORT+"/_cat/allocation?v&format=json'"});
+			Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" 'https://"+host+":"+PORT+"/_cat/allocation?v&format=json'"});
 			BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
 			
 			String jsonData = input.readLine();

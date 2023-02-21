@@ -325,16 +325,16 @@ public class IntegrityLogController {
 				
 				jsonObj.put("result", strResult);
 				jsonObj.put("outResult", outResult);
+				
 			} else {
 				String in = SocketUtil.syncRequest(1022, "integrity check\n", 60, "");
 				JSONParser jsonParser = new JSONParser();
 				JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
 				strResult = inJsonObject.get("result").toString();
-				
-				logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
-				
 				jsonObj.put("result", strResult);
 			}
+
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
 			
 			PrintWriter out = res.getWriter(); 
 			out.print(jsonObj.toJSONString());

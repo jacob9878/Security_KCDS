@@ -3,14 +3,19 @@ package com.secrab.na;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Properties;
 
+import javax.annotation.Resource;
 import javax.sql.DataSource;
 
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.mybatis.spring.annotation.MapperScan;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -22,15 +27,35 @@ import com.secrab.na.util.ConfigUtil;
 @MapperScan(value = "com.secrab.na")
 public class CdsRootDBConfig {
 	
+	@Autowired
+    @Resource(name = "datasource")
+    private DataSource datasource;
+	
     @Bean(name = "cdsRootDatasource")
     public DataSource dataSource() throws UnknownHostException {
-    	HashMap<String, String> config = ConfigUtil.getConfigData("mysql");
+        
+        HashMap<String, String> config = ConfigUtil.getConfigData("mysql");
         String url = null;
+        
+        String sql = "SELECT value FROM proxy_config WHERE pkey = 'cds_ip'";
+        ResultSet rs = null;
+        String cdsIp = "";
+        try (Connection connection = datasource.getConnection()){
+        	Statement statement = connection.createStatement();
+        	rs = statement.executeQuery(sql);
+        	
+        	while (rs.next()) {
+        		cdsIp = rs.getString("value");
+			}
+        	statement.close();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
         
         //url = "jdbc:mariadb://localhost/mysql?localSocket=/var/lib/mysql/mysql.sock&user=root&password=system";
         
         //서버 ip형식 체크
-        InetAddress[] Adress = InetAddress.getAllByName(config.get("host"));
+        InetAddress[] Adress = InetAddress.getAllByName(cdsIp);
         for (InetAddress inetAddress : Adress) {
         	if(inetAddress instanceof Inet6Address) {
         		url = "jdbc:mariadb://address=(protocol=tcp)(host="+inetAddress.getHostAddress()+")(port="+config.get("port")+")";

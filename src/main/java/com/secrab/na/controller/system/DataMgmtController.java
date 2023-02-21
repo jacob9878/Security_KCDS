@@ -302,16 +302,20 @@ public class DataMgmtController {
                                 	logger.info("Mysql conf change NA Start ");
                                 	
                 					try (Connection naConnection = naRootDatasource.getConnection()){
-                						Statement naStatement = connection.createStatement();
+                						Statement naStatement = naConnection.createStatement();
                 			            
-                			            statement.addBatch(sql);
-                			            int[] naUpdCnt = statement.executeBatch();
-                			            
-                			            statement.close();
+                						naStatement.addBatch(sql);
+                			            int[] naUpdCnt = naStatement.executeBatch();
+                			            naStatement.close();
                 			            
                 			            if(naUpdCnt.length > 0) {
                 			            	strResult = ConfigUtil.setConfigData(pswd, command);
                 			            }
+                			            else {
+                			            	naStatement.addBatch(rollbackSql);
+                    			            naStatement.executeBatch();
+                			            }
+                			            naStatement.close();
                 			            
                 					} catch (Exception e) {
                 						e.printStackTrace();
@@ -330,7 +334,12 @@ public class DataMgmtController {
                             } catch (Exception e) {
                                 e.printStackTrace();
                             }
-			            } 
+			            }
+			            else {
+			            	statement.addBatch(rollbackSql);
+				            updCnt = statement.executeBatch();
+				            statement.close();
+			            }
 			        }
 				}
 			} else if (command.equals("es")) {
@@ -345,7 +354,7 @@ public class DataMgmtController {
 					//이전 패스워드 검사
 					strResult = "error";
 				} else {
-					logger.info("Elastic getElasticDisk :>> " +HOST+":"+PORT);
+					logger.info("Elastic getElasticDisk :>> " +HOST+":"+PORT+"/"+CDSIP+":"+PORT);
 					
 					Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl  -X POST --insecure -u "+ID+":"+PW+" 'https://"+CDSIP+":"+PORT+"/_security/user/_password' -H 'Content-Type: application/json' -d'{ \"password\" : \""+pswd+"\"}'"});
 					BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
@@ -355,7 +364,7 @@ public class DataMgmtController {
 						try {
 							logger.info("Elastic conf change H Start ");
 							
-							String inInfo = SocketUtil.syncRequest(1022, "config modify elastic.conf * "+pswd+"\n", CDSIP);
+							String inInfo = SocketUtil.syncRequest(1022, "config modify elastic.conf * password "+pswd+"\n", CDSIP);
 							
 							if(inInfo == "error") {
 								inInfo = "{ \"result\": \"error\", \"cause\":\"Unknown request\" } }";
@@ -369,19 +378,26 @@ public class DataMgmtController {
 								logger.info("Elastic conf change NA Start ");
 								
 								Process naP = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl  -X POST --insecure -u "+ID+":"+PW+" 'https://"+HOST+":"+PORT+"/_security/user/_password' -H 'Content-Type: application/json' -d'{ \"password\" : \""+pswd+"\"}'"});
-								BufferedReader naInput = new BufferedReader(new InputStreamReader(p.getInputStream()));
+								BufferedReader naInput = new BufferedReader(new InputStreamReader(naP.getInputStream()));
 								String naJsonData = naInput.readLine();
-								
 								if(naJsonData.trim().equals("{}")) {
 									//na es
 									strResult = ConfigUtil.setConfigData(pswd, command);
 								}
-								
 								logger.info("Elastic conf change NA End ");
+								
 							} else {
-								Process p2 = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl  -X POST --insecure -u "+ID+":"+PW+" 'https://"+CDSIP+":"+PORT+"/_security/user/_password' -H 'Content-Type: application/json' -d'{ \"password\" : \""+PW+"\"}'"});
-								BufferedReader input2 = new BufferedReader(new InputStreamReader(p.getInputStream()));
-								String jsonData2 = input2.readLine();
+								String ret = SocketUtil.syncRequest(1022, "config modify elastic.conf * password "+PW+"\n", CDSIP);
+								
+								JSONObject retObj = (JSONObject) inJsonParser.parse(ret);
+								ret = retObj.get("result").toString();
+								
+								if ( ret.equals("ok")) {
+									Process p2 = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl  -X POST --insecure -u "+ID+":"+pswd+" 'https://"+CDSIP+":"+PORT+"/_security/user/_password' -H 'Content-Type: application/json' -d'{ \"password\" : \""+PW+"\"}'"});
+									BufferedReader input2 = new BufferedReader(new InputStreamReader(p2.getInputStream()));
+									String jsonData2 = input2.readLine();
+									logger.info("restore result (1) : "+jsonData2);
+								}
 							}
 							
 							logger.info("Elastic conf change H End ");
@@ -389,6 +405,12 @@ public class DataMgmtController {
 						} catch (Exception e) {
 							e.printStackTrace();
 						}
+					}
+					else {
+						Process p3 = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl  -X POST --insecure -u "+ID+":"+pswd+" 'https://"+CDSIP+":"+PORT+"/_security/user/_password' -H 'Content-Type: application/json' -d'{ \"password\" : \""+PW+"\"}'"});
+						BufferedReader input3 = new BufferedReader(new InputStreamReader(p3.getInputStream()));
+						String jsonData3 = input3.readLine();
+						logger.info("restore result (2) : "+jsonData3);
 					}
 				}
 			}

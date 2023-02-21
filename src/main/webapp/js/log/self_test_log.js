@@ -86,22 +86,19 @@ function modalProcessChkBtn(){
 				
 				if ( inResult==outResult && inResult == "success" ){
 					alert("프로세스 수동검사 성공.");
-					window.location.reload();
 				} else {
 					alert("프로세스 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason > H : "+inResult+" / N : "+outResult);
-					window.location.reload();
 				}
 			} else{
 				var statusData = responseData.status;
 				
 				if ( statusData > 0 ){
 					alert("프로세스 수동검사 성공.");
-					window.location.reload();
 				} else{
 					alert("프로세스 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason>"+statusData);
-					window.location.reload();
 				}
 			}
+			search();
 		}
 	});
 }

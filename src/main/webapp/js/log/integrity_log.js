@@ -60,10 +60,10 @@ function send(){
 	$(".integrityLodingDiv").show();
 	$("#integrityLogChkBtn").hide();
 	
-	var server = $('#selectSelfTestLogServer').prop("checked", true);
+	var server = $('#selectIntegrityLogServer option:selected').val();
 	
 	var dataObj = {
-		server: server
+		server: Number(server)
 	}
 	
 	$.ajax({
@@ -88,10 +88,8 @@ function send(){
 				
 				if ( result==outResult && result == "ok" ){
 					alert("무결성 검증 수동검사 성공.");
-					window.location.reload();
 				} else if ( result==outResult && result == "ng" ){
 					alert("무결성 검증 수동검사 성공.\n ※ 파일해시값이 다른파일이 검출되었습니다.\n ※ 로그를 확인해주세요.");
-					window.location.reload();
 				} else {
 					alert("무결성 검증 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason > H : "+result+" / N : "+outResult);
 				}
@@ -99,19 +97,18 @@ function send(){
 				$(".integrityLodingDiv").hide();
 				$("#integrityLogChkBtn").show();
 			} else {
-				var myJObject = eval('('+responseData+')');
+				var myJObject = eval(responseData);
 				var result = myJObject.result;
 				
 				if ( result == "ok" ){
 					alert("무결성 검증 수동검사 성공.");
-					window.location.reload();
 				} else if ( result == "ng" ){
 					alert("무결성 검증 수동검사 성공.\n ※ 파일해시값이 다른파일이 검출되었습니다.\n ※ 로그를 확인해주세요.");
-					window.location.reload();
 				} else{
 					alert("무결성 검증 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason>"+result);
 				}
 			}
+			search();
 		}
 	});
 }
