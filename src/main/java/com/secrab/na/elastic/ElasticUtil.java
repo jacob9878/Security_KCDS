@@ -19,9 +19,6 @@ import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.Statement;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -79,8 +76,6 @@ import com.secrab.na.vo.SystemLogVO;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.FieldSort;
 import co.elastic.clients.elasticsearch._types.SortOrder;
-import co.elastic.clients.elasticsearch._types.query_dsl.Query;
-import co.elastic.clients.elasticsearch._types.query_dsl.RangeQuery;
 import co.elastic.clients.elasticsearch.core.BulkRequest;
 import co.elastic.clients.elasticsearch.core.BulkResponse;
 import co.elastic.clients.elasticsearch.core.IndexRequest;
@@ -90,7 +85,6 @@ import co.elastic.clients.elasticsearch.core.bulk.BulkResponseItem;
 import co.elastic.clients.elasticsearch.core.search.Hit;
 import co.elastic.clients.elasticsearch.snapshot.RestoreRequest;
 import co.elastic.clients.elasticsearch.snapshot.RestoreResponse;
-import co.elastic.clients.json.JsonData;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import co.elastic.clients.transport.ElasticsearchTransport;
 import co.elastic.clients.transport.rest_client.RestClientTransport;
@@ -232,12 +226,12 @@ public class ElasticUtil {
 	 */
 	public int deleteLogs(String index, int days, int cnt, String server) throws IOException {
 		int ret = 0;
-		
+		String host = NA_HOST;
 		if(!server.equals("")) {
-			NA_HOST = server;
+			host = server;
     	} 
 		
-		Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" -X POST 'https://"+NA_HOST+":"+PORT+"/"+index+"/_delete_by_query' -H 'Content-Type: application/json' -d' { \"sort\" : [ { \"timestamp\" : \"asc\" } ], \"query\": { \"range\": { \"timestamp\": { \"lte\": \"now-"+days+"d\" } } }, \"max_docs\" : "+cnt+"}'"});
+		Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" -X POST 'https://"+host+":"+PORT+"/"+index+"/_delete_by_query' -H 'Content-Type: application/json' -d' { \"sort\" : [ { \"timestamp\" : \"asc\" } ], \"query\": { \"range\": { \"timestamp\": { \"lte\": \"now-"+days+"d\" } } }, \"max_docs\" : "+cnt+"}'"});
 		
 		BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
 		
@@ -556,11 +550,11 @@ public class ElasticUtil {
 	public String insertDBData(List<String> dbList, String server) throws IOException {
 		String index = "secrab-dbbackup";
 		String result = "fail";
-		
+		String host = NA_HOST;
 		try {
-			NA_HOST = (server.equals("")) ? NA_HOST : server;
+			host = (server.equals("")) ? NA_HOST : server;
 			
-			logger.info("Elasticsearch INFO :: Connect Host : "+NA_HOST+"/ Port : "+PORT);
+			logger.info("Elasticsearch INFO :: Connect Host : "+host+"/ Port : "+PORT);
 			
 			// 계정 설정 
 			final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
@@ -586,7 +580,7 @@ public class ElasticUtil {
 			
 			// client 설정 
 			RestClient restClient = RestClient.builder( 
-					new HttpHost(NA_HOST, PORT, "https"))
+					new HttpHost(host, PORT, "https"))
 					.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider).setSSLContext(sslContext).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)).build(); 
 			
 	        ObjectMapper mapper = new ObjectMapper()
