@@ -113,7 +113,7 @@ function modalRegistBtn(){
 		value_chk = 0;
 	}
 
-	var value_msg = (pkey == "default_pswd") ? "*****************" : value;
+	var value_msg = (pkey == "default_pswd" || pkey == "mail_pswd") ? "*****************" : value;
 	var	msg = "관리자 정책 관리 수정 : Key = "+pkey+", Key 설명 = "+pkey_note+", Value = "+value_msg+", 사용여부 = "+useyn_text+", 설명 = "+note;
 		
 	var objArr = [
@@ -214,16 +214,19 @@ function modalRegistBtn(){
 			return;
 		}
 			
-		//Password ID 포함여부 체크
-		if (pswd.search(id) > -1 ){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("Password에 메일 서버 ID가 포함되어 있습니다.");
-			
-			vaildChk = 0;
-			return ;
+		//ID 없을 시 예외처리
+        if(id != ""){
+            //Password ID 포함여부 체크
+            if (pswd.search(id) > -1 ){
+                event.stopPropagation();
+                event.preventDefault();
+                
+                $(".modalWarnText").show();
+                $(".modalWarnText > span").text("Password에 메일 서버 ID가 포함되어 있습니다.");
+                
+                vaildChk = 0;
+                return ;
+            }
 		}
 		
 		//RSA 암호화 생성
