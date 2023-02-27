@@ -4,6 +4,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.sql.Connection;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -13,6 +15,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
+import javax.sql.DataSource;
 
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
@@ -41,7 +44,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.secrab.na.mapper.CodeMapper;
 import com.secrab.na.mapper.cds.CdsCodeMapper;
 import com.secrab.na.mapper.cds.CdsPolicyMapper;
 import com.secrab.na.vo.CdsPolicyListVO;
@@ -76,6 +78,10 @@ public class CdsPolicyController {
 	
 	@Autowired                              
 	UserSessionChk userSessionChk;
+	
+	@Autowired
+	@Resource(name = "cdsDatasource")
+	private DataSource cdsDatasource;
 	
 	@Resource(name="com.secrab.na.mapper.cds.CdsPolicyMapper")
 	CdsPolicyMapper cdsPolicyMapper;
@@ -150,34 +156,39 @@ public class CdsPolicyController {
 						
 						mav.setViewName("policy/cds_policy_list");
 						
-						int nTotalCount = cdsPolicyMapper.selectPolicyCnt(vo);
-						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-						
-						if ( nTotalPages < vo.getPage() ) {
-							vo.setPage(1);
+						//DB Conn Test
+						try (Connection connection = cdsDatasource.getConnection()) {
+							int nTotalCount = cdsPolicyMapper.selectPolicyCnt(vo);
+							
+							int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
+							
+							if ( nTotalPages < vo.getPage() ) {
+								vo.setPage(1);
+							}
+							
+							// 현재 페이지 시작점
+							vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
+							
+							List<CdsPolicyVO> cdsPolicyList =  cdsPolicyMapper.selectPolicy(vo);
+							List<CodeVO> srcProtocolList = cdsCodeMapper.selectSrcProtocolList("SRC_PROTOCOL");
+							List<CodeVO> srcOptionsList = cdsCodeMapper.selectPolicyCodeList("SRC_OPTIONS");
+							List<CodeVO> dstProtocolList = cdsCodeMapper.selectSrcProtocolList("DST_PROTOCOL");
+							List<CodeVO> dstOptionsList = cdsCodeMapper.selectPolicyCodeList("DST_OPTIONS");
+							List<CodeVO> logMaskList = cdsCodeMapper.selectPolicyCodeList("LOG_MASK");
+							
+							vo.setCdsPolicyList(cdsPolicyList);
+							vo.setSrcProtocolList(srcProtocolList);
+							vo.setSrcOptionsList(srcOptionsList);
+							vo.setDstProtocolList(dstProtocolList);
+							vo.setDstOptionsList(dstOptionsList);
+							vo.setLogMaskList(logMaskList);
+							vo.setCount(nTotalCount);
+							vo.setPages(nTotalPages);
+						}  catch (Exception e) {
+							vo.setErrCode(500);
 						}
 						
-						// 현재 페이지 시작점
-						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
-						
-						List<CdsPolicyVO> cdsPolicyList =  cdsPolicyMapper.selectPolicy(vo);
-						List<CodeVO> srcProtocolList = cdsCodeMapper.selectSrcProtocolList("SRC_PROTOCOL");
-						List<CodeVO> srcOptionsList = cdsCodeMapper.selectPolicyCodeList("SRC_OPTIONS");
-						List<CodeVO> dstProtocolList = cdsCodeMapper.selectSrcProtocolList("DST_PROTOCOL");
-						List<CodeVO> dstOptionsList = cdsCodeMapper.selectPolicyCodeList("DST_OPTIONS");
-						List<CodeVO> logMaskList = cdsCodeMapper.selectPolicyCodeList("LOG_MASK");
-						
-						vo.setCdsPolicyList(cdsPolicyList);
-						vo.setSrcProtocolList(srcProtocolList);
-						vo.setSrcOptionsList(srcOptionsList);
-						vo.setDstProtocolList(dstProtocolList);
-						vo.setDstOptionsList(dstOptionsList);
-						vo.setLogMaskList(logMaskList);
-						vo.setCount(nTotalCount);
-						vo.setPages(nTotalPages);
-						
 						mav.addObject("cdsPolicyListInfo", vo);
-						
 						logger.info("CDS policyList End");
 					} else {
 						mav.setViewName("error/405");

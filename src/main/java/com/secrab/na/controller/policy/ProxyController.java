@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -13,6 +14,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
+import javax.sql.DataSource;
 
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
@@ -67,7 +69,6 @@ import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
 
 
-
 @Controller
 public class ProxyController {
 	private static Logger logger = LoggerFactory.getLogger(ProxyController.class);
@@ -75,6 +76,10 @@ public class ProxyController {
 	
 	@Autowired
 	UserSessionChk userSessionChk;
+	
+	@Autowired
+	@Resource(name = "cdsDatasource")
+	private DataSource cdsDatasource;
 	
 	@Resource(name="com.secrab.na.mapper.cds.ProxyMapper")
 	ProxyMapper proxyMapper;
@@ -146,23 +151,27 @@ public class ProxyController {
 						
 						mav.setViewName("policy/proxy_list");
 						
-						int nTotalCount = proxyMapper.selectProxyCnt(vo);
-						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-						
-						if ( nTotalPages < vo.getPage() ) {
-							vo.setPage(1);
+						//DB Conn Test
+						try (Connection connection = cdsDatasource.getConnection()) {
+							int nTotalCount = proxyMapper.selectProxyCnt(vo);
+							int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
+							
+							if ( nTotalPages < vo.getPage() ) {
+								vo.setPage(1);
+							}
+							
+							// 현재 페이지 시작점
+							vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
+							
+							List<ConfigProxyVO> proxyList = proxyMapper.selectProxy(vo);
+							vo.setProxyList(proxyList);
+							vo.setCount(nTotalCount);
+							vo.setPages(nTotalPages);
+						} catch (Exception e) {
+							vo.setErrCode(500);
 						}
 						
-						// 현재 페이지 시작점
-						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
-						
-						List<ConfigProxyVO> proxyList = proxyMapper.selectProxy(vo);
-						vo.setProxyList(proxyList);
-						vo.setCount(nTotalCount);
-						vo.setPages(nTotalPages);
-						
 						mav.addObject("proxyListInfo", vo);
-						
 						logger.info("proxyList End");
 					} else {
 						mav.setViewName("error/405");

@@ -23,18 +23,19 @@
 				<form id="cdsPolicyForm" commandName="cdsPolicyInfo" action="cdsPolicy" method="POST">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${cdsPolicyListInfo.page}"/>
+					<input type="hidden" id="errCode" name="errCode" value="${cdsPolicyListInfo.errCode}"/>
 					
 					<section class="content-header">
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
 						    <li><a href="#"><span>/ 정책 설정</span></a></li>
-						    <li><a href="#"><span>/ 정책 관리</span></a></li>
+						    <li><a href="#"><span>/ CDS 정책 관리</span></a></li>
 						</ol>
 					</section>
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">정책 관리</h3>
+							<h3 class="box-title">CDS 정책 관리</h3>
 							<div class="excelDiv">
 								<span id="cdsPolicySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
 								<!-- <span id="policyExportBtn" class="exportBtn" onclick="doExcel()"></span>
@@ -135,7 +136,7 @@
 												<c:choose>
 													<c:when test="${cdsPolicyListInfo.count eq 0 }">
 														<tr>
-															<td colspan="12" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="15" class="nosearch_row">검색 결과가 없습니다.</td>
 														</tr>
 													</c:when>
 													<c:otherwise>

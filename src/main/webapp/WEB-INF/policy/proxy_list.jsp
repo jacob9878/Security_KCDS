@@ -23,6 +23,7 @@
 				<form id="proxyForm" commandName="proxyInfo" action="proxy" method="POST">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${proxyListInfo.page}"/>
+					<input type="hidden" id="errCode" name="errCode" value="${proxyListInfo.errCode}"/>
 					
 					<section class="content-header">
 						<ol>

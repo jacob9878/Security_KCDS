@@ -28,4 +28,6 @@ public class IpmacListVO {
 	private int pages = 0;
 	/* 현재 페이지 시작점 */
 	private int pageIndex = 0;
+	
+	private int errCode = 0;
 }

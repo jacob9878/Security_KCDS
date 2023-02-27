@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -12,6 +13,7 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
+import javax.sql.DataSource;
 
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
@@ -71,6 +73,10 @@ public class IpmacController {
 	
 	@Autowired
 	UserSessionChk userSessionChk;
+	
+	@Autowired
+	@Resource(name = "cdsDatasource")
+	private DataSource cdsDatasource;
 	
 	@Resource(name="com.secrab.na.mapper.cds.IpmacMapper")
 	IpmacMapper ipmacMapper;
@@ -139,23 +145,27 @@ public class IpmacController {
 						
 						mav.setViewName("policy/ipmac_list");
 						
-						int nTotalCount = ipmacMapper.selectIpmacCnt(vo);
-						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-						
-						if ( nTotalPages < vo.getPage() ) {
-							vo.setPage(1);
+						//DB Conn Test
+						try (Connection connection = cdsDatasource.getConnection()) {
+							int nTotalCount = ipmacMapper.selectIpmacCnt(vo);
+							int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
+							
+							if ( nTotalPages < vo.getPage() ) {
+								vo.setPage(1);
+							}
+							
+							// 현재 페이지 시작점
+							vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
+							
+							List<IpmacVO> ipmacList =  ipmacMapper.selectIpmac(vo);
+							vo.setIpmacList(ipmacList);
+							vo.setCount(nTotalCount);
+							vo.setPages(nTotalPages);
+						}  catch (Exception e) {
+							vo.setErrCode(500);
 						}
 						
-						// 현재 페이지 시작점
-						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
-						
-						List<IpmacVO> ipmacList =  ipmacMapper.selectIpmac(vo);
-						vo.setIpmacList(ipmacList);
-						vo.setCount(nTotalCount);
-						vo.setPages(nTotalPages);
-						
 						mav.addObject("ipmacListInfo", vo);
-						
 						logger.info("ipmacList End");
 					} else {
 						mav.setViewName("error/405");

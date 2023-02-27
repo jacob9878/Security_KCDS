@@ -10,6 +10,14 @@ $(function() {
 		}
 	});
 	
+	var errCode = $("#errCode").val();
+	
+	if(errCode == 500){
+		$(".modalWarnMsg").text("범용보안통제장비 Database의 상태를 확인하세요.");
+		$(".modalWarnSubMsg").text("* Database와 연결이 실패하였습니다.");
+		$('#cdsPolicyWarnModal').modal('show');
+	}
+	
 	$("#pageNumList").change(function(){
 		var page = $("#page").val(),
 			listCount = $("#pageNumList option:selected").val();
