@@ -6,11 +6,6 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
-import javax.annotation.Resource;
-import javax.sql.DataSource;
-
-import org.elasticsearch.action.admin.cluster.snapshots.get.GetSnapshotsRequest;
-import org.elasticsearch.index.query.QueryBuilders;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,7 +37,6 @@ import co.elastic.clients.json.JsonData;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 @Component
 @RequiredArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown=true)
@@ -1726,7 +1720,7 @@ public class ElasticsearchRepository {
 		                				.must(dateQuery)
 		                				.must(m -> m.bool(bl -> bl.should(s -> s.queryString(qs -> qs.query(vo.getSelectSecurityLogSrcPort())))))
 		                				.must(m -> m.term(t -> t.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))
-		                				//.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_prot").value(vo.getSelectSecurityLogSrcPort())))))
+		                				//.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))))
 		                		)
 		                )
 		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
@@ -1786,7 +1780,8 @@ public class ElasticsearchRepository {
 			                .query(q -> q
 			                		.bool(b -> b
 			                				.must(dateQuery)
-			                				.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_prot").value(vo.getSelectSecurityLogSrcPort())))))
+			                				//.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))))
+			                				.must(m -> m.term(t -> t.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))
 	        								.must(m -> m.bool(bl -> bl.should(s -> s.term(t -> t.field("type").value(typeArr[0])))))
 			                		)
 			                )
@@ -3698,7 +3693,7 @@ public class ElasticsearchRepository {
 	                		.bool(b -> b
 	                				.must(m -> m.bool(bl -> bl.should(s -> s.queryString(qs -> qs.query(vo.getSelectSecurityLogSrcPort())))))
 	                				.must(m -> m.term(t -> t.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))
-	                				//.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_prot").value(vo.getSelectSecurityLogSrcPort())))))
+	                				//.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))))
 	                		)
 	                )
             .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
@@ -3743,7 +3738,8 @@ public class ElasticsearchRepository {
 						.index(index)
 		                .query(q -> q
 		                		.bool(b -> b
-		                				.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_prot").value(vo.getSelectSecurityLogSrcPort())))))
+		                				.must(m -> m.term(t -> t.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))
+		                				//.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))))
         								.must(m -> m.bool(bl -> bl.should(s -> s.term(t -> t.field("type").value(typeArr[0])))))
 		                		)
 		                )
@@ -5415,7 +5411,7 @@ public class ElasticsearchRepository {
 		                				.must(dateQuery)
 		                				.must(m -> m.bool(bl -> bl.should(s -> s.queryString(qs -> qs.query(vo.getSelectSecurityLogSrcPort())))))
 		                				.must(m -> m.term(t -> t.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))
-		                				//.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_prot").value(vo.getSelectSecurityLogSrcPort())))))
+		                				//.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))))
 		                		)
 		                )
 	            );
@@ -5464,7 +5460,8 @@ public class ElasticsearchRepository {
 			                .query(q -> q
 			                		.bool(b -> b
 			                				.must(dateQuery)
-			                				.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_prot").value(vo.getSelectSecurityLogSrcPort())))))
+			                				.must(m -> m.term(t -> t.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))
+			                				//.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))))
 	        								.must(m -> m.bool(bl -> bl.should(s -> s.term(t -> t.field("type").value(typeArr[0])))))
 			                		)
 			                )
@@ -7120,7 +7117,7 @@ public class ElasticsearchRepository {
 	                		.bool(b -> b
 	                				.must(m -> m.bool(bl -> bl.should(s -> s.queryString(qs -> qs.query(vo.getSelectSecurityLogSrcPort())))))
 	                				.must(m -> m.term(t -> t.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))
-	                				//.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_prot").value(vo.getSelectSecurityLogSrcPort())))))
+	                				//.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))))
 	                		)
 	                )
             );
@@ -7165,7 +7162,8 @@ public class ElasticsearchRepository {
 						.index(index)
 		                .query(q -> q
 		                		.bool(b -> b
-		                				.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_prot").value(vo.getSelectSecurityLogSrcPort())))))
+		                				//.must(m -> m.bool(bl -> bl.should(s -> s.prefix(p -> p.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))))
+		                				.must(m -> m.term(t -> t.field("proxy_port").value(vo.getSelectSecurityLogSrcPort())))
         								.must(m -> m.bool(bl -> bl.should(s -> s.term(t -> t.field("type").value(typeArr[0])))))
 		                		)
 		                )

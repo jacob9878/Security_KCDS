@@ -2,15 +2,15 @@ package com.secrab.na;
 
 import java.util.Arrays;
 
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
 import org.springframework.web.servlet.ModelAndView;
-import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.secrab.na.session.SessionConfig;
@@ -24,7 +24,7 @@ import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @Component
-public class CheckUrlInterceptor extends HandlerInterceptorAdapter{
+public class CheckUrlInterceptor implements HandlerInterceptor {
 	private static final String[] allowedUrls = new String[] {"/","/login", "/loginChk", "/static", "/main", "/firstLogin", "/firstLoginUpd", "/pswdChange", "/pswdChangeUpd"
 															 ,"/login/logout", "/duplicate"
 															 };
@@ -32,7 +32,6 @@ public class CheckUrlInterceptor extends HandlerInterceptorAdapter{
 	private static Logger logger = LoggerFactory.getLogger(CheckUrlInterceptor.class);
 	private final IpAddressMatcherManager ipAddressMatcherManager;
 	
-    @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
     	//접근 IP
     	String clientIpAddress = CommonUtil.getIp(request);
@@ -107,10 +106,9 @@ public class CheckUrlInterceptor extends HandlerInterceptorAdapter{
         return false;
     }
     
-    @Override
-    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler,
-    		ModelAndView modelAndView) throws Exception {
-    	super.postHandle(request, response, handler, modelAndView);
+    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
+    	//super.postHandle(request, response, handler, modelAndView);
+    	System.out.println("request >> "+request+", response >> "+response+", handler >> "+handler+", modelAndView >> "+modelAndView);
     }
 }
  

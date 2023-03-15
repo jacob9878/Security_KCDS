@@ -79,6 +79,9 @@ $(function() {
 			level = $(":input:radio[name=selectAdmIp]:checked").parent().parent().children().eq(3).text();
 		
 		if(!selectChk){
+			$(".modalWarnMsg").text("* IP를 선택하세요.");
+			$(".modalWarnSubMsg").text("* IP 삭제 시 IP가 선택되어야 합니다.");
+			
 			$('#admIpWarnModal').modal('show');
 		} else {
 			if(level != "Lv1"){

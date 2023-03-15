@@ -10,11 +10,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
-import javax.sql.DataSource;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
@@ -48,6 +47,7 @@ import com.secrab.na.mapper.cds.ProxyMapper;
 import com.secrab.na.vo.ConfigProxyVO;
 import com.secrab.na.vo.ProxyListVO;
 import com.secrab.na.vo.RetuenVO;
+import com.zaxxer.hikari.HikariDataSource;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.LogMapper;
 import com.secrab.na.mapper.MenuMapper;
@@ -79,7 +79,7 @@ public class ProxyController {
 	
 	@Autowired
 	@Resource(name = "cdsDatasource")
-	private DataSource cdsDatasource;
+	private HikariDataSource cdsDatasource;
 	
 	@Resource(name="com.secrab.na.mapper.cds.ProxyMapper")
 	ProxyMapper proxyMapper;

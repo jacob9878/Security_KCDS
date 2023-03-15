@@ -9,8 +9,7 @@ import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Properties;
 
-import javax.annotation.Resource;
-import javax.sql.DataSource;
+import jakarta.annotation.Resource;
 
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -22,6 +21,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 
 import com.secrab.na.util.ConfigUtil;
+import com.zaxxer.hikari.HikariDataSource;
 
 @Configuration
 @MapperScan(value = "com.secrab.na")
@@ -29,10 +29,10 @@ public class CdsRootDBConfig {
 	
 	@Autowired
     @Resource(name = "datasource")
-    private DataSource datasource;
+    private HikariDataSource datasource;
 	
     @Bean(name = "cdsRootDatasource")
-    public DataSource dataSource() throws UnknownHostException {
+    public HikariDataSource dataSource() throws UnknownHostException {
         
         HashMap<String, String> config = ConfigUtil.getConfigData("mysql");
         String url = null;

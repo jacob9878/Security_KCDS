@@ -9,8 +9,7 @@ import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Properties;
 
-import javax.annotation.Resource;
-import javax.sql.DataSource;
+import jakarta.annotation.Resource;
 
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
@@ -24,6 +23,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import com.secrab.na.util.ConfigUtil;
+import com.zaxxer.hikari.HikariDataSource;
 
 
 @Configuration
@@ -34,10 +34,10 @@ public class CdsDBConfig {
 	
 	@Autowired
     @Resource(name = "datasource")
-    private DataSource datasource;
+    private HikariDataSource datasource;
 	
 	@Bean(name="cdsDatasource")
-    public DataSource cdsDatasource() throws UnknownHostException {
+    public HikariDataSource cdsDatasource() throws UnknownHostException {
     	String database = "cds";
 //    	String database = configProperties.getProperty("cds.database.name");
     	
@@ -47,7 +47,7 @@ public class CdsDBConfig {
         String sql = "SELECT value FROM proxy_config WHERE pkey = 'cds_ip'";
         ResultSet rs = null;
         String cdsIp = "";
-        try (Connection connection = datasource.getConnection()){
+        try (Connection connection = ((Statement) datasource).getConnection()){
         	Statement statement = connection.createStatement();
         	rs = statement.executeQuery(sql);
         	
@@ -86,7 +86,8 @@ public class CdsDBConfig {
     }
     
     @Bean(name="cdsSqlSessionFactory")
-	public SqlSessionFactory cdsSqlSessionFactory(@Qualifier("cdsDatasource") DataSource cdsDatasource, ApplicationContext applicationContext) throws Exception{
+	//public SqlSessionFactory cdsSqlSessionFactory(@Qualifier("cdsDatasource") HikariDataSource cdsDatasource, ApplicationContext applicationContext) throws Exception{
+    public SqlSessionFactory sqlSessionFactory(HikariDataSource cdsDatasource, ApplicationContext applicationContext) throws Exception{
 		//세션 생성 시, 빌드된 DataSource를 세팅하고 SQL문을 관리할 mapper.xml의 경로를 알려준다.
 		SqlSessionFactoryBean sqlSessionFactoryBean = new SqlSessionFactoryBean();
 		sqlSessionFactoryBean.setDataSource(cdsDatasource);

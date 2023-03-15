@@ -29,14 +29,12 @@ import java.util.Map;
 import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
-import javax.annotation.Resource;
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSession;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
-import javax.sql.DataSource;
 
 import org.apache.http.HttpHost;
 import org.apache.http.auth.AuthScope;
@@ -72,6 +70,7 @@ import com.secrab.na.vo.DBBackupVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.SecurityLogListVO;
 import com.secrab.na.vo.SystemLogVO;
+import com.zaxxer.hikari.HikariDataSource;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.FieldSort;
@@ -88,6 +87,7 @@ import co.elastic.clients.elasticsearch.snapshot.RestoreResponse;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import co.elastic.clients.transport.ElasticsearchTransport;
 import co.elastic.clients.transport.rest_client.RestClientTransport;
+import jakarta.annotation.Resource;
 import jakarta.json.stream.JsonParsingException;
 
 @Component
@@ -108,7 +108,7 @@ public class ElasticUtil {
 	
 	@Autowired
     @Resource(name = "datasource")
-    private DataSource datasource;
+    private HikariDataSource datasource;
 	
 	@Resource(name="com.secrab.na.mapper.ProxyConfigMapper")
 	ProxyConfigMapper proxyConfigMapper;
@@ -1090,11 +1090,9 @@ public class ElasticUtil {
 	    			return null;
 	    		}
 
-	    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
-	    		}
+	    		public void checkClientTrusted(X509Certificate[] certs, String authType) {}
 
-	    		public void checkServerTrusted(X509Certificate[] certs, String authType) {
-	    		}
+	    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
 
 	    	} };
 
@@ -1302,12 +1300,9 @@ public class ElasticUtil {
 	    			return null;
 	    		}
 
-	    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
-	    		}
+	    		public void checkClientTrusted(X509Certificate[] certs, String authType) {}
 
-	    		public void checkServerTrusted(X509Certificate[] certs, String authType) {
-	    		}
-
+	    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
 	    	} };
 
 	    	SSLContext sc = SSLContext.getInstance("SSL");

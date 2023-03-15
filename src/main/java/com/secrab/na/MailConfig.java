@@ -3,7 +3,7 @@ package com.secrab.na;
 import java.util.HashMap;
 import java.util.Properties;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -52,7 +52,7 @@ public class MailConfig {
 		properties.setProperty("mail.smtp.host", host);
 		properties.setProperty("mail.smtp.port", port);
 		properties.setProperty("mail.smtp.socketFactory.port", port);
-		properties.setProperty("mail.smtp.socketFactory.class", "javax.net.ssl.SSLSocketFactory");
+		properties.setProperty("mail.smtp.socketFactory.class", "jakarta.net.ssl.SSLSocketFactory");
 		
 		return properties;
 	}

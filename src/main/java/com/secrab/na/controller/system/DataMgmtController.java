@@ -17,11 +17,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
-import javax.sql.DataSource;
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -59,6 +58,7 @@ import com.secrab.na.vo.DataMgmtListVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.RetuenVO;
+import com.zaxxer.hikari.HikariDataSource;
 
 
 @Controller
@@ -71,11 +71,11 @@ public class DataMgmtController {
 	
 	@Autowired
     @Resource(name = "naRootDatasource")
-    private DataSource naRootDatasource;
+    private HikariDataSource naRootDatasource;
 	
 	@Autowired
 	@Resource(name = "cdsRootDatasource")
-	private DataSource cdsRootDatasource;
+	private HikariDataSource cdsRootDatasource;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();

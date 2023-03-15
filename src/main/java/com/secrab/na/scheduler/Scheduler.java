@@ -15,7 +15,7 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
-import javax.annotation.Resource;
+import jakarta.annotation.Resource;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,7 +27,6 @@ import org.springframework.stereotype.Component;
 
 import com.secrab.na.elastic.ElasticService;
 import com.secrab.na.elastic.ElasticUtil;
-import com.secrab.na.elastic.ElasticsearchRepository;
 import com.secrab.na.mapper.LogMapper;
 import com.secrab.na.mapper.MessageMapper;
 import com.secrab.na.mapper.ProxyConfigMapper;
