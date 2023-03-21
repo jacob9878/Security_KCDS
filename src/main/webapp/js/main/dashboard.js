@@ -8,9 +8,9 @@ $(function() {
 
 	dashboard_first();
 	
-	/*setInterval(function(){ 
+	setInterval(function(){ 
 		dashboard();
-	}, 3000);*/
+	}, 3000);
 });
 
 function dashboard_first(){

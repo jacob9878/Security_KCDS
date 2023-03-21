@@ -38,25 +38,6 @@ public class ConfigUtil {
 	private static byte[] KEY ="secrab$korea212$".getBytes(Charset.forName(CHARSET));
 	private static byte[] IV ="secrab$korea212$".getBytes(Charset.forName(CHARSET));
 	
-	/**
-	 * 파일 읽어서 Hash map으로 전달
-	 * @return
-	 */
-	public static HashMap<String, String> getDecData(String type) {
-		
-		HashMap<String, String> retMap = DOMUtil.getConfig(type, "all");
-		try {
-			for( String key : retMap.keySet() ){
-				if (retMap.get(key) !=null) {
-					String value = ConfigUtil.decryptSEEDCBC(retMap.get(key));
-					retMap.replace(key, value);
-				}
-	        }
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return retMap;
-	}
 	
 	/**
 	 * 파일 읽어서 Hash map으로 전달
@@ -293,35 +274,6 @@ public class ConfigUtil {
 	}
 	
 	/**
-	 * 설정값 파일에 넣기
-	 * @param data
-	 * @return
-	 */
-	public static int setEncData(String type, HashMap<String, String> data) {
-		for( String key : data.keySet() ){
-			setEncData(type, key, data.get(key));
-        }
-		return 1;
-	}
-	
-	
-	/**
-	 * 설정값 파일에 넣기
-	 * @param data
-	 * @return
-	 */
-	public static int setEncData(String type, String key, String data) {
-		try {
-			String value = ConfigUtil.encryptSEEDCBC(data);
-			DOMUtil.setConfig(type, key, value);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return 1;
-	}
-	
-	
-	/**
 	 * 복호화
 	 * @param msg
 	 * @return
@@ -356,22 +308,6 @@ public class ConfigUtil {
 	}
 	
 	public static void main(String[] args) {
-		ConfigUtil.setEncData("na_maria", "ip", "192.168.0.23");
-		//ConfigUtil.setEncData("na_maria", "ip", "localhost");
-		ConfigUtil.setEncData("na_maria", "port", "3306");
-		ConfigUtil.setEncData("na_maria", "id", "secrab");
-		ConfigUtil.setEncData("na_maria", "password", "korea212");
-		//ConfigUtil.setEncData("na_maria", "password", "korea212$");
-		//ConfigUtil.setEncData("elastic", "ip", "192.168.0.207");
-		ConfigUtil.setEncData("elastic", "ip", "localhost");
-		ConfigUtil.setEncData("elastic", "port", "9443");
-		//ConfigUtil.setEncData("elastic", "password", "korea212$");
-		ConfigUtil.setEncData("elastic", "password", "korea212");
-		HashMap<String, String> decMap = ConfigUtil.getDecData("na_maria");
-		System.out.println(decMap.toString());
-		decMap = ConfigUtil.getDecData("elastic");
-		System.out.println(decMap.toString());
-			
 		
 	}
 }

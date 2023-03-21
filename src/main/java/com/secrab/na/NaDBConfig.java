@@ -7,6 +7,8 @@ import java.net.InetAddress;
 import java.util.HashMap;
 import java.util.Properties;
 
+import javax.sql.DataSource;
+
 import jakarta.servlet.http.HttpSessionListener;
 
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -21,7 +23,6 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.ConfigUtil;
-import com.zaxxer.hikari.HikariDataSource;
 
 
 @Configuration
@@ -35,7 +36,7 @@ public class NaDBConfig {
 	
 	@Primary
 	@Bean(name = "datasource")
-	public HikariDataSource createDataSource() throws FileNotFoundException, IOException {
+	public DataSource createDataSource() throws FileNotFoundException, IOException {
 		String database = "na";
 		//String database = configProperties.getProperty("na.database.name");
 		
@@ -73,7 +74,7 @@ public class NaDBConfig {
      */
 	@Primary
     @Bean
-    public SqlSessionFactory sqlSessionFactory(HikariDataSource dataSource) throws Exception{
+    public SqlSessionFactory sqlSessionFactory(DataSource dataSource) throws Exception{
     	
         SqlSessionFactoryBean sessionFactory = new SqlSessionFactoryBean();
         sessionFactory.setDataSource(createDataSource());

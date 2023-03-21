@@ -22,7 +22,6 @@ import com.secrab.na.util.ConfigUtil;
 public class NaRootDBConfig {
 	
     @Bean(name = "naRootDatasource")
-    @Qualifier("naRootDatasource")
     public DataSource dataSource() throws UnknownHostException {
     	HashMap<String, String> config = ConfigUtil.getConfigData("mysql");
         String url = null;

@@ -1202,6 +1202,7 @@ div.dashboardText, div.outCpuText, span.chartText{
 	font-weight: 500;
 	line-height: 2;
 	margin-left: 3px;
+	width: 100%;
 }
 .diskTitle {
 	color: #db9346;
