@@ -191,11 +191,11 @@ $(function() {
 							}
 							
 							if(policyData[0].flow_in > 2 && policyData[0].flow_out > 2){
-								$(".modalTableSubDiv").css("height","460px");
-							} else if(policyData[0].flow_in > 2 || policyData[0].flow_out > 2){
-								$(".modalTableSubDiv").css("height","425px");
-							} else {
-								$(".modalTableSubDiv").css("height","386px");
+                                $(".modalTableSubDiv").css("height","424px");
+                            } else if(policyData[0].flow_in > 2 || policyData[0].flow_out > 2){
+                                $(".modalTableSubDiv").css("height","386px");
+                            } else {
+                                $(".modalTableSubDiv").css("height","348px");
 							}
 							
 							$('#modalPolicyBindIp').val(policyData[0].b_ip);
@@ -391,40 +391,32 @@ $(function() {
 			}
 			
 			if(flowOutType > 2 && mode == 1){
-				$(".modalTableSubDiv").css("height","460px");
-				//$("#modalPolicyFlowInProtocolDiv").show();
-				$("#modalPolicyFlowInProtocolVerDiv").show();
-			} else if(flowOutType > 2 && mode == 0){
-				$(".modalTableSubDiv").css("height","427px");
-				//$("#modalPolicyFlowInProtocolDiv").show();
-				$("#modalPolicyFlowInProtocolVerDiv").show();
-			} else if(flowOutType < 2 && mode == 0){
-				$(".modalTableSubDiv").css("height","385px");
-				//$("#modalPolicyFlowInProtocolDiv").show();
-				$("#modalPolicyFlowInProtocolVerDiv").show();
-			} else {
-				$(".modalTableSubDiv").css("height","427px");
-				//$("#modalPolicyFlowInProtocolDiv").show();
-				$("#modalPolicyFlowInProtocolVerDiv").show();
-			}
-		} else {
-			if(flowOutType > 2 && mode == 1){
-				$(".modalTableSubDiv").css("height","427px");
-				//$("#modalPolicyFlowInProtocolDiv").hide();
-				$("#modalPolicyFlowInProtocolVerDiv").hide();
-			} else if(flowOutType > 2 && mode == 0) {
-				$(".modalTableSubDiv").css("height","390px");
-				//$("#modalPolicyFlowInProtocolDiv").hide();
-				$("#modalPolicyFlowInProtocolVerDiv").hide();
-			} else if(flowOutType < 2 && mode == 0){
-				$(".modalTableSubDiv").css("height","350px");
-				//$("#modalPolicyFlowInProtocolDiv").hide();
-				$("#modalPolicyFlowInProtocolVerDiv").hide();
-			} else {
-				$(".modalTableSubDiv").css("height","390px");
-				//$("#modalPolicyFlowInProtocolDiv").hide();
-				$("#modalPolicyFlowInProtocolVerDiv").hide();
-			}
+                $(".modalTableSubDiv").css("height","424px"); 
+                $("#modalPolicyFlowInProtocolVerDiv").show();
+            } else if(flowOutType > 2 && mode == 0){
+                $(".modalTableSubDiv").css("height","386px");
+                $("#modalPolicyFlowInProtocolVerDiv").show();
+            } else if(flowOutType < 2 && mode == 0){
+                $(".modalTableSubDiv").css("height","348px"); 
+                $("#modalPolicyFlowInProtocolVerDiv").show();
+            } else {
+                $(".modalTableSubDiv").css("height","386px");  
+                $("#modalPolicyFlowInProtocolVerDiv").show();
+            }
+        } else {
+            if(flowOutType > 2 && mode == 1){
+                $(".modalTableSubDiv").css("height","386px"); 
+                $("#modalPolicyFlowInProtocolVerDiv").hide();
+            } else if(flowOutType > 2 && mode == 0) {
+                $(".modalTableSubDiv").css("height","348px"); 
+                $("#modalPolicyFlowInProtocolVerDiv").hide();
+            } else if(flowOutType < 2 && mode == 0){
+                $(".modalTableSubDiv").css("height","310px"); 
+                $("#modalPolicyFlowInProtocolVerDiv").hide();
+            } else {
+                $(".modalTableSubDiv").css("height","348px"); 
+                $("#modalPolicyFlowInProtocolVerDiv").hide();
+            }
 		}
 	});
 	
@@ -446,58 +438,33 @@ $(function() {
 			}
 			
 			if(flowInType > 2 && mode == 1){
-				$(".modalTableSubDiv").css("height","460px");
-				//$("#modalPolicyFlowOutProtocolDiv").show();
-				$("#modalPolicyFlowOutProtocolVerDiv").show();
-			} else if(flowInType > 2 && mode == 0) {
-				$(".modalTableSubDiv").css("height","425px");
-				//$("#modalPolicyFlowOutProtocolDiv").show();
-				$("#modalPolicyFlowOutProtocolVerDiv").show();
-			} else if(flowInType < 2 && mode == 0){
-				$(".modalTableSubDiv").css("height","386px");
-				//$("#modalPolicyFlowOutProtocolDiv").show();
-				$("#modalPolicyFlowOutProtocolVerDiv").show();
-			} else {
-				$(".modalTableSubDiv").css("height","425px");
-				//$("#modalPolicyFlowOutProtocolDiv").show();
+                $(".modalTableSubDiv").css("height","424px");
+                $("#modalPolicyFlowOutProtocolVerDiv").show();
+            } else if(flowInType > 2 && mode == 0) {
+                $(".modalTableSubDiv").css("height","386px");
+                $("#modalPolicyFlowOutProtocolVerDiv").show();
+            } else if(flowInType < 2 && mode == 0){
+                $(".modalTableSubDiv").css("height","348px"); 
+                $("#modalPolicyFlowOutProtocolVerDiv").show();
+            } else if(flowInType <= 2 && mode == 1){
+                $(".modalTableSubDiv").css("height","386px"); 
+                $("#modalPolicyFlowOutProtocolVerDiv").show();
+            }  else {
+                $(".modalTableSubDiv").css("height","348px");
 				$("#modalPolicyFlowOutProtocolVerDiv").show();
 			}
-			
-//			$.ajax({
-//				url: "/policyProtocolList",
-//				contentType: "application/json",
-//				type: "POST",
-//				dataType: "json",
-//				error: function(e){
-//					console.log("search err : "+e.responseText);
-//				},
-//				success: function(result){
-//					//select box 초기화
-//					$("#modalPolicyFlowOutProtocol").find("option").remove().end().append("<option value=''>전체</option>");
-//					
-//					var protocolData = result.policyProtocolList;
-//					
-//					$.each(protocolData, function(i){
-//						$("#modalPolicyFlowOutProtocol").append("<option value='"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>")
-//					});   
-//				}
-//			});
 		} else {
 			if(flowInType > 2 && mode == 1){
-				$(".modalTableSubDiv").css("height","425px");
-				//$("#modalPolicyFlowOutProtocolDiv").hide();
-				$("#modalPolicyFlowOutProtocolVerDiv").hide();
-			} else if(flowInType > 2 && mode == 0) {
-				$(".modalTableSubDiv").css("height","387px");
-				//$("#modalPolicyFlowOutProtocolDiv").hide();
-				$("#modalPolicyFlowOutProtocolVerDiv").hide();
-			} else if(flowInType < 2 && mode == 0) {
-				$(".modalTableSubDiv").css("height","350px");
-				//$("#modalPolicyFlowOutProtocolDiv").hide();
-				$("#modalPolicyFlowOutProtocolVerDiv").hide();
-			} else {
-				$(".modalTableSubDiv").css("height","387px");
-				//$("#modalPolicyFlowOutProtocolDiv").hide();
+                $(".modalTableSubDiv").css("height","386px"); 
+                $("#modalPolicyFlowOutProtocolVerDiv").hide();
+            } else if(flowInType > 2 && mode == 0) {
+                $(".modalTableSubDiv").css("height","348px"); 
+                $("#modalPolicyFlowOutProtocolVerDiv").hide();
+            } else if(flowInType < 2 && mode == 0) {
+                $(".modalTableSubDiv").css("height","310px"); 
+                $("#modalPolicyFlowOutProtocolVerDiv").hide();
+            } else {
+                $(".modalTableSubDiv").css("height","348px"); 
 				$("#modalPolicyFlowOutProtocolVerDiv").hide();
 			}
 		}
@@ -860,7 +827,7 @@ function modalClear(){
 	$("#modalPolicyFlowOutProtocolVerDiv").hide();
 	$('#modalPolicyFlowOutProtocolVer').val("");
 	$(".modalSourceIpTable > tbody").html("");
-	$(".modalTableSubDiv").css("height","348px");
+	$(".modalTableSubDiv").css("height","310px");
 	
 	$('#modalPolicyBindIp').val("");
 	$('#modalPolicyBindPort').val("");
@@ -869,7 +836,4 @@ function modalClear(){
 	$('#modalPolicyLogMode').val("");
 	$('#modalPolicyDemand').val("");
 	$('#modalPolicyState').val("");
-	
-//	$('#modalPolicyFlowInProtocol2').val("");
-//	$('#modalPolicyFlowOutProtocol2').val("");
 }

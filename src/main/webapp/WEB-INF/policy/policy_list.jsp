@@ -130,7 +130,7 @@
 													<col width="12%" />
 													<col width="8%" />
 													<col width="8%" />
-													<col width="8%" />
+													<%-- <col width="8%" /> Bind IP --%> 
 													<col width="10%" />
 													<col width="10%" />
 													<col width="10%" />
@@ -149,7 +149,7 @@
 											            <th width="12%">정책명</th>
 											            <th width="8%">반입</th>
 											            <th width="8%">반출</th>
-											            <th width="8%">Bind IP</th>
+											            <!-- <th width="8%">Bind IP</th> -->
 											            <th width="10%">Bind<br/>PORT</th>
 											            <th width="10%">목적지 IP</th>
 											            <th width="10%">목적지<br/>PORT</th>
@@ -235,7 +235,7 @@
 																		<td><c:out value="${policyList.flow_out_ver}" /></td>
 																	</c:otherwise>
 																</c:choose>
-																<td><c:out value="${policyList.b_ip}" /></td>
+																<%-- <td><c:out value="${policyList.b_ip}" /></td> --%>
 																<td><c:out value="${policyList.b_port}" /></td>
 																<td><c:out value="${policyList.d_ip}" /></td>
 																<td><c:out value="${policyList.d_port}" /></td>
@@ -340,10 +340,10 @@
 			        		<span class="madalSub">* 프로토콜 버전</span>
 			        		<select class="form-control modalInput modalInput7" id="modalPolicyFlowOutProtocolVer" name="modalPolicyFlowOutProtocolVer"></select>
 			        	</li>
-			        	<li>
+			        	<!-- <li>
 			        		<span class="madalSub">* Bind IP</span>
 			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyBindIp" name="modalPolicyBindIp" placeholder="any" disabled="disabled"/>
-			        	</li>
+			        	</li> -->
 			        	<li>
 			        		<span class="madalSub">* Bind PORT</span>
 			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyBindPort" name="modalPolicyBindPort" />
