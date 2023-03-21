@@ -106,6 +106,8 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
         return false;
     }
     
-    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {}
+    public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
+    	//System.out.println("request >> "+request+", response >> "+response+", handler >> "+handler+", modelAndView >> "+modelAndView);
+    }
 }
  

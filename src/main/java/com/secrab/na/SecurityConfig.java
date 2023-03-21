@@ -11,6 +11,8 @@ import org.springframework.security.web.SecurityFilterChain;
 public class SecurityConfig {
 	@Bean
 	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-		return http.httpBasic().disable().build();
+		http.httpBasic().disable().logout().deleteCookies("JSESSIONID").and().csrf().ignoringRequestMatchers("/login/logout","/main");
+
+		return http.build();
 	}
 }
