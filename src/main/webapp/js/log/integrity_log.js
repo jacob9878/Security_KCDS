@@ -15,7 +15,7 @@ $(function() {
 		$('#integrityLogWarnModal').modal('show');
 	}
 	
-	$(".colorTd2").parent().css("background-color", "#d9d9d9");
+	$(".colorTd").parent().css("background-color", "#E7E2DD");
 	
 	$("#pageNumList").change(function(){
 		var page = $("#page").val(),

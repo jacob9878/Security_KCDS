@@ -53,8 +53,8 @@
 												<th class="securityLogTh">구분</th>
 											    <td>
 													<select id="selectSecurityLogServer" name="selectSecurityLogServer" class="form-control form-control5">
-													  <option value="1" <c:if test="${securityLogListInfo.selectSecurityLogServer eq 1}">selected</c:if>>범용보안통제장비</option>
-													  <option value="2" <c:if test="${securityLogListInfo.selectSecurityLogServer eq 2}">selected</c:if>>체계연동통제모듈</option>
+													  <option value="1" <c:if test="${securityLogListInfo.selectSecurityLogServer eq 1}">selected</c:if>>범용보안통제서버</option>
+													  <option value="2" <c:if test="${securityLogListInfo.selectSecurityLogServer eq 2}">selected</c:if>>체계연동통제서버</option>
 													</select>
 											    </td>
 											    <th class="securityLogTh">접속 방향</th>
@@ -130,7 +130,6 @@
 											<table class="table-bordered tableList" id="selectTable">
 												<colgroup>
 													<col width="3%" />
-													<col width="3%" />
 													<col width="4%" />
 													<col width="4%" />
 													<col width="8%" />
@@ -150,16 +149,17 @@
 												<thead>
 											          <tr class="title">
 											            <th width="3%">No</th>
-											            <th width="3%">구분</th>
 											            <th width="4%">접속 방향</th>
 											            <th width="4%">Node</th>
 											            <th width="8%">Type</th>
 											            <th width="4%">Code</th>
 											            <th width="4%">권한</th>
-											            <th width="4%">반입</th>
+											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 2}"><th width="4%">반입</th></c:if>
+											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 1}"><th width="4%">출발지<br/>프로토콜</th></c:if>
 											            <th width="10%">출발지 IP</th>
-											            <th width="6%">Bind PORT</th>
-											            <th width="4%">반출</th>
+											            <th width="6%">중계 PORT</th>
+											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 2}"><th width="4%">반출</th></c:if>
+											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 1}"><th width="4%">목적지<br/>프로토콜</th></c:if>
 											            <th width="10%">목적지 IP</th>
 											            <th width="6%">목적지 PORT</th>
 											            <th width="4%">송신 bytes</th>
@@ -180,20 +180,6 @@
 														<c:forEach var="securityLogList" items="${securityLogListInfo.securityLogList}" varStatus="log" >
 															<tr>	
 																<td><c:out value="${index}" /></td>
-																<c:choose>
-																	<c:when test="${securityLogList.server eq 1}">
-																		<td class="colorTd2">범용</td>
-																	</c:when>
-																	<c:when test="${securityLogList.server eq 2}">
-																		<td>체계</td>
-																	</c:when>
-																	<c:when test="${securityLogList.server eq -1}">
-																		<td></td>
-																	</c:when>
-																	<c:otherwise>
-																		<td><c:out value="${securityLogList.server}" /></td>
-																	</c:otherwise>
-																</c:choose>
 																<c:choose>
 																	<c:when test="${securityLogList.location eq 1}">
 																		<td class="colorTd">H->N</td>

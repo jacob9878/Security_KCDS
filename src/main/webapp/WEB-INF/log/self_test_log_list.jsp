@@ -53,8 +53,8 @@
 												<th>구분</th>
 											    <td>
 													<select id="selectSelfTestLogServer" name="selectSelfTestLogServer" class="form-control">
-													  <option value="1" <c:if test="${selfTestLogListInfo.selectSelfTestLogServer eq 1}">selected</c:if>>범용보안통제장비</option>
-													  <option value="2" <c:if test="${selfTestLogListInfo.selectSelfTestLogServer eq 2}">selected</c:if>>체계연동통제모듈</option>
+													  <option value="1" <c:if test="${selfTestLogListInfo.selectSelfTestLogServer eq 1}">selected</c:if>>범용보안통제서버</option>
+													  <option value="2" <c:if test="${selfTestLogListInfo.selectSelfTestLogServer eq 2}">selected</c:if>>체계연동통제서버</option>
 													</select>
 											    </td>
 												<th>등록일시</th>
@@ -116,23 +116,19 @@
 											<table class="table-bordered tableList" id="selectTable">
 												<colgroup>
 													<col width="4%" />
-													<col width="6%" />
 													<col width="8%" />
 													<col width="8%" />
 													<col width="8%" />
 													<col width="8%" />
-													<col/>
 													<col width="10%" />
 												</colgroup>
 												<thead>
 											          <tr class="title">
 											            <th width="4%">No</th>
-											            <th width="6%">구분</th>
 											            <th width="8%">Node</th>
 											            <th width="8%">도메인</th>
 											            <th width="8%">요청자</th>
 											            <th width="8%">상태코드</th>
-											            <th>메세지</th>
 											            <th width="10%">등록일시</th>
 											          </tr>
 											      </thead>
@@ -140,7 +136,7 @@
 												<c:choose>
 													<c:when test="${selfTestLogListInfo.count eq 0 }">
 														<tr>
-															<td colspan="9" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="6" class="nosearch_row">검색 결과가 없습니다.</td>
 														</tr>
 													</c:when>
 													<c:otherwise>
@@ -148,20 +144,6 @@
 														<c:forEach var="selfTestLogList" items="${selfTestLogListInfo.selfTestLogList}" varStatus="log" >
 															<tr>	
 																<td><c:out value="${index}" /></td>
-																<c:choose>
-																	<c:when test="${selfTestLogList.server eq 1}">
-																		<td class="colorTd2">범용</td>
-																	</c:when>
-																	<c:when test="${selfTestLogList.server eq 2}">
-																		<td>체계</td>
-																	</c:when>
-																	<c:when test="${selfTestLogList.server eq -1}">
-																		<td></td>
-																	</c:when>
-																	<c:otherwise>
-																		<td><c:out value="${selfTestLogList.server}" /></td>
-																	</c:otherwise>
-																</c:choose>
 																<c:choose>
 																	<c:when test="${selfTestLogList.node eq -1}">
 																		<td></td>
@@ -184,7 +166,6 @@
 																		<td><c:out value="${selfTestLogList.location}" /></td>
 																	</c:otherwise>
 																</c:choose>
-																
 																<c:choose>
 																	<c:when test="${selfTestLogList.type eq 1}">
 																		<td>자동</td>
@@ -213,7 +194,6 @@
 																		<td><c:out value="${selfTestLogList.code}" /></td>
 																	</c:otherwise>
 																</c:choose>
-																<td><c:out value="${selfTestLogList.message}" /></td>
 																<td><c:out value="${selfTestLogList.timestamp}" /></td>
 															</tr>
 															<c:set var="index" value="${index+1}"/>

@@ -332,17 +332,16 @@ public class SystemLogController {
  			sheet.setColumnWidth(1, 3500);
  			sheet.setColumnWidth(2, 3500);
  			sheet.setColumnWidth(3, 3500);
- 			sheet.setColumnWidth(4, 3500);
- 			sheet.setColumnWidth(5, 3500);
- 			sheet.setColumnWidth(6, 7000);
- 			sheet.setColumnWidth(7, 3500);
- 			sheet.setColumnWidth(8, 5000);
+ 			sheet.setColumnWidth(4, 5000);
+ 			sheet.setColumnWidth(5, 12000);
+ 			sheet.setColumnWidth(6, 5000);
+ 			sheet.setColumnWidth(7, 7000);
  			
  			//Row 생성
  			Row row = sheet.createRow(0);
 
  			// Cell 생성
- 			String [] colNames = { "구분", "Level", "Node", "도메인", "Type", "Code", "메세지", "Module", "등록일시" };
+ 			String [] colNames = { "구분", "Level", "Node", "도메인", "Type", "메세지", "Module", "등록일시" };
  			for (int i = 0; i < colNames.length; i++) {
  				Cell cell = row.createCell(i);
  				cell.setCellValue(colNames[i]);
@@ -372,9 +371,9 @@ public class SystemLogController {
  	 				
  	 				cell = row.createCell(3);
  	 				if (vo.getLocation() == 1 ) {
- 	 		        	cell.setCellValue("N");
+ 	 		        	cell.setCellValue("H");
  	 		        } else if(vo.getLocation() == 2) {
- 	 		        	cell.setCellValue("C");
+ 	 		        	cell.setCellValue("N");
  	 		        } else {
  	 		        	cell.setCellValue(vo.getLocation());	
  	 		        }
@@ -393,18 +392,14 @@ public class SystemLogController {
  	 				cell.setCellStyle(cellStyle);
  	 				
  	 				cell = row.createCell(5);
- 	 				cell.setCellValue(vo.getCode());
- 	 				cell.setCellStyle(cellStyle);
- 	 				
- 	 				cell = row.createCell(6);
  	 				cell.setCellValue(vo.getMessage());
  	 				cell.setCellStyle(cellStyle);
 
- 	 				cell = row.createCell(7);
+ 	 				cell = row.createCell(6);
  	 				cell.setCellValue(vo.getModule());
  	 				cell.setCellStyle(cellStyle);
 
- 	 				cell = row.createCell(8);
+ 	 				cell = row.createCell(7);
  	 				cell.setCellValue(vo.getTimestamp());
  	 				cell.setCellStyle(cellStyle);
 
@@ -412,7 +407,7 @@ public class SystemLogController {
  	 			}
  			} else {
 				row = sheet.createRow(1);
-				for(int j=0; j<=7; j++) {
+				for(int j=0; j<=6; j++) {
 					Cell cell = row.createCell(j);
 					
 					if(j==0) {
@@ -421,7 +416,7 @@ public class SystemLogController {
 					
 					cell.setCellStyle(cellStyle);
 				}
-				sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 7));
+				sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 6));
 			}
  			
  			File file = new File(filePath);

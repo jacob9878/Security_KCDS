@@ -54,8 +54,8 @@
 											    <th>구분</th>
 											    <td>
 													<select id="selectSystemLogServer" name="selectSystemLogServer" class="form-control">
-													  <option value="1" <c:if test="${systemLogListInfo.selectSystemLogServer eq 1}">selected</c:if>>범용보안통제장비</option>
-													  <option value="2" <c:if test="${systemLogListInfo.selectSystemLogServer eq 2}">selected</c:if>>체계연동통제모듈</option>
+													  <option value="1" <c:if test="${systemLogListInfo.selectSystemLogServer eq 1}">selected</c:if>>범용보안통제서버</option>
+													  <option value="2" <c:if test="${systemLogListInfo.selectSystemLogServer eq 2}">selected</c:if>>체계연동통제서버</option>
 													</select>
 											    </td>
 											    <th>등록일시</th>
@@ -106,8 +106,6 @@
 											<table class="table-bordered tableList" id="selectTable">
 												<colgroup>
 													<col width="4%" />
-													<col width="4%" />
-													<col width="6%" />
 													<col width="6%" />
 													<col width="6%" />
 													<col width="6%" />
@@ -119,12 +117,10 @@
 												<thead>
 											          <tr class="title">
 											            <th width="4%">No</th>
-											            <th width="4%">구분</th>
 											            <th width="6%">Level</th>
 											            <th width="6%">Node</th>
 											            <th width="6%">도메인</th>
 											            <th width="6%">Type</th>
-											            <th width="6%">Code</th>
 											            <th>메세지</th>
 											            <th width="10%">Module</th>
 											            <th width="10%">등록일시</th>
@@ -134,7 +130,7 @@
 												<c:choose>
 													<c:when test="${systemLogListInfo.count eq 0 }">
 														<tr>
-															<td colspan="9" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="8" class="nosearch_row">검색 결과가 없습니다.</td>
 														</tr>
 													</c:when>
 													<c:otherwise>
@@ -143,20 +139,21 @@
 															<tr>	
 																<td><c:out value="${index}" /></td>
 																<c:choose>
-																	<c:when test="${systemLogList.server eq 1}">
-																		<td class="colorTd2">범용</td>
+																	<c:when test="${systemLogList.level eq 1}">
+																		<td>INFO</td>
 																	</c:when>
-																	<c:when test="${systemLogList.server eq 2}">
-																		<td>체계</td>
+																	<c:when test="${systemLogList.level eq 2}">
+																		<td>DEBUG</td>
 																	</c:when>
-																	<c:when test="${systemLogList.server eq -1}">
-																		<td></td>
+																	<c:when test="${systemLogList.level eq 4}">
+																		<td>WARNING</td>
 																	</c:when>
-																	<c:otherwise>
-																		<td><c:out value="${systemLogList.server}" /></td>
-																	</c:otherwise>
-																</c:choose>
-																<c:choose>
+																	<c:when test="${systemLogList.level eq 8}">
+																		<td>ERROR</td>
+																	</c:when>
+																	<c:when test="${systemLogList.level eq 16}">
+																		<td>PACKET</td>
+																	</c:when>
 																	<c:when test="${systemLogList.level eq -1}">
 																		<td></td>
 																	</c:when>
@@ -174,10 +171,10 @@
 																</c:choose>
 																<c:choose>
 																	<c:when test="${systemLogList.location eq 1}">
-																		<td class="colorTd">N</td>
+																		<td class="colorTd">H</td>
 																	</c:when>
 																	<c:when test="${systemLogList.location eq 2}">
-																		<td>C</td>
+																		<td>N</td>
 																	</c:when>
 																	<c:when test="${systemLogList.location eq -1}">
 																		<td></td>
@@ -201,14 +198,6 @@
 																	</c:when>
 																	<c:otherwise>
 																		<td><c:out value="${systemLogList.type}" /></td>
-																	</c:otherwise>
-																</c:choose>
-																<c:choose>
-																	<c:when test="${systemLogList.code eq -1}">
-																		<td></td>
-																	</c:when>
-																	<c:otherwise>
-																		<td><c:out value="${systemLogList.code}" /></td>
 																	</c:otherwise>
 																</c:choose>
 																<td><c:out value="${systemLogList.message}" /></td>

@@ -521,7 +521,7 @@ public class Scheduler {
           logger.info("CDS-Guard Process Status Check Start ");
           String os = System.getProperty("os.name").toLowerCase();
           String inInfo ="", outInfo = "";
-          boolean inResult = false, outResult = false;
+          int inResult = 2, outResult = 2;
           int result = 0;
          try {
             if (os.contains("win")) { 
@@ -531,27 +531,23 @@ public class Scheduler {
                
                inInfo = SocketUtil.syncRequest(1022, "si hwstat\n", ip);
                if(inInfo != "error") {
-                  inResult = true;
+                  inResult = 1;
                }
                
                outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
                if(outInfo != "error") {
-                  outResult = true;
+                  outResult = 1;
                }
                
-               if (inResult && outResult ) {
+               if (inResult == 1 && outResult == 1 ) {
                   logger.info("Process Status Check Result OK:  "+inResult+"/"+outResult);
-                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-							.message(MsgUtil.getCodeMsg("PS001", 0, MsgUtil.getCodeMsg("TX006"), "H check ok")).module(MODULE1).build(), ip);
-                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.GENERAL).code(0)
-							.message(MsgUtil.getCodeMsg("PS001", 0, MsgUtil.getCodeMsg("TX006"), "N check ok")).module(MODULE1).build(), ip);
+                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), ip);
+                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), ip);
                } 
                else {
                   logger.warn("Process Status Check Result Error:  "+inResult+"/"+outResult);logger.info("Process Status Check Result Err :  "+result);
-                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-                           .message(MsgUtil.getCodeMsg("PS001", 0, MsgUtil.getCodeMsg("TX007"), "cds-proxy is down / H :"+(inResult?"on":"off"))).module(MODULE1).build(), ip);
-                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(2).type(ConstUtil.GENERAL).code(0)
-                           .message(MsgUtil.getCodeMsg("PS001", 0, MsgUtil.getCodeMsg("TX007"), "cds-proxy is down / N: "+(outResult?"on":"off"))).module(MODULE1).build(), ip);
+                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), ip);
+                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(2).type(ConstUtil.GENERAL).code(outResult).module(MODULE1).build(), ip);
                   
                }
             }

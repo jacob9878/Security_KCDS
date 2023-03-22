@@ -364,11 +364,21 @@ public class SecurityLogController {
 			Row row = sheet.createRow(0);
 
 			// Cell 생성
-			String [] colNames = { "구분", "접속 방향", "Node", "Type", "Code", "권한", "반입", "출발지 IP", "Bind PORT", "반출", "목적지 IP", "목적지 PORT", "송신 bytes", "수신 bytes", "메세지", "등록일시"};
-			for (int i = 0; i < colNames.length; i++) {
-				Cell cell = row.createCell(i);
-				cell.setCellValue(colNames[i]);
-				cell.setCellStyle(titleCellStyle);
+			String [] colNames = { "구분", "접속 방향", "Node", "Type", "Code", "권한", "반입", "출발지 IP", "중계 PORT", "반출", "목적지 IP", "목적지 PORT", "송신 bytes", "수신 bytes", "메세지", "등록일시"};
+			String [] colNames2 = { "구분", "접속 방향", "Node", "Type", "Code", "권한", "출발지 프로토콜", "출발지 IP", "중계 PORT", "목적지 프로토콜", "목적지 IP", "목적지 PORT", "송신 bytes", "수신 bytes", "메세지", "등록일시"};
+			
+			if (server < 2 ) { //범용
+				for (int i = 0; i < colNames2.length; i++) {
+					Cell cell = row.createCell(i);
+					cell.setCellValue(colNames2[i]);
+					cell.setCellStyle(titleCellStyle);
+				}
+			} else {
+				for (int i = 0; i < colNames.length; i++) {
+					Cell cell = row.createCell(i);
+					cell.setCellValue(colNames[i]);
+					cell.setCellStyle(titleCellStyle);
+				}
 			}
 
 			int i = 0;
@@ -386,9 +396,9 @@ public class SecurityLogController {
 					
 					cell = row.createCell(1);
 					if (vo.getLocation() == 1 ) {
-			        	cell.setCellValue("N->C");
+			        	cell.setCellValue("H->N");
 			        } else if(vo.getLocation() == 2) {
-			        	cell.setCellValue("C->N");
+			        	cell.setCellValue("N->H");
 			        } else {
 			        	cell.setCellValue(vo.getLocation());	
 			        }

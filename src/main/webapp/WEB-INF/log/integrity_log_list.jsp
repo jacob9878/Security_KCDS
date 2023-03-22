@@ -52,8 +52,8 @@
 												<th>구분</th>
 											    <td>
 													<select id="selectIntegrityLogServer" name="selectIntegrityLogServer" class="form-control">
-													  <option value="1" <c:if test="${integrityLogListInfo.selectIntegrityLogServer eq 1}">selected</c:if>>범용보안통제장비</option>
-													  <option value="2" <c:if test="${integrityLogListInfo.selectIntegrityLogServer eq 2}">selected</c:if>>체계연동통제모듈</option>
+													  <option value="1" <c:if test="${integrityLogListInfo.selectIntegrityLogServer eq 1}">selected</c:if>>범용보안통제서버</option>
+													  <option value="2" <c:if test="${integrityLogListInfo.selectIntegrityLogServer eq 2}">selected</c:if>>체계연동통제서버</option>
 													</select>
 											    </td>
 												<th>등록일시</th>
@@ -116,7 +116,6 @@
 											<table class="table-bordered tableList" id="selectTable">
 												<colgroup>
 													<col width="4%" />
-													<col width="4%" />
 													<col width="6%" />
 													<col width="4%" />
 													<col width="4%" />
@@ -128,7 +127,6 @@
 												<thead>
 											          <tr class="title">
 											            <th width="4%">No</th>
-											            <th width="4%">구분</th>
 											            <th width="6%">Node</th>
 											            <th width="4%">도메인</th>
 											            <th width="4%">요청자</th>
@@ -150,20 +148,6 @@
 														<c:forEach var="integrityLogList" items="${integrityLogListInfo.integrityLogList}" varStatus="log" >
 															<tr>	
 																<td><c:out value="${index}" /></td>
-																<c:choose>
-																	<c:when test="${integrityLogList.server eq 1}">
-																		<td class="colorTd2">범용</td>
-																	</c:when>
-																	<c:when test="${integrityLogList.server eq 2}">
-																		<td>체계</td>
-																	</c:when>
-																	<c:when test="${integrityLogList.server eq -1}">
-																		<td></td>
-																	</c:when>
-																	<c:otherwise>
-																		<td><c:out value="${integrityLogList.server}" /></td>
-																	</c:otherwise>
-																</c:choose>
 																<c:choose>
 																	<c:when test="${integrityLogList.node eq -1}">
 																		<td></td>

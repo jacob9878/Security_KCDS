@@ -23,7 +23,7 @@
 				<section class="content">
 					<div class="box-body">
                        	<div class="content">
-                       		<h3 class="box-title box-title2">범용보안통제장비</h3>
+                       		<h3 class="box-title box-title2">범용보안통제서버</h3>
                        		<p class="dashboard_error"></p>
                        		<br/>
                         	<div class="systemStatus1 systemStatus">
@@ -239,7 +239,7 @@
                         	<div class="systemStatus naSystemStatus">
                         		<div class="dashboardDiv">
                         			<div class="dashboardNaTitleDiv">
-	                        			<h3 class="box-title box-title2 box-title3">체계연동통제모듈</h3>
+	                        			<h3 class="box-title box-title2 box-title3">체계연동통제서버</h3>
 	                        			<p class="dashboard_na_error"></p>
                         			</div>
 									

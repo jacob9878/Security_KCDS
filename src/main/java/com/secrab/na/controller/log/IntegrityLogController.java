@@ -320,8 +320,15 @@ public class IntegrityLogController {
 				
 				strResult = inJsonObject.get("result").toString();
 				outResult = outJsonObject.get("result").toString();
-			
-				logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
+				
+				if(strResult.equals("fail")) {
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_INTEGRITY).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.START).code(2).message("무결성 수동검사 요청").module("CHECK_WEB").build(), ip);
+				}
+				if(outResult.equals("fail")) {
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_INTEGRITY).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.START).code(2).message("무결성 수동검사 요청").module("CHECK_WEB").build(), ip);
+				}
+				
+				logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg)); // 관리자 로그
 				
 				jsonObj.put("result", strResult);
 				jsonObj.put("outResult", outResult);
@@ -331,10 +338,15 @@ public class IntegrityLogController {
 				JSONParser jsonParser = new JSONParser();
 				JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
 				strResult = inJsonObject.get("result").toString();
+				
+				if(strResult.equals("fail")) {
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_INTEGRITY).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.START).code(2).message("무결성 수동검사 요청").module("CHECK_WEB").build(), "");
+				}
+				
+				logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg)); // 관리자 로그
+				
 				jsonObj.put("result", strResult);
 			}
-
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
 			
 			PrintWriter out = res.getWriter(); 
 			out.print(jsonObj.toJSONString());

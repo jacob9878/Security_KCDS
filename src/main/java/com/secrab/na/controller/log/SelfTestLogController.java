@@ -333,14 +333,13 @@ public class SelfTestLogController {
 			sheet.setColumnWidth(2, 3500);
 			sheet.setColumnWidth(3, 3500);
 			sheet.setColumnWidth(4, 3500);
-			sheet.setColumnWidth(5, 9000);
-			sheet.setColumnWidth(6, 7000);
+			sheet.setColumnWidth(5, 7000);
 			
 			//Row 생성
 			Row row = sheet.createRow(0);
 
 			// Cell 생성
-			String [] colNames = { "구분", "Node", "도메인", "요청자", "상태코드", "메세지", "등록일시" };
+			String [] colNames = { "구분", "Node", "도메인", "요청자", "상태코드", "등록일시" };
 			for (int i = 0; i < colNames.length; i++) {
 				Cell cell = row.createCell(i);
 				cell.setCellValue(colNames[i]);
@@ -376,9 +375,9 @@ public class SelfTestLogController {
 					
 					cell = row.createCell(3);
 					if (vo.getType() == 1 ) {
-			        	cell.setCellValue("Schedule");
+			        	cell.setCellValue("자동");
 			        } else if(vo.getType() == 2) {
-			        	cell.setCellValue("Manual");
+			        	cell.setCellValue("수동");
 			        } else {
 			        	cell.setCellValue(vo.getType());	
 			        }
@@ -386,19 +385,15 @@ public class SelfTestLogController {
 					
 					cell = row.createCell(4);
 					if (vo.getCode() == 1 ) {
-			        	cell.setCellValue("Success");
+			        	cell.setCellValue("성공");
 			        } else if(vo.getCode() == 2) {
-			        	cell.setCellValue("Fail");
+			        	cell.setCellValue("실패");
 			        } else {
 			        	cell.setCellValue(vo.getCode());	
 			        }
 					cell.setCellStyle(cellStyle);
-					
-					cell = row.createCell(5);
-					cell.setCellValue(vo.getMessage());
-					cell.setCellStyle(cellStyle);
 
-					cell = row.createCell(6);
+					cell = row.createCell(5);
 					cell.setCellValue(vo.getTimestamp());
 					cell.setCellStyle(cellStyle);
 
@@ -406,7 +401,7 @@ public class SelfTestLogController {
 				}
 			} else {
 				row = sheet.createRow(1);
-				for(int j=0; j<=5; j++) {
+				for(int j=0; j<=4; j++) {
 					Cell cell = row.createCell(j);
 					
 					if(j==0) {
@@ -415,7 +410,7 @@ public class SelfTestLogController {
 					
 					cell.setCellStyle(cellStyle);
 				}
-				sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 7));
+				sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 4));
 			}
 			
 			File file = new File(filePath);
