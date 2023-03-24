@@ -5,13 +5,14 @@ import jakarta.annotation.Resource;
 import org.springframework.security.web.util.matcher.IpAddressMatcher;
 import org.springframework.stereotype.Component;
 
-import com.secrab.na.mapper.AdmIpMapper;
+import com.secrab.na.mapper.na.AdmIpMapper;
+
 
 
 @Component
 public class IpAddressMatcherManager {
 	
-	@Resource(name="com.secrab.na.mapper.AdmIpMapper")
+	@Resource(name="com.secrab.na.mapper.na.AdmIpMapper")
 	AdmIpMapper admIpMapper;
 	
 	public boolean isAccessible(String ipAddress) throws Exception {

@@ -12,6 +12,7 @@ import java.sql.Statement;
 import java.util.HashMap;
 
 import javax.net.ssl.SSLContext;
+import javax.sql.DataSource;
 
 import jakarta.annotation.Resource;
 
@@ -36,7 +37,6 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
-import com.zaxxer.hikari.HikariDataSource;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
@@ -57,7 +57,7 @@ public class ElasticsearchClientConfig {
 	
 	@Autowired
     @Resource(name = "datasource")
-    private HikariDataSource datasource;
+    private DataSource datasource;
 
 	@Bean(name = "naESConn")
 	@Primary

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.PolicyIpMapper">
+	<select id="selectPolicyIp" resultType="PolicyIpVO">
+		SELECT idx, direct, ip, use_yn, DATE_FORMAT(ins_date,'%Y-%m-%d %H:%i:%s') as ins_date, DATE_FORMAT(upd_date,'%Y-%m-%d %H:%i:%s') as upd_date
+		FROM policy_ip
+		WHERE 1=1
+		<if test="selectPolicyIpAllow > 0">AND direct = #{selectPolicyIpAllow}</if>
+		<if test="selectPolicyIpDomain != '' and selectPolicyIpDomain != null">AND ip like CONCAT('%',#{selectPolicyIpDomain},'%')</if>
+		<if test="selectPolicyIpDate != '' and selectPolicyIpDate != null">AND date_format(ins_date, '%Y%m%d') between #{filterStartDate} and #{filterEndDate}</if>
+		ORDER BY idx
+		LIMIT #{pageIndex}, #{listCount}
+	</select>
+	
+	<select id="selectPolicyIpCnt" resultType="int">
+		SELECT count(*) FROM policy_ip
+		WHERE 1=1
+		<if test="selectPolicyIpAllow > 0">AND direct = #{selectPolicyIpAllow}</if>
+		<if test="selectPolicyIpDomain != '' and selectPolicyIpDomain != null">AND ip like CONCAT('%',#{selectPolicyIpDomain},'%')</if>
+		<if test="selectPolicyIpDate != '' and selectPolicyIpDate != null">AND date_format(ins_date, '%Y%m%d') between #{filterStartDate} and #{filterEndDate}</if>
+	</select>
+	
+	<select id="insPolicyIp" parameterType="PolicyIpVO">
+		INSERT INTO policy_ip
+		(direct, ip, use_yn, ins_date, upd_date) 
+		VALUES 
+		(#{direct}, #{ip}, #{use_yn}, now(), now())
+	</select>
+	
+	<select id="selectPolicyIpModifyView" resultType="PolicyIpVO" parameterType="PolicyIpVO">
+		SELECT * FROM policy_ip
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="uptPolicyIp" parameterType="PolicyIpVO">
+		UPDATE policy_ip SET
+		direct = #{direct}, ip = #{ip}, use_yn = #{use_yn}, upd_date =now()
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="delPolicyIp" parameterType="PolicyIpVO">
+		DELETE FROM policy_ip WHERE idx = #{idx}
+	</select>
+	
+	<select id="selectSourceIp" resultType="PolicyIpVO">
+		SELECT idx, ip FROM policy_ip
+		WHERE use_yn = 1
+	</select>
+	
+	<select id="selectPolicyIpExcel" resultType="PolicyIpVO">
+		SELECT idx, direct, ip, use_yn, DATE_FORMAT(ins_date,'%Y-%m-%d %H:%i:%s') as ins_date, DATE_FORMAT(upd_date,'%Y-%m-%d %H:%i:%s') as upd_date 
+		FROM policy_ip
+		WHERE 1=1
+		<if test="selectPolicyIpAllow > 0">AND direct = #{selectPolicyIpAllow}</if>
+		<if test="selectPolicyIpDomain != '' and selectPolicyIpDomain != null">AND ip like CONCAT('%',#{selectPolicyIpDomain},'%')</if>
+		<if test="selectPolicyIpDate != '' and selectPolicyIpDate != null">AND date_format(ins_date, '%Y%m%d') between #{filterStartDate} and #{filterEndDate}</if>
+		ORDER BY idx
+	</select>
+</mapper>

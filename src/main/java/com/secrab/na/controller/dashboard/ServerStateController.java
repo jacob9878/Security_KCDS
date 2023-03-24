@@ -30,9 +30,9 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import com.secrab.na.elastic.ElasticService;
 import com.secrab.na.elastic.ElasticUtil;
-import com.secrab.na.mapper.AdmPolicyMapper;
-import com.secrab.na.mapper.LogMapper;
-import com.secrab.na.mapper.ProxyConfigMapper;
+import com.secrab.na.mapper.na.AdmPolicyMapper;
+import com.secrab.na.mapper.na.LogMapper;
+import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
@@ -67,13 +67,13 @@ public class ServerStateController {
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
-	@Resource(name="com.secrab.na.mapper.AdmPolicyMapper")
+	@Resource(name="com.secrab.na.mapper.na.AdmPolicyMapper")
 	AdmPolicyMapper admPolicyMapper;
 	
-	@Resource(name="com.secrab.na.mapper.ProxyConfigMapper")
+	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
 	ProxyConfigMapper proxyConfigMapper;
 	
-	@Resource(name="com.secrab.na.mapper.LogMapper")
+	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
 	
 	//페이지 호출 시 리스트

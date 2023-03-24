@@ -46,15 +46,15 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.secrab.na.elastic.ElasticUtil;
-import com.secrab.na.mapper.CodeMapper;
-import com.secrab.na.mapper.FilterSrcMapper;
-import com.secrab.na.mapper.LogMapper;
-import com.secrab.na.mapper.MenuMapper;
-import com.secrab.na.mapper.PolicyIpMapper;
-import com.secrab.na.mapper.PolicyMapper;
-import com.secrab.na.mapper.ProtocolVerMapper;
-import com.secrab.na.mapper.SvrPolicyMapper;
-import com.secrab.na.mapper.UserMapper;
+import com.secrab.na.mapper.na.CodeMapper;
+import com.secrab.na.mapper.na.FilterSrcMapper;
+import com.secrab.na.mapper.na.LogMapper;
+import com.secrab.na.mapper.na.MenuMapper;
+import com.secrab.na.mapper.na.PolicyIpMapper;
+import com.secrab.na.mapper.na.PolicyMapper;
+import com.secrab.na.mapper.na.ProtocolVerMapper;
+import com.secrab.na.mapper.na.SvrPolicyMapper;
+import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
@@ -84,31 +84,31 @@ public class PolicyController {
 	@Autowired
 	UserSessionChk userSessionChk;
 	
-	@Resource(name="com.secrab.na.mapper.PolicyMapper")
+	@Resource(name="com.secrab.na.mapper.na.PolicyMapper")
 	PolicyMapper policyMapper;
 	
-	@Resource(name="com.secrab.na.mapper.MenuMapper")
+	@Resource(name="com.secrab.na.mapper.na.MenuMapper")
 	MenuMapper menuMapper;
 	
-	@Resource(name="com.secrab.na.mapper.ProtocolVerMapper")
+	@Resource(name="com.secrab.na.mapper.na.ProtocolVerMapper")
 	ProtocolVerMapper protocolVerMapper;
 	
-	@Resource(name="com.secrab.na.mapper.PolicyIpMapper")
+	@Resource(name="com.secrab.na.mapper.na.PolicyIpMapper")
 	PolicyIpMapper policyIpMapper;
 	
-	@Resource(name="com.secrab.na.mapper.FilterSrcMapper")
+	@Resource(name="com.secrab.na.mapper.na.FilterSrcMapper")
 	FilterSrcMapper filterSrcMapper;
 	
-	@Resource(name="com.secrab.na.mapper.SvrPolicyMapper")
+	@Resource(name="com.secrab.na.mapper.na.SvrPolicyMapper")
 	SvrPolicyMapper svrPolicyMapper;
 	
-	@Resource(name="com.secrab.na.mapper.CodeMapper")
+	@Resource(name="com.secrab.na.mapper.na.CodeMapper")
 	CodeMapper codeMapper;
 	
-	@Resource(name="com.secrab.na.mapper.LogMapper")
+	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
 	
-	@Resource(name="com.secrab.na.mapper.UserMapper")
+	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")

@@ -57,8 +57,8 @@
 											    <td>
 													<select id="selectPolicyAllow" name="selectPolicyAllow" class="form-control">
 														<option value="0">전체</option>
-													  	<option value="1" <c:if test="${policyListInfo.selectPolicyAllow eq 1}">selected</c:if>>N->C</option>
-													  	<option value="2" <c:if test="${policyListInfo.selectPolicyAllow eq 2}">selected</c:if>>C->N</option>
+													  	<option value="1" <c:if test="${policyListInfo.selectPolicyAllow eq 1}">selected</c:if>>H->N</option>
+													  	<option value="2" <c:if test="${policyListInfo.selectPolicyAllow eq 2}">selected</c:if>>N->H</option>
 													</select>
 											    </td>
 											    <th>상태</th>
@@ -171,10 +171,10 @@
 																<td><c:out value="${index}" /></td>
 																<td><c:out value="${policyList.policy_no}" /></td>
 																<c:if test="${policyList.direct eq '1'}">
-																	<td>N->C</td>
+																	<td>H->N</td>
 																</c:if>
 																<c:if test="${policyList.direct eq '2'}">
-																	<td>C->N</td>
+																	<td>N->H</td>
 																</c:if>
 																<c:if test="${policyList.demand eq '0'}">
 																	<td>정지요청</td>
@@ -289,8 +289,8 @@
 			        		<span class="madalSub">* 방향</span>
 			        		<select class="form-control modalInput modalInput7" id="modalPolicyDirect" name="modalPolicyDirect">
 								<option value="">선택</option>
-							  	<option value="1">N->C</option>
-							  	<option value="2">C->N</option>
+							  	<option value="1">H->N</option>
+							  	<option value="2">N->H</option>
 							</select>
 			        	</li>
 			        	<li>

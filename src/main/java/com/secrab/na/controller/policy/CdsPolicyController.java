@@ -11,6 +11,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.sql.DataSource;
+
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -45,14 +47,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.secrab.na.mapper.cds.CdsCodeMapper;
 import com.secrab.na.mapper.cds.CdsPolicyMapper;
+import com.secrab.na.mapper.na.FilterIpMapper;
+import com.secrab.na.mapper.na.LogMapper;
+import com.secrab.na.mapper.na.MenuMapper;
+import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.vo.CdsPolicyListVO;
 import com.secrab.na.vo.CdsPolicyVO;
 import com.secrab.na.elastic.ElasticUtil;
-import com.secrab.na.mapper.FilterIpMapper;
-import com.secrab.na.mapper.LogMapper;
-import com.secrab.na.mapper.MenuMapper;
-import com.secrab.na.mapper.ProxyConfigMapper;
-import com.secrab.na.mapper.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
@@ -68,7 +70,6 @@ import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.RetuenVO;
-import com.zaxxer.hikari.HikariDataSource;
 
 
 @Controller
@@ -81,27 +82,27 @@ public class CdsPolicyController {
 	
 	@Autowired
 	@Resource(name = "cdsDatasource")
-	private HikariDataSource cdsDatasource;
+	private DataSource cdsDatasource;
 	
-	@Resource(name="com.secrab.na.mapper.cds.CdsPolicyMapper")
-	CdsPolicyMapper cdsPolicyMapper;
+	@Autowired
+	private CdsPolicyMapper cdsPolicyMapper;
 	
-	@Resource(name="com.secrab.na.mapper.cds.CdsCodeMapper")
-	CdsCodeMapper cdsCodeMapper;
+	@Autowired
+	private CdsCodeMapper cdsCodeMapper;
 	
-	@Resource(name="com.secrab.na.mapper.ProxyConfigMapper")
+	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
 	ProxyConfigMapper proxyConfigMapper;
 	
-	@Resource(name="com.secrab.na.mapper.MenuMapper")
+	@Resource(name="com.secrab.na.mapper.na.MenuMapper")
 	MenuMapper menuMapper;
 	
-	@Resource(name="com.secrab.na.mapper.FilterIpMapper")
+	@Resource(name="com.secrab.na.mapper.na.FilterIpMapper")
 	FilterIpMapper filterIpMapper;
 	
-	@Resource(name="com.secrab.na.mapper.LogMapper")
+	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
 	
-	@Resource(name="com.secrab.na.mapper.UserMapper")
+	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
@@ -184,6 +185,8 @@ public class CdsPolicyController {
 							vo.setLogMaskList(logMaskList);
 							vo.setCount(nTotalCount);
 							vo.setPages(nTotalPages);
+							
+							connection.close();
 						}  catch (Exception e) {
 							vo.setErrCode(500);
 						}

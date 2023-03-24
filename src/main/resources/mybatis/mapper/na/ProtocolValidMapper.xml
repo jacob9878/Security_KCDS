@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.ProtocolValidMapper">
+	<select id="selectProtocolValid" parameterType="ProtocolValidListVO" resultType="RegxFilterVO">
+		SELECT idx, grp_key, regx, use_yn, allow, note, DATE_FORMAT(ins_date,'%Y-%m-%d %H:%i:%s') as ins_date, DATE_FORMAT(upd_date,'%Y-%m-%d %H:%i:%s') as upd_date
+		FROM regx_filter
+		WHERE grp_key = #{grp_key}
+		<if test="selectProtocolValidUse > 0">AND use_yn = #{selectProtocolValidUse}</if>
+		<if test="selectProtocolValidStatus > 0">AND allow = #{selectProtocolValidStatus}</if>
+	</select>
+	
+	<select id="selectProtocolValidCnt" parameterType="ProtocolValidListVO" resultType="int">
+		SELECT count(*) FROM regx_filter
+		WHERE grp_key = #{grp_key}
+		<if test="selectProtocolValidUse > 0">AND use_yn = #{selectProtocolValidUse}</if>
+		<if test="selectProtocolValidStatus > 0">AND allow = #{selectProtocolValidStatus}</if>
+	</select>
+	
+	<select id="insProtocolValid" parameterType="RegxFilterVO">
+		INSERT INTO regx_filter
+		(grp_key, regx, use_yn, allow, note, ins_date, upd_date) 
+		VALUES 
+		(#{grp_key}, #{regx}, #{use_yn}, #{allow}, #{note}, now(), now())
+	</select>
+	
+	<select id="selectProtocolValidModifyView" resultType="RegxFilterVO" parameterType="RegxFilterVO">
+		SELECT * FROM regx_filter
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="uptProtocolValid" parameterType="RegxFilterVO">
+		UPDATE regx_filter SET
+		regx = #{regx}, use_yn = #{use_yn}, allow = #{allow}, note = #{note}, upd_date =now()
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="delProtocolValid" parameterType="RegxFilterVO">
+		DELETE FROM regx_filter WHERE idx = #{idx}
+	</select>
+	
+	<insert id="syncRegxFilter">
+		INSERT INTO table_event_sync
+		(event, demand, status, note, ins_date, upd_date) 
+		VALUES 
+		('regx_filter', 1, 0, 'regx_filter update', now(), now())
+	</insert>
+	
+	<select id="delProtocolValidGrp" parameterType="RegxFilterVO">
+		DELETE FROM regx_filter WHERE grp_key = #{grp_key}
+	</select>
+</mapper>

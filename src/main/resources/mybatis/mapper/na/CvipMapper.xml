@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.CvipMapper">
+	<select id="selectCvipFrame" parameterType="CvipListVO" resultType="CvipFrameVO">
+		SELECT * FROM cvip_frame
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectCvipFrameCnt" parameterType="CvipListVO" resultType="int">
+		SELECT count(*) FROM cvip_frame
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="insCvipFrame" parameterType="CvipFrameVO">
+		INSERT INTO cvip_frame
+		(version_idx, len_col_no, type_col_no, cnt_col_no, frame_head_size, frame_memb_check, typeh_memb_check, typeb_memb_check, minus_len, ins_date, upd_date) 
+		VALUES 
+		(#{version_idx}, #{len_col_no}, #{type_col_no}, #{cnt_col_no}, 0, #{frame_memb_check}, #{typeh_memb_check}, #{typeb_memb_check}, #{minus_len}, now(), now())
+	</select>
+	
+	<select id="selectCvipFrameModifyView" resultType="CvipFrameVO" parameterType="CvipFrameVO">
+		SELECT * FROM cvip_frame
+		WHERE frame_idx = #{frame_idx}
+		AND version_idx = #{version_idx}
+	</select>
+	
+	<select id="uptCvipFrame" parameterType="CvipFrameVO">
+		UPDATE cvip_frame SET
+		len_col_no = #{len_col_no}, type_col_no = #{type_col_no}, cnt_col_no = #{cnt_col_no}, frame_memb_check = #{frame_memb_check}, typeh_memb_check = #{typeh_memb_check},  typeb_memb_check = #{typeb_memb_check}, minus_len = #{minus_len}, upd_date =now()
+		WHERE frame_idx = #{frame_idx}
+		AND version_idx = #{version_idx}
+	</select>
+	
+	<select id="delCvipFrame" parameterType="CvipFrameVO">
+		DELETE FROM cvip_frame 
+		WHERE frame_idx = #{frame_idx}
+		AND version_idx = #{version_idx}
+	</select>
+	
+	<select id="delCvipTypeGrp" parameterType="CvipFrameVO">
+		DELETE FROM cvip_type 
+		WHERE frame_idx = #{frame_idx}
+	</select>
+	
+	<select id="delCvipFrameMemberGrp" parameterType="CvipFrameVO">
+		DELETE FROM cvip_frame_memb 
+		WHERE frame_idx = #{frame_idx}
+	</select>
+	
+	<select id="selectCvipFrameMember" parameterType="CvipListVO" resultType="CvipFrameMembVO">
+		SELECT cfm.member_idx, cfm.frame_idx, cfm.col_no, cfm.col_name, cfm.col_type, cfm.col_len, cfm.valid_type, cfm.valid_value, cfm.regx_grp_key, cfm.allow, cfm.endian, cfm.note
+		FROM cvip_frame_memb cfm
+		LEFT JOIN regx_filter_grp rf
+		ON cfm.regx_grp_key = rf.grp_key
+		WHERE cfm.frame_idx = #{frame_idx}
+		ORDER BY cfm.col_no
+	</select>
+	
+	<select id="selectCvipFrameMemberCnt" parameterType="CvipListVO" resultType="int">
+		SELECT count(*) FROM cvip_frame_memb cfm
+		LEFT JOIN regx_filter_grp rf
+		ON cfm.regx_grp_key = rf.grp_key
+		WHERE cfm.frame_idx = #{frame_idx}
+	</select>
+	
+	<select id="insCvipFrameMember" parameterType="CvipFrameMembVO">
+		INSERT INTO cvip_frame_memb
+		(frame_idx, col_no, col_name, col_type, col_len, valid_type, valid_value, regx_grp_key, allow, endian, note, ins_date, upd_date) 
+		VALUES 
+		(#{frame_idx}, #{col_no}, #{col_name}, #{col_type}, #{col_len}, #{valid_type}, #{valid_value}, #{regx_grp_key}, #{allow}, #{endian}, #{note}, now(), now())
+	</select>
+	
+	<select id="selectCvipFrameMemberModifyView" resultType="CvipFrameMembVO" parameterType="CvipFrameMembVO">
+		SELECT * FROM cvip_frame_memb
+		WHERE member_idx = #{member_idx}
+		AND frame_idx = #{frame_idx}
+	</select>
+	
+	<select id="uptCvipFrameMember" parameterType="CvipFrameMembVO">
+		UPDATE cvip_frame_memb SET
+		col_no = #{col_no}, col_name = #{col_name}, col_type = #{col_type}, col_len = #{col_len}, valid_type = #{valid_type}, valid_value = #{valid_value}, regx_grp_key = #{regx_grp_key}, allow = #{allow}, endian = #{endian}, note = #{note}, upd_date =now()
+		WHERE member_idx = #{member_idx}
+		AND frame_idx = #{frame_idx}
+	</select>
+	
+	<select id="delCvipFrameMember" parameterType="CvipFrameMembVO">
+		DELETE FROM cvip_frame_memb 
+		WHERE member_idx = #{member_idx}
+		AND frame_idx = #{frame_idx}
+	</select>
+	
+	<select id="selectCvipType" parameterType="CvipListVO" resultType="CvipTypeVO">
+		SELECT * FROM cvip_type
+		WHERE frame_idx = #{frame_idx}
+	</select>
+	
+	<select id="selectCvipTypeCnt" parameterType="CvipListVO" resultType="int">
+		SELECT count(*) FROM cvip_type
+		WHERE frame_idx = #{frame_idx}
+	</select>
+	
+	<select id="insCvipType" parameterType="CvipTypeVO">
+		INSERT INTO cvip_type
+		(frame_idx, len_col_no, type_col_no, type_value, head_size, head_repeat, body_size, body_repeat, minus_len, ins_date, upd_date) 
+		VALUES 
+		(#{frame_idx}, #{len_col_no}, #{type_col_no}, #{type_value}, 0, #{head_repeat}, 0, #{body_repeat}, #{minus_len}, now(), now())
+	</select>
+	
+	<select id="selectCvipTypeModifyView" resultType="CvipTypeVO" parameterType="CvipTypeVO">
+		SELECT * FROM cvip_type
+		WHERE type_idx = #{type_idx}
+		AND frame_idx = #{frame_idx}
+	</select>
+	
+	<select id="uptCvipType" parameterType="CvipTypeVO">
+		UPDATE cvip_type SET
+		len_col_no = #{len_col_no}, type_col_no = #{type_col_no}, type_value = #{type_value}, head_repeat = #{head_repeat}, body_repeat = #{body_repeat}, minus_len = #{minus_len}, upd_date =now()
+		WHERE type_idx = #{type_idx}
+		AND frame_idx = #{frame_idx}
+	</select>
+	
+	<select id="delCvipType" parameterType="CvipTypeVO">
+		DELETE FROM cvip_type 
+		WHERE type_idx = #{type_idx}
+		AND frame_idx = #{frame_idx}
+	</select>
+	
+	<select id="delCvipTypeMemberGrp" parameterType="CvipTypeVO">
+		DELETE FROM cvip_type_memb 
+		WHERE type_idx = #{type_idx}
+	</select>
+	
+	<select id="selectCvipTypeMember" parameterType="CvipListVO" resultType="CvipTypeMembVO">
+		SELECT ctm.member_idx, ctm.type_idx, ctm.col_kind, ctm.col_no, ctm.col_name, ctm.col_type, ctm.col_len, ctm.valid_type, ctm.valid_value, ctm.regx_grp_key, ctm.allow, ctm.endian, ctm.note
+		FROM cvip_type_memb ctm
+		LEFT JOIN regx_filter_grp rf
+		ON ctm.regx_grp_key = rf.grp_key
+		WHERE ctm.type_idx = #{type_idx}
+		ORDER BY ctm.col_kind, ctm.col_no
+	</select>
+	
+	<select id="selectCvipTypeMemberCnt" parameterType="CvipListVO" resultType="int">
+		SELECT count(*) FROM cvip_type_memb ctm
+		LEFT JOIN regx_filter_grp rf
+		ON ctm.regx_grp_key = rf.grp_key
+		WHERE ctm.type_idx = #{type_idx}
+	</select>
+	
+	<select id="insCvipTypeMember" parameterType="CvipTypeMembVO">
+		INSERT INTO cvip_type_memb
+		(type_idx, member_idx, col_kind, col_no, col_name, col_type, col_len, valid_type, valid_value, regx_grp_key, allow, endian, note, ins_date, upd_date) 
+		VALUES 
+		(#{type_idx}, #{member_idx}, #{col_kind}, #{col_no}, #{col_name}, #{col_type}, #{col_len}, #{valid_type}, #{valid_value}, #{regx_grp_key}, #{allow}, #{endian}, #{note}, now(), now())
+	</select>
+	
+	<select id="selectCvipTypeMemberModifyView" resultType="CvipTypeMembVO" parameterType="CvipTypeMembVO">
+		SELECT * FROM cvip_type_memb
+		WHERE type_idx = #{type_idx}
+		AND member_idx = #{member_idx}
+	</select>
+	
+	<select id="uptCvipTypeMember" parameterType="CvipTypeMembVO">
+		UPDATE cvip_type_memb SET
+		col_kind = #{col_kind}, col_no = #{col_no}, col_name = #{col_name}, col_type = #{col_type}, col_len = #{col_len}, valid_type = #{valid_type}, valid_value = #{valid_value}, regx_grp_key = #{regx_grp_key}, allow = #{allow}, endian = #{endian}, note = #{note}, upd_date =now()
+		WHERE type_idx = #{type_idx}
+		AND member_idx = #{member_idx}
+	</select>
+	
+	<select id="delCvipTypeMember" parameterType="CvipTypeMembVO">
+		DELETE FROM cvip_type_memb 
+		WHERE type_idx = #{type_idx}
+		AND member_idx = #{member_idx}
+	</select>
+	
+	<select id="selectCvipFrameExcel" parameterType="CvipListVO" resultType="CvipFrameVO">
+		SELECT * FROM cvip_frame
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<insert id="syncCvip">
+		INSERT INTO table_event_sync 
+		(event, demand, status, note, ins_date, upd_date) 
+		VALUES 
+		(#{table_name}, 1, 0, #{table_name}, now(), now())
+	</insert>
+	
+	<select id="uptCvipFrameMemberCheck" parameterType="CvipFrameMembVO">
+		UPDATE cvip_frame SET
+		frame_memb_check = #{frame_memb_check}, upd_date = now()
+		WHERE frame_idx = #{frame_idx}
+	</select>
+
+	<select id="uptCvipTypeMemberHCheck" parameterType="CvipFrameMembVO">
+		UPDATE cvip_frame SET
+		typeh_memb_check = #{typeh_memb_check}, upd_date = now()
+		WHERE frame_idx = (
+			SELECT frame_idx FROM cvip_type
+			WHERE type_idx = #{type_idx}
+		) 
+	</select>
+
+	<select id="uptCvipTypeMemberBCheck" parameterType="CvipFrameMembVO">
+		UPDATE cvip_frame SET
+		typeb_memb_check = #{typeb_memb_check}, upd_date = now()
+		WHERE frame_idx = (
+			SELECT frame_idx FROM cvip_type
+			WHERE type_idx = #{type_idx}
+		) 
+	</select>
+	
+	<select id="selectCvipFrameMemberChkCnt" parameterType="CvipFrameMembVO" resultType="int">
+		SELECT count(*) FROM cvip_frame
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectCvipFrameMemberHeadCnt" parameterType="CvipFrameMembVO" resultType="int">
+		SELECT ifnull(sum(col_len),0) FROM cvip_frame_memb
+		WHERE frame_idx = #{frame_idx}
+	</select>
+	
+	<select id="uptCvipFrameHeadSize" parameterType="CvipFrameVO">
+		UPDATE cvip_frame SET
+		frame_head_size = #{frame_head_size}, upd_date = now()
+		WHERE frame_idx = #{frame_idx}
+	</select>
+	
+	<select id="selectCvipTypeMemberHeadBodyCnt" parameterType="CvipTypeMembVO" resultType="int">
+		SELECT ifnull(sum(col_len),0) FROM cvip_type_memb
+		WHERE type_idx = #{type_idx}
+		AND col_kind = #{col_kind}
+	</select>
+	
+	<select id="uptCvipTypeHeadSize" parameterType="CvipTypeVO">
+		UPDATE cvip_type SET
+		head_size = #{head_size}, upd_date = now()
+		WHERE type_idx = #{type_idx}
+	</select>
+	
+	<select id="uptCvipTypeBodySize" parameterType="CvipTypeVO">
+		UPDATE cvip_type SET
+		body_size = #{body_size}, upd_date = now()
+		WHERE type_idx = #{type_idx}
+	</select>
+</mapper>

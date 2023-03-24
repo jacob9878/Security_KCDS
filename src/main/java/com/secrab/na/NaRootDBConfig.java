@@ -18,7 +18,6 @@ import org.springframework.context.annotation.Configuration;
 import com.secrab.na.util.ConfigUtil;
 
 @Configuration
-@MapperScan(value = "com.secrab.na")
 public class NaRootDBConfig {
 	
     @Bean(name = "naRootDatasource")

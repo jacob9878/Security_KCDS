@@ -11,8 +11,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
-import com.secrab.na.mapper.LogMapper;
-import com.secrab.na.mapper.UserMapper;
+import com.secrab.na.mapper.na.LogMapper;
+import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
@@ -21,10 +21,10 @@ import com.secrab.na.vo.RetuenVO;
 
 @Component
 public class UserSessionChk {
-	@Resource(name="com.secrab.na.mapper.UserMapper")
+	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
 	
-	@Resource(name="com.secrab.na.mapper.LogMapper")
+	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
 	
 	private static Logger logger = LoggerFactory.getLogger(UserSessionChk.class);

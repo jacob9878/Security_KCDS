@@ -3,19 +3,23 @@ package com.secrab.na;
 import java.sql.Connection;
 import java.sql.Statement;
 
+import javax.sql.DataSource;
+
 import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpSessionListener;
 
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
-import com.zaxxer.hikari.HikariDataSource;
 import com.secrab.na.scheduler.SchedulerRunner;
+import com.secrab.na.session.SessionConfig;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -25,7 +29,6 @@ import lombok.extern.slf4j.Slf4j;
 @RestController
 @SpringBootApplication
 @EnableScheduling
-@MapperScan(value={"com.secrab.na"})
 public class NaGuardApplication implements CommandLineRunner{
 	
 	@Autowired
@@ -33,7 +36,12 @@ public class NaGuardApplication implements CommandLineRunner{
 	
 	@Autowired
     @Resource(name = "datasource")
-    private HikariDataSource datasource;
+    private DataSource datasource;
+
+	@Bean
+    public HttpSessionListener httpSessionListener() {
+    	return new SessionConfig();
+    }
 	
 	public static void main(String[] args) {
 		SpringApplication.run(NaGuardApplication.class, args);

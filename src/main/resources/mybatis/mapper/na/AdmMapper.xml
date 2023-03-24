@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.AdmMapper">
+	<select id="selectAdm" resultType="AdmUserVO">
+		SELECT 
+			au.idx, 
+			au.id, 
+			au.name, 
+			au.hp,
+			au.tel,
+			au.level, 
+			au.dept, 
+			au.mail, 
+			au.use_yn, 
+			GROUP_CONCAT(ap.ip) AS ip, 
+			au.fail_cnt, 
+			DATE_FORMAT(au.lock_date,'%Y-%m-%d %H:%i:%s') as lock_date, 
+			DATE_FORMAT(au.ins_date,'%Y-%m-%d %H:%i:%s') as ins_date, 
+			DATE_FORMAT(au.upd_date,'%Y-%m-%d %H:%i:%s') as upd_date
+		FROM adm_user au
+		LEFT JOIN adm_ip ap
+		ON au.id = ap.adm_id
+		WHERE 1=1
+		<if test="selectAdmId != '' and selectAdmId != null">AND id like CONCAT('%',#{selectAdmId},'%')</if>
+		<if test="selectdmName != '' and selectdmName != null">AND name like CONCAT('%',#{selectdmName},'%')</if>
+		<if test="selectAdmLevel > 0">AND au.level = #{selectAdmLevel}</if>
+		<!-- <if test="selectAdmDate != '' and selectAdmDate != null">AND date_format(ins_date, '%Y%m%d') between #{filterStartDate} and #{filterEndDate}</if> -->
+		<if test="selectAdmDept != '' and selectAdmDept != null">AND dept like CONCAT('%',#{selectAdmDept},'%')</if>
+		GROUP BY au.id
+		ORDER BY au.name
+		LIMIT #{pageIndex}, #{listCount}
+	</select>
+	
+	<select id="selectAdmCnt" resultType="int">
+		SELECT count(*) 
+		FROM adm_user au
+		WHERE 1=1
+		<if test="selectAdmId != '' and selectAdmId != null">AND id like CONCAT('%',#{selectAdmId},'%')</if>
+		<if test="selectdmName != '' and selectdmName != null">AND name like CONCAT('%',#{selectdmName},'%')</if>
+		<if test="selectAdmLevel > 0">AND au.level = #{selectAdmLevel}</if>
+		<!-- <if test="selectAdmDate != '' and selectAdmDate != null">AND date_format(ins_date, '%Y%m%d') between #{filterStartDate} and #{filterEndDate}</if> -->
+		<if test="selectAdmDept != '' and selectAdmDept != null">AND dept like CONCAT('%',#{selectAdmDept},'%')</if>
+	</select>
+	
+	<select id="insAdm" parameterType="AdmUserVO">
+		INSERT INTO adm_user
+		(id, pswd, name, level, use_yn, dept, hp, tel, mail, ins_date, upd_date) 
+		VALUES 
+		(#{id}, #{pswd}, #{name}, #{level}, #{use_yn}, #{dept}, #{hp}, #{tel}, #{mail}, now(), now())
+	</select>
+	
+	<select id="insAdmIp" parameterType="AdmIpVO">
+		INSERT INTO adm_ip
+		(adm_id, ip, level, ins_date, upd_date) 
+		VALUES 
+		(#{id}, #{ip}, #{level}, now(), now())
+	</select>
+	
+	<select id="selectAdmModifyView" resultType="AdmUserVO" parameterType="AdmUserVO">
+		SELECT 
+			au.idx, 
+			au.id,
+			au.name, 
+			au.hp,
+			au.tel,
+			au.level, 
+			au.dept, 
+			au.mail, 
+			au.use_yn, 
+			GROUP_CONCAT(ap.ip) AS ip, 
+			au.fail_cnt, 
+			DATE_FORMAT(au.ins_date,'%Y-%m-%d %H:%i:%s') as ins_date, 
+			DATE_FORMAT(au.upd_date,'%Y-%m-%d %H:%i:%s') as upd_date 
+		FROM adm_user au
+		LEFT JOIN adm_ip ap
+		ON au.id = ap.adm_id
+		WHERE au.idx = #{idx}
+		GROUP BY au.id 
+	</select>
+	
+	<select id="uptAdm" parameterType="AdmUserVO">
+		UPDATE adm_user SET
+		name = #{name}, pswd = #{pswd}, level = #{level}, use_yn = #{use_yn}, dept = #{dept}, hp = #{hp}, tel = #{tel}, mail = #{mail}, upd_date =now()
+		WHERE id = #{id}
+	</select>
+	
+	<select id="uptAdm2" parameterType="AdmUserVO">
+		UPDATE adm_user SET
+		name = #{name}, level = #{level}, use_yn = #{use_yn}, dept = #{dept}, hp = #{hp}, tel = #{tel}, mail = #{mail}, upd_date =now()
+		WHERE id = #{id}
+	</select>
+	
+	<select id="uptAdmIp" parameterType="AdmIpVO">
+		UPDATE adm_ip SET adm_id = #{id}, upd_date = now()
+		WHERE ip = #{ip}
+	</select>
+	
+	<select id="uptAdmIp2" parameterType="AdmIpVO">
+		UPDATE adm_ip SET adm_id = #{id}, upd_date = now()
+		WHERE ip = #{ip}
+	</select>
+	
+	<select id="uptAdmLvIp" parameterType="AdmIpVO">
+		UPDATE adm_ip SET adm_id = '', upd_date = now()
+		WHERE ip = #{ip2}
+	</select>
+	
+	<select id="delAdm" parameterType="AdmUserVO">
+		DELETE FROM adm_user WHERE idx = #{idx}
+	</select>
+	
+	<select id="delAdmIp" parameterType="AdmUserVO">
+		DELETE FROM adm_ip WHERE adm_id = #{id}
+	</select>
+	
+	<select id="delAdmIp2" parameterType="AdmUserVO">
+		UPDATE adm_ip SET adm_id = '', upd_date = now()
+		WHERE adm_id = #{id}
+	</select>
+	
+	<select id="initAdm" parameterType="AdmUserVO">
+		UPDATE adm_user SET
+		pswd = (SELECT value FROM adm_policy p WHERE pkey = 'default_pswd'), fail_cnt = 0, use_yn = 1, lock_date=NULL, upd_date = now()
+		WHERE id = #{id}
+	</select>
+	
+	<select id="chkAdmId" parameterType="AdmUserVO" resultType="int">
+		SELECT count(*) FROM adm_user
+		WHERE id = #{id}
+	</select>
+	
+	<select id="chkAdmLvNum" parameterType="AdmUserVO" resultType="int">
+		SELECT count(*) FROM adm_user
+		WHERE `level` = 1
+		AND id != #{id}
+	</select>
+	
+	<select id="selectAdmExcel" resultType="AdmUserVO">
+		SELECT 
+			au.id as id, 
+			au.name, 
+			au.hp, 
+			au.tel,
+			au.level, 
+			au.dept, 
+			au.mail, 
+			au.use_yn, 
+			ap.ip, 
+			au.fail_cnt, 
+			DATE_FORMAT(au.ins_date,'%Y-%m-%d %H:%i:%s') as ins_date, 
+			DATE_FORMAT(au.upd_date,'%Y-%m-%d %H:%i:%s') as upd_date
+		FROM adm_user au
+		LEFT JOIN adm_ip ap
+		ON au.id = ap.adm_id
+		WHERE 1=1
+		<if test="selectAdmId != '' and selectAdmId != null">AND id like CONCAT('%',#{selectAdmId},'%')</if>
+		<if test="selectdmName != '' and selectdmName != null">AND name like CONCAT('%',#{selectdmName},'%')</if>
+		<if test="selectAdmLevel > 0">AND level = #{selectAdmLevel}</if>
+		<!-- <if test="selectAdmDate != '' and selectAdmDate != null">AND date_format(ins_date, '%Y%m%d') between #{filterStartDate} and #{filterEndDate}</if> -->
+		<if test="selectAdmDept != '' and selectAdmDept != null">AND dept like CONCAT('%',#{selectAdmDept},'%')</if>
+		ORDER BY au.name
+	</select>
+</mapper>

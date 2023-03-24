@@ -20,9 +20,9 @@ import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.elastic.ElasticUtil;
-import com.secrab.na.mapper.LogMapper;
-import com.secrab.na.mapper.MessageMapper;
-import com.secrab.na.mapper.UserMapper;
+import com.secrab.na.mapper.na.LogMapper;
+import com.secrab.na.mapper.na.MessageMapper;
+import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.vo.AdmActionLogVO;
@@ -36,13 +36,13 @@ public class PswdChangeUpdController {
 	
 	private static Logger logger = LoggerFactory.getLogger(PswdChangeUpdController.class);
 	
-	@Resource(name="com.secrab.na.mapper.UserMapper")
+	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
 	
-	@Resource(name="com.secrab.na.mapper.LogMapper")
+	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
 	
-	@Resource(name="com.secrab.na.mapper.MessageMapper")
+	@Resource(name="com.secrab.na.mapper.na.MessageMapper")
 	MessageMapper msgMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")

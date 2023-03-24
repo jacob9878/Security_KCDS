@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.MessageMapper">
+	<select id="getMessageAll" resultType="MessagesVO"> 
+		SELECT 
+			* 
+		FROM messages
+	</select>
+	
+	<select id="selectMsg" resultType="MessagesVO">
+		SELECT * FROM messages
+		WHERE 1=1
+		<if test="selectMsgCode != '' and selectMsgCode != null">AND code like CONCAT('%',#{selectMsgCode},'%')</if>
+		<if test="selectMsg != '' and selectMsg != null">AND kor LIKE CONCAT('%',#{selectMsg},'%') OR eng LIKE CONCAT('%',#{selectMsg},'%') OR jp LIKE CONCAT('%',#{selectMsg},'%') OR cn LIKE CONCAT('%',#{selectMsg},'%')</if>
+		<if test="selectMsgUse > 0">AND use_yn = #{selectMsgUse}</if>
+		ORDER BY code
+		LIMIT #{pageIndex}, #{listCount}
+	</select>
+	
+	<select id="selectMsgCnt" resultType="int">
+		SELECT count(*) FROM messages
+		WHERE 1=1
+		<if test="selectMsgCode != '' and selectMsgCode != null">AND code like CONCAT('%',#{selectMsgCode},'%')</if>
+		<if test="selectMsg != '' and selectMsg != null">AND kor LIKE CONCAT('%',#{selectMsg},'%') OR eng LIKE CONCAT('%',#{selectMsg},'%') OR jp LIKE CONCAT('%',#{selectMsg},'%') OR cn LIKE CONCAT('%',#{selectMsg},'%')</if>
+		<if test="selectMsgUse > 0">AND use_yn = #{selectMsgUse}</if>
+	</select>
+	
+	<select id="insMsg" parameterType="MessagesVO">
+		INSERT INTO messages
+		(code, use_yn, kor, eng, jp, cn, note, ins_date, upd_date) 
+		VALUES 
+		(#{code}, #{use_yn}, #{kor}, #{eng}, #{jp}, #{cn}, #{note}, now(), now())
+	</select>
+	
+	<select id="selectMsgModifyView" resultType="MessagesVO" parameterType="MessagesVO">
+		SELECT * FROM messages
+		WHERE code = #{code}
+	</select>
+	
+	<select id="uptMsg" parameterType="MessagesVO">
+		UPDATE messages SET
+		use_yn = #{use_yn}, kor = #{kor}, eng = #{eng}, jp = #{jp}, cn = #{cn}, note = #{note}, upd_date =now()
+		WHERE code = #{code}
+	</select>
+	
+	<select id="delMsg" parameterType="MessagesVO">
+		DELETE FROM messages WHERE code = #{code}
+	</select>
+	
+	<select id="chkMsgCode" parameterType="MessagesVO" resultType="int">
+		SELECT count(*) FROM messages
+		WHERE code = #{code}
+	</select>
+</mapper>

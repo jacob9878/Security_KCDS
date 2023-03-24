@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.ProtocolMapper">
+	<select id="selectProtocol" parameterType="ProtocolListVO" resultType="RawsTypeVO">
+		SELECT * FROM raws_type
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectProtocolCnt" parameterType="ProtocolListVO" resultType="int">
+		SELECT count(*) FROM raws_type
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="insProtocol" parameterType="RawsTypeVO">
+		INSERT INTO raws_type
+		(type_idx, version_idx, len_col_no, type_col_no, type_value, header_size, body_size, ins_date, upd_date) 
+		VALUES 
+		(#{type_idx}, #{version_idx}, #{len_col_no}, #{type_col_no}, #{type_value}, #{header_size}, #{body_size}, now(), now())
+	</select>
+	
+	<select id="selectProtocolModifyView" resultType="RawsTypeVO" parameterType="RawsTypeVO">
+		SELECT * FROM raws_type
+		WHERE type_idx = #{type_idx}
+		AND version_idx = #{version_idx}
+	</select>
+	
+	<select id="uptProtocol" parameterType="RawsTypeVO">
+		UPDATE raws_type SET
+		len_col_no = #{len_col_no}, type_col_no = #{type_col_no}, type_value = #{type_value}, header_size = #{header_size}, body_size = #{body_size}, upd_date =now()
+		WHERE type_idx = #{type_idx}
+		AND version_idx = #{version_idx}
+	</select>
+	
+	<select id="delProtocol" parameterType="RawsTypeVO">
+		DELETE FROM raws_type 
+		WHERE type_idx = #{type_idx}
+		AND version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectProtocolHeader" parameterType="ProtocolListVO" resultType="RawsMemberVO">
+		SELECT rm.member_idx, rm.type_idx, rm.col_no, rm.col_kind, rm.col_name, rm.col_type, rm.col_len, rm.valid_type, rm.valid_value, rm.regx_grp_key, rm.allow, rm.note, rf.grp_name
+		FROM raws_member rm
+		LEFT JOIN regx_filter_grp rf
+		ON rm.regx_grp_key = rf.grp_key
+		WHERE rm.col_kind = 1
+		AND type_idx = #{type_idx}
+		ORDER BY rm.col_no
+	</select>
+	
+	<select id="selectProtocolHeaderCnt" parameterType="ProtocolListVO" resultType="int">
+		SELECT count(*) FROM raws_member rm
+		LEFT JOIN regx_filter_grp rf
+		ON rm.regx_grp_key = rf.grp_key
+		WHERE col_kind = 1
+		AND type_idx = #{type_idx}
+	</select>
+	
+	<select id="selectProtocolBody" parameterType="ProtocolListVO" resultType="RawsMemberVO">
+		SELECT rm.member_idx, rm.type_idx, rm.col_no, rm.col_kind, rm.col_name, rm.col_type, rm.col_len, rm.valid_type, rm.valid_value, rm.regx_grp_key, rm.allow, rm.note, rf.grp_name
+		FROM raws_member rm
+		LEFT JOIN regx_filter_grp rf
+		ON rm.regx_grp_key = rf.grp_key
+		WHERE rm.col_kind = 2
+		AND type_idx = #{type_idx}
+		ORDER BY rm.col_no
+	</select>
+	
+	<select id="selectProtocolBodyCnt" parameterType="ProtocolListVO" resultType="int">
+		SELECT count(*) FROM raws_member rm
+		LEFT JOIN regx_filter_grp rf
+		ON rm.regx_grp_key = rf.grp_key
+		WHERE col_kind = 2
+		AND type_idx = #{type_idx}
+	</select>
+	
+	<select id="insProtocolHeaderBody" parameterType="RawsMemberVO">
+		INSERT INTO raws_member
+		(type_idx, col_no, col_kind, col_name, col_type, col_len, valid_type, valid_value, regx_grp_key, allow, ins_date, upd_date) 
+		VALUES 
+		(#{type_idx}, (SELECT IFNULL(MAX(col_no) + 1, 1) FROM raws_member r WHERE col_kind = #{col_kind} AND type_idx = #{type_idx}), #{col_kind}, #{col_name}, #{col_type}, #{col_len}, #{valid_type}, #{valid_value}, #{regx_grp_key}, #{allow}, now(), now())
+	</select>
+	
+	<select id="selectProtocolHeaderBodyModifyView" resultType="RawsMemberVO" parameterType="RawsMemberVO">
+		SELECT * FROM raws_member
+		WHERE member_idx = #{member_idx}
+		AND type_idx = #{type_idx}
+	</select>
+	
+	<select id="uptProtocolHeaderBody" parameterType="RawsMemberVO">
+		UPDATE raws_member SET
+		<!-- col_no = #{col_no},  -->col_kind = #{col_kind}, col_name = #{col_name}, col_type = #{col_type}, col_len = #{col_len}, valid_type = #{valid_type}, valid_value = #{valid_value}, regx_grp_key = #{regx_grp_key}, allow = #{allow}, upd_date =now()
+		WHERE member_idx = #{member_idx}
+		AND type_idx = #{type_idx}
+	</select>
+	
+	<select id="delProtocolHeaderBody" parameterType="RawsMemberVO">
+		DELETE FROM raws_member 
+		WHERE member_idx = #{member_idx}
+		AND type_idx = #{type_idx}
+	</select>
+	
+	<select id="cntProtocolBodySize" parameterType="RawsMemberVO">
+		UPDATE raws_type
+		SET body_size = (
+		SELECT SUM(col_len) FROM raws_member
+		WHERE type_idx = #{type_idx}
+		AND col_kind = #{col_kind})
+		WHERE type_idx  = #{type_idx}
+	</select>
+	
+	<select id="selectProtocolExcel" parameterType="ProtocolListVO" resultType="RawsTypeVO">
+		SELECT * FROM raws_type
+		WHERE version_idx = #{version_idx}
+		AND type_idx = #{type_idx}
+	</select>
+	
+	<insert id="syncRawsType">
+		INSERT INTO table_event_sync 
+		(event, demand, status, note, ins_date, upd_date) 
+		VALUES 
+		('raws_type', 1, 0, 'raws_type update', now(), now())
+	</insert>
+	
+	<insert id="syncRawsMember">
+		INSERT INTO table_event_sync 
+		(event, demand, status, note, ins_date, upd_date) 
+		VALUES 
+		('raws_member', 1, 0, 'raws_member update', now(), now())
+	</insert>
+</mapper>

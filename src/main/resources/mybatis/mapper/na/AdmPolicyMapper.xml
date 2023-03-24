@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.AdmPolicyMapper">
+	<select id="selectAdmPolicy" resultType="AdmPolicyVO">
+		SELECT * FROM adm_policy
+		WHERE 1=1
+		AND use_yn = 1
+		<if test="inputAdmPolicyKey != '' and inputAdmPolicyKey != null">AND pkey like CONCAT('%',#{inputAdmPolicyKey},'%')</if>
+		<if test="selectAdmPolicyUse > 0">AND use_yn = #{selectAdmPolicyUse}</if>
+		ORDER BY pkey
+		LIMIT #{pageIndex}, #{listCount}
+	</select>
+	
+	<select id="selectAdmPolicyCnt" resultType="int">
+		SELECT count(*) FROM adm_policy
+		WHERE 1=1
+		AND use_yn = 1
+		<if test="inputAdmPolicyKey != '' and inputAdmPolicyKey != null">AND pkey like CONCAT('%',#{inputAdmPolicyKey},'%')</if>
+		<if test="selectAdmPolicyUse > 0">AND use_yn = #{selectAdmPolicyUse}</if>
+	</select>
+	
+	<select id="selectAdmPolicyModifyView" resultType="AdmPolicyVO" parameterType="AdmPolicyVO">
+		SELECT * FROM adm_policy
+		WHERE pkey = #{pkey}
+	</select>
+	
+	<select id="uptAdmPolicy" parameterType="AdmPolicyVO">
+		UPDATE adm_policy SET
+		pkey_note = #{pkey_note}, value = #{value}, use_yn = #{use_yn}, note = #{note}, upd_date =now()
+		WHERE pkey = #{pkey}
+	</select>
+	
+	<select id="initPassword" resultType="String">
+		SELECT value FROM adm_policy p WHERE pkey = 'default_pswd'
+	</select>
+	
+	<select id="selectLogDiskPercent" resultType="int" parameterType="String">
+		SELECT value FROM adm_policy
+		WHERE pkey = #{pkey}
+	</select>
+	
+	<select id="selectPswdLength" resultType="int">
+		SELECT value FROM adm_policy
+		WHERE pkey = 'pswd_length'
+	</select>
+	
+	<select id="selectAdmPolicyValue" resultType="String" parameterType="String">
+		SELECT value FROM adm_policy
+		WHERE pkey = #{pkey}
+	</select>
+</mapper>

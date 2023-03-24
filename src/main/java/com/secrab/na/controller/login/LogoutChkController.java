@@ -12,8 +12,8 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.secrab.na.mapper.LogMapper;
-import com.secrab.na.mapper.UserMapper;
+import com.secrab.na.mapper.na.LogMapper;
+import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.MsgUtil;
@@ -27,10 +27,10 @@ public class LogoutChkController {
 	@SuppressWarnings("unused")
 	private static Logger logger = LoggerFactory.getLogger(LogoutChkController.class);
 	
-	@Resource(name="com.secrab.na.mapper.UserMapper")
+	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
 	
-	@Resource(name="com.secrab.na.mapper.LogMapper")
+	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
 	
 	@RequestMapping(value= {"/login/logout"}, method = RequestMethod.GET) 

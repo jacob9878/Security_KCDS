@@ -25,8 +25,8 @@ import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.elastic.ElasticUtil;
-import com.secrab.na.mapper.LogMapper;
-import com.secrab.na.mapper.UserMapper;
+import com.secrab.na.mapper.na.LogMapper;
+import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
@@ -44,10 +44,10 @@ public class ViewController {
 	@Autowired
 	UserSessionChk userSessionChk;
 	
-	@Resource(name="com.secrab.na.mapper.UserMapper")
+	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
 	
-	@Resource(name="com.secrab.na.mapper.LogMapper")
+	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")

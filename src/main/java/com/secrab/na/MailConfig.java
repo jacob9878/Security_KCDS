@@ -10,13 +10,13 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
-import com.secrab.na.mapper.AdmPolicyMapper;
+import com.secrab.na.mapper.na.AdmPolicyMapper;
 import com.secrab.na.util.ConfigUtil;
 
 
 @Configuration
 public class MailConfig {
-	@Resource(name="com.secrab.na.mapper.AdmPolicyMapper")
+	@Resource(name="com.secrab.na.mapper.na.AdmPolicyMapper")
 	AdmPolicyMapper admPolicyMapper;
 	
 	@Bean

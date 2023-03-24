@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.FilterIpMapper">
+	<select id="selectFilterIp" resultType="FilterIpVO">
+		SELECT idx, s_ip FROM filter_ip
+		WHERE policy_no = #{policy_no}
+	</select>
+
+	<select id="insFilterIp" parameterType="FilterIpVO">
+		INSERT INTO filter_ip
+		(policy_no, s_ip, use_yn, ins_date, upd_date) 
+		VALUES 
+		(#{policy_no}, #{s_ip}, 1, now(), now())
+	</select>
+	
+	<select id="delFilterIp" parameterType="FilterIpVO">
+		DELETE FROM filter_ip WHERE policy_no = #{policy_no}
+	</select>
+</mapper>

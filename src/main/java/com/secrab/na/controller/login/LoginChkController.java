@@ -28,14 +28,14 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.secrab.na.elastic.ElasticUtil;
+import com.secrab.na.mapper.na.LogMapper;
+import com.secrab.na.mapper.na.MessageMapper;
+import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.common.CommonService;
 import com.secrab.na.common.MailService;
-import com.secrab.na.mapper.LogMapper;
-import com.secrab.na.mapper.MessageMapper;
-import com.secrab.na.mapper.ProxyConfigMapper;
-import com.secrab.na.mapper.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConstUtil;
@@ -53,16 +53,16 @@ public class LoginChkController {
 	
 	@SuppressWarnings("unused")
 	private static Logger logger = LoggerFactory.getLogger(LoginChkController.class);
-	@Resource(name="com.secrab.na.mapper.UserMapper")
+	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
 	
-	@Resource(name="com.secrab.na.mapper.LogMapper")
+	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
 	
-	@Resource(name="com.secrab.na.mapper.MessageMapper")
+	@Resource(name="com.secrab.na.mapper.na.MessageMapper")
 	MessageMapper msgMapper;
 	
-	@Resource(name="com.secrab.na.mapper.ProxyConfigMapper")
+	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
 	ProxyConfigMapper proxyConfigMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")

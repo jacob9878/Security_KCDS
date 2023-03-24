@@ -19,9 +19,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.secrab.na.mapper.AdmPolicyMapper;
-import com.secrab.na.mapper.LogMapper;
-import com.secrab.na.mapper.MenuMapper;
+import com.secrab.na.mapper.na.AdmPolicyMapper;
+import com.secrab.na.mapper.na.LogMapper;
+import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;

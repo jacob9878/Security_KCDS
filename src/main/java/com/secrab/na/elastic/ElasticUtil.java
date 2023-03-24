@@ -35,6 +35,7 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSession;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
+import javax.sql.DataSource;
 
 import org.apache.http.HttpHost;
 import org.apache.http.auth.AuthScope;
@@ -60,7 +61,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.secrab.na.mapper.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.PreserializedJson;
@@ -70,7 +71,6 @@ import com.secrab.na.vo.DBBackupVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.SecurityLogListVO;
 import com.secrab.na.vo.SystemLogVO;
-import com.zaxxer.hikari.HikariDataSource;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.FieldSort;
@@ -108,9 +108,9 @@ public class ElasticUtil {
 	
 	@Autowired
     @Resource(name = "datasource")
-    private HikariDataSource datasource;
+    private DataSource datasource;
 	
-	@Resource(name="com.secrab.na.mapper.ProxyConfigMapper")
+	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
 	ProxyConfigMapper proxyConfigMapper;
 	
 	@Value("${na.database.name}")

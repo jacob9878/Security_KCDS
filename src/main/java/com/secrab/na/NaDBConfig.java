@@ -9,24 +9,24 @@ import java.util.Properties;
 
 import javax.sql.DataSource;
 
-import jakarta.servlet.http.HttpSessionListener;
 
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
+import org.mybatis.spring.SqlSessionTemplate;
 import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
-import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.ConfigUtil;
 
 
 @Configuration
-@MapperScan(value={"com.secrab.na"})
+@MapperScan(value="com.secrab.na.mapper.na", sqlSessionFactoryRef="naSqlSessionFactory")
 @EnableTransactionManagement
 public class NaDBConfig {
 	//private final ConfigProperties configProperties;
@@ -73,19 +73,18 @@ public class NaDBConfig {
      * SqlSessionFactory 설정 
      */
 	@Primary
-    @Bean
-    public SqlSessionFactory sqlSessionFactory(DataSource dataSource) throws Exception{
-    	
+	@Bean(name="naSqlSessionFactory")
+    public SqlSessionFactory naSqlSessionFactory(@Qualifier("datasource") DataSource dataSource) throws Exception{
         SqlSessionFactoryBean sessionFactory = new SqlSessionFactoryBean();
         sessionFactory.setDataSource(createDataSource());
-        sessionFactory.setMapperLocations(applicationContext.getResources("classpath:mybatis/mapper/**/*.xml"));
         sessionFactory.setTypeAliasesPackage("com.secrab.na.vo");
+        sessionFactory.setMapperLocations(applicationContext.getResources("classpath:mybatis/mapper/na/*.xml"));
         return sessionFactory.getObject();
-        
     }
-    
-    @Bean
-    public HttpSessionListener httpSessionListener() {
-    	return new SessionConfig();
+	
+	@Primary
+    @Bean(name = "sqlSession")
+    public SqlSessionTemplate sqlSession(SqlSessionFactory naSqlSessionFactory) {
+        return new SqlSessionTemplate(naSqlSessionFactory);
     }
 }

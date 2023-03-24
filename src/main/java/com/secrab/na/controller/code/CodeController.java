@@ -8,13 +8,13 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import com.secrab.na.mapper.CodeMapper;
+import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.vo.CodeVO;
 
 @Controller
 public class CodeController {
 
-	@Resource(name="com.secrab.na.mapper.CodeMapper")
+	@Resource(name="com.secrab.na.mapper.na.CodeMapper")
 	CodeMapper codeMapper;
 	List<CodeVO> codeList = new ArrayList<CodeVO>();
 
