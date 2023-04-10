@@ -208,7 +208,12 @@
 			      	<p class="modalInitMsg">ElasticSearch Data 복구를 진행하시겠습니까?</p>
 			      	<ul class="modalInitSubMsgDiv">
 		 		    	<li class="modalDelSubMsg">* Data 복구 시 최신 데이터가 아닐 수 있습니다.</li>
+		 		    	<li class="modalDelSubMsg">* Data를 복구할 서버를 선택해주세요.</li>
 			      	</ul>
+			      	<div class="selectRestoreDiv">
+			      		<input type="checkbox" id="selectRestoreCds" name="selectDataMgmtRestore" value="1"><label for="selectRestoreCds"><img src="/img/check.png"/>범용보안통제서버</label>
+     					<input type="checkbox" id="selectRestoreNa" name="selectDataMgmtRestore" value="2"><label for="selectRestoreNa"><img src="/img/check.png"/>체계연동통제서버</label>
+			      	</div>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">

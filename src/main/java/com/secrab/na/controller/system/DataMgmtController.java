@@ -439,11 +439,12 @@ public class DataMgmtController {
 	}
 	
 	@RequestMapping(value={"/dataRestore"}, method=RequestMethod.POST)
-	public ModelAndView admInitProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> dataMgmt, HttpSession httpSession) throws Exception {
+	public ModelAndView dataRestoreProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> dataMgmt, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String strResult = "fail";
 		String msg = (String) dataMgmt.get("msg");
+		int server = (int) dataMgmt.get("server"); // cds :1 , na :2, all :3
 		AdmUserVO userLogVO = new AdmUserVO();
 		
 		try {
@@ -461,42 +462,13 @@ public class DataMgmtController {
 				
 				String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
 				
-				logger.info("Elastic getElasticDisk :>> " +HOST+":"+PORT);
+				HOST = (server < 2) ? ip : HOST; 
 				
-				Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" 'https://"+HOST+":"+PORT+"/_snapshot/secrab_backup/*'", "| grep snapshot"});
-				BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
+				strResult = elasticDataRestore(HOST, PORT, ID, PW);
 				
-				String jsonData = input.readLine();
-				
-				if(!(jsonData == null || jsonData.trim().isEmpty())) {
-					try {
-						JSONParser jsonParse = new JSONParser();
-						
-						JSONObject jsonObj = (JSONObject) jsonParse.parse(jsonData); 
-						JSONArray array = (JSONArray) jsonObj.get("snapshots");
-						
-						JSONObject jsonObj2 = (JSONObject) array.get(0);
-						String snapshotName = (String) jsonObj2.get("snapshot");
-						
-						Process p2 = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" -X DELETE 'https://"+HOST+":"+PORT+"/_data_stream/*?expand_wildcards=all'"});
-						input = new BufferedReader(new InputStreamReader(p2.getInputStream()));
-						String jsonData2 = input.readLine();
-						System.out.println("datastream del>>>>> "+jsonData2.toString());
-						
-						Process p3 = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" -X DELETE 'https://"+HOST+":"+PORT+"/*?expand_wildcards=all'"});
-						input = new BufferedReader(new InputStreamReader(p3.getInputStream()));
-						
-						String jsonData3 = input.readLine();
-						System.out.println("index del>>>>> "+jsonData3.toString());
-						
-						elasticUtils.snapshotRestore("secrab_backup", snapshotName);
-						
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
+				if(server > 2 && strResult.equals("success")) { //all
+					strResult = elasticDataRestore(ip, PORT, ID, PW);
 				}
-				
-				strResult = "success";
 			}
 			
 			userLogVO.setId((String) dataMgmt.get("id"));
@@ -517,5 +489,48 @@ public class DataMgmtController {
 		logger.info("ElasticSearch Data Restore End");
 		
 		return new ModelAndView("system/data_mgmt_list");
+	}
+	
+	public String elasticDataRestore(String HOST, int PORT, String ID, String PW) throws IOException {
+		String strResult = "fail";
+		
+		logger.info("Elastic getElasticDisk :>> " +HOST+":"+PORT);
+		
+		Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" 'https://"+HOST+":"+PORT+"/_snapshot/secrab_backup/*'", "| grep snapshot"});
+		BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
+		
+		String jsonData = input.readLine();
+		
+		if(!(jsonData == null || jsonData.trim().isEmpty())) {
+			try {
+				JSONParser jsonParse = new JSONParser();
+				
+				JSONObject jsonObj = (JSONObject) jsonParse.parse(jsonData); 
+				JSONArray array = (JSONArray) jsonObj.get("snapshots");
+				
+				JSONObject jsonObj2 = (JSONObject) array.get(0);
+				String snapshotName = (String) jsonObj2.get("snapshot");
+				
+				Process p2 = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" -X DELETE 'https://"+HOST+":"+PORT+"/_data_stream/*?expand_wildcards=all'"});
+				input = new BufferedReader(new InputStreamReader(p2.getInputStream()));
+				String jsonData2 = input.readLine();
+				System.out.println("datastream del>>>>> "+jsonData2.toString());
+				
+				Process p3 = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" -X DELETE 'https://"+HOST+":"+PORT+"/*?expand_wildcards=all'"});
+				input = new BufferedReader(new InputStreamReader(p3.getInputStream()));
+				
+				String jsonData3 = input.readLine();
+				System.out.println("index del>>>>> "+jsonData3.toString());
+				
+				elasticUtils.snapshotRestore("secrab_backup", snapshotName);
+				
+				strResult = "success";
+				
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+		}
+		
+		return strResult;
 	}
 }

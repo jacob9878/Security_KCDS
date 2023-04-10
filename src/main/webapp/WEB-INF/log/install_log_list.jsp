@@ -107,29 +107,7 @@
 														<c:forEach var="installLog" items="${installLogListInfo.installLogList}" varStatus="log" >
 															<tr>	
 																<td><c:out value="${index}" /></td>
-																<c:choose>
-																	<c:when test="${installLog.level eq 1}">
-																		<td>INFO</td>
-																	</c:when>
-																	<c:when test="${installLog.level eq 2}">
-																		<td>DEBUG</td>
-																	</c:when>
-																	<c:when test="${installLog.level eq 4}">
-																		<td>WARNING</td>
-																	</c:when>
-																	<c:when test="${installLog.level eq 8}">
-																		<td>ERROR</td>
-																	</c:when>
-																	<c:when test="${installLog.level eq 16}">
-																		<td>PACKET</td>
-																	</c:when>
-																	<c:when test="${installLog.level eq -1}">
-																		<td></td>
-																	</c:when>
-																	<c:otherwise>
-																		<td><c:out value="${installLog.level}" /></td>
-																	</c:otherwise>
-																</c:choose>
+																<td><c:out value="${installLog.level}" /></td>
 																<td><c:out value="${installLog.msg}" /></td>
 																<td><c:out value="${installLog.ins_date}" /></td>
 															</tr>

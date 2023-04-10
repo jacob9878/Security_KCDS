@@ -302,6 +302,7 @@ public class IntegrityLogController {
 		String strResult = "fail";
 		String outResult = "fail";
 		int server = (int) param.get("server");
+		String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
 		
 		try {
 			logger.info("checkSum Start");
@@ -309,8 +310,6 @@ public class IntegrityLogController {
 			JSONObject jsonObj = new JSONObject();
 			
 			if(server < 2) { //cds
-				String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
-				
 				String in = SocketUtil.syncRequest(1022, "integrity check\n", 60, ip);
 				String out = SocketUtil.syncRequest(1023, "integrity check\n", 60, ip);
 				
@@ -358,6 +357,13 @@ public class IntegrityLogController {
 			JSONObject jsonObj = new JSONObject();
 			jsonObj.put("result", strResult);
 			jsonObj.put("outResult", outResult);
+			
+			if(server < 2) {
+				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_INTEGRITY).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.START).code(2).message("무결성 수동검사 요청").module("CHECK_WEB").build(), ip);
+				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_INTEGRITY).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.START).code(2).message("무결성 수동검사 요청").module("CHECK_WEB").build(), ip);
+			} else {
+				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_INTEGRITY).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.START).code(2).message("무결성 수동검사 요청").module("CHECK_WEB").build(), "");
+			}
 			
 			PrintWriter out = res.getWriter(); 
 			out.print(jsonObj.toJSONString());

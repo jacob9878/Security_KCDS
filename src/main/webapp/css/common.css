@@ -1450,6 +1450,42 @@ p.top_blue {
 .naProcessStatus, .naProcessStatus > .state_li > .states, .naIntegrityStatus, .naIntegrityStatus > .state_li > .states {
 	margin-top: 0;
 }
+.selectRestoreDiv {
+    position: relative;
+    left: 115px;
+    top: -22px;
+}
+.selectRestoreDiv input[type=checkbox]{
+    display: none;
+}
+.selectRestoreDiv input[type=checkbox]+label{
+    display: inline-block;
+    cursor: pointer;
+    height: 34px;
+    width: 120px;
+    line-height: 34px;
+    text-align: center;
+    font-weight: 500;
+    font-size:13px;
+    border-radius: 20px;
+}
+.selectRestoreDiv input[type=checkbox]+label{
+    background-color: #e7e7e7;
+    color: #333;
+}
+.selectRestoreDiv input[type=checkbox]+label > img {
+	display: none;
+	width: 12px;
+    margin-left: -5px;
+    margin-right: 2px;
+}
+.selectRestoreDiv input[type=checkbox]:checked+label {
+    background-color: #0055cc;
+    color: #fff;
+}
+.selectRestoreDiv input[type=checkbox]:checked+label > img {
+	display: inline-block;
+}
 
 
 

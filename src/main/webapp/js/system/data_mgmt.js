@@ -223,35 +223,51 @@ function modalRestoreBtn(){
 	var admIdx = $(":input:radio[name=selectAdmIdx]:checked").val(),
 		id = $(":input:radio[name=selectAdmIdx]:checked").parent().parent().children().eq(2).text(),
 		msg = "ElasticSearch Data 복구 : ";
-	
-	var dataObj = {
-			id: id,
-			msg: msg
-	}
-	
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/dataRestore",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("dataRestore err : "+e.responseText);
-			alert("ElasticSearch Data 복구에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-		    var result = myJObject.result;
-		    
-		   	if(result == "success"){
-		   		alert("ElasticSearch Data 복구에 성공하였습니다.");
-		   		window.location.reload();
-		   	} else {
-		   		alert("ElasticSearch Data 복구에 실패하였습니다."+ result);
-		   	}
+		
+	var chkValue = 0;
+		
+	if($('input:checkbox[name=selectDataMgmtRestore]:checked').length > 0){
+		if($('input[id="selectRestoreCds"]').is(":checked")) {
+			chkValue += Number($('input:checkbox[id="selectRestoreCds"]').val());
 		}
-	});
+		if($('input[id="selectRestoreNa"]').is(":checked")) {
+			chkValue += Number($('input:checkbox[id="selectRestoreNa"]').val());
+		}
+		
+		var dataObj = {
+			id: id,
+			msg: msg,
+			server: chkValue
+		}
+		
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/dataRestore",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("dataRestore err : "+e.responseText);
+				alert("ElasticSearch Data 복구에 실패하였습니다.");
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+			    var result = myJObject.result;
+			    
+			   	if(result == "success"){
+			   		alert("ElasticSearch Data 복구에 성공하였습니다.");
+			   		window.location.reload();
+			   	} else {
+			   		alert("ElasticSearch Data 복구에 실패하였습니다. "+ result);
+			   		window.location.reload();
+			   	}
+			}
+		});
+	} else {
+		event.stopPropagation();
+        event.preventDefault();
+	}
 }
 
 //모달 초기화
