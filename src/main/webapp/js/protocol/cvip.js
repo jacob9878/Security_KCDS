@@ -5,23 +5,12 @@ var modalMode = 0;
 
 
 window.onload = function(){
-	var selectChk = document.getElementById("protocol").value;
-	setProtocolVerBox(selectChk);
-};
-
-$(function() {
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
 		if (options['type'].toLowerCase() === "post") {
 			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
 		}
 	});
-	
-	var frame_idx = document.getElementById("frame_idx").value,
-		type_idx = document.getElementById("type_idx").value;
-	
-	selectRow("selectCvipFrameIdx", frame_idx);
-	selectRow("selectCvipTypeIdx", type_idx);
 	
 	//프로토콜 SelectBox
 	$.ajax({
@@ -49,6 +38,17 @@ $(function() {
 			}); 
 		}
 	});
+	
+	var selectChk = document.getElementById("protocol").value;
+	setProtocolVerBox(selectChk);
+};
+
+$(function() {
+	var frame_idx = document.getElementById("frame_idx").value,
+		type_idx = document.getElementById("type_idx").value;
+	
+	selectRow("selectCvipFrameIdx", frame_idx);
+	selectRow("selectCvipTypeIdx", type_idx);
 	
 	$("#selectProtocol").change(function(){
 		var selectChk = $("#selectProtocol option:selected").val();
