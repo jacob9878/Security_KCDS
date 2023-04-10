@@ -29,13 +29,13 @@
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
 						    <li><a href="#"><span>/ 정책 설정</span></a></li>
-						    <li><a href="#"><span>/ Proxy 설정</span></a></li>
+						    <li><a href="#"><span>/ Proxy 관리</span></a></li>
 						</ol>
 					</section>
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">Proxy 설정</h3>
+							<h3 class="box-title">Proxy 관리</h3>
 							<div class="excelDiv">
 								<span id="proxySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
 								<!-- <span id="proxyExportBtn" class="exportBtn" onclick="doExcel()"></span>
@@ -70,11 +70,7 @@
 		                       	
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
-	                            		<span id="proxyRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
-		                				<!-- <span id="proxyCopyBtn" class="copyBtn"></span> -->
 			                            <span id="proxyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
-			                            <span id="proxyDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
-			                           
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
@@ -161,13 +157,13 @@
 				</form>
 			</div>
 			
-			<!-- 등록/수정 Modal -->
+			<!-- 수정 Modal -->
 			<div class="modal fade" id="proxyModal" role="dialog" data-keyboard="false" data-backdrop="static">
 			  <div class="modal-dialog">
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">Proxy 등록</h4>
+			        <h4 class="modal-title">Proxy 수정</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
@@ -202,31 +198,6 @@
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
 			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="modalRegistBtn()">등록</button>
-			      </div>
-			    </div>
-			  </div>
-			</div>
-			
-			<!-- 삭제 Modal -->
-			<div class="modal fade" id="proxyDelModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog2">
-			    <div class="modal-content">
-			      <div class="modal-header">
-			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
-			        <hr class="modal-hr"/>
-			      </div>
-			      <div class="modal-body">
-			      	<img class="modalImg" src="/img/img-notice.png" />
-			      	<p class="modalDelMsg">삭제하시겠습니까?</p>
-			      	<ul class="modalDelSubMsgDiv">
-			      		<li class="modalDelSubMsg">* 삭제한 Proxy(은/는) 복구하실 수 없습니다.</li>
-			      	</ul>
-			      	<hr class="modal-hr2"/>
-			      </div>
-			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalDeleteBtn()">확인</button>
 			      </div>
 			    </div>
 			  </div>

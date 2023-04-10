@@ -30,13 +30,6 @@ $(function() {
 	
 	$(".colorTd").parent().css("background-color", "#E7E2DD");
 	
-	//등록 버튼
-	$("#proxyRegistBtn").click(function(){
-		modalClear();
-		
-		$('#proxyModal').modal('show');
-	});
-
 	//수정 버튼
 	$("#proxyModifyBtn").click(function(){
 		var proxyIdx = $(":input:radio[name=selectProxyIdx]:checked").val();
@@ -110,27 +103,6 @@ $(function() {
 		}
 	});
 
-	//삭제 버튼
-	$("#proxyDeleteBtn").click(function(){
-		//필수 값 체크
-		var selectChk = $(":input:radio[name=selectProxyIdx]:checked").val(),
-			name = $(":input:radio[name=selectProxyIdx]:checked").parent().parent().children().eq(3).text();
-		
-		if(!selectChk){
-			$(".modalWarnMsg").text("* Proxy를 선택하세요.");
-			$(".modalWarnSubMsg").text("* Proxy 삭제 시 Proxy가 선택되어야 합니다.");
-			
-			$('#proxyWarnModal').modal('show');
-		} else if(name == "log_mask"){
-			$(".modalWarnMsg").text("* 필수 값은 삭제할 수 없습니다.");
-			$(".modalWarnSubMsg").text("* log_mask는 삭제할 수 없습니다.");
-			
-			$('#proxyWarnModal').modal('show');
-		} else {
-			$('#proxyDelModal').modal('show');
-		}
-	});
-	
 	//동기화 버튼
 	$("#proxySynctBtn").click(function(){
 		$('#proxySyncModal').modal('show');
@@ -171,10 +143,9 @@ function modalRegistBtn(){
 		value = $("#modalProxyValue").val(),
 		description = $("#modalProxyDescription").val(),
 		log_mask = 9,
-		mode_text = (mode < 1) ? "등록" : "수정",
 		direct_text = (location == 2) ? "N" : "H",
 		logMask_text = "",
-		msg = "Proxy "+mode_text+" : 도메인 = "+direct_text+", 이름 = "+name+", value = "+value+", description = "+description;
+		msg = "Proxy 수정 : 도메인 = "+direct_text+", 이름 = "+name+", value = "+value+", description = "+description;
 	
 	var chkValue = 0;
 	
@@ -328,92 +299,26 @@ function modalRegistBtn(){
 		return;
 	}
 	
-	//등록
-	if(mode < 1) {
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/proxyRegist",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("regist err : "+e.responseText);
-				alert("등록에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			    
-			   	if(result == "success"){
-			   		alert("등록에 성공하였습니다.");
-			   		window.location.reload();
-			   	} else {
-			   		alert("등록에 실패하였습니다.");
-			   	}
-			}
-		});
-	} else { //수정
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/proxyModify",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("modify err : "+e.responseText);
-				alert("수정에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			    
-			   	if(result == "success"){
-			   		alert("수정에 성공하였습니다.");
-			   		window.location.reload();
-			   	} else {
-			   		alert("수정에 실패하였습니다.");
-			   	}
-			}
-		});
-	}
-}
-
-//삭제 모달
-function modalDeleteBtn(){
-	var idx = $(":input:radio[name=selectProxyIdx]:checked").val(),
-		location = $(":input:radio[name=selectProxyIdx]:checked").parent().parent().children().eq(2).text(),
-		name = $(":input:radio[name=selectProxyIdx]:checked").parent().parent().children().eq(3).text(),
-		value = $(":input:radio[name=selectProxyIdx]:checked").parent().parent().children().eq(4).text(),
-		direct_text = (location == 2) ? "N" : "H",
-		msg = "Proxy 삭제 : 도메인 = "+direct_text+", name = "+name+", value = "+value;
-	
-	var dataObj = {
-			idx: Number(idx),
-			msg: msg
-	}
-	
 	$.ajax({
 		contentType: "application/json; charset=utf-8",
-		url: "/proxyDelete",
+		url: "/proxyModify",
 		type: "POST",
 		cache: false,
 		dataType: "json",
 		data: JSON.stringify(dataObj),
 		error: function(e){
-			console.log("delete err : "+e.responseText);
-			alert("삭제에 실패하였습니다.");
+			console.log("modify err : "+e.responseText);
+			alert("수정에 실패하였습니다.");
 		},
 		success: function(responseData) {
 			var myJObject = eval(responseData);
 		    var result = myJObject.result;
 		    
 		   	if(result == "success"){
-		   		alert("삭제에 성공하였습니다.");
+		   		alert("수정에 성공하였습니다.");
 		   		window.location.reload();
 		   	} else {
-		   		alert("삭제에 실패하였습니다.");
+		   		alert("수정에 실패하였습니다.");
 		   	}
 		}
 	});
@@ -458,9 +363,6 @@ function modalSyncBtn(){
 //모달 초기화
 function modalClear(){
 	mode = 0;
-	
-	$(".modal-title").text("Proxy 등록");
-	$("#modalRegistBtn").text("등록");
 	
 	$('#modalProxyLocation').val("");
 	
