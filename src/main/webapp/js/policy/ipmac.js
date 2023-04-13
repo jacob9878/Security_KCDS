@@ -1,40 +1,45 @@
-//0: 등록, 1: 수정
-var mode = 0;
+$(document).ready(function (){
+	var ipmacTabName = "#cdsipmac";
+	var mTab = $(".nav.menu-tab > .nav-item");
+	
+	if($("#ipmacTab").val()==ipmacTabName){
+		mTab.removeClass("active");
+		mTab.children().removeClass("active");
+		
+		$(mTab.eq(2)).addClass("active");
+		$(mTab.eq(2)).children().addClass("active");
+		
+		$("#cdspolicy").removeClass("show active in");
+		$("#cdspolicy").hide();
+		$("#cdsproxy").removeClass("show active in");
+		$("#cdsproxy").hide();
+		
+		$(ipmacTabName).addClass("show active in");
+		$(ipmacTabName).show();
+		$('#tabId').val(ipmacTabName);
+	} 
+});
 
 $(function() {
-	var csrfToken = $("meta[name='_csrf']").attr("content");
-	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
-		if (options['type'].toLowerCase() === "post") {
-			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
-		}
-	});
-	
-	
-	var errCode = $("#errCode").val();
-	
-	if(errCode == 500){
-		$(".modalWarnMsg").text("범용보안통제서버 Database의 상태를 확인하세요.");
-		$(".modalWarnSubMsg").text("* Database와 연결이 실패하였습니다.");
-		$('#ipmacWarnModal').modal('show');
-	}
-	
-	$("#pageNumList").change(function(){
-		var page = $("#page").val(),
-			listCount = $("#pageNumList option:selected").val();
+	$("#ipmacPageNumList").change(function(){
+		var ipmacPage = $("#ipmacPage").val();
+		var ipmacListCount = $("#ipmacPageNumList option:selected").val();
+		var selectTab = $('#tabId').val();
 		
 		var form = document.getElementById("ipmacForm");
 		
-		document.getElementById("page").value = page;
+		document.getElementById("ipmacPage").value = ipmacPage;
+		document.getElementById("ipmacTab").value = selectTab;
 		
 		form.submit();
 	});
-	
-	$(".colorTd").parent().css("background-color", "#E7E2DD");
 	
 	//등록 버튼
 	$("#ipmacRegistBtn").click(function(){
 		modalClear();
 		
+		$(".modal-title").text("IP·MAC 등록");
+		$("#modalRegistBtn").text("등록");
 		$('#ipmacModal').modal('show');
 	});
 
@@ -49,7 +54,7 @@ $(function() {
 		if(!ipmacIdx){
 			$(".modalWarnSubMsg").text("* IP·MAC 수정 시 IP·MAC이 선택되어야 합니다.");
 			
-			$('#ipmacWarnModal').modal('show');
+			$('#cdsPolicyWarnModal').modal('show');
 		} else {
 			$.ajax({
 				url: "/ipmacModifyView",
@@ -95,46 +100,41 @@ $(function() {
 		if(!selectChk){
 			$(".modalWarnSubMsg").text("* IP·MAC 삭제 시 IP·MAC이 선택되어야 합니다.");
 			
-			$('#ipmacWarnModal').modal('show');
+			$('#cdsPolicyWarnModal').modal('show');
 		} else {
-			$('#ipmacDelModal').modal('show');
+			$('#cdsPolicyDelModal').modal('show');
 		}
 	});
 	
 	//동기화 버튼
-	$("#ipmacSynctBtn").click(function(){
-		$('#ipmacSyncModal').modal('show');
+	$("#cdsPolicySynctBtn").click(function(){
+		$('#cdsPolicySyncModal').modal('show');
 	});
 });
 
-function search() {
+function ipmacSearch() {
 	var form = document.getElementById("ipmacForm");
+	var selectTab = $('#tabId').val();
+		
+	document.getElementById("ipmacTab").value = selectTab;
 
 	form.submit();
 
 	return false;
 }
 
-function goPage(page) {
+function ipmacGoPage(page) {
 	var form = document.getElementById("ipmacForm");
-	
-	document.getElementById("page").value = page;
+	var selectTab = $('#tabId').val();
+		
+	document.getElementById("ipmacPage").value = page;
+	document.getElementById("ipmacTab").value = selectTab;
 	
 	form.submit();
-}
-
-function doExcel() {
-	var form = document.getElementById("ipmacForm");
-	
-	form.action = "/ipmacExcel";
-	
-	form.submit();
-
-	return false;
 }
 
 //등록/수정 모달
-function modalRegistBtn(){
+function ipmacModalRegistBtn(){
 	var idx = $("#modalIpmacIdx").val(), 
 		location = $("#modalIpmacLocation option:selected").val(),
 		enabled = ($("input:checkbox[name=modalIpmacUse]").is(":checked") == true) ? 1 : 0,
@@ -144,7 +144,7 @@ function modalRegistBtn(){
 		mode_text = (mode < 1) ? "등록" : "수정",
 		useyn_text = (enabled == 0) ? "미사용" : "사용",
 		direct_text = (location == 2) ? "L" : "H",
-		msg = "IP·MAC  "+mode_text+" : 도메인 = "+direct_text+", 사용여부 = "+useyn_text+", IP = "+ip+", MAC = "+mac;
+		msg = "범용보안통제서버 IP·MAC  "+mode_text+" : 도메인 = "+direct_text+", 사용여부 = "+useyn_text+", IP = "+ip+", MAC = "+mac;
 	
 	var dataObj = {
 			idx: Number(idx),
@@ -186,7 +186,7 @@ function modalRegistBtn(){
 		
 		return;
     }
-	
+    
 	//등록
 	if(mode < 1) {
 		$.ajax({
@@ -207,6 +207,8 @@ function modalRegistBtn(){
 			   	if(result == "success"){
 			   		alert("등록에 성공하였습니다.");
 			   		window.location.reload();
+			   		var selectTab = $('#tabId').val();
+					document.getElementById("ipmacTab").value = selectTab;
 			   	} else {
 			   		alert("등록에 실패하였습니다.");
 			   	}
@@ -237,95 +239,4 @@ function modalRegistBtn(){
 			}
 		});
 	}
-}
-
-//삭제 모달
-function modalDeleteBtn(){
-	var idx = $(":input:radio[name=selectIpmacIdx]:checked").val(),
-		ip = $(":input:radio[name=selectIpmacIdx]:checked").parent().parent().children().eq(5).text(),
-		mac = $(":input:radio[name=selectIpmacIdx]:checked").parent().parent().children().eq(6).text(),
-		msg = "IP·MAC 삭제 : IP = "+ip+", MAC = "+mac;
-	
-	var dataObj = {
-			idx: Number(idx),
-			msg: msg
-	}
-	
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/ipmacDelete",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("delete err : "+e.responseText);
-			alert("삭제에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-		    var result = myJObject.result;
-		    
-		   	if(result == "success"){
-		   		alert("삭제에 성공하였습니다.");
-		   		window.location.reload();
-		   	} else {
-		   		alert("삭제에 실패하였습니다.");
-		   	}
-		}
-	});
-}
-
-//동기화 모달
-function modalSyncBtn(){
-	var msg = "IP·MAC 동기화 요청";
-	
-	var dataObj = {
-			msg: msg
-	}
-	
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/ipmacSync",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("ipmacSync err : "+e.responseText);
-			alert("동기화 요청에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-			var result = myJObject.result,
-				outResult = myJObject.outResult;
-			
-			if ( result==outResult && result == "ok" ){
-				alert("동기화 요청에 성공하였습니다.");
-				window.location.reload();
-			} else if ( result==outResult && result == "conn_fail" ){
-				alert("동기화 요청 연결에 실패하였습니다.");
-			} else {
-				alert("동기화 요청에 실패하였습니다.\n Reason >> H : "+result+" / N : "+outResult);
-			}
-		}
-	});
-}
-
-//모달 초기화
-function modalClear(){
-	mode = 0;
-	
-	$(".modal-title").text("IP·MAC 등록");
-	$("#modalRegistBtn").text("등록");
-	
-	$('#modalIpmacLocation').val("");
-	
-	$('#modalIpmacUse').prop("checked", true);
-	
-	$('#modalIpmacLabel').val("");
-	$('#modalIpmacIp').val("");
-	$('#modalIpmacMac').val("");
-	
-	$('#modalIpmacIdx').val("");
 }

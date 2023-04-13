@@ -1,34 +1,38 @@
-//0: 등록, 1: 수정
-var mode = 0;
+$(document).ready(function (){
+	var proxyTabName = "#cdsproxy";
+	var mTab = $(".nav.menu-tab > .nav-item");
+	
+	if($("#proxyTab").val()==proxyTabName){
+		mTab.removeClass("active");
+		mTab.children().removeClass("active");
+		
+		$(mTab.eq(1)).addClass("active");
+		$(mTab.eq(1)).children().addClass("active");
+		
+		$("#cdspolicy").removeClass("show active in");
+		$("#cdspolicy").hide();
+		$("#cdsipmac").removeClass("show active in");
+		$("#cdsipmac").hide();
+		
+		$(proxyTabName).addClass("show active in");
+		$(proxyTabName).show();
+		$('#tabId').val(proxyTabName);
+	} 
+});
 
 $(function() {
-	var csrfToken = $("meta[name='_csrf']").attr("content");
-	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
-		if (options['type'].toLowerCase() === "post") {
-			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
-		}
-	});
-	
-	var errCode = $("#errCode").val();
-	
-	if(errCode == 500){
-		$(".modalWarnMsg").text("범용보안통제서버 Database의 상태를 확인하세요.");
-		$(".modalWarnSubMsg").text("* Database와 연결이 실패하였습니다.");
-		$('#proxyWarnModal').modal('show');
-	}
-	
-	$("#pageNumList").change(function(){
-		var page = $("#page").val(),
-			listCount = $("#pageNumList option:selected").val();
+	$("#proxyPageNumList").change(function(){
+		var proxyPage = $("#proxyPage").val();
+		var proxyListCount = $("#proxyPageNumList option:selected").val();
+		var selectTab = $('#tabId').val();
 		
 		var form = document.getElementById("proxyForm");
 		
-		document.getElementById("page").value = page;
+		document.getElementById("proxyPage").value = proxyPage;
+		document.getElementById("proxyTab").value = selectTab;
 		
 		form.submit();
 	});
-	
-	$(".colorTd").parent().css("background-color", "#E7E2DD");
 	
 	//수정 버튼
 	$("#proxyModifyBtn").click(function(){
@@ -42,7 +46,7 @@ $(function() {
 			$(".modalWarnMsg").text("* Proxy를 선택하세요.");
 			$(".modalWarnSubMsg").text("* Proxy 수정 시 Proxy가 선택되어야 합니다.");
 			
-			$('#proxyWarnModal').modal('show');
+			$('#cdsPolicyWarnModal').modal('show');
 		} else {
 			$.ajax({
 				url: "/proxyCodeList",
@@ -104,39 +108,34 @@ $(function() {
 	});
 
 	//동기화 버튼
-	$("#proxySynctBtn").click(function(){
-		$('#proxySyncModal').modal('show');
+	$("#cdsPolicySynctBtn").click(function(){
+		$('#cdsPolicySyncModal').modal('show');
 	});
 });
 
-function search() {
+function proxySearch() {
 	var form = document.getElementById("proxyForm");
+	var selectTab = $('#tabId').val();
+		
+	document.getElementById("proxyTab").value = selectTab;
 
 	form.submit();
 
 	return false;
 }
 
-function goPage(page) {
+function proxyGoPage(page) {
 	var form = document.getElementById("proxyForm");
-	
-	document.getElementById("page").value = page;
+	var selectTab = $('#tabId').val();
+		
+	document.getElementById("proxyPage").value = page;
+	document.getElementById("proxyTab").value = selectTab;
 	
 	form.submit();
 }
 
-function doExcel() {
-	var form = document.getElementById("proxyForm");
-	
-	form.action = "/proxyExcel";
-	
-	form.submit();
-
-	return false;
-}
-
-//등록/수정 모달
-function modalRegistBtn(){
+//수정 모달
+function proxyModalRegistBtn(){
 	var idx = $("#modalProxyIdx").val(), 
 		location = $("#modalProxyLocation option:selected").val(),
 		name = $("#modalProxyName").val(),
@@ -145,7 +144,7 @@ function modalRegistBtn(){
 		log_mask = 9,
 		direct_text = (location == 2) ? "N" : "H",
 		logMask_text = "",
-		msg = "Proxy 수정 : 도메인 = "+direct_text+", 이름 = "+name+", value = "+value+", description = "+description;
+		msg = "범용보안통제서버 Proxy 수정 : 도메인 = "+direct_text+", 이름 = "+name+", value = "+value+", description = "+description;
 	
 	var chkValue = 0;
 	
@@ -288,17 +287,6 @@ function modalRegistBtn(){
 	    }
 	}
 	
-	//log_mask 중복 등록 방지
-	if(mode < 1 && name == "log_mask"){
-		event.stopPropagation();
-        event.preventDefault();
-        
-		$(".modalWarnText").show();
-		$(".modalWarnText > span").text("이미 등록된 설정이 있습니다.");
-		
-		return;
-	}
-	
 	$.ajax({
 		contentType: "application/json; charset=utf-8",
 		url: "/proxyModify",
@@ -322,55 +310,4 @@ function modalRegistBtn(){
 		   	}
 		}
 	});
-}
-
-//동기화 모달
-function modalSyncBtn(){
-	var msg = "Proxy 동기화 요청";
-	
-	var dataObj = {
-			msg: msg
-	}
-	
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/proxySync",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("proxySync err : "+e.responseText);
-			alert("동기화 요청에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-			var result = myJObject.result,
-				outResult = myJObject.outResult;
-			
-			if ( result==outResult && result == "ok" ){
-				alert("동기화 요청에 성공하였습니다.");
-				window.location.reload();
-			} else if ( result==outResult && result == "conn_fail" ){
-				alert("동기화 요청 연결에 실패하였습니다.");
-			} else {
-				alert("동기화 요청에 실패하였습니다.\n Reason >> H : "+result+" / N : "+outResult);
-			}
-		}
-	});
-}
-
-//모달 초기화
-function modalClear(){
-	mode = 0;
-	
-	$('#modalProxyLocation').val("");
-	
-	$('#modalProxyName').val("");
-	$('#modalProxyValue').val("");
-	
-	$('#modalproxyIdx').val("");
-	
-	$('#modalProxyLogMask').hide();
-	$('#modalProxyValue').show();
 }

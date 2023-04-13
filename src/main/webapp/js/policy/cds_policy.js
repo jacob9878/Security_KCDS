@@ -2,14 +2,16 @@
 var mode = 0;
 var demandMode = 0; //0: 정지, 1: 기동
 
-$(function() {
+$(document).ready(function (){
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
 		if (options['type'].toLowerCase() === "post") {
 			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
 		}
 	});
-	
+});
+
+$(function() {
 	var errCode = $("#errCode").val();
 	
 	if(errCode == 500){
@@ -84,6 +86,8 @@ $(function() {
 				$("input:checkbox[name='srcOptionsDefault']").prop("checked", true);
 				$("input:checkbox[name='dstOptionsDefault']").prop("checked", true);
 				
+				$(".modal-title").text("정책 등록");
+				$("#modalRegistBtn").text("등록");
 				$('#cdsPolicyModal').modal('show');
 			}
 		});
@@ -525,7 +529,7 @@ function modalRegistBtn(){
 		dst_options = chkValue_dstO;
 	}
 	
-	var msg = "정책 "+mode_text+" : 접속 방향 = "+direct_text+", 정책명 = "+label+", 권한 = "+permission_text+", 출발지 프로토콜 = "+srcProtocol_text+", 출발지 IP = "+src_ip+", 출발지 옵션 = "+srcOptions_text
+	var msg = "범용보안통제서버 정책 "+mode_text+" : 접속 방향 = "+direct_text+", 정책명 = "+label+", 권한 = "+permission_text+", 출발지 프로토콜 = "+srcProtocol_text+", 출발지 IP = "+src_ip+", 출발지 옵션 = "+srcOptions_text
 			+", 중계 PORT = "+proxy_port+", 목적지 프로토콜 = "+dstProtocol_text+", 목적지 IP = "+dst_ip+", 목적지 PORT = "+dst_port+", 목적지 옵션 = "+dstOptions_text+", 로그 Mask ="+logMask_text;
 	 
 	var dataObj = {
@@ -636,82 +640,193 @@ function modalRegistBtn(){
 
 //삭제 모달
 function modalDeleteBtn(){
-	var cdsPolicyIdx = $(":input:radio[name=selectCdsPolicyIdx]:checked").val(),
-		name = $(":input:radio[name=selectCdsPolicyIdx]:checked").parent().parent().children().eq(3).text(),
-		msg = "정책 삭제 : 정책명 = "+name;
+	var selectTab = $('#tabId').val();
+	var msg = "범용보안통제서버 "
 	
-	var dataObj = {
-			idx: Number(cdsPolicyIdx),
-			msg: msg
-	}
-	
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/cdsPolicyDelete",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("delete err : "+e.responseText);
-			alert("삭제에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-		    var result = myJObject.result;
-		    
-		   	if(result == "success"){
-		   		alert("삭제에 성공하였습니다.");
-		   		window.location.reload();
-		   	} else {
-		   		alert("삭제에 실패하였습니다.");
-		   	}
+	if(selectTab == "#cdsipmac"){
+		var idx = $(":input:radio[name=selectIpmacIdx]:checked").val(),
+			ip = $(":input:radio[name=selectIpmacIdx]:checked").parent().parent().children().eq(5).text(),
+			mac = $(":input:radio[name=selectIpmacIdx]:checked").parent().parent().children().eq(6).text();
+		
+		msg += "IP·MAC 삭제 : IP = "+ip+", MAC = "+mac;
+		
+		var dataObj = {
+				idx: Number(idx),
+				msg: msg
 		}
-	});
+		
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/ipmacDelete",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("delete err : "+e.responseText);
+				alert("삭제에 실패하였습니다.");
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+			    var result = myJObject.result;
+			    
+			   	if(result == "success"){
+			   		alert("삭제에 성공하였습니다.");
+			   		window.location.reload();
+			   	} else {
+			   		alert("삭제에 실패하였습니다.");
+			   	}
+			}
+		});
+	} else {
+		var cdsPolicyIdx = $(":input:radio[name=selectCdsPolicyIdx]:checked").val(),
+			name = $(":input:radio[name=selectCdsPolicyIdx]:checked").parent().parent().children().eq(3).text();
+		
+		msg += "정책 삭제 : 정책명 = "+name;
+		
+		var dataObj = {
+				idx: Number(cdsPolicyIdx),
+				msg: msg
+		}
+		
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/cdsPolicyDelete",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("delete err : "+e.responseText);
+				alert("삭제에 실패하였습니다.");
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+			    var result = myJObject.result;
+			    
+			   	if(result == "success"){
+			   		alert("삭제에 성공하였습니다.");
+			   		window.location.reload();
+			   	} else {
+			   		alert("삭제에 실패하였습니다.");
+			   	}
+			}
+		});
+	}
 }
 
 //동기화 모달
 function modalSyncBtn(){
-	var msg = "Policy 동기화 요청";
+	var selectTab = $('#tabId').val();
+	var msg = "범용보안통제서버";
 	
-	var dataObj = {
+	if(selectTab == "#cdsipmac"){
+		msg += " IP·MAC 동기화 요청";
+		
+		var dataObj = {
 			msg: msg
-	}
-	
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/cdsPolicySync",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("cdsPolicySync err : "+e.responseText);
-			alert("동기화 요청에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-			var result = myJObject.result,
-				outResult = myJObject.outResult;
-			
-			if ( result==outResult && result == "ok" ){
-				alert("동기화 요청에 성공하였습니다.");
-				window.location.reload();
-			} else if ( result==outResult && result == "conn_fail" ){
-				alert("동기화 요청 연결에 실패하였습니다.");
-			} else {
-				alert("동기화 요청에 실패하였습니다.\n Reason >> H->N : "+result+" / N->H : "+outResult);
-			}
 		}
-	});
+	
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/ipmacSync",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("ipmacSync err : "+e.responseText);
+				alert("동기화 요청에 실패하였습니다.");
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+				var result = myJObject.result,
+					outResult = myJObject.outResult;
+				
+				if ( result==outResult && result == "ok" ){
+					alert("동기화 요청에 성공하였습니다.");
+					window.location.reload();
+				} else if ( result==outResult && result == "conn_fail" ){
+					alert("동기화 요청 연결에 실패하였습니다.");
+				} else {
+					alert("동기화 요청에 실패하였습니다.\n Reason >> H : "+result+" / N : "+outResult);
+				}
+			}
+		});
+		
+	} else if(selectTab == "#cdsproxy"){
+		msg += " Proxy 동기화 요청";
+		
+		var dataObj = {
+			msg: msg
+		}
+
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/proxySync",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("proxySync err : "+e.responseText);
+				alert("동기화 요청에 실패하였습니다.");
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+				var result = myJObject.result,
+					outResult = myJObject.outResult;
+				
+				if ( result==outResult && result == "ok" ){
+					alert("동기화 요청에 성공하였습니다.");
+					window.location.reload();
+				} else if ( result==outResult && result == "conn_fail" ){
+					alert("동기화 요청 연결에 실패하였습니다.");
+				} else {
+					alert("동기화 요청에 실패하였습니다.\n Reason >> H : "+result+" / N : "+outResult);
+				}
+			}
+		});
+	} else {
+		msg += " Policy 동기화 요청";
+		
+		var dataObj = {
+			msg: msg
+		}
+		
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/cdsPolicySync",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("cdsPolicySync err : "+e.responseText);
+				alert("동기화 요청에 실패하였습니다.");
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+				var result = myJObject.result,
+					outResult = myJObject.outResult;
+				
+				if ( result==outResult && result == "ok" ){
+					alert("동기화 요청에 성공하였습니다.");
+					window.location.reload();
+				} else if ( result==outResult && result == "conn_fail" ){
+					alert("동기화 요청 연결에 실패하였습니다.");
+				} else {
+					alert("동기화 요청에 실패하였습니다.\n Reason >> H->N : "+result+" / N->H : "+outResult);
+				}
+			}
+		});
+	}
 }
 
 //모달 초기화
 function modalClear(){
 	mode = 0;
 	
-	$(".modal-title").text("정책 등록");
-	$("#modalRegistBtn").text("등록");
 	$(".modalPolicyNoDiv").css("display","none");
 	
 	$('#modalPolicyDirect').val("");
@@ -731,4 +846,22 @@ function modalClear(){
 	$('#modalPolicyLogMask').val("");
 	
 	$(".modalWarnText").hide();
+	
+	//proxy
+	$('#modalProxyLocation').val("");
+	$('#modalProxyName').val("");
+	$('#modalProxyValue').val("");
+	$('#modalproxyIdx').val("");
+	$('#modalProxyLogMask').hide();
+	$('#modalProxyValue').show();
+	
+	//ipmac
+	$('#modalIpmacLocation').val("");
+	
+	$('#modalIpmacUse').prop("checked", true);
+	
+	$('#modalIpmacLabel').val("");
+	$('#modalIpmacIp').val("");
+	$('#modalIpmacMac').val("");
+	$('#modalIpmacIdx').val("");
 }

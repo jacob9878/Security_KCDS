@@ -19,15 +19,15 @@ public class IpmacListVO {
 	private String selectIpmacIp;
 
 	/* 현재 페이지 */
-	private int page = 1;
+	private int ipmacPage = 1;
 	/* 한페이지에 보여줄 목록수 */
-	private int listCount = 10;
+	private int ipmacListCount = 10;
 	/* 리스트 총 개수 */
-	private int count = 0;
+	private int ipmacCount = 0;
 	/* 페이지 총 개수 */
-	private int pages = 0;
+	private int ipmacPages = 0;
 	/* 현재 페이지 시작점 */
-	private int pageIndex = 0;
+	private int ipmacPageIndex = 0;
 	
-	private int errCode = 0;
+	private String ipmacTab = "";
 }

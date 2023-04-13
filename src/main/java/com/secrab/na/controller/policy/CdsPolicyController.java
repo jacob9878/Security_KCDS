@@ -47,6 +47,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.secrab.na.mapper.cds.CdsCodeMapper;
 import com.secrab.na.mapper.cds.CdsPolicyMapper;
+import com.secrab.na.mapper.cds.IpmacMapper;
+import com.secrab.na.mapper.cds.ProxyMapper;
 import com.secrab.na.mapper.na.FilterIpMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
@@ -67,8 +69,12 @@ import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.CodeVO;
+import com.secrab.na.vo.ConfigProxyVO;
 import com.secrab.na.vo.ElasticLogVO;
+import com.secrab.na.vo.IpmacListVO;
+import com.secrab.na.vo.IpmacVO;
 import com.secrab.na.vo.MenuVO;
+import com.secrab.na.vo.ProxyListVO;
 import com.secrab.na.vo.RetuenVO;
 
 
@@ -86,6 +92,12 @@ public class CdsPolicyController {
 	
 	@Autowired
 	private CdsPolicyMapper cdsPolicyMapper;
+	
+	@Autowired
+	private ProxyMapper proxyMapper;
+	
+	@Autowired
+	private IpmacMapper ipmacMapper;
 	
 	@Autowired
 	private CdsCodeMapper cdsCodeMapper;
@@ -109,7 +121,7 @@ public class CdsPolicyController {
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
 	@RequestMapping(value={"/cdsPolicy"}, method= {RequestMethod.GET})
-	public @ResponseBody ModelAndView policyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("cdsPolicyListInfo") CdsPolicyListVO vo, HttpSession httpSession) throws Exception {
+	public @ResponseBody ModelAndView policyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("cdsPolicyListInfo") CdsPolicyListVO vo, @ModelAttribute("proxyListInfo") ProxyListVO proxyVO, @ModelAttribute("ipmacListInfo") IpmacListVO ipmacVO, HttpSession httpSession) throws Exception {
 		int menuLevel = 0;
 		MenuVO menuVO = new MenuVO();
 		ModelAndView mav = new ModelAndView();
@@ -186,13 +198,54 @@ public class CdsPolicyController {
 							vo.setCount(nTotalCount);
 							vo.setPages(nTotalPages);
 							
+							logger.info("proxyList Start");
+							
+							int proxyTotalCount = proxyMapper.selectProxyCnt(proxyVO);
+							int proxyTotalPages = (proxyTotalCount%vo.getListCount()) > 0 ? (proxyTotalCount/vo.getListCount()) + 1 : (proxyTotalCount/vo.getListCount());
+							
+							if ( proxyTotalPages < proxyVO.getProxyPage() ) {
+								proxyVO.setProxyPage(1);
+							}
+							
+							// 현재 페이지 시작점
+							proxyVO.setProxyPageIndex((proxyVO.getProxyPage() - 1) * proxyVO.getProxyListCount());
+							
+							List<ConfigProxyVO> proxyList = proxyMapper.selectProxy(proxyVO);
+							proxyVO.setProxyList(proxyList);
+							proxyVO.setProxyCount(proxyTotalCount);
+							proxyVO.setProxyPages(proxyTotalPages);
+							
+							logger.info("ipmacList Start");
+							
+							int ipmacTotalCount = ipmacMapper.selectIpmacCnt(ipmacVO);
+							int ipmacTotalPages = (ipmacTotalCount%vo.getListCount()) > 0 ? (ipmacTotalCount/vo.getListCount()) + 1 : (ipmacTotalCount/vo.getListCount());
+							
+							if ( ipmacTotalPages < ipmacVO.getIpmacPage() ) {
+								ipmacVO.setIpmacPage(1);
+							}
+							
+							// 현재 페이지 시작점
+							ipmacVO.setIpmacPageIndex((ipmacVO.getIpmacPage() - 1) * ipmacVO.getIpmacListCount());
+							
+							List<IpmacVO> ipmacList =  ipmacMapper.selectIpmac(ipmacVO);
+							ipmacVO.setIpmacList(ipmacList);
+							ipmacVO.setIpmacCount(ipmacTotalCount);
+							ipmacVO.setIpmacPages(ipmacTotalPages);
+							
 							connection.close();
 						}  catch (Exception e) {
 							vo.setErrCode(500);
 						}
 						
+						mav.addObject("ipmacListInfo", ipmacVO);
+						logger.info("ipmacList End");
+						
+						mav.addObject("proxyListInfo", proxyVO);
+						logger.info("proxyList End");
+						
 						mav.addObject("cdsPolicyListInfo", vo);
 						logger.info("CDS policyList End");
+						
 					} else {
 						mav.setViewName("error/405");
 					}

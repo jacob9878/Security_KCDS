@@ -11,6 +11,8 @@
 		<meta name="_csrf" content="${_csrf.token}"/>
 		<%@include file="/WEB-INF/includes/common.jsp"%>
 		<script src="/js/policy/cds_policy.js"></script>
+		<script src="/js/policy/proxy.js"></script>
+		<script src="/js/policy/ipmac.js"></script>
 	</head>
 	<body>
 		<div class="wrapper">
@@ -23,30 +25,38 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="cdsPolicyForm" commandName="cdsPolicyInfo" action="cdsPolicy" method="POST">
-					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-					<input type="hidden" id="page" name="page" value="${cdsPolicyListInfo.page}"/>
-					<input type="hidden" id="errCode" name="errCode" value="${cdsPolicyListInfo.errCode}"/>
+				<section class="content-header">
+					<ol>
+						<li><a href="#"><img src="/img/icon-home.png"/></a></li>
+					    <li><a href="#"><span>/ 정책 설정</span></a></li>
+					    <li><a href="#"><span>/ 범용보안통제서버</span></a></li>
+					</ol>
+				</section>
+				
+				<section class="content">
+					<ul class="nav menu-tab">
+					  <li class="nav-item active">
+					    <a class="nav-link active" data-toggle="tab" href="#cdspolicy">정책 관리</a>
+					  </li>
+					  <li class="nav-item">
+					    <a class="nav-link" data-toggle="tab" href="#cdsproxy">Proxy 관리</a>
+					  </li>
+					  <li class="nav-item">
+					    <a class="nav-link" data-toggle="tab" href="#cdsipmac">IP·MAC 관리</a>
+					  </li>
+					</ul>
 					
-					<section class="content-header">
-						<ol>
-							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-						    <li><a href="#"><span>/ 정책 설정</span></a></li>
-						    <li><a href="#"><span>/ CDS 정책 관리</span></a></li>
-						</ol>
-					</section>
+					<div class="excelDiv">
+						<span id="cdsPolicySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
+						<input type="hidden" id="tabId" name="tabId"/>
+					</div>
 					
-					<section class="content">
-						<div class="box-header">
-							<h3 class="box-title">CDS 정책 관리</h3>
-							<div class="excelDiv">
-								<span id="cdsPolicySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
-								<!-- <span id="policyExportBtn" class="exportBtn" onclick="doExcel()"></span>
-	                			<span id="policyImportBtn" class="importBtn"></span> -->
-							</div>
-						</div>
-						
-						<div class="box-body">
+					<div class="box-body tab-pane fade show active in" id="cdspolicy">
+						<form id="cdsPolicyForm" commandName="cdsPolicyInfo" action="cdsPolicy" method="POST">
+							<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+							<input type="hidden" id="page" name="page" value="${cdsPolicyListInfo.page}"/>
+							<input type="hidden" id="errCode" name="errCode" value="${cdsPolicyListInfo.errCode}"/>
+					
 	                       	<div class="content">
 	                       		<div class="tableDiv">
 	                       			<table class="table">
@@ -931,11 +941,10 @@
 																	</c:when>
 																	<c:otherwise>
 																		<c:forEach var="srcOptionsList" items="${cdsPolicyListInfo.srcOptionsList}" varStatus="srcOptions" >
-                                                                            <c:if test="${cdsPolicyList.src_options eq srcOptionsList.key_code}">
-                                                                                <td><c:out value="${srcOptionsList.msg_code}" /></td>
-                                                                            </c:if>    
-                                                                        </c:forEach>
-																		<%-- <td><c:out value="${cdsPolicyList.src_options}" /></td> --%>
+	                                                                           <c:if test="${cdsPolicyList.src_options eq srcOptionsList.key_code}">
+	                                                                               <td><c:out value="${srcOptionsList.msg_code}" /></td>
+	                                                                           </c:if>    
+	                                                                       </c:forEach>
 																	</c:otherwise>
 																</c:choose>
 																<td><c:out value="${cdsPolicyList.proxy_port}" /></td>
@@ -1312,28 +1321,13 @@
 																	</c:when>
 																	<c:otherwise>
 																		<c:forEach var="dstOptionsList" items="${cdsPolicyListInfo.dstOptionsList}" varStatus="dstOptions" >
-                                                                            <c:if test="${cdsPolicyList.dst_options eq dstOptionsList.key_code}">
-                                                                                <td><c:out value="${dstOptionsList.msg_code}" /></td>
-                                                                            </c:if>
-                                                                        </c:forEach>
-																		<%-- <td><c:out value="${cdsPolicyList.dst_options}" /></td> --%>
+                                                                           <c:if test="${cdsPolicyList.dst_options eq dstOptionsList.key_code}">
+                                                                               <td><c:out value="${dstOptionsList.msg_code}" /></td>
+                                                                           </c:if>
+                                                                       </c:forEach>
 																	</c:otherwise>
 																</c:choose>
 																<td><c:out value="${cdsPolicyList.log_mask}" /></td>
-																<%-- <c:forEach var="logMaskList" items="${cdsPolicyListInfo.logMaskList}" varStatus="logMask" >
-																	<c:if test="${not doneLoop03}">
-																		<c:choose>
-																			<c:when test="${cdsPolicyList.log_mask eq logMaskList.key_code}">
-																				<td><c:out value="${logMaskList.msg_code}" /></td>
-																				<c:set var="doneLoop03" value="true" />
-																			</c:when>
-																			<c:otherwise>
-																				<td>기본값</td>
-																				<c:set var="doneLoop03" value="true" />
-																			</c:otherwise>
-																		</c:choose>
-																	</c:if>
-																</c:forEach> --%>
 															</tr>
 															<c:set var="index" value="${index+1  }"/>
 														</c:forEach>
@@ -1358,9 +1352,253 @@
 	                          		</div>
 	                          	</div>
 			                </div>
-			          	</div>
-					</section>
-				</form>
+		                </form>
+		          	</div>
+		          	
+		          	<div class="box-body tab-pane fade" id="cdsproxy">
+						<form id="proxyForm" commandName="proxyInfo" action="proxy" method="POST">
+							<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+							<input type="hidden" id="proxyPage" name="proxyPage" value="${proxyListInfo.proxyPage}"/>
+							<input type="hidden" id="proxyTab" name="proxyTab" value="${proxyListInfo.proxyTab}"/>
+
+	                       	<div class="content">
+	                       		<div class="tableDiv">
+	                       			<table class="table">
+										<tbody>
+											<tr>
+											    <th>도메인</th>
+											    <td>
+													<select id="selectproxyAllow" name="selectProxyLocation" class="form-control">
+														<option value="0">전체</option>
+													  	<option value="1" <c:if test="${proxyListInfo.selectProxyLocation eq 1}">selected</c:if>>H</option>
+													  	<option value="2" <c:if test="${proxyListInfo.selectProxyLocation eq 2}">selected</c:if>>N</option>
+													</select>
+											    </td>
+											    <th>이름</th>
+											    <td><input class="form-control" type="text" id="selectProxyName" name="selectProxyName" value="${proxyListInfo.selectProxyName}" ></td>
+											</tr>
+										</tbody>
+									</table>
+		                       	
+		                       		<div class="search_btn">
+										<button class="btn" onclick="proxySearch()">검색</button>
+									</div>
+	                       		</div>
+		                       	
+	                            <div class="mt-10">
+	                            	<div class="btnDiv">
+			                            <span id="proxyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
+	                            	</div>
+	                            	
+	                          		<div class="listBox">
+	                          			<div class="page_count"> 
+										  	<div class="total_box">Total <c:out value="${proxyListInfo.proxyCount}" /></div>
+										  	
+										  	<select class="page_box" id="proxyPageNumList" name="proxyListCount">
+												<option value="10" <c:out value="${proxyListInfo.proxyListCount eq '10'?'selected':''}"/>>10개씩</option>
+												<option value="20" <c:out value="${proxyListInfo.proxyListCount eq '20'?'selected':''}"/>>20개씩</option>
+												<option value="30" <c:out value="${proxyListInfo.proxyListCount eq '30'?'selected':''}"/>>30개씩</option>
+												<option value="40" <c:out value="${proxyListInfo.proxyListCount eq '40'?'selected':''}"/>>40개씩</option>
+												<option value="50" <c:out value="${proxyListInfo.proxyListCount eq '50'?'selected':''}"/>>50개씩</option>									
+											</select>
+										</div>
+										
+										<div class="tableSubDiv">
+											<table class="table-bordered tableList" id="selectTable">
+												<colgroup>
+													<col width="1%" />
+													<col width="4%" />
+													<col width="6%" />
+													<col width="15%" />
+													<col />
+													<col width="20%" />
+												</colgroup>
+												<thead>
+											          <tr class="title">
+											          	<th width="1%">&nbsp;</th>
+											            <th width="4%">No</th>
+											            <th width="6%">도메인</th>
+											            <th width="15%">이름</th>
+											            <th>Value</th>
+											            <th width="20%">Description</th>
+											          </tr>
+											      </thead>
+											      <tbody>
+												<c:choose>
+													<c:when test="${proxyListInfo.proxyCount eq 0 }">
+														<tr>
+															<td colspan="6" class="nosearch_row">검색 결과가 없습니다.</td>
+														</tr>
+													</c:when>
+													<c:otherwise>
+														<c:set var="index" value="${1 + ((proxyListInfo.proxyPage - 1) * proxyListInfo.proxyListCount)}"/>
+														<c:forEach var="proxyList" items="${proxyListInfo.proxyList}" varStatus="proxy" >
+															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectProxyIdx")'>	
+																<td class="hiddenRadio"><input type=radio id="selectProxyIdx" class="hiddenRadio" name="selectProxyIdx" value="${proxyList.idx}"></td>
+																<td><c:out value="${proxyIndex}" /></td>
+																<c:if test="${proxyList.location eq '1'}">
+																	<td class="colorTd">H</td>
+																</c:if>
+																<c:if test="${proxyList.location eq '2'}">
+																	<td>N</td>
+																</c:if>
+																<td><c:out value="${proxyList.name}" /></td>
+																<td><c:out value="${proxyList.value}" /></td>
+																<td><c:out value="${proxyList.description}" /></td>
+															</tr>
+															<c:set var="proxyIndex" value="${proxyIndex+1  }"/>
+														</c:forEach>
+													</c:otherwise>
+												</c:choose>
+												</tbody>
+											</table>
+	                          			</div>
+	                          			
+	                          			<div class="pagingWrap">
+											<c:if test="${proxyListInfo.proxyCount ne 0}">
+												<div class="paging">
+													<navi:pager totalCnt="${proxyListInfo.proxyCount}" pg="${proxyListInfo.proxyPage}"
+														groupSize="${proxyListInfo.proxyListCount}" pagingSize="10"
+														jsFuncNm="proxyGoPage"
+														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
+														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+														styleNo="1" />
+												</div>
+											</c:if>
+										</div>
+	                          		</div>
+	                          	</div>
+			                </div>
+		                </form>
+		          	</div>
+		          	
+		          	<div class="box-body tab-pane fade" id="cdsipmac">
+						<form id="ipmacForm" commandName="ipmacInfo" action="ipmac" method="POST">	
+							<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+							<input type="hidden" id="ipmacPage" name="ipmacPage" value="${ipmacListInfo.ipmacPage}"/>
+							<input type="hidden" id="ipmacTab" name="ipmacTab" value="${ipmacListInfo.ipmacTab}"/>
+						
+	                       	<div class="content">
+	                       		<div class="tableDiv">
+	                       			<table class="table">
+										<tbody>
+											<tr>
+											    <th>도메인</th>
+											    <td>
+													<select id="selectIpmacAllow" name="selectIpmacAllow" class="form-control">
+														<option value="0">전체</option>
+														<option value="1" <c:if test="${ipmacListInfo.selectIpmacAllow eq 1}">selected</c:if>>H</option>
+														<option value="2" <c:if test="${ipmacListInfo.selectIpmacAllow eq 2}">selected</c:if>>N</option>
+													</select>
+											    </td>
+											    <th>IP</th>
+											    <td><input class="form-control" type="text" id="selectIpmacIp" name="selectIpmacIp" value="${ipmacListInfo.selectIpmacIp}"></td>
+											</tr>
+										</tbody>
+									</table>
+		                       	
+		                       		<div class="search_btn">
+										<button class="btn" onclick="ipmacSearch()">검색</button>
+									</div>
+	                       		</div>
+		                       	
+	                            <div class="mt-10">
+	                            	<div class="btnDiv">
+	                            		<span id="ipmacRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
+			                            <span id="ipmacModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
+			                            <span id="ipmacDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
+	                            	</div>
+	                            	
+	                          		<div class="listBox">
+	                          			<div class="page_count">
+										  	<div class="total_box">Total <c:out value="${ipmacListInfo.ipmacCount}" /></div>
+										  	
+										  	<select class="page_box" id="ipmacPageNumList" name="ipmacListCount">
+												<option value="10" <c:out value="${ipmacListInfo.ipmacListCount eq '10'?'selected':''}"/>>10개씩</option>
+												<option value="20" <c:out value="${ipmacListInfo.ipmacListCount eq '20'?'selected':''}"/>>20개씩</option>
+												<option value="30" <c:out value="${ipmacListInfo.ipmacListCount eq '30'?'selected':''}"/>>30개씩</option>
+												<option value="40" <c:out value="${ipmacListInfo.ipmacListCount eq '40'?'selected':''}"/>>40개씩</option>
+												<option value="50" <c:out value="${ipmacListInfo.ipmacListCount eq '50'?'selected':''}"/>>50개씩</option>									
+											</select>
+										</div>
+										
+										<div class="tableSubDiv">
+											<table class="table-bordered tableList" id="selectTable">
+												<colgroup>
+													<col width="1%" />
+													<col width="4%" />
+													<col width="10%" />
+													<col width="10%" />
+													<col width="20%" />
+													<col width="20%" />
+													<col />
+												</colgroup>
+												<thead>
+											          <tr class="title">
+											          	<th width="1%">&nbsp;</th>
+											            <th width="4%">No</th>
+											            <th width="10%">도메인</th>
+											            <th width="10%">사용여부</th>
+											            <th width="20%">이름</th>
+											            <th width="20%">IP</th>
+											            <th>MAC</th>
+											          </tr>
+											      </thead>
+											      <tbody>
+												<c:choose>
+													<c:when test="${ipmacListInfo.ipmacCount eq 0 }">
+														<tr>
+															<td colspan="7" class="nosearch_row">검색 결과가 없습니다.</td>
+														</tr>
+													</c:when>
+													<c:otherwise>
+														<c:set var="index" value="${1 + ((ipmacListInfo.ipmacPage - 1) * ipmacListInfo.ipmacListCount)}"/>
+														<c:forEach var="ipmacList" items="${ipmacListInfo.ipmacList}" varStatus="ipmac" >
+															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick="clickListEvent(this,'selectIpmacIdx')">	
+																<td class="hiddenRadio"><input type=radio id="selectIpmacIdx" class="hiddenRadio" name="selectIpmacIdx" value="${ipmacList.idx}"></td>
+																<td>${ipmacIndex}</td>
+																<c:if test="${ipmacList.location eq '1'}">
+																	<td class="colorTd">H</td>
+																</c:if>
+																<c:if test="${ipmacList.location eq '2'}">
+																	<td>N</td>
+																</c:if>
+																<c:if test="${ipmacList.enabled eq '0'}">
+																	<td>미사용</td>
+																</c:if>
+																<c:if test="${ipmacList.enabled eq '1'}">
+																	<td>사용</td>
+																</c:if>
+																<td><c:out value="${ipmacList.label}" /></td>
+																<td><c:out value="${ipmacList.ip}" /></td>
+																<td><c:out value="${ipmacList.mac}" /></td>
+															</tr>
+															<c:set var="ipmacIndex" value="${ipmacIndex+1}"/>
+														</c:forEach>
+													</c:otherwise>
+												</c:choose>
+												</tbody>
+											</table>
+										</div>
+										
+										<div class="pagingWrap">
+											<c:if test="${ipmacListInfo.ipmacCount ne 0}">
+												<div class="paging">
+													<navi:pager totalCnt="${ipmacListInfo.ipmacCount}" pg="${ipmacListInfo.ipmacPage}"
+														groupSize="${ipmacListInfo.ipmacCount}" pagingSize="10"
+														jsFuncNm="ipmacGoPage"
+														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
+														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+														styleNo="1" />
+												</div>
+											</c:if>
+										</div>
+	                          		</div>
+	                          	</div>
+			                </div>
+		                </form>
+		          	</div>
+				</section>
 			</div>
 			
 			<!-- 등록/수정 Modal -->
@@ -1396,12 +1634,6 @@
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* 권한</span>
-			        		<!-- <select class="form-control modalInput" id="modalPolicyPermission" name="modalPolicyPermission">
-			        			<option value="">선택</option>
-							  	<option value="1">송수신</option>
-							  	<option value="2">수신</option>
-							  	<option value="3">송신</option>
-			        		</select> -->
 			        		<div class="modalInput modalInput10" id="modalPolicyPermission">
 			        			<div class="modalPolicyPermissionDiv">
 				        			<input type='checkbox' id='permission' name='permissionSend' value="1">송신</input>
@@ -1535,6 +1767,107 @@
 			      <div class="modal-footer2">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
 			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">확인</button>
+			      </div>
+			    </div>
+			  </div>
+			</div>
+			
+			<!-- Proxy 관리 -->
+			<!-- 수정 Modal -->
+			<div class="modal fade" id="proxyModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title">Proxy 수정</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body">
+			        <ul>
+			        	<li>
+			        		<span class="madalSub">* 도메인</span>
+			        		<select class="form-control modalInput" id="modalProxyLocation" name="modalProxyLocation">
+								<option value="">선택</option>
+							  	<option value="1">H</option>
+							  	<option value="2">N</option>
+							</select>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">* 이름</span>
+			        		<input class="form-control modalInput" type="text" id="modalProxyName" name="modalProxyName" />
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">* Value</span>
+			        		<input class="form-control modalInput" type="text" id="modalProxyValue" name="modalProxyValue" />
+			        		<div class="modalInput" id="modalProxyLogMask"></div>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">Description</span>
+			        		<input class="form-control modalInput" type="text" id="modalProxyDescription" name="modalProxyDescription" />
+			        	</li>
+			        	
+			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        	
+			        	<input class="form-control modalInput" type="hidden" id="modalProxyIdx" name="modalProxyIdx" />
+			        </ul>
+			      </div>
+			      <div class="modal-footer">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="proxyModalRegistBtn()">등록</button>
+			      </div>
+			    </div>
+			  </div>
+			</div>
+			
+			<!-- ipmac -->
+			<!-- 등록/수정 Modal -->
+			<div class="modal fade" id="ipmacModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title">IP·MAC 등록</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body">
+			        <ul>
+			        	<li>
+			        		<span class="madalSub">* 도메인</span>
+			        		<select class="form-control modalInput" id="modalIpmacLocation" name="modalIpmacLocation">
+								<option value="">선택</option>
+							  	<option value="1">H</option>
+							  	<option value="2">N</option>
+							</select>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">사용여부</span>
+			        		<label class="switch modalInput">
+								<input class="switch-input" type="checkbox" id="modalIpmacUse" name="modalIpmacUse" checked="checked"/>
+								<span class="switch-label"></span> 
+								<span class="switch-handle"></span> 
+							</label>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">이름</span>
+			        		<input class="form-control modalInput" type="text" id="modalIpmacLabel" name="modalIpmacLabel" />
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">* IP</span>
+			        		<input class="form-control modalInput" type="text" id="modalIpmacIp" name="modalIpmacIp" />
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">* MAC</span>
+			        		<input class="form-control modalInput" type="text" id="modalIpmacMac" name="modalIpmacMac" />
+			        	</li>
+			        	
+			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        	
+			        	<input class="form-control modalInput" type="hidden" id="modalIpmacIdx" name="modalIpmacIdx" />
+			        </ul>
+			      </div>
+			      <div class="modal-footer">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="ipmacModalRegistBtn()">등록</button>
 			      </div>
 			    </div>
 			  </div>

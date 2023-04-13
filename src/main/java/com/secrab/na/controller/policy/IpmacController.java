@@ -4,12 +4,9 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-
-import javax.sql.DataSource;
 
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -45,26 +42,19 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.secrab.na.mapper.cds.IpmacMapper;
 import com.secrab.na.mapper.na.LogMapper;
-import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
-import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.vo.IpmacListVO;
 import com.secrab.na.vo.IpmacVO;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.session.SessionConfig;
-import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.FileView;
-import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
-import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.ElasticLogVO;
-import com.secrab.na.vo.MenuVO;
-import com.secrab.na.vo.RetuenVO;
 
 
 @Controller
@@ -73,127 +63,16 @@ public class IpmacController {
 	private static String os = System.getProperty("os.name").toLowerCase();
 	
 	@Autowired
-	UserSessionChk userSessionChk;
-	
-	@Autowired
-	@Resource(name = "cdsDatasource")
-	private DataSource cdsDatasource;
-	
-	@Autowired
 	private IpmacMapper ipmacMapper;
 	
 	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
 	ProxyConfigMapper proxyConfigMapper;
 	
-	@Resource(name="com.secrab.na.mapper.na.MenuMapper")
-	MenuMapper menuMapper;
-	
 	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
 	
-	@Resource(name="com.secrab.na.mapper.na.UserMapper")
-	UserMapper userMapper;
-	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
-	
-	@RequestMapping(value={"/ipmac"}, method= {RequestMethod.GET})
-	public @ResponseBody ModelAndView ipmacListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("ipmacListInfo") IpmacListVO vo, HttpSession httpSession) throws Exception {
-		int menuLevel = 0;
-		MenuVO menuVO = new MenuVO();
-		ModelAndView mav = new ModelAndView();
-		
-		String sessionChk = userSessionChk.getUserSessionInfo(req, res, httpSession);
-		
-		//referer Check
-		String refererURL = req.getHeader("referer");
-		String urlStr[] = refererURL.split("\\?");
-		
-		AdmUserVO userVO2 = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String sessonIp = (userVO2.getIp());
-		
-		if(req.getHeader("referer") != "") {
-			logger.info("ipmacList Session ID Check Start");
-			
-			List<AdmSessionVO> sessionList = userMapper.selAdmSessionIp(sessonIp);
-			String sessionId = sessionList.get(0).getAdm_session_id();
-			
-			boolean isValidSessionID = false;
-			try {
-				isValidSessionID = Pbkdf2PasswordEncoderUtil.matches(sessionId, urlStr[1]);
-			} catch (Exception e) {
-				try {
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
-				} catch (IOException ioe) {
-					logger.error(ioe.getMessage());
-				}
-			}
-			
-			if(isValidSessionID == false) {
-				mav.setViewName("error/405");
-			} else {
-				logger.info("ipmacList Session ID Check End");
-		
-				if(sessionChk.equals("OK")) {
-					AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-					
-					menuVO.setUrl("/ipmac");
-					menuLevel = menuMapper.chkUserAuth(menuVO);
-					
-					if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
-						logger.info("ipmacList Start");
-						
-						mav.setViewName("policy/ipmac_list");
-						
-						//DB Conn Test
-						try (Connection connection = cdsDatasource.getConnection()) {
-							int nTotalCount = ipmacMapper.selectIpmacCnt(vo);
-							int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-							
-							if ( nTotalPages < vo.getPage() ) {
-								vo.setPage(1);
-							}
-							
-							// 현재 페이지 시작점
-							vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
-							
-							List<IpmacVO> ipmacList =  ipmacMapper.selectIpmac(vo);
-							vo.setIpmacList(ipmacList);
-							vo.setCount(nTotalCount);
-							vo.setPages(nTotalPages);
-						}  catch (Exception e) {
-							vo.setErrCode(500);
-						}
-						
-						mav.addObject("ipmacListInfo", vo);
-						logger.info("ipmacList End");
-					} else {
-						mav.setViewName("error/405");
-					}
-				} else {
-					if(sessionChk.equals("duplicate")) {
-						//사용자 세션 삭제
-				    	userMapper.delAdmSession(userVO2.getId());
-				    	
-				    	RetuenVO retVO = new RetuenVO();
-						SessionConfig.removeSession(req.getSession().getId());
-		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
-		    			req.getSession().setAttribute("ret", retVO);
-		    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO2.getId(), userVO2.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
-						req.getSession().removeAttribute("user");
-						mav.setViewName("login/duplicate");
-					} else {
-						mav.setViewName(sessionChk);
-					}
-				}
-			}
-		} else {
-			mav.setViewName("error/405");
-		}
-		
-		return mav;
-	}
 	
 	@RequestMapping(value={"/ipmac"}, method= {RequestMethod.POST})
 	public String ipmacIpListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("ipmacListInfo") IpmacListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
@@ -220,7 +99,7 @@ public class IpmacController {
 		
 		logger.info("ipmacList Redirect End");
 		
-		return "redirect:/ipmac?"+encdeSessionID;
+		return "redirect:/cdsPolicy?"+encdeSessionID;
 	}
 	
 	@RequestMapping(value={"/ipmacRegist"}, method=RequestMethod.POST)
@@ -253,7 +132,7 @@ public class IpmacController {
 		
 		logger.info("Ipmac Insert End");
 		
-		return new ModelAndView("policy/ipmac_list");
+		return new ModelAndView("policy/cds_policy_list");
 	}
 	
 	@RequestMapping(value={"/ipmacModifyView"}, method=RequestMethod.POST)
@@ -302,7 +181,7 @@ public class IpmacController {
 		
 		logger.info("Ipmac Modify End");
 		
-		return new ModelAndView("policy/ipmac_list");
+		return new ModelAndView("policy/cds_policy_list");
 	}
 	
 	@RequestMapping(value={"/ipmacDelete"}, method=RequestMethod.POST)
@@ -333,7 +212,7 @@ public class IpmacController {
 		
 		logger.info("Ipmac Delete End");
 		
-		return new ModelAndView("policy/ipmac_list");
+		return new ModelAndView("policy/cds_policy_list");
 	}
 	
 	@RequestMapping(value={"/ipmacSync"}, method=RequestMethod.POST)
@@ -381,7 +260,7 @@ public class IpmacController {
 		
 		logger.info("Ipmac Sync End");
 		
-		return new ModelAndView("policy/ipmac_list");
+		return new ModelAndView("policy/cds_policy_list");
 	}
 	
 	@RequestMapping(value = "/ipmacExcel", method = RequestMethod.POST)

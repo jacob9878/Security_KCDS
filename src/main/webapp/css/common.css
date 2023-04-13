@@ -320,9 +320,8 @@ li.treeview.focus > a > .tree_drop {
 .box-title2 {
 	display: inline-block;
 	width: auto;
-	margin-left: 10px;
+	margin: 0;
 	text-align: left;
-	margin-right: 10px;
 }
 .box-title3 {
 	margin-bottom: 8px;
@@ -378,6 +377,19 @@ li.treeview.focus > a > .tree_drop {
 .dashboardNaTitleDiv {
 	width: 100%;
 	height: 45px;
+}
+.left-content, .right-content {
+	width: 50%;
+	height: 100%;
+	display: inline-block;
+	padding-left: 10px;
+}
+.left-content {
+	float: left;
+}
+.right-content {
+	float: right;
+	background-color: rgb(225,215,205,0.8);
 }
 .tableDiv {
 	margin-bottom: 44px;
@@ -664,7 +676,7 @@ li.treeview.focus > a > .tree_drop {
 	display: inline-block;
 	position: absolute;
 	right: 23;
-	top: 8;
+	top: 75;
 }
 .hiddenRadio {
 	width: 10px;
@@ -1008,6 +1020,11 @@ th#border {
 	color: #7e7e7e;
 	font-weight: 300;
 	line-height: 4;
+}
+.dashboard_subTitle2 {
+	font-size: 18px !important;
+    color: #333;
+    font-weight: 600;
 }
 .dashboardDiv {
 	width: 100%;

@@ -36,4 +36,5 @@ public class CdsPolicyListVO {
 	private int pageIndex = 0;
 	
 	private int errCode = 0;
+	private String tabId = "";
 }
