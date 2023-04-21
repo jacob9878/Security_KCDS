@@ -950,12 +950,12 @@ function dashboard(){
 			
 			//cds
 			var integrityData = responseData.integrity;
-			var inResult = responseData.inResult;
+			var inResult = responseData.cdsInResult;
 			var outIntegrityData = responseData.outIntegrity;
 			var outResult = responseData.outResult;
 
 			//na
-			var naStatusData = responseData.naStatus;
+			var naStatusData = responseData.inResult;
 			var naIntegrityData = responseData.naIntegrity;
 			var naOutIntegrityData = responseData.naOutIntegrity;
 			var naOutResult = responseData.naOutResult;
@@ -1006,7 +1006,7 @@ function dashboard(){
 			
 			/* out */
 			if(naPairmode > 0) {
-				$(".outStatusTable > tbody > tr:nth-child(2)").hide();
+				$(".outStatusTable > tbody > tr:nth-child(2)").show();
 				
 				if(naOutResult != "fail"){ //정상
 					$(".naOutResult > .states").append("<p class='state_green'></p>");
@@ -1020,9 +1020,25 @@ function dashboard(){
 				} else { //성공
 					$(".naOutIntegrityStatus > .states").append("<p class='state_green'></p>");
 				}
+			} else {
+				$(".outStatusTable > tbody > tr:nth-child(2)").hide();	
 			}
 			
 			$(".connTotal").text(connTotal);
+			$(".connIp").text(connIp);
+			$(".connMac").text(connMac);
+			$(".connVirus").text(connVirus);
+			$(".connProtocol").text(connProtocol);
+			$(".connSocket").text(connSocket);
+			$(".connEtc").text(connEtc);
+			
+			$(".outConnTotal").text(outConnTotal);
+			$(".outConnIp").text(outConnIp);
+			$(".outConnMac").text(outConnMac);
+			$(".outConnVirus").text(outConnVirus);
+			$(".outConnProtocol").text(outConnProtocol);
+			$(".outConnSocket").text(outConnSocket);
+			$(".outConnEtc").text(outConnEtc);
 		}
 	});
 }

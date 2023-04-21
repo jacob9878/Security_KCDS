@@ -333,9 +333,11 @@
 					//console.log(responseData);
 					
 					var inTcp = responseData.inTcp, inUdp = responseData.inUdp;
-					var cpu = responseData.inCpu.split("/");
-					var memory = responseData.inMemory.split("/");
-					var disk = responseData.inDisk.split("/");
+					var outTcp = responseData.outTcp, outUdp = responseData.outUdp;
+					
+					var cpu = responseData.cdsInCpu.split("/");
+					var memory = responseData.cdsInMemory.split("/");
+					var disk = responseData.cdsInDisk.split("/");
 					var cpuData = cpu[0];
 					var memoryUseData = memory[1], memoryAllData = memory[0];
 					var diskUseData = disk[1], diskAllData = disk[0];
@@ -344,9 +346,9 @@
 					var diskResult = Math.floor((diskUseData / diskAllData) * 100);
 					
 					//na
-					var naCpu = responseData.naInCpu.split("/");
-					var naMemory = responseData.naInMemory.split("/");
-					var naDisk = responseData.naInDisk.split("/");
+					var naCpu = responseData.inCpu.split("/");
+					var naMemory = responseData.inMemory.split("/");
+					var naDisk = responseData.inDisk.split("/");
 					var naCpuData = naCpu[0];
 					var naMemoryUseData = naMemory[1], naMemoryAllData = naMemory[0];
 					var naDiskUseData = naDisk[1], naDiskAllData = naDisk[0];
@@ -355,7 +357,6 @@
 					var naDiskResult = Math.floor((naDiskUseData / naDiskAllData) * 100);
 					
 					//out
-					var outTcp = responseData.outTcp, outUdp = responseData.outUdp;
 					var outCpu = responseData.outCpu.split("/");
 					var outMemory = responseData.outMemory.split("/");
 					var outDisk = responseData.outDisk.split("/");

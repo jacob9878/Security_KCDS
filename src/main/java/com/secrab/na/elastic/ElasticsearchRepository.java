@@ -8846,6 +8846,130 @@ public class ElasticsearchRepository {
 		return total;
 	}
 	
+	public int sessionCount(String index, IntegrityLogListVO vo, int server) throws IOException, ParseException {
+		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
+		CountRequest cntReq = null;
+		int total = 0;
+
+        //기간 검색 조건
+        if(vo.getSelectIntegrityLogDate() != "") {
+			Date to = transFormat.parse(vo.getFilterStartDate());
+			Date from = transFormat.parse(vo.getFilterEndDate());
+			
+			Query dateQuery = RangeQuery.of(r -> r
+					.field("timestamp")
+			)._toQuery();
+			
+			if (vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
+				cntReq = CountRequest.of(cr -> cr
+						.index(index)
+						.query(q -> q
+		                		.bool(b -> b
+		                				.must(dateQuery)
+        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
+        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
+		                		)
+		                )
+	            );
+			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
+				cntReq = CountRequest.of(cr -> cr
+						.index(index)
+						.query(q -> q
+		                		.bool(b -> b
+		                				.must(dateQuery)
+        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
+        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
+		                		)
+		                )
+	            );
+			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1) {
+				cntReq = CountRequest.of(cr -> cr
+						.index(index)
+						.query(q -> q
+		                		.bool(b -> b
+		                				.must(dateQuery)
+        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
+        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
+		                		)
+		                )
+	            );
+			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
+				cntReq = CountRequest.of(cr -> cr
+						.index(index)
+						.query(q -> q
+		                		.bool(b -> b
+		                				.must(dateQuery)
+        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
+        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
+        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
+		                		)
+		                )
+	            );
+			} else if (vo.getSelectIntegrityLogReq() > -1) {
+				cntReq = CountRequest.of(cr -> cr
+						.index(index)
+						.query(q -> q
+		                		.bool(b -> b
+		                				.must(dateQuery)
+        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
+		                		)
+		                )
+	            );
+			} else if (vo.getSelectIntegrityLogStatus() > -1) {
+				cntReq = CountRequest.of(cr -> cr
+						.index(index)
+						.query(q -> q
+		                		.bool(b -> b
+		                				.must(dateQuery)
+		                				.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
+		                		)
+		                )
+	            );
+			} else if (vo.getSelectIntegrityLogLocation() > -1) {
+				cntReq = CountRequest.of(cr -> cr
+						.index(index)
+						.query(q -> q
+		                		.bool(b -> b
+		                				.must(dateQuery)
+		                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
+		                		)
+		                )
+	            );
+			} else {
+				 cntReq = CountRequest.of(cr -> cr
+							 .index(index)
+				             .query(q -> q
+				            		 .bool(b -> b
+				            				 .must(dateQuery)
+				            		 )
+				             )
+						);
+			}
+        } 
+        
+        try {
+        	CountResponse cntRes;
+        	
+        	if(server < 2) {
+        		cntRes = cdsClient.count(cntReq);
+        	} else {
+        		cntRes = client.count(cntReq);
+        	}
+        	
+        	total = (int) cntRes.count();
+		} catch (Exception e) {
+			if(e.getMessage().contains("index_not_found_exception")) { //인덱스 없음
+				total = -2;
+			} else { //연결 실패
+				total = -1;
+			}
+			
+			logger.error(e.getMessage());
+		}
+
+		return total;
+	}
+	
 	public int integrityChk (String index, int server) throws IOException {
 		int result = 0;
 		

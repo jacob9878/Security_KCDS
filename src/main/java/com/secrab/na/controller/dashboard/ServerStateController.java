@@ -62,10 +62,11 @@ public class ServerStateController {
 	private static String outTcp = "0";
 	private static String outUdp = "0";
 	
-	private static String naInResult = "fail";
-	private static String naInCpu = "0/0.0";
-	private static String naInDisk = "0/0";
-	private static String naInMemory = "0/0";
+	private static String cdsInResult = "fail";
+	private static String cdsInCpu = "0/0.0";
+	private static String cdsInDisk = "0/0";
+	private static String cdsInMemory = "0/0";
+	
 	private static String naOutResult = "fail";
 	private static String naOutCpu = "0/0.0";
 	private static String naOutDisk = "0/0";
@@ -104,15 +105,15 @@ public class ServerStateController {
 		map.put("inDisk", inDisk);
 		map.put("inMemory", inMemory);
 		
-		map.put("naInCpu", naInCpu);
-		map.put("naInDisk", naInDisk);
-		map.put("naInMemory", naInMemory);
+		map.put("cdsInCpu", cdsInCpu);
+		map.put("cdsInDisk", cdsInDisk);
+		map.put("cdsInMemory", cdsInMemory);
 		
 		map.put("outCpu", outCpu);
 		map.put("outDisk", outDisk);
 		map.put("outMemory", outMemory);
 		
-		map.put("naOutCpu", naInCpu);
+		map.put("naOutCpu", naOutCpu);
 		map.put("naOutDisk", naOutDisk);
 		map.put("naOutMemory", naOutMemory);
 		
@@ -379,10 +380,10 @@ public class ServerStateController {
 	}
 	
 	public static void getInSessionData(String ip) throws UnknownHostException {
-		String inInfo = "", naInInfo = "";
+		String inInfo = "", cdsInInfo = "";
 		
-		inInfo = SocketUtil.syncRequestTest(1022, ip);
-		naInInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
+		inInfo = SocketUtil.syncRequestTest(1022, "localhost");
+		cdsInInfo = SocketUtil.syncRequest(1022, "si hwstat\n", ip);
 		
 		if(inInfo == "error") {
 			inInfo = "{ \"result\": \"fail\", \"origin_tcp\":\"0\", \"origin_udp\":\"0\", \"opposite_tcp\":\"0\", \"opposite_udp\":\"0\" }";
@@ -412,19 +413,19 @@ public class ServerStateController {
 			inDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
 			inMemory = memObject.get("total")+"/"+memObject.get("usage");
 			
-			//na
-			JSONObject naJsonObject = (JSONObject) jsonParser.parse(naInInfo);
-			JSONObject naCpuObject = (JSONObject) jsonParser.parse(naJsonObject.get("cpu").toString());
-			JSONObject naMemObject = (JSONObject) jsonParser.parse(naJsonObject.get("memory").toString());
-			JSONObject naDiskObject = (JSONObject) jsonParser.parse(naJsonObject.get("storage").toString());
+			//cds
+			JSONObject cdsJsonObject = (JSONObject) jsonParser.parse(cdsInInfo);
+			JSONObject cdsCpuObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("cpu").toString());
+			JSONObject cdsMemObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("memory").toString());
+			JSONObject cdsDiskObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("storage").toString());
 			
-			double naDiskTotal = Double.parseDouble(naDiskObject.get("total").toString());
-			double naDiskUsage = Double.parseDouble(naDiskObject.get("usage").toString());
+			double cdsDiskTotal = Double.parseDouble(cdsDiskObject.get("total").toString());
+			double cdsDiskUsage = Double.parseDouble(cdsDiskObject.get("usage").toString());
 			
-			naInResult = (String) jsonObj.get("result");
-			naInCpu = naCpuObject.get("usage").toString()+"/"+naCpuObject.get("temperature").toString();
-			naInDisk = naDiskTotal/1024+"/"+String.format("%.1f", naDiskUsage/1024);
-			naInMemory = naMemObject.get("total")+"/"+naMemObject.get("usage");
+			cdsInResult = (String) jsonObj.get("result");
+			cdsInCpu = cdsCpuObject.get("usage").toString()+"/"+cdsCpuObject.get("temperature").toString();
+			cdsInDisk = cdsDiskTotal/1024+"/"+String.format("%.1f", cdsDiskUsage/1024);
+			cdsInMemory = cdsMemObject.get("total")+"/"+cdsMemObject.get("usage");
 			
 		} catch (ParseException e) {
 			e.printStackTrace();
@@ -439,7 +440,7 @@ public class ServerStateController {
 		outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
 		
 		if (naPairmode.equals("1")) {
-			naOutInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
+			naOutInfo = SocketUtil.syncRequest(1023, "si hwstat\n", "localhost");
 		}
 
 		if(outInfo == "error") {
