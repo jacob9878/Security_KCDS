@@ -389,7 +389,7 @@ li.treeview.focus > a > .tree_drop {
 }
 .right-content {
 	float: right;
-	background-color: rgb(225,215,205,0.8);
+	background-color: rgb(225,215,205,0.5);
 }
 .tableDiv {
 	margin-bottom: 44px;
@@ -555,7 +555,7 @@ li.treeview.focus > a > .tree_drop {
 .btn:hover {
 	color: #fff;
 }
-.registBtn, .modifybtn, .delBtn, .copyBtn, .exportBtn, .importBtn, .startBtn, .stopBtn, .infoBtn, .syncBtn, .chkBtn, .usbBtn, .allImportBtn, .allExportBtn, .issueBtn, .issueImportBtn {
+.registBtn, .modifybtn, .delBtn, .copyBtn, .exportBtn, .importBtn, .startBtn, .stopBtn, .infoBtn, .syncBtn, .chkBtn, .usbBtn, .allImportBtn, .allExportBtn, .issueBtn, .issueImportBtn, .detailsBtn {
 	width: 29px;
 	height: 29px;
 	display: inline-block;
@@ -604,6 +604,9 @@ li.treeview.focus > a > .tree_drop {
 }
 .issueBtn {
 	background: url(/img/btn_issue.png) no-repeat left center;
+}
+.detailsBtn {
+	background: url(/img/btn_details.png) no-repeat left center;
 }
 .issueImportBtn {
 	background: url(/img/btn_issue_import.png) no-repeat left center;
@@ -672,10 +675,17 @@ li.treeview.focus > a > .tree_drop {
 	background: url(/img/btn_issue_import_over.png) no-repeat left center;
 	cursor: pointer;
 }
+.detailsBtn:hover {
+	background: url(/img/btn_details_over.png) no-repeat left center;
+	cursor: pointer;
+}
 .excelDiv {
 	display: inline-block;
 	position: absolute;
 	right: 23;
+	top: 10;
+}
+.tabDiv {
 	top: 75;
 }
 .hiddenRadio {
@@ -818,6 +828,9 @@ li.treeview.focus > a > .tree_drop {
     margin-top: 42px;
     border-bottom: 1px solid #c3c3c3;
 }
+.modalSvrKeyTableSubDiv {
+	height: 317px;
+}
 .modalAdmIpTableSubDiv {
 	height: 301px;
 }
@@ -899,6 +912,12 @@ tr.modalSubTitle {
 }
 tr.modalSvrKeySubTitle, tr.modalAdmIpSubTitle {
 	margin: -39px 0px 0px 0px;
+}
+tr.modalSvrKeySubTitle {
+	width: 85%;
+}
+.modalSvrKeyTable > thead > tr, .modalSvrKeyTable > tbody > tr > td > input {
+	text-align: center;
 }
 th#leftborder {
 	border-left: 1px solid #c3c3c3;
@@ -1089,7 +1108,7 @@ th#border {
 .dashboardNaSubdiv > div > .title {
 	height: 50px;
 }
-.dashboardMemoryDiv, .dashboardDiskDiv {
+.dashboardMemoryDiv {
 	display: block;
     background: rgb(225,215,205,0.8);
     border-radius: 5px;
@@ -1322,6 +1341,22 @@ p.top_blue {
 	margin-right: 6px;
 	display: inline-block;
 }
+p.top_cds {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: #9467bd;
+	margin-right: 6px;
+	display: inline-block;
+}
+p.top_na {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: #17becf;
+	margin-right: 6px;
+	display: inline-block;
+}
 .lealtime_state {
 	height: 52px;
 	padding: 0;
@@ -1503,8 +1538,82 @@ p.top_blue {
 .selectRestoreDiv input[type=checkbox]:checked+label > img {
 	display: inline-block;
 }
-
-
+.dashboardStatusDiv th, .dashboardStatusDiv td {
+	font-weight: 500;
+	font-size: 14px !important;
+}
+.dashBoardStatusRestartBtn > img {
+	width: 22px;
+    margin-left: 5px;
+    cursor: pointer;
+}
+.dashboardStatusDiv > ul {
+	float: right;
+    margin-right: 10px;
+}
+.dashboardStatusDiv > ul > li {
+	display: inline-block;
+}
+.dashboardStatusDiv > ul > li:nth-child(2) {
+	margin: 0 10px;
+}
+.dashboardStatusDiv .states {
+	margin: 0;
+}
+.dashboardStatusDiv .state_green, .dashboardStatusDiv .state_red, .dashboardStatusDiv .state_yellow {
+	box-shadow: none;
+	width: 16px;
+	height: 16px;	
+}
+.chartDiv {
+	position: absolute;
+	bottom: 0;
+}
+.chartDiv > ul {
+	padding: 0;
+}
+.chartDiv > ul > li {
+	display: inline-block;
+	width: 300px;
+}
+.chartDiv > ul > li:nth-child(3) {
+	display: inline-block;
+	width: 200px;
+}
+.dashboardDiskDiv {
+	position: relative;
+	height: 220px;
+}
+#diskChart2 {
+	position: absolute;
+	transform: translateY(-112%);
+	margin-left: 15px;
+}
+.dashboardDiskTextDiv {
+	line-height: 1.5;
+	float: right;
+	margin-right: 4px;
+	transform: translateY(-196%);
+}
+.dashboardDiskTextDiv > p {
+	font-weight: 500;
+	font-size: 18px !important;
+} 
+.dashboardDiskTextDiv > .cdsDisk {
+	color: #9467bd;
+}
+.dashboardDiskTextDiv > .naDisk {
+	color: #17becf;
+}
+#chartUl {
+    position: absolute;
+    right: -10px;
+    transform: translateY(-20px);
+}
+#chartUl > li {
+	width: 114px;
+	text-align: right;
+}
 
 /* Modal */
 @media (min-width: 768px){
@@ -1710,6 +1819,10 @@ p.top_blue {
 .modal-policy-body > ul, .modal-svrPolicy-body > ul, .modal-adm-body > ul {
 	padding: 0;
 	display: inline-block;
+}
+.modal-svrPolicy-body > ul {
+	padding-left: 15px;
+    margin-top: -20px;
 }
 .modalallowDiv {
 	width: 32px;
@@ -1935,7 +2048,7 @@ p.top_blue {
 .modifybtn + .tooltip > .tooltip-inner, .delBtn + .tooltip > .tooltip-inner, .stopBtn + .tooltip > .tooltip-inner {
 	width: 39px;	
 }
-.logout_btn + .tooltip > .tooltip-inner, #modalGetSrc + .tooltip > .tooltip-inner {
+.logout_btn + .tooltip > .tooltip-inner, #modalGetSrc + .tooltip > .tooltip-inner, .detailsBtn + .tooltip > .tooltip-inner {
 	width: 65px;
 }
 .exportBtn + .tooltip > .tooltip-inner {

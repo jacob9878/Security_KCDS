@@ -1,13 +1,9 @@
 package com.secrab.na.controller.dashboard;
 
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
-//import java.io.PrintWriter;
-import java.lang.management.ManagementFactory;
 import java.net.UnknownHostException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -41,7 +37,6 @@ import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.ElasticLogVO;
-import com.sun.management.OperatingSystemMXBean;
 
 import lombok.RequiredArgsConstructor;
 
@@ -57,12 +52,24 @@ public class ServerStateController {
 	private static String inCpu = "0/0.0";
 	private static String inDisk = "0/0";
 	private static String inMemory = "0/0";
-	private static String inSud = "false";
 	private static String outResult = "fail";
 	private static String outCpu = "0/0.0";
 	private static String outDisk = "0/0";
 	private static String outMemory = "0/0";
-	private static String outSud = "false";
+	
+	private static String inTcp = "0";
+	private static String inUdp = "0";
+	private static String outTcp = "0";
+	private static String outUdp = "0";
+	
+	private static String naInResult = "fail";
+	private static String naInCpu = "0/0.0";
+	private static String naInDisk = "0/0";
+	private static String naInMemory = "0/0";
+	private static String naOutResult = "fail";
+	private static String naOutCpu = "0/0.0";
+	private static String naOutDisk = "0/0";
+	private static String naOutMemory = "0/0";
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
@@ -77,22 +84,54 @@ public class ServerStateController {
 	LogMapper logMapper;
 	
 	//페이지 호출 시 리스트
-	@RequestMapping(value={"/getServerState"}, method= {RequestMethod.POST})
-	public @ResponseBody Map serverState (HttpServletRequest req, HttpServletResponse res) throws Exception {
+	@RequestMapping(value={"/getSessionCount"}, method= {RequestMethod.POST})
+	public @ResponseBody Map getSessionCount (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data) throws Exception {
 		Map<String, Object> map = new HashMap<>();
+		String naPairmode = (String) data.get("naPairmode");
 
-		logger.info("ServerState Start");
+		//테스트용
+		String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
 		
-		int logPercent = admPolicyMapper.selectLogDiskPercent("log_disk_percent");
-		int logMaxPercent = admPolicyMapper.selectLogDiskPercent("log_disk_max_percent");
+		getInSessionData(ip);
+		getOutSessionData(ip, naPairmode);
+		
+		map.put("inTcp", inTcp);
+		map.put("inUdp", inUdp);
+		map.put("outTcp", outTcp);
+		map.put("outUdp", outUdp);
+		
+		map.put("inCpu", inCpu);
+		map.put("inDisk", inDisk);
+		map.put("inMemory", inMemory);
+		
+		map.put("naInCpu", naInCpu);
+		map.put("naInDisk", naInDisk);
+		map.put("naInMemory", naInMemory);
+		
+		map.put("outCpu", outCpu);
+		map.put("outDisk", outDisk);
+		map.put("outMemory", outMemory);
+		
+		map.put("naOutCpu", naInCpu);
+		map.put("naOutDisk", naOutDisk);
+		map.put("naOutMemory", naOutMemory);
+		
+		return map;
+	}
+	
+	//페이지 호출 시 리스트
+	@RequestMapping(value={"/getServerState"}, method= {RequestMethod.POST})
+	public @ResponseBody Map serverState (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data) throws Exception {
+		Map<String, Object> map = new HashMap<>();
+		String naPairmode = (String) data.get("naPairmode");
+		
+		//int logPercent = admPolicyMapper.selectLogDiskPercent("log_disk_percent");
+		//int logMaxPercent = admPolicyMapper.selectLogDiskPercent("log_disk_max_percent");
 		
 		String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
 		
-		getInSocketData(ip);
-		getOutSocketData(ip);
-		
 		int code = elasticService.searchIntegrityDashboard("secrab-integrity", 1, 1);
-		int naCode = elasticService.searchIntegrityDashboard("secrab-integrity", 0, 2);
+		int naCode = elasticService.searchIntegrityDashboard("secrab-integrity", 1, 2);
 		
 		if(code < 0) { //no such index
 			map.put("integrity", 3);
@@ -107,41 +146,24 @@ public class ServerStateController {
 		}
 		
 		int outCode = elasticService.searchIntegrityDashboard("secrab-integrity", 2, 1);
-		
 		if(outCode < 0) { //no such index
 			map.put("outIntegrity", 3);	
 		} else {
 			map.put("outIntegrity", outCode);
 		}
 		
-		map.put("elastic", getElasticDisk(ip));
-		map.put("logPercent", logPercent);
-		map.put("logMaxPercent", logMaxPercent);
-		map.put("inResult", inResult);
-		if(inResult.equals("fail")) {
-			map.put("inCpu", getCpu());
-			map.put("inMemory", getMemory());
-			map.put("inDisk", getDisk());
-		} else {
-			map.put("inCpu", inCpu);
-			map.put("inDisk", inDisk);
-			map.put("inMemory", inMemory);
-			map.put("inSud", inSud);
+		if(naPairmode.equals("1")) {
+			int naOutCode = elasticService.searchIntegrityDashboard("secrab-integrity", 2, 2);
+			if(naOutCode < 0) { //no such index
+				map.put("naOutIntegrity", 3);	
+			} else {
+				map.put("naOutIntegrity", naOutCode);
+			}
 		}
-		map.put("outResult", outResult);
-		map.put("outCpu", outCpu);
-		map.put("outDisk", outDisk);
-		map.put("outMemory", outMemory);
-		map.put("outSud", outSud);
 		
-		//na
-		map.put("naStatus", getNaStatus());
-		map.put("naCpu", getNaCpu());
-		map.put("naMemory", getNaMemory());
-		map.put("naDisk", getNaDisk());
-		map.put("naElastic", getNaElasticDisk());
-		
-		logger.info("ServerState end");
+		//map.put("elastic", getElasticDisk(ip));
+		//map.put("logPercent", logPercent);
+		//map.put("logMaxPercent", logMaxPercent);
 		
 		return map;
 	}
@@ -189,103 +211,6 @@ public class ServerStateController {
 		logger.info("processStatus end");
 		
 		return map;
-	}
-	
-	public static String getCpu() {
-		String cpu="";
-		OperatingSystemMXBean osbean = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
-		try {
-			//CPU값을 가져올때 1초를 쉬지 않으면 -100을 리턴한다.
-			Thread.sleep(1000);
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-		}
-		cpu = String.format("%.1f", osbean.getSystemCpuLoad()*100)+"/0.0";
-		
-		logger.info("Cpu >> " +cpu);
-		
-		return cpu;
-	}
-	
-	
-	public static StringBuilder getMemory() {
-
-		StringBuilder sb = new StringBuilder();
-		StringBuilder result = new StringBuilder();
-		try {
-			if (os.contains("win")) { 
-				Runtime runtime = Runtime.getRuntime();
-				
-				long allocatedMemory = runtime.totalMemory();
-				long useMemory = runtime.totalMemory() - runtime.freeMemory();
-				sb.append("total memory: " + allocatedMemory/1024/1024+" Mbyte");
-				sb.append("/ use memory: " + useMemory/1024/1024+" Mbyte");
-				
-				result.append(allocatedMemory/1024/1024+"/"+useMemory/1024/1024);
-				
-				logger.info("Memory >> " +sb);
-			}
-			else {
-				Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "free | grep Mem"});
-				BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
-				String memory = input.readLine().toString();
-				if ( memory != null) {
-					memory = memory.substring(11, memory.length());
-					memory = memory.replace(" ", "/");
-					String[] memorys = memory.split("/");
-					ArrayList<String> test = new ArrayList<String>();
-					for (int i = 0; i < memorys.length; i++) {
-						if ( memorys[i].length() != 0 ) {
-							test.add(memorys[i]);
-						}
-					}
-					
-					long allocatedMemory = Long.parseLong(test.get(0));
-					long useMemory = Long.parseLong(test.get(1));
-					sb.append("total memory: " + allocatedMemory/1024+" Mbyte");
-					sb.append("/ use memory: " + useMemory/1024+" Mbyte");
-					result.append(allocatedMemory/1024+"/"+useMemory/1024);
-				}
-				else{
-					Runtime runtime = Runtime.getRuntime();
-					long allocatedMemory = runtime.totalMemory();
-					long useMemory = runtime.totalMemory() - runtime.freeMemory();
-					sb.append("total memory: " + allocatedMemory/1024/1024+" Mbyte");
-					sb.append("/ use memory: " + useMemory/1024/1024+" Mbyte");
-					result.append(allocatedMemory/1024/1024+"/"+useMemory/1024/1024);
-					logger.info("Memory >> " +sb);
-				}
-			}
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-		
-		logger.info("Status >> " +sb.toString());
-		return result;
-	}
-	
-	public static StringBuilder getDisk() {
-		File[] roots = File.listRoots();
-        StringBuilder sb = new StringBuilder();
-        StringBuilder result = new StringBuilder();
-        
-        double total = 0;
-        double useable = 0;
-        for (File root : roots) {
-        	total += root.getTotalSpace() / Math.pow(1024, 3);
-        	useable += root.getUsableSpace() / Math.pow(1024, 3);
-        }
-        
-        sb.append("Total space (Gbytes): ");
-        sb.append(total);
-        sb.append("/ Used space (Gbytes): ");
-        sb.append(String.format("%.1f", (total-useable)));
-        
-        result.append(total+"/"+String.format("%.1f", (total-useable)));
-        
-        logger.info("Disk >> " +sb);
-        
-        return result;
 	}
 	
 	public static StringBuilder getElasticDisk(String ip) throws UnknownHostException {
@@ -356,13 +281,13 @@ public class ServerStateController {
 		logger.info("getInSocketData Start");
 		
 		if (os.contains("win")) { 
-			inInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
+			inInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" } }";
 		} else {
 			inInfo = SocketUtil.syncRequest(1022, "si hwstat\n", ip);
 		}
 			
 		if(inInfo == "error") {
-			inInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
+			inInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" } }";
 		}
 		
 		try {
@@ -371,7 +296,6 @@ public class ServerStateController {
 			JSONObject cpuObject = (JSONObject) jsonParser.parse(inJsonObject.get("cpu").toString());
 			JSONObject memObject = (JSONObject) jsonParser.parse(inJsonObject.get("memory").toString());
 			JSONObject diskObject = (JSONObject) jsonParser.parse(inJsonObject.get("storage").toString());
-			JSONObject inSudObject = (JSONObject) jsonParser.parse(inJsonObject.get("sud").toString());
 			
 			double diskTotal = Double.parseDouble(diskObject.get("total").toString());
 			double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
@@ -380,7 +304,6 @@ public class ServerStateController {
 			inCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
 			inDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
 			inMemory = memObject.get("total")+"/"+memObject.get("usage");
-			inSud = inSudObject.get("mounted").toString();
 		} catch (ParseException e) {
 			e.printStackTrace();
 		} finally {
@@ -396,13 +319,13 @@ public class ServerStateController {
 		logger.info("getOutSocketData Start");
 		
 		if (os.contains("win")) { 
-			outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
+			outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" } }";
 		} else {
 			outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);				
 		}
 			
 		if(outInfo == "error") {
-			outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
+			outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" } }";
 		}
 		
 		try {
@@ -411,7 +334,6 @@ public class ServerStateController {
 			JSONObject cpuObject = (JSONObject) jsonParser.parse(outJsonObject.get("cpu").toString());
 			JSONObject memObject = (JSONObject) jsonParser.parse(outJsonObject.get("memory").toString());
 			JSONObject diskObject = (JSONObject) jsonParser.parse(outJsonObject.get("storage").toString());
-			JSONObject outSudObject = (JSONObject) jsonParser.parse(outJsonObject.get("sud").toString());
 			
 			double diskTotal = Double.parseDouble(diskObject.get("total").toString());
 			double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
@@ -420,7 +342,6 @@ public class ServerStateController {
 			outCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
 			outDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
 			outMemory = memObject.get("total")+"/"+memObject.get("usage");
-			outSud = outSudObject.get("mounted").toString();
 		} catch (ParseException e) {
 			e.printStackTrace();
 		} finally {
@@ -453,105 +374,113 @@ public class ServerStateController {
 		return result;
 	}
 	
-	public static String getNaCpu() {
-		String cpu="";
-		OperatingSystemMXBean osbean = (OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
-		try {
-			//CPU값을 가져올때 1초를 쉬지 않으면 -100을 리턴한다.
-			Thread.sleep(1000);
-		} catch (InterruptedException e) {
-			e.printStackTrace();
-		}
-		cpu = String.format("%.1f", osbean.getSystemCpuLoad()*100);
-		
-		logger.info("Cpu >> " +cpu);
-		
-		return cpu;
-	}
-	
-	
-	public static StringBuilder getNaMemory() {
-
-		StringBuilder sb = new StringBuilder();
-		StringBuilder result = new StringBuilder();
-		try {
-			if (os.contains("win")) { 
-				Runtime runtime = Runtime.getRuntime();
-				
-				long allocatedMemory = runtime.totalMemory();
-				long useMemory = runtime.totalMemory() - runtime.freeMemory();
-				sb.append("total memory: " + allocatedMemory/1024/1024+" Mbyte");
-				sb.append("/ use memory: " + useMemory/1024/1024+" Mbyte");
-				
-				result.append(allocatedMemory/1024/1024+"/"+useMemory/1024/1024);
-				
-				logger.info("Memory >> " +sb);
-			}
-			else {
-				Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "free | grep Mem"});
-				BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
-				String memory = input.readLine().toString();
-				if ( memory != null) {
-					memory = memory.substring(11, memory.length());
-					memory = memory.replace(" ", "/");
-					String[] memorys = memory.split("/");
-					ArrayList<String> test = new ArrayList<String>();
-					for (int i = 0; i < memorys.length; i++) {
-						if ( memorys[i].length() != 0 ) {
-							test.add(memorys[i]);
-						}
-					}
-					
-					long allocatedMemory = Long.parseLong(test.get(0));
-					long useMemory = Long.parseLong(test.get(1));
-					sb.append("total memory: " + allocatedMemory/1024+" Mbyte");
-					sb.append("/ use memory: " + useMemory/1024+" Mbyte");
-					result.append(allocatedMemory/1024+"/"+useMemory/1024);
-				}
-				else{
-					Runtime runtime = Runtime.getRuntime();
-					long allocatedMemory = runtime.totalMemory();
-					long useMemory = runtime.totalMemory() - runtime.freeMemory();
-					sb.append("total memory: " + allocatedMemory/1024/1024+" Mbyte");
-					sb.append("/ use memory: " + useMemory/1024/1024+" Mbyte");
-					result.append(allocatedMemory/1024/1024+"/"+useMemory/1024/1024);
-					logger.info("Memory >> " +sb);
-				}
-			}
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-		
-		logger.info("Status >> " +sb.toString());
-		return result;
-	}
-	
-	public static StringBuilder getNaDisk() {
-		File[] roots = File.listRoots();
-        StringBuilder sb = new StringBuilder();
-        StringBuilder result = new StringBuilder();
-        
-        double total = 0;
-        double useable = 0;
-        for (File root : roots) {
-        	total += root.getTotalSpace() / Math.pow(1024, 3);
-        	useable += root.getUsableSpace() / Math.pow(1024, 3);
-        }
-        
-        sb.append("Total space (Gbytes): ");
-        sb.append(total);
-        sb.append("/ Used space (Gbytes): ");
-        sb.append(String.format("%.1f", (total-useable)));
-        
-        result.append(total+"/"+String.format("%.1f", (total-useable)));
-        
-        logger.info("Disk >> " +sb);
-        
-        return result;
-	}
-	
 	public static StringBuilder getNaElasticDisk() {
 		return ElasticUtil.getElasticDisk("");
 	}
 	
+	public static void getInSessionData(String ip) throws UnknownHostException {
+		String inInfo = "", naInInfo = "";
+		
+		inInfo = SocketUtil.syncRequestTest(1022, ip);
+		naInInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
+		
+		if(inInfo == "error") {
+			inInfo = "{ \"result\": \"fail\", \"origin_tcp\":\"0\", \"origin_udp\":\"0\", \"opposite_tcp\":\"0\", \"opposite_udp\":\"0\" }";
+		}
+		
+		try {
+			JSONParser jsonParser = new JSONParser();
+			JSONArray array = (JSONArray) jsonParser.parse(inInfo);
+			
+			JSONObject jsonObj = (JSONObject) array.get(0); 
+			JSONObject jsonObj2 = (JSONObject) array.get(1); 
+			
+			inResult = (String) jsonObj.get("result");
+			inTcp = (String) jsonObj.get("origin_tcp_svc");
+			inUdp = (String) jsonObj.get("origin_udp_svc");
+			outTcp = (String) jsonObj.get("origin_udp_svc");
+			outUdp = (String) jsonObj.get("opposite_udp_svc");
+			
+			JSONObject cpuObject = (JSONObject) jsonObj2.get("cpu");
+			JSONObject memObject = (JSONObject) jsonObj2.get("memory");
+			JSONObject diskObject = (JSONObject) jsonObj2.get("storage");
+			
+			double diskTotal = Double.parseDouble(diskObject.get("total").toString());
+			double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
+			
+			inCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
+			inDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
+			inMemory = memObject.get("total")+"/"+memObject.get("usage");
+			
+			//na
+			JSONObject naJsonObject = (JSONObject) jsonParser.parse(naInInfo);
+			JSONObject naCpuObject = (JSONObject) jsonParser.parse(naJsonObject.get("cpu").toString());
+			JSONObject naMemObject = (JSONObject) jsonParser.parse(naJsonObject.get("memory").toString());
+			JSONObject naDiskObject = (JSONObject) jsonParser.parse(naJsonObject.get("storage").toString());
+			
+			double naDiskTotal = Double.parseDouble(naDiskObject.get("total").toString());
+			double naDiskUsage = Double.parseDouble(naDiskObject.get("usage").toString());
+			
+			naInResult = (String) jsonObj.get("result");
+			naInCpu = naCpuObject.get("usage").toString()+"/"+naCpuObject.get("temperature").toString();
+			naInDisk = naDiskTotal/1024+"/"+String.format("%.1f", naDiskUsage/1024);
+			naInMemory = naMemObject.get("total")+"/"+naMemObject.get("usage");
+			
+		} catch (ParseException e) {
+			e.printStackTrace();
+		} finally {
+			//logger.info("inInfo >> " +inInfo);
+		}
+	}
+	
+	public static void getOutSessionData(String ip, String naPairmode) throws UnknownHostException {
+		String outInfo = "", naOutInfo = "";
+		
+		outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
+		
+		if (naPairmode.equals("1")) {
+			naOutInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
+		}
+
+		if(outInfo == "error") {
+			outInfo = "{ \"result\": \"fail\", \"origin_tcp\":\"0\", \"origin_udp\":\"0\", \"opposite_tcp\":\"0\", \"opposite_udp\":\"0\" }";
+		}
+		
+		try {
+			JSONParser jsonParser = new JSONParser();
+			JSONObject outJsonObject = (JSONObject) jsonParser.parse(outInfo);
+			JSONObject cpuObject = (JSONObject) jsonParser.parse(outJsonObject.get("cpu").toString());
+			JSONObject memObject = (JSONObject) jsonParser.parse(outJsonObject.get("memory").toString());
+			JSONObject diskObject = (JSONObject) jsonParser.parse(outJsonObject.get("storage").toString());
+			
+			double diskTotal = Double.parseDouble(diskObject.get("total").toString());
+			double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
+			
+			outResult = outJsonObject.get("result").toString();
+			outCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
+			outDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
+			outMemory = memObject.get("total")+"/"+memObject.get("usage");
+			
+			//na
+			if (naPairmode.equals("1")) {
+				JSONObject naJsonObject = (JSONObject) jsonParser.parse(naOutInfo);
+				JSONObject naCpuObject = (JSONObject) jsonParser.parse(naJsonObject.get("cpu").toString());
+				JSONObject naMemObject = (JSONObject) jsonParser.parse(naJsonObject.get("memory").toString());
+				JSONObject naDiskObject = (JSONObject) jsonParser.parse(naJsonObject.get("storage").toString());
+				
+				double naDiskTotal = Double.parseDouble(naDiskObject.get("total").toString());
+				double naDiskUsage = Double.parseDouble(naDiskObject.get("usage").toString());
+				
+				naOutResult = naJsonObject.get("result").toString();
+				naOutCpu = naCpuObject.get("usage").toString()+"/"+naCpuObject.get("temperature").toString();
+				naOutDisk = naDiskTotal/1024+"/"+String.format("%.1f", naDiskUsage/1024);
+				naOutMemory = naMemObject.get("total")+"/"+naMemObject.get("usage");
+			}
+			
+		} catch (ParseException e) {
+			e.printStackTrace();
+		} finally {
+			//logger.info("inInfo >> " +inInfo);
+		}
+	}
 }

@@ -98,11 +98,7 @@ public class CommonService {
 		
 		logger.info("getInProxyVersion Start");
 		
-		/*if (os.contains("win")) { 
-			verInfo = "{ \"result\": \"fail\", \"proxy\":{ \"version\":\"unknown\", \"date\":\"0\" }, \"scm\":{ \"version\":\"unknown\" }, \"vaccine\":{ \"product\":\"unknown\", \"version\":\"unknown\", \"database\":\"unknown\"} }";
-		} else {*/
-			verInfo = SocketUtil.syncRequest(1022, "ver\n", ip);
-		//}
+		verInfo = SocketUtil.syncRequest(1022, "ver\n", ip);
 		
 		if( verInfo == "error") { 
 			verInfo = failStr;
@@ -138,11 +134,11 @@ public class CommonService {
 		
 		logger.info("getOutProxyVersion Start");
 		
-		/*if (os.contains("win")) { 
+		if (os.contains("win")) { 
 			verInfo = "{ \"result\": \"fail\", \"proxy\":{ \"version\":\"unknown\", \"date\":\"0\" }, \"scm\":{ \"version\":\"unknown\" } }";
-		} else {*/
+		} else {
 			verInfo = SocketUtil.syncRequest(1023, "ver\n", ip);
-		//}
+		}
 			
 		if(verInfo.equals("error")) {
 			verInfo = failStr;
@@ -228,39 +224,5 @@ public class CommonService {
 		logger.info("login browser/version ["+browser+"]");
 
 		return browser;
-	}
-	
-	public static String getProxyVersion() {
-		String ver = "";
-		
-		logger.info("getProxyVersion Start");
-		
-		try {
-			if (os.contains("win")) { 
-				ver = "";
-			}
-			else {
-				Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "rpm -qa | grep na-proxy"});
-				
-				StringBuilder sb = new StringBuilder();
-				BufferedReader br = new BufferedReader(new InputStreamReader(p.getInputStream()));
-				int line;
-				
-				while ((line = br.read()) > 0) {
-					sb.append((char)line);
-				}
-				
-				String result = sb.toString().trim();
-				
-				ver = (result.length() > 10) ? result.substring(9, 16) : result;
-				//na-proxy-1.2.3.3-rel.el8.x86_64
-			}
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-		
-		logger.info("getProxyVersion End");
-		
-		return ver;
 	}
 }

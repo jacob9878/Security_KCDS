@@ -222,9 +222,9 @@ $(function() {
 										case 7: case "7": //L7 검출
 											$("input:checkbox[name='srcOptionsL7']").prop("checked", true);
 											break;
-										case 0: case "0": //포트 예외
+										/* case 0: case "0": //포트 예외
 											$("input:checkbox[name='srcOptionsPORT']").prop("checked", true);
-											break;
+											break; */
 									}
 								}
 							}
@@ -470,10 +470,10 @@ function modalRegistBtn(){
 			chkValue_srcO += Number($('input:checkbox[name="srcOptionsL7"]').val());
 			srcOptions_text += " L7검출";
 		}
-		if($('input[name="srcOptionsPORT"]').is(":checked")) {
+		 /* if($('input[name="srcOptionsPORT"]').is(":checked")) {
 			chkValue_srcO += Number($('input:checkbox[name="srcOptionsPORT"]').val());
 			srcOptions_text += " 포트 예외";
-		}
+		} */
 		if($('input[name="srcOptionsKCDS"]').is(":checked")) {
 			chkValue_srcO += Number($('input:checkbox[name="srcOptionsKCDS"]').val());
 			srcOptions_text += " KCDS헤더";
@@ -556,7 +556,7 @@ function modalRegistBtn(){
 		{ key : "TEXT02_PATTERN", value : label, min:1, max:32, text:"정책명" },
 		{ key : "NUM", value : permission, required:false, min:1, max:32, text:"권한" },
 		{ key : "NUM", value : src_protocol, min:1, max:32, text:"출발지 프로토콜" },
-		{ key : "IPTEXT_PATTERN", value : src_ip, min:1, max:32, text:"출발지 IP" },
+		{ key : "IPTEXT_PATTERN", value : src_ip, min:1, max:511, text:"출발지 IP" },
 		{ key : "PROXYPORT_PATTERN", value : proxy_port, min:1, max:32, text:"중계 PORT" }, // 1 ~ 1019, 1036 ~
 		{ key : "NUM", value : dst_protocol, min:1, max:32, text:"목적지 프로토콜" },
 		{ key : "IPV46DOMAINDST_PATTERN", value : dst_ip, min:1, max:256, text:"목적지 IP" },

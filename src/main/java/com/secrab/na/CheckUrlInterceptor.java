@@ -98,8 +98,12 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
             	request.getSession().setAttribute("menuList", vo.getUserMenuList());
             	request.getSession().setAttribute("scriptMsgs", new ObjectMapper().writeValueAsString(MsgUtil.getMsgMap()));
             	request.getSession().setAttribute("msgs", MsgUtil.getMsgMap());
-            	logger.info("url path : {}, pass success2", urlPath);
-                return true;
+            	
+            	if(!urlPath.equals("/getSessionCount")) {
+            		logger.info("url path : {}, pass success2", urlPath);
+            	}
+
+            	return true;
             }
         }
         response.sendRedirect("/error/404");

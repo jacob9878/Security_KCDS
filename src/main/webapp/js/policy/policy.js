@@ -342,6 +342,62 @@ $(function() {
 		}
 	});
 	
+	//상세정책 버튼
+	$("#policyDetailsBtn").click(function(){
+		//필수 값 체크
+		var selectChk = $(":input:radio[name=selectPolicyNo]:checked").val();
+		
+		if(!selectChk){
+			$(".modalWarnMsg").text("정책을 선택하세요.");
+			$(".modalWarnSubMsg").text("* 상세정책 등록 시 정책이 선택되어야 합니다.");
+			
+			$('#policyWarnModal').modal('show');
+		} else {
+			var dataObj = {
+					policy_no: Number(selectChk)
+			}
+			
+			//Key 리스트
+			$.ajax({
+				url: "/svrPolicyCodeKeyList",
+				contentType: "application/json; charset=utf-8",
+				data: JSON.stringify(dataObj),
+				type: "POST",
+				error: function(e){
+					console.log("svrPolicyCodeKeyList err : "+e.responseText);
+				},
+				success: function(data){
+					var keyListData = data.keyList,
+						detailsListData = data.detailsList;
+					
+					$(".modalSvrKeyTable > tbody").find("tr").remove();
+					
+					$.each(keyListData, function(i){
+						let chk = 0;
+						
+						$.each(detailsListData, function(j){
+								if(keyListData[i].key_code == detailsListData[j].conf_key){
+									chk = 1;
+									$(".modalSvrKeyTable > tbody").append("<tr><td>"+keyListData[i].msg_code+"</td><td><input class='form-control modalInput modalInput7' type='text' id='"+keyListData[i].msg_code+"' value='"+detailsListData[j].conf_value+"' /></td></tr>");
+								}
+						});
+						
+						if(chk < 1){
+							$(".modalSvrKeyTable > tbody").append("<tr><td>"+keyListData[i].msg_code+"</td><td><input class='form-control modalInput modalInput7' type='text' id='"+keyListData[i].msg_code+"' value='' /></td></tr>");	
+						}
+					});
+				},
+				complete: function(response, textStatus) {
+					$(".modal-svrPolicy-dialog").css({"width": "500px"});
+					$(".modalSvrKeyDiv").show();
+				}
+			});
+			
+			$("#modalSvrPolicyNo").val(selectChk);
+			$('#policyDetailsModal').modal('show');
+		}
+	});
+	
 	$("#modalPolicyFlowProtocol").change(function(){
 		var protocol = $(this).val();
 		
@@ -801,6 +857,26 @@ function modalSyncBtn(){
 	});
 }
 
+//상세정책 등록
+function policyDetailsModalRegistBtn() {
+	var tdArr = new Array();
+	var valueArr = new Array();
+	var td = $(".modalSvrKeyTable > tbody > tr > td");
+	
+	td.each(function(i){
+		if(td.eq(i).text() != ""){
+			tdArr.push(td.eq(i).text());	
+		} else {
+			valueArr.push(td.eq(i).children().val());
+		}
+    });
+    
+    console.log(tdArr);
+    console.log(valueArr);
+    
+    //값이 있는 것만 배열에 넣기
+}
+
 //모달 초기화
 function modalClear(){
 	mode = 0;
@@ -813,7 +889,7 @@ function modalClear(){
 	
 	$('#modalPolicyDirect').val("");
 	
-	$('#modalPolicyUse').prop("checked", true);
+	$('#modalPolicyUse').prop("checked", true); 
 	
 	$('#modalPolicyName').val("");
 

@@ -1,15 +1,7 @@
 package com.secrab.na.controller.system;
 
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -18,19 +10,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import org.apache.poi.ss.usermodel.BorderStyle;
-import org.apache.poi.ss.usermodel.Cell;
-import org.apache.poi.ss.usermodel.CellStyle;
-import org.apache.poi.ss.usermodel.FillPatternType;
-import org.apache.poi.ss.usermodel.HorizontalAlignment;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.VerticalAlignment;
-import org.apache.poi.ss.usermodel.Workbook;
-import org.apache.poi.xssf.usermodel.XSSFCellStyle;
-import org.apache.poi.xssf.usermodel.XSSFColor;
-import org.apache.poi.xssf.usermodel.XSSFFont;
-import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,7 +34,6 @@ import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.vo.AdmActionLogVO;
-import com.secrab.na.vo.AdmLogListVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.ElasticLogVO;
@@ -68,8 +46,6 @@ import com.secrab.na.vo.ServiceDataMgmtVO;
 @Controller
 public class ServiceDataMgmtController {
 	private static Logger logger = LoggerFactory.getLogger(ServiceDataMgmtController.class);
-	//private static String LOG_FILE = "D:\\SOYEONBAEK\\log-setup.txt";
-	private static String LOG_FILE = "/opt/secrab/log-setup.txt";
 	
 	@Autowired
 	UserSessionChk userSessionChk;
@@ -150,24 +126,43 @@ public class ServiceDataMgmtController {
 						AdmUserVO info = CommonService.getInProxyVersion(ip);
 						AdmUserVO ninfo = CommonService.getOutProxyVersion(ip);
 						
+						dataVO.setService_server("범용보안통제서버");
 						dataVO.setService_name("백신 버전 정보");
-						dataVO.setService_info(info.getVaccine()); 
+						dataVO.setService_info(info.getVaccine());
 						serviceDataMgmtList.add(dataVO);
 						
 						ServiceDataMgmtVO dataVO2 = new ServiceDataMgmtVO();
+						dataVO2.setService_server("범용보안통제서버");
 						dataVO2.setService_name("백신 업데이트 정보");
 						dataVO2.setService_info(info.getVaccine_db()); 
 						serviceDataMgmtList.add(dataVO2);
 						
 						ServiceDataMgmtVO dataVO3 = new ServiceDataMgmtVO();
+						dataVO3.setService_server("범용보안통제서버");
 						dataVO3.setService_name("SCM H 버전 정보");
 						dataVO3.setService_info(info.getScm_h_ver()); 
 						serviceDataMgmtList.add(dataVO3);
 						
 						ServiceDataMgmtVO dataVO4 = new ServiceDataMgmtVO();
+						dataVO4.setService_server("범용보안통제서버");
 						dataVO4.setService_name("SCM N 버전 정보");
-						dataVO4.setService_info(ninfo.getScm_n_ver()); 
+						dataVO4.setService_info(ninfo.getScm_n_ver());
 						serviceDataMgmtList.add(dataVO4);
+						
+						//na
+						AdmUserVO naInfo = CommonService.getInProxyVersion("localhost");
+						
+						ServiceDataMgmtVO naDataVO = new ServiceDataMgmtVO();
+						naDataVO.setService_server("체계연동통제서버");
+						naDataVO.setService_name("백신 버전 정보");
+						naDataVO.setService_info(naInfo.getVaccine());
+						serviceDataMgmtList.add(naDataVO);
+						
+						ServiceDataMgmtVO naDataVO2 = new ServiceDataMgmtVO();
+						naDataVO2.setService_server("체계연동통제서버");
+						naDataVO2.setService_name("백신 업데이트 정보");
+						naDataVO2.setService_info(naInfo.getVaccine_db()); 
+						serviceDataMgmtList.add(naDataVO2);
 						
 						int nTotalCount = serviceDataMgmtList.size();
 						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());

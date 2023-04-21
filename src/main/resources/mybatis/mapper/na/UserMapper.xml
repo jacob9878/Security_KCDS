@@ -124,4 +124,9 @@
 		WHERE adm_id = #{id}
 	</update>
 	
+	<select id="selNaPairMode" resultType="int"> 
+		SELECT conf_value FROM policy_config
+		WHERE conf_key = 'PAIR_MODE'
+		AND policy_no = 0
+	</select>
 </mapper>

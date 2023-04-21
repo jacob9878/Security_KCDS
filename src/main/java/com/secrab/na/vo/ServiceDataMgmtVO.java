@@ -10,6 +10,7 @@ import lombok.ToString;
 @ToString
 @Alias("ServiceDataMgmtVO")
 public class ServiceDataMgmtVO {
+	private String service_server;
 	private String service_name;
 	private String service_info;
 }

@@ -20,4 +20,5 @@ public interface SvrPolicyMapper {
 	public void syncSvrPolicy() throws Exception;
 	
 	public void delSvrPolicy2(int policy_no) throws Exception;
+	public List<PolicyConfigVO> selectSvrPolicyAll(PolicyConfigVO vo) throws Exception;
 }

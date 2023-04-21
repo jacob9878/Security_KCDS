@@ -29,7 +29,7 @@
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
 						    <li><a href="#"><span>/ 정책 설정</span></a></li>
-						    <li><a href="#"><span>/ 정책 관리</span></a></li>
+						    <li><a href="#"><span>/ 체계연동통제서버</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -37,7 +37,7 @@
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">정책 관리</h3>
+							<h3 class="box-title">체계연동통제서버</h3>
 							<div class="excelDiv">
 								<span id="policySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
 								<!-- <span id="policyExportBtn" class="exportBtn" onclick="doExcel()"></span>
@@ -96,11 +96,11 @@
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
 	                            		<span id="policyRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
-		                				<!-- <span id="policyCopyBtn" class="copyBtn"></span> -->
 			                            <span id="policyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
 			                            <span id="policyDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
 			                            <span id="policyStartBtn" class="iconBtn startBtn" data-toggle="tooltip" data-placement="top" title="기동"></span>
 			                            <span id="policyStopBtn" class="iconBtn stopBtn" data-toggle="tooltip" data-placement="top" title="정지"></span>
+			                            <span id="policyDetailsBtn" class="iconBtn detailsBtn" data-toggle="tooltip" data-placement="top" title="상세정책"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
@@ -547,6 +547,47 @@
 			      <div class="modal-footer2">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
 			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">확인</button>
+			      </div>
+			    </div>
+			  </div>
+			</div>
+			
+			<!-- 상세정책 Modal -->
+			<div class="modal fade" id="policyDetailsModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog modal-svrPolicy-dialog">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title">상세 정책 등록</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body modal-svrPolicy-body">
+			        <ul>
+			        	<li>
+			        		<div class="modalSvrKeyTableSubDiv">
+								<table class="modalSvrKeyTable tableList" id="selectTable">
+									<colgroup>
+										<col width="50%" />
+										<col />
+									</colgroup>
+								
+									<thead>
+								    	<tr class="modalSubTitle modalSvrKeySubTitle">
+								            <th width="50%">Key</th>
+								            <th width="50%">Value</th>
+								        </tr>
+								     </thead>
+								     <tbody></tbody>
+								</table>
+			        		</div>
+			        	</li>
+			        	
+			        	<input class="form-control modalInput" type="hidden" id="modalSvrPolicyNo" name="modalSvrPolicyNo" />
+			        </ul>
+			      </div>
+			      <div class="modal-footer">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="policyDetailsModalRegistBtn()">등록</button>
 			      </div>
 			    </div>
 			  </div>

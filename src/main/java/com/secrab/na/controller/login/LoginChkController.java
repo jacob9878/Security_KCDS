@@ -1,7 +1,5 @@
 package com.secrab.na.controller.login;
 
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -10,7 +8,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Properties;
 import java.util.stream.Collectors;
 
 import jakarta.annotation.Resource;
@@ -189,20 +186,28 @@ public class LoginChkController {
 				admUserVO.setIp(sourceIP);
 				
 				//버전 가져오기
-	            Properties prop = new Properties();
-	            prop.load(new FileInputStream(new File(req.getServletContext().getRealPath("/WEB-INF/classes/application.properties"))));
-	            //prop.load(new FileInputStream(new File("D:\\03.workspace_eclipse\\NA-Guard\\src\\main\\resources\\application.properties")));
-	            
-	            String version = prop.getProperty("na.web.version");
-	            admUserVO.setVersion(version);
-	            
-	            //String version2 = prop.getProperty("na.version");
 	            String version2 = CommonService.getKCDSVersion();
 	            admUserVO.setVersion2(version2);
 	            
-	            //프록시 버전
-	            String proxyVer = CommonService.getProxyVersion();
+	            //na pair mode 확인 0 : single, 1: pair
+	            int pairMode = userMapper.selNaPairMode();
+	            admUserVO.setNa_pairmode(pairMode);
 	            
+	            //na 프록시 버전
+	            AdmUserVO naInVerVO = CommonService.getInProxyVersion("localhost");
+	            
+	            if(pairMode > 0) {
+	            	AdmUserVO naOutVerVO = CommonService.getOutProxyVersion("localhost");
+	            	
+	            	String naProxyVerN = naOutVerVO.getProxy_n_ver();
+	            	naProxyVerN = (naProxyVerN.equals("unknown")) ? naProxyVerN : "v"+naProxyVerN;
+	            	admUserVO.setNa_proxy_n_ver(naProxyVerN);
+	            }
+	            
+	            String naProxyVerH = naInVerVO.getProxy_h_ver();
+	            naProxyVerH = (naProxyVerH.equals("unknown")) ? naProxyVerH : "v"+naProxyVerH;
+	            
+	            //cds 프록시 버전
 	            String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
 	            AdmUserVO inVerVO = CommonService.getInProxyVersion(ip);
 	            AdmUserVO outVerVO = CommonService.getOutProxyVersion(ip);
@@ -215,7 +220,7 @@ public class LoginChkController {
 	            
 	            admUserVO.setProxy_h_ver(proxyVerH);
 	            admUserVO.setProxy_n_ver(proxyVerN);
-	            admUserVO.setProxy_ver("v"+proxyVer);
+	            admUserVO.setNa_proxy_h_ver(naProxyVerH);
 	            
 	            //패스워드 최대길이
 	            admUserVO.setPswd_len(commonService.admPolicyPswdLen());

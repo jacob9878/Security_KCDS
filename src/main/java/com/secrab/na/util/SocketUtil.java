@@ -129,7 +129,72 @@ public class SocketUtil {
 			sockResult = "error";
 		}
 		
-		logger.info("socketTest End");
+		//logger.info("socketTest End");
+		
+		return sockResult;
+	}
+	
+	public static String syncRequestTest(int port, String addr) throws UnknownHostException {
+		addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
+		String sockResult = "fail";
+		String msg1 = "conn count\n";
+		String msg2 = "si hwstat\n";
+		
+		try {
+			logger.debug("INFO :: Connect IP : "+addr+"/ Port : "+port);
+			
+			TrustManager[] tm = new TrustManager[] {new X509TrustManager() {
+				@Override
+				public X509Certificate[] getAcceptedIssuers() {
+					return null;
+				}
+				
+				@Override
+				public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
+				
+				@Override
+				public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
+			}};
+			
+			SSLContext sc = SSLContext.getInstance("SSL");
+			sc.init(null, tm, new java.security.SecureRandom());
+			
+			SSLSocketFactory sslSocketFactory = sc.getSocketFactory();
+			
+			SSLSocket sslSocket = (SSLSocket ) sslSocketFactory.createSocket(addr, port);
+			sslSocket.setSoTimeout(1000);
+			sslSocket.startHandshake();
+			
+			OutputStream os = sslSocket.getOutputStream();
+			os.write(msg1.getBytes());
+			
+			StringBuilder sb = new StringBuilder();
+			BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
+			int line;
+			
+			sb.append("[");
+			while ((line = br.read()) > 0) {
+				sb.append((char)line);
+			}
+			sb.append(",");
+			os.write(msg2.getBytes());
+			while ((line = br.read()) > 0) {
+				sb.append((char)line);
+			}
+			sb.append("]");
+			
+			sockResult = sb.toString().trim();
+			
+			sslSocket.close();
+		} catch (IOException e) {
+			logger.error("socketTest Err : "+e);
+			sockResult = "error";
+		} catch (Exception e) {
+			logger.error("socketTest Err : "+e);
+			sockResult = "error";
+		}
+		
+		//logger.info("socketTest End");
 		
 		return sockResult;
 	}

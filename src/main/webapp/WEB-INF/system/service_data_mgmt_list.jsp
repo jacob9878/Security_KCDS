@@ -72,13 +72,15 @@
 											<table class="table-bordered tableList" id="selectTable">
 												<colgroup>
 													<col width="4%" />
-													<col width="35%" />
+													<col width="15%" />
+													<col width="30%" />
 													<col/>
 												</colgroup>
 												<thead>
 											          <tr class="title">
 											            <th width="4%">No</th>
-											            <th width="35%">서비스 명</th>
+											            <th width="15%">구분</th>
+											            <th width="30%">서비스 명</th>
 											            <th>서비스 정보</th>
 											          </tr>
 											      </thead>
@@ -94,6 +96,7 @@
 														<c:forEach var="serviceDataMgmt" items="${serviceDataMgmtListInfo.serviceDataMgmtList}" varStatus="log" >
 															<tr>	
 																<td><c:out value="${index}" /></td>
+																<td><c:out value="${serviceDataMgmt.service_server}" /></td>
 																<td><c:out value="${serviceDataMgmt.service_name}" /></td>
 																<td><c:out value="${serviceDataMgmt.service_info}" /></td>
 															</tr>

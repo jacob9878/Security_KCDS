@@ -32,24 +32,19 @@ import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.PolicyMapper;
 import com.secrab.na.mapper.na.SvrPolicyMapper;
-import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConstUtil;
-import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
-import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ElasticLogVO;
-import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.PolicyConfigVO;
-import com.secrab.na.vo.PolicyIpVO;
+import com.secrab.na.vo.PolicyListVO;
 import com.secrab.na.vo.PolicyVO;
-import com.secrab.na.vo.RetuenVO;
 import com.secrab.na.vo.SvrPolicyListVO;
 
 
@@ -75,109 +70,11 @@ public class SvrPolicyController {
 	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
 	
-	@Resource(name="com.secrab.na.mapper.na.UserMapper")
-	UserMapper userMapper;
-	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
-	//페이지 호출 시 리스트
-	@RequestMapping(value={"/svrPolicy"}, method= {RequestMethod.GET})
-	public @ResponseBody ModelAndView codeListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("svrPolicyListInfo") SvrPolicyListVO vo, HttpSession httpSession) throws Exception {
-		int menuLevel = 0;
-		MenuVO menuVO = new MenuVO();
-		ModelAndView mav = new ModelAndView();
-		
-		String sessionChk = userSessionChk.getUserSessionInfo(req, res, httpSession);
-		
-		//referer Check
-		String refererURL = req.getHeader("referer");
-		String urlStr[] = refererURL.split("\\?");
-		
-		AdmUserVO userVO2 = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String sessonIp = (userVO2.getIp());
-		
-		if(req.getHeader("referer") != "") {
-			logger.info("admList Session ID Check Start");
-			
-			List<AdmSessionVO> sessionList = userMapper.selAdmSessionIp(sessonIp);
-			String sessionId = sessionList.get(0).getAdm_session_id();
-			
-			boolean isValidSessionID = false;
-			try {
-				isValidSessionID = Pbkdf2PasswordEncoderUtil.matches(sessionId, urlStr[1]);
-			} catch (Exception e) {
-				try {
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
-				} catch (IOException ioe) {
-					logger.error(ioe.getMessage());
-				}
-			}
-			
-			if(isValidSessionID == false) {
-				mav.setViewName("error/405");
-			} else {
-				logger.info("admList Session ID Check End");
-		
-				if(sessionChk.equals("OK")) {
-					AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-					
-					menuVO.setUrl("/svrPolicy");
-					menuLevel = menuMapper.chkUserAuth(menuVO);
-					
-					if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
-						logger.info("svrPolicyList Start");
-						
-						mav.setViewName("policy/svr_policy_list");
-						
-						int nTotalCount = svrPolicyMapper.selectSvrPolicyCnt(vo);
-						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-						
-						if ( nTotalPages < vo.getPages() ) {
-							vo.setPage(1);
-						}
-						
-						// 현재 페이지 시작점
-						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
-						
-						List<PolicyConfigVO> svrPolicyList =  svrPolicyMapper.selectSvrPolicy(vo);
-						vo.setSvrPolicyList(svrPolicyList);
-						vo.setCount(nTotalCount);
-						vo.setPages(nTotalPages);
-						
-						mav.addObject("svrPolicyListInfo", vo);
-						
-						logger.info("svrPolicyList End");
-					} else {
-						mav.setViewName("error/405");
-					}
-				} else {
-					if(sessionChk.equals("duplicate")) {
-						//사용자 세션 삭제
-				    	userMapper.delAdmSession(userVO2.getId());
-				    	
-				    	RetuenVO retVO = new RetuenVO();
-						SessionConfig.removeSession(req.getSession().getId());
-		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
-		    			req.getSession().setAttribute("ret", retVO);
-		    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO2.getId(), userVO2.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
-						req.getSession().removeAttribute("user");
-						mav.setViewName("login/duplicate");
-					} else {
-						mav.setViewName(sessionChk);
-					}
-				}
-			}
-		} else {
-			mav.setViewName("error/405");
-		}
-		
-		return mav;
-	}
-	
 	@RequestMapping(value={"/svrPolicy"}, method= {RequestMethod.POST})
-	public String codeListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("svrPolicyListInfo") SvrPolicyListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
+	public String policyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("svrPolicyListInfo") SvrPolicyListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
 		logger.info("svrPolicyList Redirect Start");
 		
 		if(null != params) {
@@ -201,13 +98,14 @@ public class SvrPolicyController {
 		
 		logger.info("svrPolicyList Redirect End");
 		
-		return "redirect:/svrPolicy?"+encdeSessionID;
+		return "redirect:/policy?"+encdeSessionID;
 	}
 	
 	@RequestMapping(value={"/svrPolicyCodeKeyList"}, method= {RequestMethod.POST})
 	public @ResponseBody Map<String, Object> policySourceIpListAjax (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> svrPolicy) throws Exception {
 		List<CodeVO> keyList = new ArrayList<CodeVO>();
 		List<PolicyVO> policyList = new ArrayList<PolicyVO>();
+		List<PolicyConfigVO> detailsList = new ArrayList<PolicyConfigVO>();
 		Map<String, Object> map = new HashMap<>();
 		
 		try {
@@ -215,15 +113,23 @@ public class SvrPolicyController {
 			
 			CodeVO codeVO = new CodeVO();
 			
+			int policyNo = (int) svrPolicy.get("policy_no");
+			
 			String process = "all";
-			if( !svrPolicy.get("policy_no").toString().equals("0")) {
+			if(policyNo > 0) {
 				policyList = policyMapper.selectPolicyConfigProtocol(svrPolicy);
 				process = policyList.get(0).getProcess();
 			}
 			codeVO.setGrp_name(process);
 			keyList = codeMapper.selectPolicyCodeKey(codeVO);
 			
+			PolicyConfigVO policyConfigVO = new PolicyConfigVO();
+			policyConfigVO.setPolicy_no(policyNo);
+			
+			detailsList = svrPolicyMapper.selectSvrPolicyAll(policyConfigVO);
+			
 			map.put("keyList", keyList);
+			map.put("detailsList", detailsList);
 			
 		} catch (Exception e) {
 			logger.error("svrPolicyCodeKeyList Err " + e);

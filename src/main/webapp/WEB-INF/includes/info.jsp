@@ -7,6 +7,7 @@
 <% 
 	AdmUserVO vo = (AdmUserVO) session.getAttribute(SessionConfig.USER_INFO_KEY);
 %>
+
 <div class="loginInfoDiv" style="display: none;">
 	<span class="icon_box"></span>
 
@@ -16,7 +17,9 @@
 		<p>KCDS-GUARD v1.2 버전 정보 : <span>v<% out.print(vo.getVersion2()); %></span></p>
 		<p>CDS-Proxy H 버전 정보 : <span><% out.print(vo.getProxy_h_ver()); %></span></p>
 		<p>CDS-Proxy N 버전 정보 : <span><% out.print(vo.getProxy_n_ver()); %></span></p>
-		<p>NA-Proxy 버전 정보 : <span><% out.print(vo.getProxy_ver()); %></span></p>
+		<p>NA-Proxy H 버전 정보 : <span><% out.print(vo.getNa_proxy_h_ver()); %></span></p>
+		<p class="naProxyNVerDiv">NA-Proxy N 버전 정보 : <span><% out.print(vo.getNa_proxy_n_ver()); %></span></p>
+		<input type="hidden" id="pairmode" name="pairmode" value="<% out.print(vo.getNa_pairmode()); %>"/>
 	</div>
 	
 	<p class="pswdChangeBtn" onclick="changePswd()">Password 변경</p>
@@ -57,3 +60,14 @@
     </div>
   </div>
 </div>
+
+<script type="text/javascript">	
+	let naPairmode = $("#pairmode").val();
+	
+	if(naPairmode < 1) {
+		$(".naProxyNVerDiv").hide();
+	} else {
+		$(".naProxyNVerDiv").show();
+		$(".loginInfoDiv").css("height", "178px");
+	}
+</script>

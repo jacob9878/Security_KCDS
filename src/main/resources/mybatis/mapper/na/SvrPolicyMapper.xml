@@ -56,4 +56,13 @@
 	<select id="delSvrPolicy2" parameterType="int">
 		DELETE FROM policy_config WHERE policy_no = #{policy_no}
 	</select>
+	
+	<select id="selectSvrPolicyAll" resultType="PolicyConfigVO">
+		SELECT pc.conf_key, pc.conf_value, pc.conf_name FROM policy_config pc
+		LEFT JOIN code c
+		ON pc.conf_key = c.key_code 
+		WHERE c.grp = 'policyconfig'
+		and pc.policy_no = #{policy_no}
+		ORDER BY pc.conf_key;
+	</select>
 </mapper>

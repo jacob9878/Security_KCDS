@@ -4,9 +4,16 @@
 
 <html>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<style>
+		#chart {
+	      max-width: 600px;
+	      max-height: 400px;
+	    }
+	</style>
 	<head>
 		<meta name="_csrf" content="${_csrf.token}"/>
 		<%@include file="/WEB-INF/includes/common.jsp"%>
+		<script src="/js/include/d3.v4.min.js"></script>
 		<script src="/js/main/dashboard.js"></script>
 	</head>
 	<body>
@@ -20,356 +27,491 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper" style="overflow: hidden;">
-				<section class="content">
-					<div class="box-body">
-                       	<div class="content">
-                       		<h3 class="box-title box-title2">범용보안통제서버</h3>
-                       		<p class="dashboard_error"></p>
-                       		<br/>
-                        	<div class="systemStatus1 systemStatus">
-                        		<div class="dashboardDiv">
-									<div class="title">
-									     <span class="dashboard_title">내부시스템</span>
-									     <span class="dashboard_subTitle">in system</span>
-									</div>
-									
-									<div class="dashboardCpuDiv">
-										<p class="dashboardDivSubTitle">CPU<span class="dashboard_in_cpu_error"></span></p>
-										<div class="cpuSubDiv">
-											<div class="cpuDiv">
-												<div class="cpuChartBack"></div>
-												<div class="pie-chart cpuChart inCpuChart">
-													<div class="dashboardText">
-														<p class='dashboardData inCpuData'></p>
-													</div>
-												</div>
-												<p class="cpuSubTitle">사용량</p>
-											</div>
-											
-											<div class="cpuDiv">
-												<div class="cpuTemperatureChartBack"></div>
-												<div class="pie-chart cpuChart inCpuTemperatureChart">
-													<div class="dashboardText">
-														<p class='dashboardData inCpuTemperature'></p>
-													</div>
-												</div>
-												<p class="cpuSubTitle">온도</p>
-											</div>
-										</div>
-									</div>
-									
-									
-									<div class="dashboardSubdiv">
-										<div class="dashboardMemoryDiv">
-											<p class="memoryTitle">MEMORY<span class="dashboard_in_memory_error"></span></p>
-											<progress value="0" max="100" id="inMemory"></progress>
-											<p class="dashboardData inMemory"></p>
-											
-											<div class="chartTextDiv">
-												<p class="memoryData inMemoryData"></p>
-											</div>
-										</div>
-										
-							    		<div class="dashboardSubdiv dashboardDiskDiv">
-							    			<p class="diskTitle">DISK<span class="dashboard_in_disk_error"></span></p>
-											<progress value="0" max="100" id="inDisk"></progress>
-											<p class="dashboardData inDisk"></p>
-											
-											<div class="chartTextDiv">
-												<p class="diskData inDiskData"></p>
-											</div>
-						    			</div>
-									</div>
+				<section class="left-content">
+					<h3 class="box-title box-title2">High Security Domain</h3>
+					<div>
+						<p class="dashboard_subTitle2">일일 접속 현황</p>
+						<table class="table-bordered tableList">
+							<colgroup>
+								<col width="10%" />
+								<col width="10%" />
+								<col width="10%" />
+								<col width="10%" />
+								<col width="10%" />
+								<col width="10%" />
+								<col width="10%" />
+							</colgroup>
+							<thead>
+								<tr>
+									<th width="10%">Total</th>
+									<th width="10%">IP차단</th>
+									<th width="10%">MAC차단</th>
+									<th width="10%">악성코드차단</th>
+									<th width="10%">프로토콜차단</th>
+									<th width="10%">소켓연결오류</th>
+									<th width="10%">기타</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td class="connTotal"></td>
+									<td class="connIp"></td>
+									<td class="connMac"></td>
+									<td class="connVirus"></td>
+									<td class="connProtocol"></td>
+									<td class="connSocket"></td>
+									<td class="connEtc"></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					
+					<div>
+						<p class="dashboard_subTitle2">실시간 세션 현황</p>
+						<div id="chart"></div>
+					</div>
+					
+					<!-- 상태 -->
+					<div class="dashboardStatusDiv">
+						<ul>
+							<li><p class=top_green></p>성공</li>
+							<li><p class="top_yellow"></p>연결오류</li>
+							<li><p class="top_red"></p>실패</li>
+						</ul>
+						<table class="table-bordered tableList">
+							<colgroup>
+								<col width="10%" />
+								<col width="10%" />
+								<col width="10%" />
+							</colgroup>
+							<thead>
+								<tr>
+									<th width="10%">&nbsp;</th>
+									<th width="10%">동작상태</th>
+									<th width="10%">무결정 검증 결과</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td class="dashBoardStatusRestartBtn">범용보안통제서버<img src="/img/restart.png"/></td>
+									<td class="cdsInResult"><div class="states"></div></td>
+									<td class="cdsInIntegrityStatus"><div class="states"></div></td>
+								</tr>
+								<tr>
+									<td class="dashBoardStatusRestartBtn">체계연동통제서버<img src="/img/restart.png"/></td>
+									<td class="naInResult"><div class="states"></div></td>
+									<td class="naInIntegrityStatus"><div class="states"></div></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					
+					<div class="chartDiv">
+						<ul id="chartUl">
+							<li><p class=top_cds></p>범용보안통제서버</li>
+							<li><p class="top_na"></p>체계연동통제서버</li>
+						</ul>
+						<ul>
+							<li>
+								<!-- CPU -->
+								<p class="dashboard_subTitle2">CPU</p>
+								<div id="cpuChart"></div>
+							</li>
+							<li>
+								<!-- MEMORY -->
+								<p class="dashboard_subTitle2">MEMORY</p>
+								<div id="memChart"></div>
+							</li>
+							<li class="dashboardDiskDiv inDiskDiv"><!-- DISK -->
+								<p class="dashboard_subTitle2">DISK</p>
+								<div id="diskChart"></div>
+								<div id="diskChart2"></div>
+								<div class="dashboardDiskTextDiv inDiskTextDiv">
+									<p class="cdsDisk"></p>
+									<p class="naDisk"></p>
 								</div>
-                        	</div>
-
-                        	<div class="systemStatus2 systemStatus">
-                        		<div class="dashboardDiv">
-									<div class="title">
-									     <span class="dashboard_title">외부시스템</span>
-									     <span class="dashboard_subTitle">out system</span>
-									</div>
-
-									<div class="dashboardCpuDiv">
-										<p class="dashboardDivSubTitle">CPU<span class="dashboard_out_cpu_error"></span></p>
-										<div class="cpuSubDiv">
-											<div class="cpuDiv">
-												<div class="cpuChartBack"></div>
-												<div class="pie-chart cpuChart outCpuChart">
-													<div class="dashboardText">
-														<p class='dashboardData outCpuData'></p>
-													</div>
-												</div>
-												<p class="cpuSubTitle">사용량</p>
-											</div>
-											
-											<div class="cpuDiv">
-												<div class="cpuTemperatureChartBack"></div>
-												<div class="pie-chart cpuChart outCpuTemperatureChart">
-													<div class="dashboardText">
-														<p class='dashboardData outCpuTemperature'></p>
-													</div>
-												</div>
-												<p class="cpuSubTitle">온도</p>
-											</div>
-										</div>
-									</div>
-									
-									<div class="dashboardSubdiv">
-										<div class="dashboardMemoryDiv">
-											<p class="memoryTitle">MEMORY<span class="dashboard_out_memory_error"></span></p>
-											<progress value="0" max="100" id="outMemory"></progress>
-											<p class="dashboardData outMemory"></p>
-											
-											<div class="chartTextDiv">
-												<p class="memoryData outMemoryData"></p>
-											</div>
-										</div>
-										
-							    		<div class="dashboardSubdiv dashboardDiskDiv">
-							    			<p class="diskTitle">DISK<span class="dashboard_out_disk_error"></span></p>
-												<progress value="0" max="100" id="outDisk"></progress>
-												<p class="dashboardData outDisk"></p>
-											
-											<div class="outchartTextDiv">
-												<p class="diskData outDiskData"></p>
-											</div>
-						    			</div>
-									</div>
-								</div>
-                        	</div>
-
-                   			<div class="totalStatus">
-								<div class="dashboardSystemDiv">
-									<div class="dashboard_title">
-										<p class="dashboard_title"><c:out value="${systemList.systemName}" /></p>
-									</div>
-									
-									<div class="dashboardSystemSubDiv dashboardSubFirstDiv">
-										<div class="title">
-											<span class="dashboard_title">동작상태</span>
-											
-											<ul>
-												<li><p class="top_green"></p>on</li>
-												<li><p class="top_red"></p>off</li>
-											</ul>
-											
-											<!-- <p class="processChkBtn">수동검사</p> -->
-										</div>
-										
-										<ul class="lealtime_state resultDiv">
-											<li class="state_li inResult">
-												<div class="states"></div>
-											</li>
-											
-											<li class="state_li outResult">
-												<div class="states"></div>
-											</li>
-										</ul>
-									</div>
-									
-									<div class="dashboardSystemSubDiv">
-										<div class="title">
-											<span class="dashboard_title">보안저장매체 상태</span>
-											
-											<ul>
-												<li><p class="top_green"></p>on</li>
-												<li><p class="top_red"></p>off</li>
-											</ul>
-										</div>
-										
-										<ul class="lealtime_state gcmStatusDiv">
-											<li class="state_li inSudStatus">
-												<div class="states"></div>
-											</li>
-											
-											<li class="state_li outSudStatus">
-												<div class="states"></div>
-											</li>
-										</ul>
-									</div>
-									
-									<div class="dashboardSystemSubDiv">
-										<div class="title">
-											<span class="dashboard_title">무결성 검증 결과</span>
-											
-											<ul>
-												<li><p class=top_blue></p>성공</li>
-												<li style="margin-right: 15px;"><p class="top_yellow"></p>연결오류</li>
-												<li><p class="top_red"></p>실패</li>
-											</ul>
-										</div>
-										
-										<ul class="lealtime_state integrityStatus">
-											<li class="state_li inIntegrityStatus">
-												<div class="states"></div>
-											</li>
-											
-											<li class="state_li outIntegrityStatus">
-												<div class="states"></div>
-											</li>
-										</ul>
-									</div>
-									
-									<div class="dashboardSystemSubDiv">
-										<div class="title">
-											<span class="dashboard_title">로그 포화도</span>
-											<p class="dashboard_log_error"></p>
-										</div>
-										
-										<ul>
-											<li class="dashboardElasticSubdiv dashboardCdsElasticSubdiv">
-												<div style="margin-left: 0px;">
-													<div class="chartBack"></div>
-													<div class="pie-chart logChart"><span class="chartText"></span></div>
-													
-													<div class="chartTextDiv chartTextDiv2" style="width: 60%;">
-														<p class="logTitle">LOG</p>
-														<p class="logData"></p>
-														<p class="logData2"></p>
-													</div>
-												</div>
-											</li>
-										</ul>
-									</div>
-								</div>
-                   			</div>
-                   			
-                   			<!-- na -->
-                        	<div class="systemStatus naSystemStatus">
-                        		<div class="dashboardDiv">
-                        			<div class="dashboardNaTitleDiv">
-	                        			<h3 class="box-title box-title2 box-title3">체계연동통제서버</h3>
-	                        			<p class="dashboard_na_error"></p>
-                        			</div>
-									
-									<div class="dashboardCpuDiv dashboardNaCpuDiv">
-										<p class="dashboardDivSubTitle">CPU<span class="dashboard_na_cpu_error"></span></p>
-										<div class="cpuSubDiv">
-											<div class="cpuDiv">
-												<div class="cpuChartBack"></div>
-												<div class="pie-chart cpuChart naCpuChart">
-													<div class="dashboardText">
-														<p class='dashboardData naCpuData'></p>
-													</div>
-												</div>
-												<p class="cpuSubTitle">사용량</p>
-											</div>
-										</div>
-									</div>
-									
-									
-									<div class="dashboardSubdiv dashboardNaSubdiv">
-										<div class="dashboardMemoryDiv">
-											<p class="memoryTitle">MEMORY<span class="dashboard_na_memory_error"></span></p>
-											<progress value="0" max="100" id="naMemory"></progress>
-											<p class="dashboardData naMemory"></p>
-											
-											<div class="chartTextDiv">
-												<p class="memoryData naMemoryData"></p>
-											</div>
-										</div>
-										
-							    		<div class="dashboardSubdiv dashboardDiskDiv dashboardNaSubdiv">
-							    			<p class="diskTitle">DISK<span class="dashboard_na_disk_error"></span></p>
-											<progress value="0" max="100" id="naDisk"></progress>
-											<p class="dashboardData naDisk"></p>
-											
-											<div class="chartTextDiv">
-												<p class="diskData naDiskData"></p>
-											</div>
-						    			</div>
-						    		</div>
-									
-									<div class="dashboardCpuDiv dashboardNaLogDiv dashboardNaCpuDiv">
-										<div class="dashboardNaLogTitleDiv">
-											<p class="dashboardDivSubTitle">로그포화도</p>
-											<p class="dashboard_na_log_error"></p>
-										</div>
-										<ul>
-											<li class="dashboardElasticSubdiv dashboardNaElasticSubdiv">
-												<div>
-													<div class="chartBack"></div>
-													<div class="pie-chart naLogChart"><span class="chartText"></span></div>
-												</div>
-											</li>
-											<li>
-												<div class="chartTextDiv chartTextDiv2">
-													<p class="logTitle">LOG</p>
-													<p class="naLogData"></p>
-													<p class="naLogData2"></p>
-												</div>
-											</li>
-										</ul>
-									</div>
-									
-									<div class="dashboardSubdiv dashboardNaSubdiv">
-										<div class="dashboardMemoryDiv">
-											<div class="title">
-												<span class="memoryTitle">${msgs.DS002}</span>
-												<ul>
-													<li style="margin-right: 15px;"><p class=top_blue></p>${msgs.TX006}</li>
-													<li><p class="top_red"></p>${msgs.TX007}</li>
-												</ul>
-											</div>
-											
-											<ul class="lealtime_state naProcessStatus">
-												<li class="state_li">
-													<div class="states"></div>
-												</li>
-											</ul>
-										</div>
-										
-							    		<div class="dashboardSubdiv dashboardDiskDiv">
-											<div class="title">
-												<span class="diskTitle">${msgs.DS003}</span>
-												<ul>
-													<li style="margin-right: 15px;"><p class=top_blue></p>${msgs.TX004}</li>
-													<li style="margin-right: 15px;"><p class="top_yellow"></p>${msgs.TX014}</li>
-													<li><p class="top_red"></p>${msgs.TX005}</li>
-												</ul>
-											</div>
-											
-											<ul class="lealtime_state naIntegrityStatus">
-												<li class="state_li">
-													<div class="states"></div>
-												</li>
-											</ul>
-						    			</div>
-									</div>
-								</div>
-                        	</div>
-		                </div>
-		          	</div>
+							</li>
+						</ul>
+					</div>
 				</section>
-			</div>
-			
-			<!-- 수동검사 Modal -->
-			<div class="modal fade" id="dashboardProcessChkModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog2">
-			    <div class="modal-content">
-			      <div class="modal-header">
-			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
-			        <hr class="modal-hr"/>
-			      </div>
-			      <div class="modal-body">
-			      	<img class="modalImg" src="/img/img-notice.png" />
-			      	<p class="modalInitMsg">프로세스 수동 검사를 진행하시겠습니까?</p>
-			      	<ul class="modalInitSubMsgDiv">
-			      		<li class="modalDelSubMsg">* 현재 프로세스의 상태를 검사합니다.</li>
-			      	</ul>
-			      	<hr class="modal-hr2"/>
-			      </div>
-			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalChkBtn()">확인</button>
-			      </div>
-			    </div>
-			  </div>
+				
+				<!-- 외부 -->
+				<section class="right-content">
+					<h3 class="box-title box-title2">Normal Security Domain</h3>
+					<div>
+						<p class="dashboard_subTitle2">일일 접속 현황</p>
+						<table class="table-bordered tableList">
+							<colgroup>
+								<col width="10%" />
+								<col width="10%" />
+								<col width="10%" />
+								<col width="10%" />
+								<col width="10%" />
+								<col width="10%" />
+								<col width="10%" />
+							</colgroup>
+							<thead>
+								<tr>
+									<th width="10%">Total</th>
+									<th width="10%">IP차단</th>
+									<th width="10%">MAC차단</th>
+									<th width="10%">악성코드차단</th>
+									<th width="10%">프로토콜차단</th>
+									<th width="10%">소켓연결오류</th>
+									<th width="10%">기타</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td class="outConnTotal"></td>
+									<td class="outConnIp"></td>
+									<td class="outConnMac"></td>
+									<td class="outConnVirus"></td>
+									<td class="outConnProtocol"></td>
+									<td class="outConnSocket"></td>
+									<td class="outConnEtc"></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					
+					<div>
+						<p class="dashboard_subTitle2">실시간 세션 현황</p>
+						<div id="outChart"></div>
+					</div>
+					
+					<!-- 상태 -->
+					<div class="dashboardStatusDiv">
+						<ul>
+							<li><p class=top_green></p>성공</li>
+							<li><p class="top_yellow"></p>연결오류</li>
+							<li><p class="top_red"></p>실패</li>
+						</ul>
+						<table class="table-bordered tableList outStatusTable">
+							<colgroup>
+								<col width="10%" />
+								<col width="10%" />
+								<col width="10%" />
+							</colgroup>
+							<thead>
+								<tr>
+									<th width="10%">&nbsp;</th>
+									<th width="10%">동작상태</th>
+									<th width="10%">무결정 검증 결과</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td class="dashBoardStatusRestartBtn">범용보안통제서버<img src="/img/restart.png"/></td>
+									<td class="cdsOutResult"><div class="states"></div></td>
+									<td class="cdsOutIntegrityStatus"><div class="states"></div></td>
+								</tr>
+								<tr>
+									<td class="dashBoardStatusRestartBtn">체계연동통제서버<img src="/img/restart.png"/></td>
+									<td class="naOutResult"><div class="states"></div></td>
+									<td class="naOutIntegrityStatus"><div class="states"></div></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+					
+					<div class="chartDiv">
+						<ul id="chartUl">
+							<li><p class=top_cds></p>범용보안통제서버</li>
+							<li><p class="top_na"></p>체계연동통제서버</li>
+						</ul>
+						<ul>
+							<li>
+								<!-- CPU -->
+								<p class="dashboard_subTitle2">CPU</p>
+								<div id="outCpuChart"></div>
+							</li>
+							<li>
+								<!-- MEMORY -->
+								<p class="dashboard_subTitle2">MEMORY</p>
+								<div id="outMemChart"></div>
+							</li>
+							<li class="dashboardDiskDiv inDiskDiv"><!-- DISK -->
+								<p class="dashboard_subTitle2">DISK</p>
+								<div id="outDiskChart"></div>
+								<div id="outDskChart2"></div>
+								<div class="dashboardDiskTextDiv outDiskTextDiv">
+									<p class="cdsDisk"></p>
+									<p class="naDisk"></p>
+								</div>
+							</li>
+						</ul>
+					</div>
+				</section>
 			</div>
 			
 			<%@include file="/WEB-INF/includes/footer.jsp"%>
 		</div>
 	</body>
+	<script type= "text/javascript">
+		var lineArr = [], cpuArr = [], memArr = [], diskArr = [];
+		var outLineArr = [], outCpuArr = [], outMemArr = [], outDiskArr = [];
+	    var MAX_LENGTH = 60*5; //시간 조정
+	    var MAX_LENGTH2 = 150;
+	    var duration = 1000;
+	    var chart = realTimeLineChart(), cpuChart = realTimeLineChart2(), memChart = realTimeLineChart3(), diskChart = realTimePieChart();
+	    var outChart = realTimeLineOutChart(), outCpuChart = realTimeLineOutChart2(naPairmode), outMemChart = realTimeLineOutChart3(naPairmode), outDiskChart = realTimePieOutChart(naPairmode);
+
+	    function randomNumberBounds(min, max) {
+			return Math.floor(Math.random() * max) + min;
+	    }
+
+	    function seedData() {
+			var now = new Date();
+			for (var i = 0; i < MAX_LENGTH2; ++i) {
+				cpuArr.push({
+					time: new Date(now.getTime() - ((MAX_LENGTH2 - i) * duration)),
+					cdsCpu: 0,
+					naCpu: 0
+				});
+				
+				memArr.push({
+					time: new Date(now.getTime() - ((MAX_LENGTH2 - i) * duration)),
+					cdsMemory: 0,
+					naMemory: 0
+				});
+				
+				outCpuArr.push({
+					time: new Date(now.getTime() - ((MAX_LENGTH2 - i) * duration)),
+					outCdsCpu: 0,
+					outNaCpu: 0
+				});
+				
+				outMemArr.push({
+					time: new Date(now.getTime() - ((MAX_LENGTH2 - i) * duration)),
+					outCdsMemory: 0,
+					outNaMemory: 0
+				});
+			}
+			
+			for (var i = 0; i < MAX_LENGTH; ++i) {
+				lineArr.push({
+					time: new Date(now.getTime() - ((MAX_LENGTH - i) * duration)),
+					tcp: 0,
+					udp: 0
+				});
+				
+				outLineArr.push({
+					time: new Date(now.getTime() - ((MAX_LENGTH - i) * duration)),
+					tcp: 0,
+					udp: 0
+				});
+			}
+			
+			diskArr.push({
+				cdsDisk: 0,
+				naDisk: 0
+			});
+			
+			outDiskArr.push({
+				outCdsDisk: 0,
+				naDisk: 0
+			});
+	    }
+
+	    function updateData() {
+	    	var dataObj = {
+	    		naPairmode: naPairmode
+			}
+	    	
+	    	$.ajax({
+				contentType: "application/json; charset=utf-8",
+				url: "/getSessionCount",
+				data: JSON.stringify(dataObj),
+				type: "POST",
+				cache: false,
+				dataType: "json",
+				error: function(e){
+					console.log("getSessionCount err : "+e.responseText);
+				},
+				success: function(responseData) {
+					//console.log(responseData);
+					
+					var inTcp = responseData.inTcp, inUdp = responseData.inUdp;
+					var cpu = responseData.inCpu.split("/");
+					var memory = responseData.inMemory.split("/");
+					var disk = responseData.inDisk.split("/");
+					var cpuData = cpu[0];
+					var memoryUseData = memory[1], memoryAllData = memory[0];
+					var diskUseData = disk[1], diskAllData = disk[0];
+					
+					var memoryResult = Math.floor((memoryUseData / memoryAllData) * 100);
+					var diskResult = Math.floor((diskUseData / diskAllData) * 100);
+					
+					//na
+					var naCpu = responseData.naInCpu.split("/");
+					var naMemory = responseData.naInMemory.split("/");
+					var naDisk = responseData.naInDisk.split("/");
+					var naCpuData = naCpu[0];
+					var naMemoryUseData = naMemory[1], naMemoryAllData = naMemory[0];
+					var naDiskUseData = naDisk[1], naDiskAllData = naDisk[0];
+					
+					var naMemoryResult = Math.floor((naMemoryUseData / naMemoryAllData) * 100);
+					var naDiskResult = Math.floor((naDiskUseData / naDiskAllData) * 100);
+					
+					//out
+					var outTcp = responseData.outTcp, outUdp = responseData.outUdp;
+					var outCpu = responseData.outCpu.split("/");
+					var outMemory = responseData.outMemory.split("/");
+					var outDisk = responseData.outDisk.split("/");
+					var outCpuData = outCpu[0];
+					var outMemoryUseData = outMemory[1], outMemoryAllData = outMemory[0];
+					var outDiskUseData = outDisk[1], outDiskAllData = outDisk[0];
+					
+					var outMemoryResult = Math.floor((outMemoryUseData / outMemoryAllData) * 100);
+					var outDiskResult = Math.floor((outDiskUseData / outDiskAllData) * 100);
+					
+					//out na
+					var outNaCpu = responseData.naOutCpu.split("/");
+					var outNaMemory = responseData.naOutMemory.split("/");
+					var outNaDisk = responseData.naOutDisk.split("/");
+					var outNaCpuData = outNaCpu[0];
+					var outNaMemoryUseData = outNaMemory[1], outNaMemoryAllData = outNaMemory[0];
+					var outNaDiskUseData = outNaDisk[1], outNaDiskAllData = outNaDisk[0];
+					
+					var outNaMemoryResult = Math.floor((outNaMemoryUseData / outNaMemoryAllData) * 100);
+					var outNaDiskResult = Math.floor((outNaDiskUseData / outNaDiskAllData) * 100);
+					
+					tcp = inTcp;
+					udp = inUdp;
+					cdsCpu = cpuData;
+					naCpu = naCpuData;
+					cdsMemory = memoryResult;
+					naMemory = naMemoryResult;
+					cdsDisk = diskResult;
+					naDisk = naDiskResult;
+					
+					opTcp = outTcp;
+					opUdp = outUdp;
+					outCdsCpu = outCpuData;
+					outNaCpu = outNaCpuData;
+					outCdsMemory = outMemoryResult;
+					outNaMemory = outNaMemoryResult;
+					outCdsDisk = outDiskResult;
+					outNaDisk = outNaDiskResult;
+					
+					var now = new Date();
+					var lineData = {
+						time: now,
+						//tcp: randomNumberBounds(0, 5),
+						//udp: randomNumberBounds(0, 2.5)
+						tcp: tcp,
+						udp: udp
+					};
+					var cpuData = {
+						time: now,
+						cdsCpu: cdsCpu,
+						naCpu: naCpu
+					};
+					var memData = {
+						time: now,
+						cdsMemory: cdsMemory,
+						naMemory: naMemory
+					};
+					var diskData = {
+						cdsDisk: cdsDisk,
+						naDisk: naDisk
+					};
+					
+					var outLineData = {
+						time: now,
+						tcp: opTcp,
+						udp: opUdp
+					};
+					var outCpuData = {
+						time: now,
+						outCdsCpu: outCdsCpu,
+						outNaCpu: outNaCpu
+					};
+					var outMemData = {
+						time: now,
+						outCdsMemory: outCdsMemory,
+						outNaMemory: outNaMemory
+					};
+					var outDiskData = {
+						outCdsDisk: outCdsDisk,
+						outNaDisk: outNaDisk
+					};
+					
+					lineArr.push(lineData);
+					cpuArr.push(cpuData);
+					memArr.push(memData);
+					diskArr.push(diskData);
+					
+					outLineArr.push(outLineData);
+					outCpuArr.push(outCpuData);
+					outMemArr.push(outMemData);
+					outDiskArr.push(outDiskData);
+					
+					if (lineArr.length > 30) {
+						lineArr.shift();
+					}
+					if (cpuArr.length > 30) {
+						cpuArr.shift();
+					}
+					if (memArr.length > 30) {
+						memArr.shift();
+					}
+					if (diskArr.length == 2) {
+						diskArr.shift();
+					}
+					
+					if (outLineArr.length > 30) {
+						outLineArr.shift();
+					}
+					if (outCpuArr.length > 30) {
+						outCpuArr.shift();
+					}
+					if (outMemArr.length > 30) {
+						outMemArr.shift();
+					}
+					if (outDiskArr.length == 2) {
+						outDiskArr.shift();
+					}
+					
+					d3.select("#chart").datum(lineArr).call(chart);
+					d3.select("#cpuChart").datum(cpuArr).call(cpuChart);
+					d3.select("#memChart").datum(memArr).call(memChart);
+					d3.select("#diskChart").datum(diskArr).call(diskChart);
+					
+					d3.select("#outChart").datum(outLineArr).call(outChart);
+					d3.select("#outCpuChart").datum(outCpuArr).call(outCpuChart);
+					d3.select("#outMemChart").datum(outMemArr).call(outMemChart);
+					d3.select("#outDiskChart").datum(outDiskArr).call(outDiskChart);
+				}
+			});
+	    }
+
+	    function resize() {
+			if (d3.select("#chart svg").empty()) {
+				return;
+			}
+			chart.width(+d3.select("#chart").style("width").replace(/(px)/g, ""));
+			d3.select("#chart").call(chart);
+			
+			if (d3.select("#outChart svg").empty()) {
+				return;
+			}
+			chart.width(+d3.select("#outChart").style("width").replace(/(px)/g, ""));
+			d3.select("#outChart").call(outChart);
+		}
+
+		document.addEventListener("DOMContentLoaded", function() {
+			seedData();
+			window.setInterval(updateData, 1000);
+			d3.select("#chart").datum(lineArr).call(chart);
+			d3.select("#cpuChart").datum(cpuArr).call(cpuChart);
+			d3.select("#memChart").datum(memArr).call(memChart);
+			
+			d3.select("#outChart").datum(outLineArr).call(outChart);
+			d3.select("#outCpuChart").datum(outCpuArr).call(outCpuChart);
+			d3.select("#outMemChart").datum(outMemArr).call(outMemChart);
+			d3.select(window).on('resize', resize);
+	    });
+	</script>
 </html>

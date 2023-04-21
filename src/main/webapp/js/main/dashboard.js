@@ -1,375 +1,934 @@
-$(function() {
+$(document).ready(function (){
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
 		if (options['type'].toLowerCase() === "post") {
 			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
 		}
 	});
-
-	dashboard_first();
 	
-	setInterval(function(){ 
-		dashboard();
-	}, 3000);
+	dashboard();
 });
 
-function dashboard_first(){
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/getServerState",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		error: function(e){
-			console.log("getServerState err : "+e.responseText);
-		},
-		success: function(responseData) {
-			$(".resultDiv > .state_li > .states").empty();
-			$(".gcmStatusDiv > .state_li > .states").empty();
-			$(".integrityStatus > .state_li > .states").empty();
-			$(".naProcessStatus > .state_li > .states").empty();
-			$(".naIntegrityStatus > .state_li > .states").empty();
+var duration = 1000;
+
+function realTimeLineChart() {
+	var margin = {top: 0, right: 20, bottom: 20, left: 0},
+		width = 815,
+		height = 260,
+		color = d3.schemeCategory10;
+
+		function chart(selection) {
+			selection.each(function(data) {
+				data = ["tcp", "udp"].map(function(c) {
+					return {
+						label: c,
+						values: data.map(function(d) {
+	    	            	return {time: +d.time, value: d[c]};
+	    	          	})
+	    	        };
+				});
+
+				var t = d3.transition().duration(duration).ease(d3.easeLinear),
+					x = d3.scaleTime().rangeRound([0, width-margin.left-margin.right]),
+					y = d3.scaleLinear().rangeRound([height-margin.top-margin.bottom, 0]),
+					z = d3.scaleOrdinal(color);
+
+				//그래프 누적 5분
+				var xMin = d3.min(data, function(c) { return d3.min(c.values, function(d) { return d.time; })});
+				var xMax = new Date(new Date(d3.max(data, function(c) {
+					return d3.max(c.values, function(d) { return d.time; })
+				})).getTime() - (duration*2));
+
+				x.domain([xMin, xMax]);
+				y.domain([
+					d3.min(data, function(c) { return d3.min(c.values, function(d) { return d.value; })}),
+					d3.max(data, function(c) { return d3.max(c.values, function(d) { return d.value; })})
+				]);
+				z.domain(data.map(function(c) { return c.label; }));
+
+				var line = d3.line()
+					.curve(d3.curveBasis)
+					.x(function(d) { return x(d.time); })
+					.y(function(d) { return y(d.value); });
+
+				var svg = d3.select(this).selectAll("svg").data([data]);
+				var gEnter = svg.enter().append("svg").append("g");
+    	      
+				gEnter.append("g").attr("class", "axis x");
+				gEnter.append("g").attr("class", "axis y");
+				gEnter.append("defs").append("clipPath")
+					.attr("id", "clip")
+					.append("rect")
+					.attr("width", width-margin.left-margin.right)
+					.attr("height", height-margin.top-margin.bottom);
+				gEnter.append("g")
+					.attr("class", "lines")
+					.attr("clip-path", "url(#clip)")
+					.selectAll(".data").data(data).enter()
+					.append("path")
+					.attr("class", "data");
+
+				var legendEnter = gEnter.append("g")
+					.attr("class", "legend")
+					.attr("transform", "translate(" + (width-margin.right-margin.left-85) + ",10)");
+				legendEnter.append("rect")
+					.attr("width", 110).attr("height", 40)
+					.attr("fill", "#ffffff")
+					.attr("fill-opacity", 0.7);
+				legendEnter.selectAll("text")
+					.data(data).enter()
+					.append("text")
+					.attr("y", 25)
+					.attr("x", function(d, i) { return (i*45) + 10; })
+					.attr("fill", function(d) { return z(d.label); });
+
+				var svg = selection.select("svg");
+				svg.attr('width', width).attr('height', height);
+				var g = svg.select("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+				var formatAsPercentage = d3.format(",d");
+
+				g.select("g.axis.x")
+					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
+					.transition(t)
+					.call(d3.axisBottom(x).ticks(5));
+				g.select("g.axis.y")
+					.transition(t)
+					.attr("class", "axis y")
+					.call(d3.axisLeft(y).tickFormat(formatAsPercentage));
+				g.select("defs clipPath rect")
+					.transition(t)
+					.attr("width", width-margin.left-margin.right)
+					.attr("height", height-margin.top-margin.right);
+				g.selectAll("g path.data")
+					.data(data)
+					.style("stroke", function(d) { return z(d.label); })
+					.style("stroke-width", 1)
+					.style("fill", "none")
+					.transition()
+					.duration(duration)
+					.ease(d3.easeLinear)
+					.on("start", tick);
+				g.selectAll("g .legend text")
+					.data(data)
+					.text(function(d) {
+						return d.label.toUpperCase() + ": " + d.values[d.values.length-1].value;
+    	        	});
+
+				function tick() {
+					d3.select(this)
+						.attr("d", function(d) { return line(d.values); })
+						.attr("transform", null);
+
+	    	        var xMinLess = new Date(new Date(xMin).getTime() - duration);
+	    	        d3.active(this)
+	    	        	.attr("transform", "translate(" + x(xMinLess) + ",0)")
+	    	        	.transition()
+	    	            .on("start", tick);
+				}
+		});
+	}
+
+	chart.margin = function(_) {
+		if (!arguments.length) return margin;
+		margin = _;
+		return chart;
+	};
+
+	chart.width = function(_) {
+		if (!arguments.length) return width;
+		width = _;
+		return chart;
+	};
+
+	chart.height = function(_) {
+		if (!arguments.length) return height;
+		height = _;
+		return chart;
+	};
+
+	chart.color = function(_) {
+		if (!arguments.length) return color;
+		color = _;
+		return chart;
+	};
+
+	chart.duration = function(_) {
+		if (!arguments.length) return duration;
+		duration = _;
+		return chart;
+	};
+
+	return chart;
+}
+
+function realTimeLineChart2() {
+	var margin = {top: 0, right: 20, bottom: 20, left: 0},
+		width = 300,
+		height = 150,
+		color = [d3.schemeCategory10[4], d3.schemeCategory10[9]];
+
+		function cpuChart(selection) {
+			selection.each(function(data) {
+				data = ["cdsCpu", "naCpu"].map(function(c) {
+					return {
+						label: c,
+						values: data.map(function(d) {
+	    	            	return {time: +d.time, value: d[c]};
+	    	          	})
+	    	        };
+				});
+
+				var t = d3.transition().duration(duration).ease(d3.easeLinear),
+					x = d3.scaleTime().rangeRound([0, width-margin.left-margin.right]),
+					y = d3.scaleLinear().rangeRound([height-margin.top-margin.bottom, 0]),
+					z = d3.scaleOrdinal(color);
+
+				var xMin = d3.min(data, function(c) { return d3.min(c.values, function(d) { return d.time; })});
+				var xMax = new Date(new Date(d3.max(data, function(c) {
+					return d3.max(c.values, function(d) { return d.time; })
+				})).getTime() - (duration*2));
+
+				x.domain([xMin, xMax]);
+				y.domain([0, 100]);
+				z.domain(data.map(function(c) { return c.label; }));
+
+				var line = d3.line()
+					.curve(d3.curveBasis)
+					.x(function(d) { return x(d.time); })
+					.y(function(d) { return y(d.value); });
+
+				var svg = d3.select(this).selectAll("svg").data([data]);
+				var gEnter = svg.enter().append("svg").append("g");
+    	      
+				gEnter.append("g").attr("class", "axis x");
+				gEnter.append("g").attr("class", "axis y");
+				gEnter.append("defs").append("clipPath")
+					.attr("id", "clip")
+					.append("rect")
+					.attr("width", width-margin.left-margin.right)
+					.attr("height", height-margin.top-margin.bottom);
+				gEnter.append("g")
+					.attr("class", "lines")
+					.attr("clip-path", "url(#clip)")
+					.selectAll(".data").data(data).enter()
+					.append("path")
+					.attr("class", "data");
+
+				var svg = selection.select("svg");
+				svg.attr('width', width).attr('height', height);
+				var g = svg.select("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+				g.select("g.axis.x")
+					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
+					.transition(t)
+					.call(d3.axisBottom(x).ticks(5));
+				g.select("g.axis.y")
+					.transition(t)
+					.attr("class", "axis y")
+					.call(d3.axisLeft(y));
+				g.select("defs clipPath rect")
+					.transition(t)
+					.attr("width", width-margin.left-margin.right)
+					.attr("height", height-margin.top-margin.right);
+				g.selectAll("g path.data")
+					.data(data)
+					.style("stroke", function(d) { return z(d.label); })
+					.style("stroke-width", 1)
+					.style("fill", "none")
+					.transition()
+					.duration(duration)
+					.ease(d3.easeLinear)
+					.on("start", tick);
+				g.selectAll("g .legend text")
+					.data(data)
+					.text(function(d) {
+						return d.label.toUpperCase() + ": " + d.values[d.values.length-1].value;
+    	        	});
+
+				function tick() {
+					d3.select(this)
+						.attr("d", function(d) { return line(d.values); })
+						.attr("transform", null);
+
+	    	        var xMinLess = new Date(new Date(xMin).getTime() - duration);
+	    	        d3.active(this)
+	    	        	.attr("transform", "translate(" + x(xMinLess) + ",0)")
+	    	        	.transition()
+	    	            .on("start", tick);
+				}
+		});
+	}
+
+	return cpuChart;
+}
+
+function realTimeLineChart3() {
+	var margin = {top: 0, right: 20, bottom: 20, left: 0},
+		width = 300,
+		height = 150,
+		color = [d3.schemeCategory10[4], d3.schemeCategory10[9]];
+
+		function memChart(selection) {
+			selection.each(function(data) {
+				data = ["cdsMemory", "naMemory"].map(function(c) {
+					return {
+						label: c,
+						values: data.map(function(d) {
+	    	            	return {time: +d.time, value: d[c]};
+	    	          	})
+	    	        };
+				});
+				
+				var t = d3.transition().duration(duration).ease(d3.easeLinear),
+					x = d3.scaleTime().rangeRound([0, width-margin.left-margin.right]),
+					y = d3.scaleLinear().rangeRound([height-margin.top-margin.bottom, 0]),
+					z = d3.scaleOrdinal(color);
+
+				var xMin = d3.min(data, function(c) { return d3.min(c.values, function(d) { return d.time; })});
+				var xMax = new Date(new Date(d3.max(data, function(c) {
+					return d3.max(c.values, function(d) { return d.time; })
+				})).getTime() - (duration*2));
+				
+				x.domain([xMin, xMax]);
+				y.domain([0, 100]);
+				z.domain(data.map(function(c) { return c.label; }));
+
+				var line = d3.line()
+					.curve(d3.curveBasis)
+					.x(function(d) { return x(d.time); })
+					.y(function(d) { return y(d.value); });
+
+				var svg = d3.select(this).selectAll("svg").data([data]);
+				var gEnter = svg.enter().append("svg").append("g");
+    	      
+				gEnter.append("g").attr("class", "axis x");
+				gEnter.append("g").attr("class", "axis y");
+				gEnter.append("defs").append("clipPath")
+					.attr("id", "clip")
+					.append("rect")
+					.attr("width", width-margin.left-margin.right)
+					.attr("height", height-margin.top-margin.bottom);
+				gEnter.append("g")
+					.attr("class", "lines")
+					.attr("clip-path", "url(#clip)")
+					.selectAll(".data").data(data).enter()
+					.append("path")
+					.attr("class", "data");
+
+				var svg = selection.select("svg");
+				svg.attr('width', width).attr('height', height);
+				var g = svg.select("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+				g.select("g.axis.x")
+					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
+					.transition(t)
+					.call(d3.axisBottom(x).ticks(5));
+				g.select("g.axis.y")
+					.transition(t)
+					.attr("class", "axis y")
+					.call(d3.axisLeft(y));
+				g.select("defs clipPath rect")
+					.transition(t)
+					.attr("width", width-margin.left-margin.right)
+					.attr("height", height-margin.top-margin.right);
+				g.selectAll("g path.data")
+					.data(data)
+					.style("stroke", function(d) { return z(d.label); })
+					.style("stroke-width", 1)
+					.style("fill", "none")
+					.transition()
+					.duration(duration)
+					.ease(d3.easeLinear)
+					.on("start", tick);
+				g.selectAll("g .legend text")
+					.data(data)
+					.text(function(d) {
+						return d.label.toUpperCase() + ": " + d.values[d.values.length-1].value;
+    	        	});
+
+				function tick() {
+					d3.select(this)
+						.attr("d", function(d) { return line(d.values); })
+						.attr("transform", null);
+
+	    	        var xMinLess = new Date(new Date(xMin).getTime() - duration);
+	    	        d3.active(this)
+	    	        	.attr("transform", "translate(" + x(xMinLess) + ",0)")
+	    	        	.transition()
+	    	            .on("start", tick);
+				}
+		});
+	}
+
+	return memChart;
+}
+
+function realTimePieChart() {
+	var color = [d3.schemeCategory10[4], "#dcdcdc"];
+	var color2 = [d3.schemeCategory10[9], "#dcdcdc"];
+	const svgDimensions = {
+	        width: 150,
+	        height: 150,
+	        width2: 120,
+	        height2: 120
+	};
+	const radius = Math.min(svgDimensions.width, svgDimensions.height) / 2;
+	const radius2 = Math.min(svgDimensions.width2, svgDimensions.height2) / 2;
+
+	function diskChart(selection) {
+		const svgtest = d3.select("#diskChart svg").remove();
+        d3.select("#diskChart2 svg").remove();
+        
+		selection.each(function(data) {
+			data = ["cdsDisk", "naDisk"].map(function(c) {
+				return {
+					label: c,
+					values: data.map(function(d) {
+    	            	return {value: d[c]};
+    	          	})
+    	        };
+			});
+		
+			data2 = [data[1].values[0].value, 100-(data[1].values[0].value)];
+			data = [data[0].values[0].value, 100-(data[0].values[0].value)];
 			
-			var cpu = responseData.inCpu.split("/");
-			var memory = responseData.inMemory.split("/");
-			var disk = responseData.inDisk.split("/");
-			var elastic = responseData.elastic.split("/");
-			
-			var cpuData = cpu[0];
-			var cpuTemperatureData = cpu[1];
-			var integrityData = responseData.integrity;
-			var memoryUseData = memory[1];
-			var memoryAllData = memory[0];
-			var diskUseData = disk[1];
-			var diskAllData = disk[0];
-			var elasticUseDate = elastic[0];
-			var elasticAvailDate = elastic[1];
-			var elasticAllDate = elastic[2];
-			var logPercentData = responseData.logPercent;
-			var logMaxPercentData = responseData.logMaxPercent;
-			var inResult = responseData.inResult;
-			
-			//out
-			var outCpu = responseData.outCpu.split("/");
-			var outMemory = responseData.outMemory.split("/");
-			var outDisk = responseData.outDisk.split("/");
-			
-			var outIntegrityData = responseData.outIntegrity;
-			var outResult = responseData.outResult;
-			var outCpuData = outCpu[0];
-			var outCpuTemperatureData = outCpu[1];
-			var outMemoryUseData = outMemory[1];
-			var outMemoryAllData = outMemory[0];
-			var outDiskUseData = outDisk[1];
-			var outDiskAllData = outDisk[0];
-			var inSudStatus = responseData.inSud;
-			var outSudStatus = responseData.outSud;
+			//cds
+	      	const svg = d3.select("#diskChart")
+	      		.append("svg")
+	        	.attr("width", svgDimensions.width)
+	        	.attr("height", svgDimensions.height);
+	        const g = svg.append("g")
+		        .attr("transform",`translate(${svgDimensions.width / 2}, ${svgDimensions.height / 2})`);
+			const pie = d3.pie().sort(null);
+			const arc = d3.arc().innerRadius(65).outerRadius(radius);
+			const arcs = g.selectAll("arc")
+				.data(pie(data))
+				.enter()
+				.append("g")
+				.attr("class", "arc");
+			arcs.append("path")
+	        	.attr("fill", (d, i) => color[i])
+	        	.attr("d", arc);
 			
 			//na
-			var naMemory = responseData.naMemory.split("/");
-			var naDisk = responseData.naDisk.split("/");
-			var naElastic = responseData.naElastic.split("/");
-			var naCpuData = responseData.naCpu;
-			var naStatusData = responseData.naStatus;
-			var naIntegrityData = responseData.naIntegrity;
-			
-			var naMemoryUseData = naMemory[1];
-			var naMemoryAllData = naMemory[0];
-			var naDiskUseData = naDisk[1];
-			var naDiskAllData = naDisk[0];
-			var naElasticUseDate = naElastic[0];
-			var naElasticAvailDate = naElastic[1];
-			var naElasticAllDate = naElastic[2];
-			
-			
-			$(".inCpuData").text(cpuData+"%");
-			if(Number(cpuData) >= Number(logMaxPercentData)){
-				$(".dashboard_in_cpu_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".inCpuData").css({"color":"#cb3e4b"});
-				draw(cpuData,".inCpuChart","#cb3e4b",".inCpuData");
-			} else {
-				$(".dashboard_in_cpu_error").text("");
-				$(".inCpuData").css({"color":"#3f3e3e"});
-				draw(cpuData,".inCpuChart","#20a0d0",".inCpuData");
-			}
-			
-			if(cpuTemperatureData == "0.0"){
-				$(".inCpuTemperature").text("연결오류");
-			} else if (Number(cpuTemperatureData) >= Number(logMaxPercentData)) {
-				$(".dashboard_in_cpu_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".inCpuTemperature").text(cpuTemperatureData+"℃");
-				$(".inCpuTemperature").css({"color":"#cb3e4b"});
-				draw(cpuTemperatureData,".inCpuTemperatureChart","#cb3e4b",".inCpuTemperature");
-			} else {
-				$(".inCpuTemperature").text(cpuTemperatureData+"℃");
-				$(".inCpuTemperature").css({"color":"#3f3e3e"});
-				draw(cpuTemperatureData,".inCpuTemperatureChart","#a614a9",".inCpuTemperature");
-			}
+			const svg2 = d3.select("#diskChart2")
+	      		.append("svg")
+	        	.attr("width", svgDimensions.width2)
+	        	.attr("height", svgDimensions.height2);
+			const g2 = svg2.append("g")
+				.attr("transform",`translate(${svgDimensions.width2 / 2}, ${svgDimensions.height2 / 2})`);
+			const pie2 = d3.pie().sort(null);
+			const arc2 = d3.arc().innerRadius(50).outerRadius(radius2);
+			const arcs2 = g2.selectAll("arc")
+				.data(pie2(data2))
+				.enter()
+				.append("g")
+				.attr("class", "arc");
+			arcs2.append("path")
+	        	.attr("fill", (d, i) => color2[i])
+	        	.attr("d", arc2);
+	        	
+	        $(".inDiskTextDiv > .cdsDisk").text(data[0]+"%");
+	        $(".inDiskTextDiv > .naDisk").text(data2[0]+"%");
+        });
+	}
+	
+	return diskChart;
+}
 
-			var memoryResult = Math.floor((memoryUseData / memoryAllData) * 100);
-			$(".inMemory").text(memoryResult+"%");
-			memoryResult = isNaN(memoryResult) ? 0 : memoryResult; //난수 체크
-			document.getElementById("inMemory").value = memoryResult;
-			
-			$(".inMemoryData").text(memoryUseData+"MB / "+roundToTwo(memoryAllData)+"MB");
-			if(Number(memoryResult) >= Number(logMaxPercentData)){
-				$(".dashboard_in_memory_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".inMemoryData").css({"color":"#cb3e4b"});
-				$(".inMemory").css({"color":"#cb3e4b"});
-			} else {
-				$(".dashboard_in_memory_error").text("");
-				$(".inMemoryData").css({"color":"#3f3e3e"});
-			}
-			
-			var diskResult = Math.floor((diskUseData / diskAllData) * 100);
-			$(".inDisk").text(diskResult+"%");
-			diskResult = isNaN(diskResult) ? 0 : diskResult; //난수 체크
-			document.getElementById("inDisk").value = diskResult;
+function realTimeLineOutChart() {
+	var margin = {top: 0, right: 20, bottom: 20, left: 0},
+		width = 815,
+		height = 260,
+		color = d3.schemeCategory10;
 
-			$(".inDiskData").text(diskUseData+"GB / "+roundToTwo(diskAllData)+"GB");
-			if(Number(diskResult) >= Number(logMaxPercentData)){
-				$(".dashboard_in_disk_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".inDiskData").css({"color":"#cb3e4b"});
-				$(".inDisk").css({"color":"#cb3e4b"});
-			} else {
-				$(".dashboard_in_disk_error").text("");
-				$(".inDiskData").css({"color":"#3f3e3e"});
-			}
-			
-			if(integrityData > 2){ //연결 오류
-				$(".integrityStatus > .inIntegrityStatus > .states").append("<span>내부</span><p class='state_yellow'></p>");
-			} else if (integrityData > 1){ //실패
-				$(".integrityStatus > .inIntegrityStatus > .states").append("<span>내부</span><p class='state_red'></p>");
-			} else { //성공
-				$(".integrityStatus > .inIntegrityStatus > .states").append("<span>내부</span><p class='state_blue'></p>");
-			}
-			
-			var strlogData = elasticUseDate+" / "+elasticAllDate;
+		function outChart(selection) {
+			selection.each(function(data) {
+				data = ["tcp", "udp"].map(function(c) {
+					return {
+						label: c,
+						values: data.map(function(d) {
+	    	            	return {time: +d.time, value: d[c]};
+	    	          	})
+	    	        };
+				});
 
-			//테라바이트인 경우 처리
-			if (elasticUseDate.indexOf("tb") != -1 || elasticUseDate.indexOf("TB") != -1){
-				elasticUseDate = parseFloat(elasticUseDate) * 1000 + "TB";
-			}
-			if (elasticAllDate.indexOf("tb") != -1 || elasticAllDate.indexOf("TB") != -1){
-				elasticAllDate = parseFloat(elasticAllDate) * 1000 + "TB";
-			}
-			
-			elasticUseDate = elasticUseDate.substring(0,elasticUseDate.length-2);
-			elasticAllDate = elasticAllDate.substring(0,elasticAllDate.length-2);
-			
-			var elasticResult = Math.floor((elasticUseDate / elasticAllDate) * 100);
-			elasticResult = isNaN(parseInt(elasticResult)) ? 0 :elasticResult;
-			$(".logData").text(elasticResult+"%");
-			$(".logData2").text(strlogData);
-			
-			if(Number(elasticResult) >= Number(logMaxPercentData)){
-				$(".dashboard_log_error").text("게이지가 포화 기준 "+logMaxPercentData+"% 이상입니다.");
-				$(".logData").css({"color":"#cb3e4b"});
-				draw2(elasticResult, ".logChart", "#cb3e4b");
-			}
-			else if(Number(elasticResult) >= Number(logPercentData)){
-				$(".dashboard_log_error").text("게이지가 임계 기준 "+logPercentData+"% 이상입니다.");
-				$(".logData").css({"color":"#cb3e4b"});
-				draw2(elasticResult, ".logChart", "#cb3e4b");
-			} else {
-				draw2(elasticResult, ".logChart", "#20a0d0");
-				$(".dashboard_log_error").text("");
-				$(".logData").css({"color":"#3f3e3e"});
-			}
-			
-			if(Number(cpuData) >= Number(logMaxPercentData) || Number(diskResult) >= Number(logMaxPercentData) || Number(diskResult) >= Number(logMaxPercentData) || Number(elasticResult) >= Number(logMaxPercentData)){
-				$(".dashboard_error").text("기준을 초과한 포화 게이지가 존재합니다. 시스템을 확인해주세요.");
-			} else {
-				$(".dashboard_error").text("");
-			}
-			
-			//out
-			$(".outCpuData").text(outCpuData+"%");
-			if(Number(outCpuData) >= Number(logMaxPercentData)){
-				$(".dashboard_out_cpu_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".outCpuData").css({"color":"#cb3e4b"});
-				draw(outCpuData,".outCpuChart","#cb3e4b",".outCpuData");
-			} else {
-				$(".dashboard_out_cpu_error").text("");
-				$(".outCpuData").css({"color":"#3f3e3e"});
-				draw(outCpuData,".outCpuChart","#20a0d0",".outCpuData");
-			}
-			
-			if(outCpuTemperatureData == "0.0"){
-				$(".outCpuTemperature").text("연결오류");
-			} else if (Number(cpuTemperatureData) >= Number(logMaxPercentData)) {
-				$(".dashboard_out_cpu_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".outCpuTemperature").text(outCpuTemperatureData+"℃");
-				$(".outCpuTemperature").css({"color":"#cb3e4b"});
-				draw(outCpuTemperatureData,".outCpuTemperatureChart","#cb3e4b",".outCpuTemperature");
-			} else {
-				$(".outCpuTemperature").text(outCpuTemperatureData+"℃");
-				$(".outCpuTemperature").css({"color":"#3f3e3e"});
-				draw(outCpuTemperatureData,".outCpuTemperatureChart","#a614a9",".outCpuTemperature");
-			}
-			
-			var outMemoryResult = Math.floor((outMemoryUseData / outMemoryAllData) * 100);
-			$(".outMemory").text(outMemoryResult+"%");
-			outMemoryResult = isNaN(outMemoryResult) ? 0 : outMemoryResult; //난수 체크
-			document.getElementById("outMemory").value = outMemoryResult;
-			
-			$(".outMemoryData").text(outMemoryUseData+"MB / "+roundToTwo(outMemoryAllData)+"MB");
-			if(Number(outMemoryResult) >= Number(logMaxPercentData)){
-				$(".dashboard_out_memory_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".outMemoryData").css({"color":"#cb3e4b"});
-				$(".outMemory").css({"color":"#cb3e4b"});
-			} else {
-				$(".dashboard_out_memory_error").text("");
-				$(".outMemoryData").css({"color":"#3f3e3e"});
-			}
+				var t = d3.transition().duration(duration).ease(d3.easeLinear),
+					x = d3.scaleTime().rangeRound([0, width-margin.left-margin.right]),
+					y = d3.scaleLinear().rangeRound([height-margin.top-margin.bottom, 0]),
+					z = d3.scaleOrdinal(color);
 
-			var outDiskResult = Math.floor((outDiskUseData / outDiskAllData) * 100);
-			$(".outDisk").text(outDiskResult+"%");
-			outDiskResult = isNaN(outDiskResult) ? 0 : outDiskResult; //난수 체크
-			document.getElementById("outDisk").value = outDiskResult;
-			
-			$(".outDiskData").text(outDiskUseData+"GB / "+roundToTwo(outDiskAllData)+"GB");
-			if(Number(outDiskResult) >= Number(logMaxPercentData)){
-				$(".dashboard_out_disk_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".outDiskData").css({"color":"#cb3e4b"});
-				$(".outDisk").css({"color":"#cb3e4b"});
-			} else {
-				$(".dashboard_out_disk_error").text("");
-				$(".outDiskData").css({"color":"#3f3e3e"});
-			}
-			
-			if(inResult == "ok"){
-				$(".resultDiv>.inResult>.states").append("<span>내부</span><p class='state_green'></p>");
-			} else {
-				$(".resultDiv>.inResult>.states").append("<span>내부</span><p class='state_red'></p>");
-			}
-			if(outResult=="ok"){
-				$(".resultDiv>.outResult>.states").append("<span>외부</span><p class='state_green'></p>");
-			} else {
-				$(".resultDiv>.outResult>.states").append("<span>외부</span><p class='state_red'></p>");
-			}
+				//그래프 누적 5분
+				var xMin = d3.min(data, function(c) { return d3.min(c.values, function(d) { return d.time; })});
+				var xMax = new Date(new Date(d3.max(data, function(c) {
+					return d3.max(c.values, function(d) { return d.time; })
+				})).getTime() - (duration*2));
 
-			if(inSudStatus == "true"){
-				$(".gcmStatusDiv>.inSudStatus>.states").append("<span>내부</span><p class='state_green'></p>");
-			} else {
-				$(".gcmStatusDiv>.inSudStatus>.states").append("<span>내부</span><p class='state_red'></p>");
-			}
-			if(outSudStatus == "true"){
-				$(".gcmStatusDiv>.outSudStatus>.states").append("<span>외부</span><p class='state_green'></p>");
-			} else {
-				$(".gcmStatusDiv>.outSudStatus>.states").append("<span>외부</span><p class='state_red'></p>");
-			}
-			
-			if(outIntegrityData > 2){ //연결 오류
-				$(".integrityStatus > .outIntegrityStatus > .states").append("<span>외부</span><p class='state_yellow'></p>");
-			} else if (outIntegrityData > 1){ //실패
-				$(".integrityStatus > .outIntegrityStatus > .states").append("<span>외부</span><p class='state_red'></p>");
-			} else { //성공
-				$(".integrityStatus > .outIntegrityStatus > .states").append("<span>외부</span><p class='state_blue'></p>");
-			}
-			
-			/* na */
-			$(".naCpuData").text(cpuData+"%");
-			if(Number(naCpuData) >= Number(logMaxPercentData)){
-				$(".dashboard_na_cpu_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".naCpuData").css({"color":"#cb3e4b"});
-				draw2(cpuData, ".cpuChart", "#cb3e4b");
-			} else {
-				$(".dashboard_na_cpu_error").text("");
-				$(".naCpuData").css({"color":"#3f3e3e"});
-				draw2(naCpuData, ".naCpuChart", "#20a0d0");
-			}
+				x.domain([xMin, xMax]);
+				y.domain([
+					d3.min(data, function(c) { return d3.min(c.values, function(d) { return d.value; })}),
+					d3.max(data, function(c) { return d3.max(c.values, function(d) { return d.value; })})
+				]);
+				z.domain(data.map(function(c) { return c.label; }));
 
-			var naMemoryResult = Math.floor((naMemoryUseData / naMemoryAllData) * 100);
-			$(".naMemory").text(naMemoryResult+"%");
-			naMemoryResult = isNaN(naMemoryResult) ? 0 : naMemoryResult; //난수 체크
-			document.getElementById("naMemory").value = naMemoryResult;
-			
-			$(".naMemoryData").text(naMemoryUseData+"MB / "+roundToTwo(naMemoryAllData)+"MB");
-			if(Number(naMemoryResult) >= Number(logMaxPercentData)){
-				$(".dashboard_na_memory_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".naMemoryData").css({"color":"#cb3e4b"});
-				$(".naMemory").css({"color":"#cb3e4b"});
-			} else {
-				$(".dashboard_na_memory_error").text("");
-				$(".naMemoryData").css({"color":"#3f3e3e"});
-			}
-			
-			var naDiskResult = Math.floor((naDiskUseData / naDiskAllData) * 100);
-			$(".naDisk").text(naDiskResult+"%");
-			naDiskResult = isNaN(naDiskResult) ? 0 : naDiskResult; //난수 체크
-			document.getElementById("naDisk").value = naDiskResult;
+				var line = d3.line()
+					.curve(d3.curveBasis)
+					.x(function(d) { return x(d.time); })
+					.y(function(d) { return y(d.value); });
 
-			$(".naDiskData").text(naDiskUseData+"GB / "+roundToTwo(naDiskAllData)+"GB");
-			if(Number(naDiskResult) >= Number(logMaxPercentData)){
-				$(".dashboard_na_disk_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".naDiskData").css({"color":"#cb3e4b"});
-				$(".naDisk").css({"color":"#cb3e4b"});
-			} else {
-				$(".dashboard_na_disk_error").text("");
-				$(".naDiskData").css({"color":"#3f3e3e"});
-			}
-			
-			if(naStatusData > 0){ //정상
-				$(".naProcessStatus > .state_li > .states").append("<p class='state_blue'></p><span>정상</span>");
-			} else { //오류
-				$(".naProcessStatus > .state_li > .states").append("<p class='state_red'></p><span>오류</span>");
-			}
-			
-			if(naIntegrityData > 2){ //연결 오류
-				$(".naIntegrityStatus > .state_li > .states").append("<p class='state_yellow'></p><span>연결 오류</span>");
-			} else if (naIntegrityData > 1){ //실패
-				$(".naIntegrityStatus > .state_li > .states").append("<p class='state_red'></p><span>실패</span>");
-			} else { //성공
-				$(".naIntegrityStatus > .state_li > .states").append("<p class='state_blue'></p><span>성공</span>");
-			}
-			
-			var naStrlogData = naElasticUseDate+" / "+naElasticAvailDate;
+				var svg = d3.select(this).selectAll("svg").data([data]);
+				var gEnter = svg.enter().append("svg").append("g");
+    	      
+				gEnter.append("g").attr("class", "axis x");
+				gEnter.append("g").attr("class", "axis y");
+				gEnter.append("defs").append("clipPath")
+					.attr("id", "clip")
+					.append("rect")
+					.attr("width", width-margin.left-margin.right)
+					.attr("height", height-margin.top-margin.bottom);
+				gEnter.append("g")
+					.attr("class", "lines")
+					.attr("clip-path", "url(#clip)")
+					.selectAll(".data").data(data).enter()
+					.append("path")
+					.attr("class", "data");
 
-			//테라바이트인 경우 처리
-			if (naElasticUseDate.indexOf("tb") != -1 || naElasticUseDate.indexOf("TB") != -1){
-				naElasticUseDate = parseFloat(naElasticUseDate) * 1000 + "TB";
-			}
-			if (naElasticAvailDate.indexOf("tb") != -1 || naElasticAvailDate.indexOf("TB") != -1){
-				naElasticAvailDate = parseFloat(naElasticAvailDate) * 1000 + "TB";
-			}
-			
-			naElasticUseDate = naElasticUseDate.substring(0,naElasticUseDate.length-2);
-			naElasticAvailDate = naElasticAvailDate.substring(0,naElasticAvailDate.length-2);
+				var legendEnter = gEnter.append("g")
+					.attr("class", "legend")
+					.attr("transform", "translate(" + (width-margin.right-margin.left-85) + ",10)");
+				legendEnter.append("rect")
+					.attr("width", 110).attr("height", 40)
+					.attr("fill", "#ffffff")
+					.attr("fill-opacity", 0.2);
+				legendEnter.selectAll("text")
+					.data(data).enter()
+					.append("text")
+					.attr("y", 25)
+					.attr("x", function(d, i) { return (i*45) + 10; })
+					.attr("fill", function(d) { return z(d.label); });
 
-			var naElasticResult = Math.floor((naElasticUseDate / naElasticAvailDate) * 100);
-			naElasticResult = isNaN(parseInt(naElasticResult)) ? 0 :naElasticResult;
-			$(".naLogData").text(naElasticResult+"%");
-			$(".naLogData2").text(naStrlogData);
+				var svg = selection.select("svg");
+				svg.attr('width', width).attr('height', height);
+				var g = svg.select("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+				var formatAsPercentage = d3.format(",d");
+
+				g.select("g.axis.x")
+					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
+					.transition(t)
+					.call(d3.axisBottom(x).ticks(5));
+				g.select("g.axis.y")
+					.transition(t)
+					.attr("class", "axis y")
+					.call(d3.axisLeft(y).tickFormat(formatAsPercentage));
+				g.select("defs clipPath rect")
+					.transition(t)
+					.attr("width", width-margin.left-margin.right)
+					.attr("height", height-margin.top-margin.right);
+				g.selectAll("g path.data")
+					.data(data)
+					.style("stroke", function(d) { return z(d.label); })
+					.style("stroke-width", 1)
+					.style("fill", "none")
+					.transition()
+					.duration(duration)
+					.ease(d3.easeLinear)
+					.on("start", tick);
+				g.selectAll("g .legend text")
+					.data(data)
+					.text(function(d) {
+						return d.label.toUpperCase() + ": " + d.values[d.values.length-1].value;
+    	        	});
+
+				function tick() {
+					d3.select(this)
+						.attr("d", function(d) { return line(d.values); })
+						.attr("transform", null);
+
+	    	        var xMinLess = new Date(new Date(xMin).getTime() - duration);
+	    	        d3.active(this)
+	    	        	.attr("transform", "translate(" + x(xMinLess) + ",0)")
+	    	        	.transition()
+	    	            .on("start", tick);
+				}
+		});
+	}
+
+	chart.margin = function(_) {
+		if (!arguments.length) return margin;
+		margin = _;
+		return chart;
+	};
+
+	chart.width = function(_) {
+		if (!arguments.length) return width;
+		width = _;
+		return chart;
+	};
+
+	chart.height = function(_) {
+		if (!arguments.length) return height;
+		height = _;
+		return chart;
+	};
+
+	chart.color = function(_) {
+		if (!arguments.length) return color;
+		color = _;
+		return chart;
+	};
+
+	chart.duration = function(_) {
+		if (!arguments.length) return duration;
+		duration = _;
+		return chart;
+	};
+
+	return outChart;
+}
+
+function realTimeLineOutChart2(naPairmode) {
+	var margin = {top: 0, right: 20, bottom: 20, left: 0},
+		width = 300,
+		height = 150,
+		color = [d3.schemeCategory10[4], d3.schemeCategory10[9]];
+
+		function outCpuChart(selection) {
+			selection.each(function(data) {
+				if(naPairmode > 0){
+					data = ["outCdsCpu", "outNaCpu"].map(function(c) {
+						return {
+							label: c,
+							values: data.map(function(d) {
+		    	            	return {time: +d.time, value: d[c]};
+		    	          	})
+		    	        };
+					});					
+				} else {
+					data = ["outCdsCpu"].map(function(c) {
+						return {
+							label: c,
+							values: data.map(function(d) {
+		    	            	return {time: +d.time, value: d[c]};
+		    	          	})
+		    	        };
+					});
+				}
+
+				var t = d3.transition().duration(duration).ease(d3.easeLinear),
+					x = d3.scaleTime().rangeRound([0, width-margin.left-margin.right]),
+					y = d3.scaleLinear().rangeRound([height-margin.top-margin.bottom, 0]),
+					z = d3.scaleOrdinal(color);
+
+				var xMin = d3.min(data, function(c) { return d3.min(c.values, function(d) { return d.time; })});
+				var xMax = new Date(new Date(d3.max(data, function(c) {
+					return d3.max(c.values, function(d) { return d.time; })
+				})).getTime() - (duration*2));
+
+				x.domain([xMin, xMax]);
+				y.domain([0, 100]);
+				z.domain(data.map(function(c) { return c.label; }));
+
+				var line = d3.line()
+					.curve(d3.curveBasis)
+					.x(function(d) { return x(d.time); })
+					.y(function(d) { return y(d.value); });
+
+				var svg = d3.select(this).selectAll("svg").data([data]);
+				var gEnter = svg.enter().append("svg").append("g");
+    	      
+				gEnter.append("g").attr("class", "axis x");
+				gEnter.append("g").attr("class", "axis y");
+				gEnter.append("defs").append("clipPath")
+					.attr("id", "clip")
+					.append("rect")
+					.attr("width", width-margin.left-margin.right)
+					.attr("height", height-margin.top-margin.bottom);
+				gEnter.append("g")
+					.attr("class", "lines")
+					.attr("clip-path", "url(#clip)")
+					.selectAll(".data").data(data).enter()
+					.append("path")
+					.attr("class", "data");
+
+				var svg = selection.select("svg");
+				svg.attr('width', width).attr('height', height);
+				var g = svg.select("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+				g.select("g.axis.x")
+					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
+					.transition(t)
+					.call(d3.axisBottom(x).ticks(5));
+				g.select("g.axis.y")
+					.transition(t)
+					.attr("class", "axis y")
+					.call(d3.axisLeft(y));
+				g.select("defs clipPath rect")
+					.transition(t)
+					.attr("width", width-margin.left-margin.right)
+					.attr("height", height-margin.top-margin.right);
+				g.selectAll("g path.data")
+					.data(data)
+					.style("stroke", function(d) { return z(d.label); })
+					.style("stroke-width", 1)
+					.style("fill", "none")
+					.transition()
+					.duration(duration)
+					.ease(d3.easeLinear)
+					.on("start", tick);
+				g.selectAll("g .legend text")
+					.data(data)
+					.text(function(d) {
+						return d.label.toUpperCase() + ": " + d.values[d.values.length-1].value;
+    	        	});
+
+				function tick() {
+					d3.select(this)
+						.attr("d", function(d) { return line(d.values); })
+						.attr("transform", null);
+
+	    	        var xMinLess = new Date(new Date(xMin).getTime() - duration);
+	    	        d3.active(this)
+	    	        	.attr("transform", "translate(" + x(xMinLess) + ",0)")
+	    	        	.transition()
+	    	            .on("start", tick);
+				}
+		});
+	}
+
+	return outCpuChart;
+}
+
+function realTimeLineOutChart3(naPairmode) {
+	var margin = {top: 0, right: 20, bottom: 20, left: 0},
+		width = 300,
+		height = 150,
+		color = [d3.schemeCategory10[4], d3.schemeCategory10[9]];
+
+		function outMemChart(selection) {
+			selection.each(function(data) {
+				if(naPairmode > 0) {
+					data = ["outCdsMemory", "outNaMemory"].map(function(c) {
+						return {
+							label: c,
+							values: data.map(function(d) {
+		    	            	return {time: +d.time, value: d[c]};
+		    	          	})
+		    	        };
+					});
+				} else {
+					data = ["outCdsMemory"].map(function(c) {
+						return {
+							label: c,
+							values: data.map(function(d) {
+		    	            	return {time: +d.time, value: d[c]};
+		    	          	})
+		    	        };
+					});
+				}
+				
+				var t = d3.transition().duration(duration).ease(d3.easeLinear),
+					x = d3.scaleTime().rangeRound([0, width-margin.left-margin.right]),
+					y = d3.scaleLinear().rangeRound([height-margin.top-margin.bottom, 0]),
+					z = d3.scaleOrdinal(color);
+
+				var xMin = d3.min(data, function(c) { return d3.min(c.values, function(d) { return d.time; })});
+				var xMax = new Date(new Date(d3.max(data, function(c) {
+					return d3.max(c.values, function(d) { return d.time; })
+				})).getTime() - (duration*2));
+				
+				x.domain([xMin, xMax]);
+				y.domain([0, 100]);
+				z.domain(data.map(function(c) { return c.label; }));
+
+				var line = d3.line()
+					.curve(d3.curveBasis)
+					.x(function(d) { return x(d.time); })
+					.y(function(d) { return y(d.value); });
+
+				var svg = d3.select(this).selectAll("svg").data([data]);
+				var gEnter = svg.enter().append("svg").append("g");
+    	      
+				gEnter.append("g").attr("class", "axis x");
+				gEnter.append("g").attr("class", "axis y");
+				gEnter.append("defs").append("clipPath")
+					.attr("id", "clip")
+					.append("rect")
+					.attr("width", width-margin.left-margin.right)
+					.attr("height", height-margin.top-margin.bottom);
+				gEnter.append("g")
+					.attr("class", "lines")
+					.attr("clip-path", "url(#clip)")
+					.selectAll(".data").data(data).enter()
+					.append("path")
+					.attr("class", "data");
+
+				var svg = selection.select("svg");
+				svg.attr('width', width).attr('height', height);
+				var g = svg.select("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+
+				g.select("g.axis.x")
+					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
+					.transition(t)
+					.call(d3.axisBottom(x).ticks(5));
+				g.select("g.axis.y")
+					.transition(t)
+					.attr("class", "axis y")
+					.call(d3.axisLeft(y));
+				g.select("defs clipPath rect")
+					.transition(t)
+					.attr("width", width-margin.left-margin.right)
+					.attr("height", height-margin.top-margin.right);
+				g.selectAll("g path.data")
+					.data(data)
+					.style("stroke", function(d) { return z(d.label); })
+					.style("stroke-width", 1)
+					.style("fill", "none")
+					.transition()
+					.duration(duration)
+					.ease(d3.easeLinear)
+					.on("start", tick);
+				g.selectAll("g .legend text")
+					.data(data)
+					.text(function(d) {
+						return d.label.toUpperCase() + ": " + d.values[d.values.length-1].value;
+    	        	});
+
+				function tick() {
+					d3.select(this)
+						.attr("d", function(d) { return line(d.values); })
+						.attr("transform", null);
+
+	    	        var xMinLess = new Date(new Date(xMin).getTime() - duration);
+	    	        d3.active(this)
+	    	        	.attr("transform", "translate(" + x(xMinLess) + ",0)")
+	    	        	.transition()
+	    	            .on("start", tick);
+				}
+		});
+	}
+
+	return outMemChart;
+}
+
+function realTimePieOutChart(naPairmode) {
+	var color = [d3.schemeCategory10[4], "#dcdcdc"];
+	var color2 = [d3.schemeCategory10[9], "#dcdcdc"];
+	const svgDimensions = {
+	        width: 150,
+	        height: 150,
+	        width2: 120,
+	        height2: 120
+	};
+	const radius = Math.min(svgDimensions.width, svgDimensions.height) / 2;
+	const radius2 = Math.min(svgDimensions.width2, svgDimensions.height2) / 2;
+
+	function outDiskChart(selection) {
+		const svgtest = d3.select("#outDiskChart svg").remove();
+		
+		if(naPairmode > 0) {
+			d3.select("#outDiskChart2 svg").remove();
 			
-			if(Number(naElasticResult) >= Number(logMaxPercentData)){
-				$(".dashboard_na_log_error").text("게이지가 포화 기준 "+logMaxPercentData+"% 이상입니다.");
-				$(".naLogData").css({"color":"#cb3e4b"});
-				draw2(naElasticResult, ".naLogChart", "#cb3e4b");
-			}
-			else if(Number(naElasticResult) >= Number(logPercentData)){
-				$(".dashboard_na_log_error").text("게이지가 임계 기준 "+logPercentData+"% 이상입니다.");
-				$(".naLogData").css({"color":"#cb3e4b"});
-				draw2(naElasticResult, ".naLogChart", "#cb3e4b");
-			} else {
-				draw2(naElasticResult, ".naLogChart", "#20a0d0");
-				$(".dashboard_na_log_error").text("");
-				$(".naLogData").css({"color":"#3f3e3e"});
-			}
+			selection.each(function(data) {
+				data = ["outCdsDisk", "outNaDisk"].map(function(c) {
+					return {
+						label: c,
+						values: data.map(function(d) {
+	    	            	return {value: d[c]};
+	    	          	})
+	    	        };
+				});
 			
-			if(Number(naCpuData) >= Number(logMaxPercentData) || Number(naDiskResult) >= Number(logMaxPercentData) || Number(naElasticResult) >= Number(logMaxPercentData)){
-				$(".dashboard_na_error").text("기준을 초과한 포화 게이지가 존재합니다. 시스템을 확인해주세요.");
-			} else {
-				$(".dashboard_na_error").text("");
-			}
+				data2 = [data[1].values[0].value, 100-(data[1].values[0].value)];
+				data = [data[0].values[0].value, 100-(data[0].values[0].value)];
+				
+				//cds
+		      	const svg = d3.select("#outDiskChart")
+		      		.append("svg")
+		        	.attr("width", svgDimensions.width)
+		        	.attr("height", svgDimensions.height);
+		        const g = svg.append("g")
+			        .attr("transform",`translate(${svgDimensions.width / 2}, ${svgDimensions.height / 2})`);
+				const pie = d3.pie().sort(null);
+				const arc = d3.arc().innerRadius(65).outerRadius(radius);
+				const arcs = g.selectAll("arc")
+					.data(pie(data))
+					.enter()
+					.append("g")
+					.attr("class", "arc");
+				arcs.append("path")
+		        	.attr("fill", (d, i) => color[i])
+		        	.attr("d", arc);
+				
+				//na
+				const svg2 = d3.select("#outDiskChart2")
+		      		.append("svg")
+		        	.attr("width", svgDimensions.width2)
+		        	.attr("height", svgDimensions.height2);
+				const g2 = svg2.append("g")
+					.attr("transform",`translate(${svgDimensions.width2 / 2}, ${svgDimensions.height2 / 2})`);
+				const pie2 = d3.pie().sort(null);
+				const arc2 = d3.arc().innerRadius(50).outerRadius(radius2);
+				const arcs2 = g2.selectAll("arc")
+					.data(pie2(data2))
+					.enter()
+					.append("g")
+					.attr("class", "arc");
+				arcs2.append("path")
+		        	.attr("fill", (d, i) => color2[i])
+		        	.attr("d", arc2);
+		        	
+		        $(".outDiskTextDiv > .cdsDisk").text(data[0]+"%");
+		        $(".outDiskTextDiv > .naDisk").text(data2[0]+"%");
+	        });	
+		} else {
+			selection.each(function(data) {
+				data = ["outCdsDisk"].map(function(c) {
+					return {
+						label: c,
+						values: data.map(function(d) {
+	    	            	return {value: d[c]};
+	    	          	})
+	    	        };
+				});
+			
+				data = [data[0].values[0].value, 100-(data[0].values[0].value)];
+				
+				//cds
+		      	const svg = d3.select("#outDiskChart")
+		      		.append("svg")
+		        	.attr("width", svgDimensions.width)
+		        	.attr("height", svgDimensions.height);
+		        const g = svg.append("g")
+			        .attr("transform",`translate(${svgDimensions.width / 2}, ${svgDimensions.height / 2})`);
+				const pie = d3.pie().sort(null);
+				const arc = d3.arc().innerRadius(65).outerRadius(radius);
+				const arcs = g.selectAll("arc")
+					.data(pie(data))
+					.enter()
+					.append("g")
+					.attr("class", "arc");
+				arcs.append("path")
+		        	.attr("fill", (d, i) => color[i])
+		        	.attr("d", arc);
+		        	
+		        $(".outDiskTextDiv > .cdsDisk").text(data[0]+"%");
+		        $(".outDiskTextDiv > .naDisk").text("　");
+	        });			
 		}
-	});
+	}
+	
+	return outDiskChart;
 }
 
 function dashboard(){
+	var dataObj = {
+		naPairmode: naPairmode
+	}
+	
 	$.ajax({
 		contentType: "application/json; charset=utf-8",
 		url: "/getServerState",
+		data: JSON.stringify(dataObj),
 		type: "POST",
 		cache: false,
 		dataType: "json",
@@ -377,400 +936,93 @@ function dashboard(){
 			console.log("getServerState err : "+e.responseText);
 		},
 		success: function(responseData) {
-			$(".resultDiv > .state_li > .states").empty();
-			$(".gcmStatusDiv > .state_li > .states").empty();
-			$(".integrityStatus > .state_li > .states").empty();
-			$(".naProcessStatus > .state_li > .states").empty();
-			$(".naIntegrityStatus > .state_li > .states").empty();
+			console.log(responseData);
 			
-			var cpu = responseData.inCpu.split("/");
-			var memory = responseData.inMemory.split("/");
-			var disk = responseData.inDisk.split("/");
-			var elastic = responseData.elastic.split("/");
+			$(".cdsInResult > .states").empty();
+			$(".cdsInIntegrityStatus > .states").empty();
+			$(".naInResult > .states").empty();
+			$(".naInIntegrityStatus > .states").empty();
 			
-			var cpuData = cpu[0];
-			var cpuTemperatureData = cpu[1];
+			$(".cdsOutResult > .states").empty();
+			$(".cdsOutIntegrityStatus > .states").empty();
+			$(".naOutResult > .states").empty();
+			$(".naOutIntegrityStatus > .states").empty();
+			
+			//cds
 			var integrityData = responseData.integrity;
-			var memoryUseData = memory[1];
-			var memoryAllData = memory[0];
-			var diskUseData = disk[1];
-			var diskAllData = disk[0];
-			var elasticUseDate = elastic[0];
-			var elasticAvailDate = elastic[1];
-			var elasticAllDate = elastic[2];
-			var logPercentData = responseData.logPercent;
-			var logMaxPercentData = responseData.logMaxPercent;
 			var inResult = responseData.inResult;
-			
-			//out
-			var outCpu = responseData.outCpu.split("/");
-			var outMemory = responseData.outMemory.split("/");
-			var outDisk = responseData.outDisk.split("/");
-			
 			var outIntegrityData = responseData.outIntegrity;
 			var outResult = responseData.outResult;
-			var outCpuData = outCpu[0];
-			var outCpuTemperatureData = outCpu[1];
-			var outMemoryUseData = outMemory[1];
-			var outMemoryAllData = outMemory[0];
-			var outDiskUseData = outDisk[1];
-			var outDiskAllData = outDisk[0];
-			var inSudStatus = responseData.inSud;
-			var outSudStatus = responseData.outSud;
-			
+
 			//na
-			var naMemory = responseData.naMemory.split("/");
-			var naDisk = responseData.naDisk.split("/");
-			var naElastic = responseData.naElastic.split("/");
-			var naCpuData = responseData.naCpu;
 			var naStatusData = responseData.naStatus;
 			var naIntegrityData = responseData.naIntegrity;
+			var naOutIntegrityData = responseData.naOutIntegrity;
+			var naOutResult = responseData.naOutResult;
 			
-			var naMemoryUseData = naMemory[1];
-			var naMemoryAllData = naMemory[0];
-			var naDiskUseData = naDisk[1];
-			var naDiskAllData = naDisk[0];
-			var naElasticUseDate = naElastic[0];
-			var naElasticAvailDate = naElastic[1];
-			var naElasticAllDate = naElastic[2];
+			//elastic
+			var connTotal = 10;
 			
-			
-			$(".inCpuData").text(cpuData+"%");
-			if(Number(cpuData) >= Number(logMaxPercentData)){
-				$(".dashboard_in_cpu_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".inCpuData").css({"color":"#cb3e4b"});
-				draw(cpuData,".inCpuChart","#cb3e4b",".inCpuData");
-			} else {
-				$(".dashboard_in_cpu_error").text("");
-				$(".inCpuData").css({"color":"#3f3e3e"});
-				draw(cpuData,".inCpuChart","#20a0d0",".inCpuData");
+			/* cds */			
+			if(inResult != "fail"){ //정상
+				$(".cdsInResult > .states").append("<p class='state_green'></p>");
+			} else { //오류
+				$(".cdsInResult > .states").append("<p class='state_red'></p>");
 			}
-			
-			if(cpuTemperatureData == "0.0"){
-				$(".inCpuTemperature").text("연결오류");
-			} else if (Number(cpuTemperatureData) >= Number(logMaxPercentData)) {
-				$(".dashboard_in_cpu_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".inCpuTemperature").text(cpuTemperatureData+"℃");
-				$(".inCpuTemperature").css({"color":"#cb3e4b"});
-				draw(cpuTemperatureData,".inCpuTemperatureChart","#cb3e4b",".inCpuTemperature");
-			} else {
-				$(".inCpuTemperature").text(cpuTemperatureData+"℃");
-				$(".inCpuTemperature").css({"color":"#3f3e3e"});
-				draw(cpuTemperatureData,".inCpuTemperatureChart","#a614a9",".inCpuTemperature");
-			}
-
-			var memoryResult = Math.floor((memoryUseData / memoryAllData) * 100);
-			$(".inMemory").text(memoryResult+"%");
-			memoryResult = isNaN(memoryResult) ? 0 : memoryResult; //난수 체크
-			document.getElementById("inMemory").value = memoryResult;
-			
-			$(".inMemoryData").text(memoryUseData+"MB / "+roundToTwo(memoryAllData)+"MB");
-			if(Number(memoryResult) >= Number(logMaxPercentData)){
-				$(".dashboard_in_memory_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".inMemoryData").css({"color":"#cb3e4b"});
-				$(".inMemory").css({"color":"#cb3e4b"});
-			} else {
-				$(".dashboard_in_memory_error").text("");
-				$(".inMemoryData").css({"color":"#3f3e3e"});
-			}
-			
-			var diskResult = Math.floor((diskUseData / diskAllData) * 100);
-			$(".inDisk").text(diskResult+"%");
-			diskResult = isNaN(diskResult) ? 0 : diskResult; //난수 체크
-			document.getElementById("inDisk").value = diskResult;
-
-			$(".inDiskData").text(diskUseData+"GB / "+roundToTwo(diskAllData)+"GB");
-			if(Number(diskResult) >= Number(logMaxPercentData)){
-				$(".dashboard_in_disk_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".inDiskData").css({"color":"#cb3e4b"});
-				$(".inDisk").css({"color":"#cb3e4b"});
-			} else {
-				$(".dashboard_in_disk_error").text("");
-				$(".inDiskData").css({"color":"#3f3e3e"});
-			}
-			
 			if(integrityData > 2){ //연결 오류
-				$(".integrityStatus > .inIntegrityStatus > .states").append("<span>내부</span><p class='state_yellow'></p>");
+				$(".cdsInIntegrityStatus > .states").append("<p class='state_yellow'></p>");
 			} else if (integrityData > 1){ //실패
-				$(".integrityStatus > .inIntegrityStatus > .states").append("<span>내부</span><p class='state_red'></p>");
+				$(".cdsInIntegrityStatus > .states").append("<p class='state_red'></p>");
 			} else { //성공
-				$(".integrityStatus > .inIntegrityStatus > .states").append("<span>내부</span><p class='state_blue'></p>");
+				$(".cdsInIntegrityStatus > .states").append("<p class='state_green'></p>");
 			}
-			
-			var strlogData = elasticUseDate+" / "+elasticAllDate;
-
-			//테라바이트인 경우 처리
-			if (elasticUseDate.indexOf("tb") != -1 || elasticUseDate.indexOf("TB") != -1){
-				elasticUseDate = parseFloat(elasticUseDate) * 1000 + "TB";
+			/* out */
+			if(outResult != "fail"){ //정상
+				$(".cdsOutResult > .states").append("<p class='state_green'></p>");
+			} else { //오류
+				$(".cdsOutResult > .states").append("<p class='state_red'></p>");
 			}
-			if (elasticAllDate.indexOf("tb") != -1 || elasticAllDate.indexOf("TB") != -1){
-				elasticAllDate = parseFloat(elasticAllDate) * 1000 + "TB";
-			}
-			
-			elasticUseDate = elasticUseDate.substring(0,elasticUseDate.length-2);
-			elasticAllDate = elasticAllDate.substring(0,elasticAllDate.length-2);
-			
-			var elasticResult = Math.floor((elasticUseDate / elasticAllDate) * 100);
-			elasticResult = isNaN(parseInt(elasticResult)) ? 0 :elasticResult;
-			$(".logData").text(elasticResult+"%");
-			$(".logData2").text(strlogData);
-			
-			if(Number(elasticResult) >= Number(logMaxPercentData)){
-				$(".dashboard_log_error").text("게이지가 포화 기준 "+logMaxPercentData+"% 이상입니다.");
-				$(".logData").css({"color":"#cb3e4b"});
-				draw2(elasticResult, ".logChart", "#cb3e4b");
-			}
-			else if(Number(elasticResult) >= Number(logPercentData)){
-				$(".dashboard_log_error").text("게이지가 임계 기준 "+logPercentData+"% 이상입니다.");
-				$(".logData").css({"color":"#cb3e4b"});
-				draw2(elasticResult, ".logChart", "#cb3e4b");
-			} else {
-				draw2(elasticResult, ".logChart", "#20a0d0");
-				$(".dashboard_log_error").text("");
-				$(".logData").css({"color":"#3f3e3e"});
-			}
-			
-			if(Number(cpuData) >= Number(logMaxPercentData) || Number(diskResult) >= Number(logMaxPercentData) || Number(diskResult) >= Number(logMaxPercentData) || Number(elasticResult) >= Number(logMaxPercentData)){
-				$(".dashboard_error").text("기준을 초과한 포화 게이지가 존재합니다. 시스템을 확인해주세요.");
-			} else {
-				$(".dashboard_error").text("");
-			}
-			
-			//out
-			$(".outCpuData").text(outCpuData+"%");
-			if(Number(outCpuData) >= Number(logMaxPercentData)){
-				$(".dashboard_out_cpu_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".outCpuData").css({"color":"#cb3e4b"});
-				draw(outCpuData,".outCpuChart","#cb3e4b",".outCpuData");
-			} else {
-				$(".dashboard_out_cpu_error").text("");
-				$(".outCpuData").css({"color":"#3f3e3e"});
-				draw(outCpuData,".outCpuChart","#20a0d0",".outCpuData");
-			}
-			
-			if(outCpuTemperatureData == "0.0"){
-				$(".outCpuTemperature").text("연결오류");
-			} else if (Number(cpuTemperatureData) >= Number(logMaxPercentData)) {
-				$(".dashboard_out_cpu_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".outCpuTemperature").text(outCpuTemperatureData+"℃");
-				$(".outCpuTemperature").css({"color":"#cb3e4b"});
-				draw(outCpuTemperatureData,".outCpuTemperatureChart","#cb3e4b",".outCpuTemperature");
-			} else {
-				$(".outCpuTemperature").text(outCpuTemperatureData+"℃");
-				$(".outCpuTemperature").css({"color":"#3f3e3e"});
-				draw(outCpuTemperatureData,".outCpuTemperatureChart","#a614a9",".outCpuTemperature");
-			}
-			
-			var outMemoryResult = Math.floor((outMemoryUseData / outMemoryAllData) * 100);
-			$(".outMemory").text(outMemoryResult+"%");
-			outMemoryResult = isNaN(outMemoryResult) ? 0 : outMemoryResult; //난수 체크
-			document.getElementById("outMemory").value = outMemoryResult;
-			
-			$(".outMemoryData").text(outMemoryUseData+"MB / "+roundToTwo(outMemoryAllData)+"MB");
-			if(Number(outMemoryResult) >= Number(logMaxPercentData)){
-				$(".dashboard_out_memory_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".outMemoryData").css({"color":"#cb3e4b"});
-				$(".outMemory").css({"color":"#cb3e4b"});
-			} else {
-				$(".dashboard_out_memory_error").text("");
-				$(".outMemoryData").css({"color":"#3f3e3e"});
-			}
-
-			var outDiskResult = Math.floor((outDiskUseData / outDiskAllData) * 100);
-			$(".outDisk").text(outDiskResult+"%");
-			outDiskResult = isNaN(outDiskResult) ? 0 : outDiskResult; //난수 체크
-			document.getElementById("outDisk").value = outDiskResult;
-			
-			$(".outDiskData").text(outDiskUseData+"GB / "+roundToTwo(outDiskAllData)+"GB");
-			if(Number(outDiskResult) >= Number(logMaxPercentData)){
-				$(".dashboard_out_disk_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".outDiskData").css({"color":"#cb3e4b"});
-				$(".outDisk").css({"color":"#cb3e4b"});
-			} else {
-				$(".dashboard_out_disk_error").text("");
-				$(".outDiskData").css({"color":"#3f3e3e"});
-			}
-			
-			if(inResult == "ok"){
-				$(".resultDiv>.inResult>.states").append("<span>내부</span><p class='state_green'></p>");
-			} else {
-				$(".resultDiv>.inResult>.states").append("<span>내부</span><p class='state_red'></p>");
-			}
-			if(outResult=="ok"){
-				$(".resultDiv>.outResult>.states").append("<span>외부</span><p class='state_green'></p>");
-			} else {
-				$(".resultDiv>.outResult>.states").append("<span>외부</span><p class='state_red'></p>");
-			}
-
-			if(inSudStatus == "true"){
-				$(".gcmStatusDiv>.inSudStatus>.states").append("<span>내부</span><p class='state_green'></p>");
-			} else {
-				$(".gcmStatusDiv>.inSudStatus>.states").append("<span>내부</span><p class='state_red'></p>");
-			}
-			if(outSudStatus == "true"){
-				$(".gcmStatusDiv>.outSudStatus>.states").append("<span>외부</span><p class='state_green'></p>");
-			} else {
-				$(".gcmStatusDiv>.outSudStatus>.states").append("<span>외부</span><p class='state_red'></p>");
-			}
-			
 			if(outIntegrityData > 2){ //연결 오류
-				$(".integrityStatus > .outIntegrityStatus > .states").append("<span>외부</span><p class='state_yellow'></p>");
+				$(".cdsOutIntegrityStatus > .states").append("<p class='state_yellow'></p>");
 			} else if (outIntegrityData > 1){ //실패
-				$(".integrityStatus > .outIntegrityStatus > .states").append("<span>외부</span><p class='state_red'></p>");
+				$(".cdsOutIntegrityStatus > .states").append("<p class='state_red'></p>");
 			} else { //성공
-				$(".integrityStatus > .outIntegrityStatus > .states").append("<span>외부</span><p class='state_blue'></p>");
+				$(".cdsOutIntegrityStatus > .states").append("<p class='state_green'></p>");
 			}
 			
 			/* na */
-			$(".naCpuData").text(cpuData+"%");
-			if(Number(naCpuData) >= Number(logMaxPercentData)){
-				$(".dashboard_na_cpu_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".naCpuData").css({"color":"#cb3e4b"});
-				draw2(cpuData, ".cpuChart", "#cb3e4b");
-			} else {
-				$(".dashboard_na_cpu_error").text("");
-				$(".naCpuData").css({"color":"#3f3e3e"});
-				draw2(naCpuData, ".naCpuChart", "#20a0d0");
-			}
-
-			var naMemoryResult = Math.floor((naMemoryUseData / naMemoryAllData) * 100);
-			$(".naMemory").text(naMemoryResult+"%");
-			naMemoryResult = isNaN(naMemoryResult) ? 0 : naMemoryResult; //난수 체크
-			document.getElementById("naMemory").value = naMemoryResult;
-			
-			$(".naMemoryData").text(naMemoryUseData+"MB / "+roundToTwo(naMemoryAllData)+"MB");
-			if(Number(naMemoryResult) >= Number(logMaxPercentData)){
-				$(".dashboard_na_memory_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".naMemoryData").css({"color":"#cb3e4b"});
-				$(".naMemory").css({"color":"#cb3e4b"});
-			} else {
-				$(".dashboard_na_memory_error").text("");
-				$(".naMemoryData").css({"color":"#3f3e3e"});
-			}
-			
-			var naDiskResult = Math.floor((naDiskUseData / naDiskAllData) * 100);
-			$(".naDisk").text(naDiskResult+"%");
-			naDiskResult = isNaN(naDiskResult) ? 0 : naDiskResult; //난수 체크
-			document.getElementById("naDisk").value = naDiskResult;
-
-			$(".naDiskData").text(naDiskUseData+"GB / "+roundToTwo(naDiskAllData)+"GB");
-			if(Number(naDiskResult) >= Number(logMaxPercentData)){
-				$(".dashboard_na_disk_error").text("게이지가 "+logMaxPercentData+"% 이상입니다.");
-				$(".naDiskData").css({"color":"#cb3e4b"});
-				$(".naDisk").css({"color":"#cb3e4b"});
-			} else {
-				$(".dashboard_na_disk_error").text("");
-				$(".naDiskData").css({"color":"#3f3e3e"});
-			}
-			
 			if(naStatusData > 0){ //정상
-				$(".naProcessStatus > .state_li > .states").append("<p class='state_blue'></p><span>정상</span>");
+				$(".naInResult > .states").append("<p class='state_green'></p>");
 			} else { //오류
-				$(".naProcessStatus > .state_li > .states").append("<p class='state_red'></p><span>오류</span>");
+				$(".naInResult > .states").append("<p class='state_red'></p>");
 			}
-			
 			if(naIntegrityData > 2){ //연결 오류
-				$(".naIntegrityStatus > .state_li > .states").append("<p class='state_yellow'></p><span>연결 오류</span>");
+				$(".naInIntegrityStatus > .states").append("<p class='state_yellow'></p>");
 			} else if (naIntegrityData > 1){ //실패
-				$(".naIntegrityStatus > .state_li > .states").append("<p class='state_red'></p><span>실패</span>");
+				$(".naInIntegrityStatus > .states").append("<p class='state_red'></p>");
 			} else { //성공
-				$(".naIntegrityStatus > .state_li > .states").append("<p class='state_blue'></p><span>성공</span>");
+				$(".naInIntegrityStatus > .states").append("<p class='state_green'></p>");
 			}
 			
-			var naStrlogData = naElasticUseDate+" / "+naElasticAvailDate;
-
-			//테라바이트인 경우 처리
-			if (naElasticUseDate.indexOf("tb") != -1 || naElasticUseDate.indexOf("TB") != -1){
-				naElasticUseDate = parseFloat(naElasticUseDate) * 1000 + "TB";
-			}
-			if (naElasticAvailDate.indexOf("tb") != -1 || naElasticAvailDate.indexOf("TB") != -1){
-				naElasticAvailDate = parseFloat(naElasticAvailDate) * 1000 + "TB";
-			}
-			
-			naElasticUseDate = naElasticUseDate.substring(0,naElasticUseDate.length-2);
-			naElasticAvailDate = naElasticAvailDate.substring(0,naElasticAvailDate.length-2);
-			
-			var naElasticResult = Math.floor((naElasticUseDate / naElasticAvailDate) * 100);
-			naElasticResult = isNaN(parseInt(naElasticResult)) ? 0 :naElasticResult;
-			$(".naLogData").text(naElasticResult+"%");
-			$(".naLogData2").text(naStrlogData);
-			
-			if(Number(naElasticResult) >= Number(logMaxPercentData)){
-				$(".dashboard_na_log_error").text("게이지가 포화 기준 "+logMaxPercentData+"% 이상입니다.");
-				$(".naLogData").css({"color":"#cb3e4b"});
-				draw2(elasticResult, ".logChart", "#cb3e4b");
-			}
-			else if(Number(naElasticResult) >= Number(logPercentData)){
-				$(".dashboard_na_log_error").text("게이지가 임계 기준 "+logPercentData+"% 이상입니다.");
-				$(".naLogData").css({"color":"#cb3e4b"});
-				draw2(naElasticResult, ".logChart", "#cb3e4b");
-			} else {
-				draw2(naElasticResult, ".logChart", "#20a0d0");
-				$(".dashboard_na_log_error").text("");
-				$(".naLogData").css({"color":"#3f3e3e"});
+			/* out */
+			if(naPairmode > 0) {
+				$(".outStatusTable > tbody > tr:nth-child(2)").hide();
+				
+				if(naOutResult != "fail"){ //정상
+					$(".naOutResult > .states").append("<p class='state_green'></p>");
+				} else { //오류
+					$(".naOutResult > .states").append("<p class='state_red'></p>");
+				}
+				if(naOutIntegrityData > 2){ //연결 오류
+					$(".naOutIntegrityStatus > .states").append("<p class='state_yellow'></p>");
+				} else if (naOutIntegrityData > 1){ //실패
+					$(".naOutIntegrityStatus > .states").append("<p class='state_red'></p>");
+				} else { //성공
+					$(".naOutIntegrityStatus > .states").append("<p class='state_green'></p>");
+				}
 			}
 			
-			if(Number(naCpuData) >= Number(logMaxPercentData) || Number(naDiskResult) >= Number(logMaxPercentData) || Number(naElasticResult) >= Number(logMaxPercentData)){
-				$(".dashboard_na_error").text("기준을 초과한 포화 게이지가 존재합니다. 시스템을 확인해주세요.");
-			} else {
-				$(".dashboard_na_error").text("");
-			}
-		}
-	});
-}
-
-function draw(max, classname, colorname){
-	$(classname).css({
-        "background":"conic-gradient("+colorname+" 0% "+max+"%, rgba( 255, 255, 255, 0) "+max+"% 100%)",
-	});
-}
-
-function draw2(max, classname, colorname){
-	var i=1;
-	
-	var func1 = setInterval(function(){
-		if(i < max){
-			color1(i, classname, colorname);
-			i++;
-		}
-	},10);
-}
-
-function color1(max, classname, colorname){
-	$(classname).css({
-        "background":"conic-gradient("+colorname+" 0% "+max+"%, rgba( 255, 255, 255, 0) "+max+"% 100%)",
-	});
-}
-
-function modalChkBtn(){
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/getProcessStatus",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		error: function(e){
-			alert("프로세스 수동 검사에 실패하였습니다.");
-			console.log("getProcessStatus err : "+e.responseText);
-		},
-		success: function(responseData) {
-			var inResult = responseData.inResult,
-				outResult = responseData.outResult;
-			
-			alert("프로세스 수동 검사에 성공하였습니다. Reason >> 내부 : "+inResult+" \ 외부 : "+outResult);
-			
-			$(".resultDiv > .state_li > .states").empty();
-			
-			if(inResult == "success"){
-				$(".resultDiv>.inResult>.states").append("<span>내부</span><p class='state_green'></p>");
-			}else{
-				$(".resultDiv>.inResult>.states").append("<span>내부</span><p class='state_red'></p>");
-			}
-			if(outResult=="success"){
-				$(".resultDiv>.outResult>.states").append("<span>외부</span><p class='state_green'></p>");
-			}else{
-				$(".resultDiv>.outResult>.states").append("<span>외부</span><p class='state_red'></p>");
-			}
+			$(".connTotal").text(connTotal);
 		}
 	});
 }

@@ -70,11 +70,13 @@ import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.FilterSrcVO;
 import com.secrab.na.vo.MenuVO;
+import com.secrab.na.vo.PolicyConfigVO;
 import com.secrab.na.vo.PolicyIpVO;
 import com.secrab.na.vo.PolicyListVO;
 import com.secrab.na.vo.PolicyVO;
 import com.secrab.na.vo.ProtocolVersionVO;
 import com.secrab.na.vo.RetuenVO;
+import com.secrab.na.vo.SvrPolicyListVO;
 
 
 @Controller
@@ -115,7 +117,7 @@ public class PolicyController {
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
 	@RequestMapping(value={"/policy"}, method= {RequestMethod.GET})
-	public @ResponseBody ModelAndView policyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("policyListInfo") PolicyListVO vo, HttpSession httpSession) throws Exception {
+	public @ResponseBody ModelAndView policyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("policyListInfo") PolicyListVO vo, @ModelAttribute("svrPolicyListInfo") SvrPolicyListVO svrPolicyVO, HttpSession httpSession) throws Exception {
 		int menuLevel = 0;
 		MenuVO menuVO = new MenuVO();
 		ModelAndView mav = new ModelAndView();
@@ -184,6 +186,26 @@ public class PolicyController {
 						mav.addObject("policyListInfo", vo);
 						
 						logger.info("policyList End");
+						logger.info("svrPolicyList Start");
+						
+						int svrPolicyTotalCount = svrPolicyMapper.selectSvrPolicyCnt(svrPolicyVO);
+						int svrPolicyTotalPages = (svrPolicyTotalCount % svrPolicyVO.getListCount()) > 0 ? (svrPolicyTotalCount / svrPolicyVO.getListCount()) + 1 : (svrPolicyTotalCount / svrPolicyVO.getListCount());
+						
+						if ( svrPolicyTotalPages < svrPolicyVO.getPages() ) {
+							svrPolicyVO.setSvrPolicyPage(1);
+						}
+						
+						// 현재 페이지 시작점
+						svrPolicyVO.setPageIndex((svrPolicyVO.getSvrPolicyPage() - 1) * svrPolicyVO.getListCount());
+						
+						List<PolicyConfigVO> svrPolicyList =  svrPolicyMapper.selectSvrPolicy(svrPolicyVO);
+						svrPolicyVO.setSvrPolicyList(svrPolicyList);
+						svrPolicyVO.setCount(svrPolicyTotalCount);
+						svrPolicyVO.setPages(svrPolicyTotalPages);
+						
+						mav.addObject("svrPolicyListInfo", svrPolicyVO);
+						
+						logger.info("svrPolicyList End");
 					} else {
 						mav.setViewName("error/405");
 					}
@@ -598,6 +620,40 @@ public class PolicyController {
 		}
 		
 		logger.info("Policy Sync End");
+		
+		return new ModelAndView("policy/policy_list");
+	}
+	
+	@SuppressWarnings("unchecked")
+	@RequestMapping(value={"/policyDetailsRegist"}, method=RequestMethod.POST)
+	public ModelAndView policyDetailsRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
+		String sourceIP = CommonUtil.getIp(req);
+		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		String msg = (String) policy.get("msg");
+		String strResult = "fail";
+
+		try {
+			logger.info("Policy Details Insert Start");
+			
+			policyMapper.insPolicy(policy);
+			
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
+			
+			strResult = "success";
+			
+			JSONObject jsonObj = new JSONObject();
+			jsonObj.put("result", strResult);
+			
+			PrintWriter out = res.getWriter(); 
+			out.print(jsonObj.toJSONString());
+			out.flush();
+			out.close();
+			
+		} catch (Exception e) {
+			logger.error("Policy Details Insert Err " + e);
+		}
+		
+		logger.info("Policy Details Insert End");
 		
 		return new ModelAndView("policy/policy_list");
 	}
