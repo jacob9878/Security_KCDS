@@ -382,11 +382,14 @@ public class ServerStateController {
 	public static void getInSessionData(String ip) throws UnknownHostException {
 		String inInfo = "", cdsInInfo = "";
 		
-		inInfo = SocketUtil.syncRequestTest(1022, "localhost");
+		inInfo = SocketUtil.syncRequestTest(1022, "");
 		cdsInInfo = SocketUtil.syncRequest(1022, "si hwstat\n", ip);
 		
 		if(inInfo == "error") {
-			inInfo = "{ \"result\": \"fail\", \"origin_tcp\":\"0\", \"origin_udp\":\"0\", \"opposite_tcp\":\"0\", \"opposite_udp\":\"0\" }";
+			inInfo = "[{ \"result\": \"fail\", \"origin_tcp\":\"0\", \"origin_udp\":\"0\", \"opposite_tcp\":\"0\", \"opposite_udp\":\"0\" },{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" } }]";
+		}
+		if(cdsInInfo == "error") {
+			cdsInInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" } }";
 		}
 		
 		try {
@@ -440,11 +443,11 @@ public class ServerStateController {
 		outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
 		
 		if (naPairmode.equals("1")) {
-			naOutInfo = SocketUtil.syncRequest(1023, "si hwstat\n", "localhost");
+			naOutInfo = SocketUtil.syncRequest(1023, "si hwstat\n", "");
 		}
 
 		if(outInfo == "error") {
-			outInfo = "{ \"result\": \"fail\", \"origin_tcp\":\"0\", \"origin_udp\":\"0\", \"opposite_tcp\":\"0\", \"opposite_udp\":\"0\" }";
+			outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" } }";
 		}
 		
 		try {

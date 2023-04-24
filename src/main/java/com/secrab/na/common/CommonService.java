@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 import com.secrab.na.mapper.na.AdmPolicyMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
+import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
@@ -91,14 +92,17 @@ public class CommonService {
 		return chkValue;
 	}
 	
-	public static AdmUserVO getInProxyVersion(String ip) throws Exception {
+	public static AdmUserVO getInProxyVersion(String ip, int type) throws Exception {
+		//type > 1 : cds, 2 : na
+		ip = (ip.equals("")) ? CommonUtil.getHostAddr("localhost") : ip;
 		String verInfo = "";
 		String failStr = "{ \"result\": \"fail\", \"proxy\":{ \"version\":\"unknown\", \"date\":\"0\" }, \"scm\":{ \"version\":\"unknown\" }, \"vaccine\":{ \"product\":\"unknown\", \"version\":\"unknown\", \"database\":\"unknown\"} }";
+		
 		AdmUserVO vo = new AdmUserVO();
 		
 		logger.info("getInProxyVersion Start");
 		
-		verInfo = SocketUtil.syncRequest(1022, "ver\n", ip);
+		verInfo = SocketUtil.syncRequest(1022, "ver\n", 5, ip);
 		
 		if( verInfo == "error") { 
 			verInfo = failStr;
@@ -111,13 +115,16 @@ public class CommonService {
 				jsonObject = (JSONObject) jsonParser.parse(failStr);
 			}
 			JSONObject proxyObject = (JSONObject) jsonParser.parse(jsonObject.get("proxy").toString());
-			JSONObject scmObject = (JSONObject) jsonParser.parse(jsonObject.get("scm").toString());
 			JSONObject vaccineObject = (JSONObject) jsonParser.parse(jsonObject.get("vaccine").toString());
 			
 			vo.setProxy_h_ver(proxyObject.get("version").toString());
-			vo.setScm_h_ver(scmObject.get("version").toString());
 			vo.setVaccine(vaccineObject.get("product").toString()+" "+vaccineObject.get("version").toString());
 			vo.setVaccine_db(vaccineObject.get("database").toString());
+			
+			if(type < 2) {
+				JSONObject scmObject = (JSONObject) jsonParser.parse(jsonObject.get("scm").toString());
+				vo.setScm_h_ver(scmObject.get("version").toString());
+			}
 		} catch (ParseException e) {
 			e.printStackTrace();
 		} 
@@ -127,7 +134,9 @@ public class CommonService {
 		return vo;
 	}
 	
-	public static AdmUserVO getOutProxyVersion(String ip) throws Exception {
+	public static AdmUserVO getOutProxyVersion(String ip, int type) throws Exception {
+		//type > 1 : cds, 2 : na
+		ip = (ip.equals("")) ? CommonUtil.getHostAddr("localhost") : ip;
 		String verInfo = "";
 		String failStr = "{ \"result\": \"fail\", \"proxy\":{ \"version\":\"unknown\", \"date\":\"0\" }, \"scm\":{ \"version\":\"unknown\" }, \"vaccine\":{ \"product\":\"unknown\", \"version\":\"unknown\", \"database\":\"unknown\"} }";
 		AdmUserVO vo = new AdmUserVO();
@@ -150,11 +159,14 @@ public class CommonService {
 			if(jsonObject.get("result").toString().equals("error")) {
 				jsonObject = (JSONObject) jsonParser.parse(failStr);
 			}
-			JSONObject proxyObject = (JSONObject) jsonParser.parse(jsonObject.get("proxy").toString());
-			JSONObject scmObject = (JSONObject) jsonParser.parse(jsonObject.get("scm").toString());
 			
+			JSONObject proxyObject = (JSONObject) jsonParser.parse(jsonObject.get("proxy").toString());
 			vo.setProxy_n_ver(proxyObject.get("version").toString());
-			vo.setScm_n_ver(scmObject.get("version").toString());
+			
+			if(type < 2) {
+				JSONObject scmObject = (JSONObject) jsonParser.parse(jsonObject.get("scm").toString());
+				vo.setScm_n_ver(scmObject.get("version").toString());
+			}
 		} catch (ParseException e) {
 			e.printStackTrace();
 		} 
