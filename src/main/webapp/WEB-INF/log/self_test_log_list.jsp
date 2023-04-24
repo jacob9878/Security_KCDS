@@ -154,10 +154,10 @@
 																</c:choose>
 																<c:choose>
 																	<c:when test="${selfTestLogList.location eq 1}">
-																		<td class="colorTd">H</td>
+																		<td>H</td>
 																	</c:when>
 																	<c:when test="${selfTestLogList.location eq 2}">
-																		<td>N</td>
+																		<td class="colorTd">N</td>
 																	</c:when>
 																	<c:when test="${selfTestLogList.location eq -1}">
 																		<td></td>

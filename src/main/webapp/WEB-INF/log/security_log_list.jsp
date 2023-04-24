@@ -182,10 +182,10 @@
 																<td><c:out value="${index}" /></td>
 																<c:choose>
 																	<c:when test="${securityLogList.location eq 1}">
-																		<td class="colorTd">H->N</td>
+																		<td>H->N</td>
 																	</c:when>
 																	<c:when test="${securityLogList.location eq 2}">
-																		<td>N->H</td>
+																		<td class="colorTd">N->H</td>
 																	</c:when>
 																	<c:when test="${securityLogList.location eq -1}">
 																		<td></td>

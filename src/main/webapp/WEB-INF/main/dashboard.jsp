@@ -378,6 +378,16 @@
 					var outNaMemoryResult = Math.floor((outNaMemoryUseData / outNaMemoryAllData) * 100);
 					var outNaDiskResult = Math.floor((outNaDiskUseData / outNaDiskAllData) * 100);
 					
+					//난수 체크
+					memoryResult = isNaN(memoryResult) ? 0 : memoryResult;
+					diskResult = isNaN(diskResult) ? 0 : diskResult;
+					naMemoryResult = isNaN(naMemoryResult) ? 0 : naMemoryResult;
+					naDiskResult = isNaN(naDiskResult) ? 0 : naDiskResult;
+					outMemoryResult = isNaN(outMemoryResult) ? 0 : outMemoryResult;
+					outDiskResult = isNaN(outDiskResult) ? 0 : outDiskResult;
+					outNaMemoryResult = isNaN(outNaMemoryResult) ? 0 : outNaMemoryResult;
+					outNaDiskResult = isNaN(outNaDiskResult) ? 0 : outNaDiskResult;
+					
 					tcp = inTcp;
 					udp = inUdp;
 					cdsCpu = cpuData;

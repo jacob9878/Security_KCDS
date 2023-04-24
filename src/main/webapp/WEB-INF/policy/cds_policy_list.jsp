@@ -161,10 +161,10 @@
 																<td class="hiddenRadio"><input type=radio id="selectCdsPolicyIdx" class="hiddenRadio" name="selectCdsPolicyIdx" value="${cdsPolicyList.idx}"></td>
 																<td><c:out value="${index}" /></td>
 																<c:if test="${cdsPolicyList.connection_dir eq '1'}">
-																	<td class="colorTd">H->N</td>
+																	<td>H->N</td>
 																</c:if>
 																<c:if test="${cdsPolicyList.connection_dir eq '2'}">
-																	<td>N->H</td>
+																	<td class="colorTd">N->H</td>
 																</c:if>
 																<td><c:out value="${cdsPolicyList.label}" /></td>
 																<c:if test="${cdsPolicyList.enabled eq '0'}">
@@ -1058,10 +1058,10 @@
 																<td class="hiddenRadio"><input type=radio id="selectProxyIdx" class="hiddenRadio" name="selectProxyIdx" value="${proxyList.idx}"></td>
 																<td><c:out value="${proxyIndex}" /></td>
 																<c:if test="${proxyList.location eq '1'}">
-																	<td class="colorTd">H</td>
+																	<td>H</td>
 																</c:if>
 																<c:if test="${proxyList.location eq '2'}">
-																	<td>N</td>
+																	<td class="colorTd">N</td>
 																</c:if>
 																<td><c:out value="${proxyList.name}" /></td>
 																<td><c:out value="${proxyList.value}" /></td>
@@ -1179,10 +1179,10 @@
 																<td class="hiddenRadio"><input type=radio id="selectIpmacIdx" class="hiddenRadio" name="selectIpmacIdx" value="${ipmacList.idx}"></td>
 																<td>${ipmacIndex}</td>
 																<c:if test="${ipmacList.location eq '1'}">
-																	<td class="colorTd">H</td>
+																	<td>H</td>
 																</c:if>
 																<c:if test="${ipmacList.location eq '2'}">
-																	<td>N</td>
+																	<td class="colorTd">N</td>
 																</c:if>
 																<c:if test="${ipmacList.enabled eq '0'}">
 																	<td>미사용</td>
