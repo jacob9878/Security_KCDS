@@ -961,7 +961,20 @@ function dashboard(){
 			var naOutResult = responseData.naOutResult;
 			
 			//elastic
-			var connTotal = 10;
+			var connTotal = responseData.connTotal,
+				connIp = 0,
+				connMac = 0,
+				connVirus = 0,
+				connProtocol = 0,
+				connSocket = 0,
+				connEtc = 0,
+				outConnTotal = 0,
+				outConnIp = 0,
+				outConnMac = 0,
+				outConnVirus = 0,
+				outConnProtocol = 0,
+				outConnSocket = 0,
+				outConnEtc = 0;
 			
 			/* cds */			
 			if(inResult != "fail"){ //정상

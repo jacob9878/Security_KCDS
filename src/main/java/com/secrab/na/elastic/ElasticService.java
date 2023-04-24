@@ -427,6 +427,46 @@ public class ElasticService {
         return code;
     }
 	
+	public Map<String, Object> sessionCountSearch(int server, int location) throws IOException, ParseException {
+		SecurityLogListVO vo = new SecurityLogListVO();
+		Map<String, Object> map = new HashMap<>();
+		
+		vo.setSelectSecurityLogLocation(location);
+		vo.setSelectSecurityLogType("6");
+		
+		vo.setSelectSecurityLogCode("0");
+		int connTotal = repository.sessionCount("secrab-connection", vo, server);
+        map.put("connTotal", connTotal);
+        
+        vo.setSelectSecurityLogCode("1");
+        int connIp = repository.sessionCount("secrab-connection", vo, server);
+        map.put("connIp", connIp);
+        
+        vo.setSelectSecurityLogCode("2");
+        int connMac = repository.sessionCount("secrab-connection", vo, server);
+        map.put("connMac", connMac);
+        
+        vo.setSelectSecurityLogCode("3");
+        int connProtocol = repository.sessionCount("secrab-connection", vo, server);
+        map.put("connProtocol", connProtocol);
+        
+        vo.setSelectSecurityLogCode("4");
+        int connVirus = repository.sessionCount("secrab-connection", vo, server);
+        map.put("connVirus", connVirus);
+        
+        vo.setSelectSecurityLogCode("768");
+        int connSocket = repository.sessionCount("secrab-connection", vo, server);
+        map.put("connSocket", connSocket);
+        
+        vo.setSelectSecurityLogCode("999"); //기타
+        int connEtc = repository.sessionCount("secrab-connection", vo, server);
+        vo.setSelectSecurityLogCode("998"); //기타
+        int connTemp = repository.sessionCount("secrab-connection", vo, server);
+        map.put("connEtc", connEtc-(connTemp+connIp+connMac+connProtocol+connVirus+connSocket));
+        
+        return map;
+    }
+	
 	public SnapshotVO snapshot(String server) throws IOException {
 		SnapshotVO snapVO = repository.snapshot(server);
 		return snapVO;

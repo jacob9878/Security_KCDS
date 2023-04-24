@@ -27,6 +27,8 @@ public class SecurityLogListVO {
 	private String selectSecurityLogDate;
 	private String filterStartDate;
 	private String filterEndDate;
+	
+	private String selectSecurityLogCode = "";
 
 	/* 현재 페이지 */
 	private int page = 1;

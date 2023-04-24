@@ -123,8 +123,8 @@ public class ServiceDataMgmtController {
 						ServiceDataMgmtVO dataVO = new ServiceDataMgmtVO();
 						
 						String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
-						AdmUserVO info = CommonService.getInProxyVersion(ip);
-						AdmUserVO ninfo = CommonService.getOutProxyVersion(ip);
+						AdmUserVO info = CommonService.getInProxyVersion(ip, 1);
+						AdmUserVO ninfo = CommonService.getOutProxyVersion(ip, 1);
 						
 						dataVO.setService_server("범용보안통제서버");
 						dataVO.setService_name("백신 버전 정보");
@@ -150,7 +150,7 @@ public class ServiceDataMgmtController {
 						serviceDataMgmtList.add(dataVO4);
 						
 						//na
-						AdmUserVO naInfo = CommonService.getInProxyVersion("localhost");
+						AdmUserVO naInfo = CommonService.getInProxyVersion("", 2);
 						
 						ServiceDataMgmtVO naDataVO = new ServiceDataMgmtVO();
 						naDataVO.setService_server("체계연동통제서버");

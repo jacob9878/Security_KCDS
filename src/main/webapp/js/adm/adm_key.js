@@ -20,8 +20,6 @@ $(function() {
 		form.submit();
 	});
 	
-	$(".colorTd").parent().css("background-color", "#E7E2DD");
-	
 	//전체 키내보내기 버튼
 	$("#admKeyExportBtn").unbind("click").bind("click",function(){
 		modalClear();
