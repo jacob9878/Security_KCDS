@@ -7,6 +7,7 @@
 		WHERE 1=1
 		<if test="selectProxyLocation > 0">AND location = #{selectProxyLocation}</if>
 		<if test="selectProxyName != '' and selectProxyName != null">AND name like CONCAT('%',#{selectProxyName},'%')</if>
+		LIMIT #{proxyPageIndex}, #{proxyListCount}
 	</select>
 	
 	<select id="selectProxyCnt" resultType="int">

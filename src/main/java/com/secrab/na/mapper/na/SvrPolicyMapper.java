@@ -21,4 +21,5 @@ public interface SvrPolicyMapper {
 	
 	public void delSvrPolicy2(int policy_no) throws Exception;
 	public List<PolicyConfigVO> selectSvrPolicyAll(PolicyConfigVO vo) throws Exception;
+	public int selectDuplicateKey(Map<String, Object> svrPolicy) throws Exception;
 }

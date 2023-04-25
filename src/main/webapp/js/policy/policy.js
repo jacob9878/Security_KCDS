@@ -2,14 +2,45 @@
 var mode = 0;
 var demandMode = 0; //0: 정지, 1: 기동
 
-$(function() {
+$(document).ready(function (){
+	//메뉴 클릭 이벤트
+	var sBtn = $(".sidebar-menu > .treeview");
+	sBtn.find("a").click(function(){
+		sBtn.removeClass("focus");
+		$(this).parent().addClass("focus");
+	});
+	
+	var mTab = $(".nav.menu-tab > .nav-item");
+	mTab.find("a").click(function(){
+		mTab.removeClass("active");
+		mTab.children().removeClass("active");
+		$(this).parent().addClass("active");
+		$(this).addClass("active");
+		
+		var tabId = $(this).attr("href");
+		if(tabId=="#napolicy"){
+			$("#naproxy").removeClass("show active in");
+			$("#naproxy").hide();
+		} else {
+			$("#napolicy").removeClass("show active in");
+			$("#napolicy").hide();
+		}
+		
+		$(tabId).addClass("show active in");
+		$(tabId).show();
+		$('#tabId').val(tabId);
+	});
+	
+	
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
 		if (options['type'].toLowerCase() === "post") {
 			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
 		}
 	});
-	
+});
+
+$(function() {
 	$("#pageNumList").change(function(){
 		var page = $("#page").val(),
 			listCount = $("#pageNumList option:selected").val();
@@ -20,6 +51,8 @@ $(function() {
 		
 		form.submit();
 	});
+	
+	$(".colorTd").parent().css("background-color", "#E7E2DD");
 	
 	var i = 0;
 	//checkbox 전체 선택
@@ -345,7 +378,8 @@ $(function() {
 	//상세정책 버튼
 	$("#policyDetailsBtn").click(function(){
 		//필수 값 체크
-		var selectChk = $(":input:radio[name=selectPolicyNo]:checked").val();
+		var selectChk = $(":input:radio[name=selectPolicyNo]:checked").val(),
+			process = $(":input:radio[name=selectPolicyNo]:checked").parent().parent().children().eq(7).text();
 		
 		if(!selectChk){
 			$(".modalWarnMsg").text("정책을 선택하세요.");
@@ -354,7 +388,8 @@ $(function() {
 			$('#policyWarnModal').modal('show');
 		} else {
 			var dataObj = {
-					policy_no: Number(selectChk)
+					policy_no: Number(selectChk),
+					process: process
 			}
 			
 			//Key 리스트
@@ -369,6 +404,9 @@ $(function() {
 				success: function(data){
 					var keyListData = data.keyList,
 						detailsListData = data.detailsList;
+						
+					console.log(keyListData);
+					console.log(detailsListData);
 					
 					$(".modalSvrKeyTable > tbody").find("tr").remove();
 					
@@ -614,7 +652,7 @@ function modalRegistBtn(){
         }
     } 
 
-	var msg = "정책 "+mode_text+" : 방향 = "+direct_text+", 사용여부 = "+useyn_text+", 정책명 = "+name+", 반입 = "+flow_in+", 반출 = "+flow_out+", Bind IP = "+b_ip+", Bind PORT = "+b_port;
+	var msg = "체계연동통제서버 정책 "+mode_text+" : 방향 = "+direct_text+", 사용여부 = "+useyn_text+", 정책명 = "+name+", 반입 = "+flow_in+", 반출 = "+flow_out+", Bind IP = "+b_ip+", Bind PORT = "+b_port;
 	
 	var dataObj = {
 			policy_no: Number(policy_no),
@@ -753,8 +791,8 @@ function modalRegistBtn(){
 //삭제 모달
 function modalDeleteBtn(){
 	var policyNo = $(":input:radio[name=selectPolicyNo]:checked").val(),
-		name = $(":input:radio[name=selectPolicyNo]:checked").parent().parent().children().eq(7).text(),
-		msg = "정책 삭제 : 정책명 = "+name;
+		name = $(":input:radio[name=selectPolicyNo]:checked").parent().parent().children().eq(8).text(),
+		msg = "체계연동통제서버 정책 삭제 : 정책명 = "+name;
 	
 	var dataObj = {
 			policy_no: Number(policyNo),
@@ -789,7 +827,7 @@ function modalDeleteBtn(){
 //기동/정지 모달
 function modalDemandBtn(){
 	var policyNo = $(":input:radio[name=selectPolicyNo]:checked").val(),
-		name = $(":input:radio[name=selectPolicyNo]:checked").parent().parent().children().eq(7).text(),
+		name = $(":input:radio[name=selectPolicyNo]:checked").parent().parent().children().eq(8).text(),
 		demandMode_text = (demandMode > 0) ? "기동" : "정지",
 		msg = "정책 "+demandMode_text+" 요청 : 정책명 = "+name;
 	
@@ -826,7 +864,7 @@ function modalDemandBtn(){
 
 //기동/정지 모달
 function modalSyncBtn(){
-	var msg = "정책 동기화 요청";
+	var msg = "체계연동통제서버 정책 동기화 요청";
 	
 	var dataObj = {
 			msg: msg
@@ -859,11 +897,13 @@ function modalSyncBtn(){
 
 //상세정책 등록
 function policyDetailsModalRegistBtn() {
+	var policyNo = $("#modalSvrPolicyNo").val();
 	var tdArr = new Array();
 	var valueArr = new Array();
+	var tr = $(".modalSvrKeyTable > tbody > tr");
 	var td = $(".modalSvrKeyTable > tbody > tr > td");
 	
-	td.each(function(i){
+	tr.each(function(i){
 		if(td.eq(i).text() != ""){
 			tdArr.push(td.eq(i).text());	
 		} else {
@@ -871,10 +911,44 @@ function policyDetailsModalRegistBtn() {
 		}
     });
     
-    console.log(tdArr);
-    console.log(valueArr);
+    //console.log(tdArr);
+    //console.log(valueArr);
+    
+    var jsonArray = new Array();
+    for(var i=0; i<valueArr.length; i++){
+		var jsonObj = new Object();
+		
+		if(valueArr[i] != ""){
+			jsonObj.key = tdArr[i];
+			jsonObj.value = valueArr[i];
+		
+			jsonObj = JSON.stringify(jsonObj);
+			jsonArray.push(JSON.parse(jsonObj));
+		}
+	}
+	console.log(jsonArray);
+	
+	var dataObj = {
+			jsonArray: jsonArray,
+			policy_no: policyNo
+	}
     
     //값이 있는 것만 배열에 넣기
+    $.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: "/svrPolicyInsert",
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("policySync err : "+e.responseText);
+			alert("동기화 요청에 실패하였습니다.");
+		},
+		success: function(responseData) {
+			console.log(responseData);
+		}
+	});
 }
 
 //모달 초기화
@@ -912,4 +986,20 @@ function modalClear(){
 	$('#modalPolicyLogMode').val("");
 	$('#modalPolicyDemand').val("");
 	$('#modalPolicyState').val("");
+	
+	$('#modalSvrPolicyNo').val("");
+	$('#modalSvrPolicyNo').attr('disabled', false);
+	$('#modalSvrPolicyKey').val("");
+	$('#modalSvrPolicyValue').val("");
+	$('#modalSvrPolicyName').val("");
+	$('#modalSvrPolicyUse').prop("checked", true);
+	$('#modalSvrPolicyNote').val("");
+	
+	$('.modalWarnText').hide();
+	$('.modalWarnText').val("");
+	
+	$('#modalSvrPolicyIdx').val("");
+	
+	$(".modalSvrKeyDiv").hide();
+	$(".modal-svrPolicy-dialog").css({"width": "500px"});
 }

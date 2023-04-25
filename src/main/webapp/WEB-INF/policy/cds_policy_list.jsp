@@ -1052,7 +1052,7 @@
 														</tr>
 													</c:when>
 													<c:otherwise>
-														<c:set var="index" value="${1 + ((proxyListInfo.proxyPage - 1) * proxyListInfo.proxyListCount)}"/>
+														<c:set var="proxyIndex" value="${1 + ((proxyListInfo.proxyPage - 1) * proxyListInfo.proxyListCount)}"/>
 														<c:forEach var="proxyList" items="${proxyListInfo.proxyList}" varStatus="proxy" >
 															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectProxyIdx")'>	
 																<td class="hiddenRadio"><input type=radio id="selectProxyIdx" class="hiddenRadio" name="selectProxyIdx" value="${proxyList.idx}"></td>
@@ -1173,7 +1173,7 @@
 														</tr>
 													</c:when>
 													<c:otherwise>
-														<c:set var="index" value="${1 + ((ipmacListInfo.ipmacPage - 1) * ipmacListInfo.ipmacListCount)}"/>
+														<c:set var="ipmacIndex" value="${1 + ((ipmacListInfo.ipmacPage - 1) * ipmacListInfo.ipmacListCount)}"/>
 														<c:forEach var="ipmacList" items="${ipmacListInfo.ipmacList}" varStatus="ipmac" >
 															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick="clickListEvent(this,'selectIpmacIdx')">	
 																<td class="hiddenRadio"><input type=radio id="selectIpmacIdx" class="hiddenRadio" name="selectIpmacIdx" value="${ipmacList.idx}"></td>
@@ -1206,7 +1206,7 @@
 											<c:if test="${ipmacListInfo.ipmacCount ne 0}">
 												<div class="paging">
 													<navi:pager totalCnt="${ipmacListInfo.ipmacCount}" pg="${ipmacListInfo.ipmacPage}"
-														groupSize="${ipmacListInfo.ipmacCount}" pagingSize="10"
+														groupSize="${ipmacListInfo.ipmacListCount}" pagingSize="10"
 														jsFuncNm="ipmacGoPage"
 														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
 														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"

@@ -220,7 +220,7 @@ public class CdsPolicyController {
 							int ipmacTotalCount = ipmacMapper.selectIpmacCnt(ipmacVO);
 							int ipmacTotalPages = (ipmacTotalCount%vo.getListCount()) > 0 ? (ipmacTotalCount/vo.getListCount()) + 1 : (ipmacTotalCount/vo.getListCount());
 							
-							if ( ipmacTotalPages < ipmacVO.getIpmacPage() ) {
+							if ( ipmacTotalPages < ipmacVO.getIpmacPages() ) {
 								ipmacVO.setIpmacPage(1);
 							}
 							

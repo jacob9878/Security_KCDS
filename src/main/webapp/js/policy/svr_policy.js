@@ -2,20 +2,13 @@
 var mode = 0;
 
 $(function() {
-	var csrfToken = $("meta[name='_csrf']").attr("content");
-	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
-		 if (options['type'].toLowerCase() === "post") {
-			 jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
-		 }
-	});
-	
-	$("#pageNumList").change(function(){
-		var page = $("#page").val(),
-			listCount = $("#pageNumList option:selected").val();
+	$("#svrPageNumList").change(function(){
+		var svrPage = $("#svrPage").val(),
+			svrListCount = $("#svrPageNumList option:selected").val();
 		
 		var form = document.getElementById("svrPolicyForm");
 		
-		document.getElementById("page").value = page;
+		document.getElementById("svrPage").value = svrPage;
 		
 		form.submit();
 	});
@@ -23,7 +16,7 @@ $(function() {
 	//등록 버튼
 	$("#svrPolicyRegistBtn").click(function(){
 		modalClear();
-		
+		$(".modal-title").text("Proxy 등록");
 		$('#svrPolicyModal').modal('show');
 	});
 
@@ -37,9 +30,10 @@ $(function() {
 		}
 		
 		if(!idx){
-			$(".modalWarnSubMsg").text("* 상세 정책 수정 시 정책이 선택되어야 합니다.");
+			$(".modalWarnMsg").text("Proxy를 선택하세요.");
+			$(".modalWarnSubMsg").text("* Proxy 수정 시 Proxy가 선택되어야 합니다.");
 			
-			$('#svrPolicyWarnModal').modal('show');
+			$('#policyWarnModal').modal('show');
 		} else {
 			$.ajax({
 				url: "/svrPolicyModifyView",
@@ -52,11 +46,8 @@ $(function() {
 				success: function(data){
 					mode = 1;
 					
-					$(".modal-title").text("상세 정책 수정");
+					$(".modal-title").text("Proxy 수정");
 					$("#modalRegistBtn").text("수정");
-					
-					$('#modalSvrPolicyNo').val(data[0].policy_no);
-					$('#modalSvrPolicyNo').attr('disabled', true);
 					
 					$('#modalSvrPolicyKey').val(data[0].conf_key);
 					$('#modalSvrPolicyValue').val(data[0].conf_value);
@@ -83,66 +74,59 @@ $(function() {
 	//삭제 버튼
 	$("#svrPolicyDeleteBtn").click(function(){
 		var selectChk = $(":input:radio[name=selectSvrPolicyIdx]:checked").val();
-		
+
 		if(!selectChk){
-			$(".modalWarnSubMsg").text("* 상세 정책 삭제 시 정책이 선택되어야 합니다.");
+			$(".modalWarnMsg").text("Proxy를 선택하세요.");
+			$(".modalWarnSubMsg").text("* Proxy 삭제 시 Proxy가 선택되어야 합니다.");
 			
-			$('#svrPolicyWarnModal').modal('show');
+			$('#policyWarnModal').modal('show');
 		} else {
-			$('#svrPolicyDelModal').modal('show');
+			$(".modalDelSubMsg").text("* 삭제한 Proxy(은/는) 복구하실 수 없습니다.");
+			
+			$('#policyDelModal').modal('show');
 		}
 	});
 	
 	//키 검색 버튼
 	$("#modalMenuSearchBtn").click(function(){
-		var policy_no = $("#modalSvrPolicyNo").val();
+		var policy_no = 0;
 		
-		if(!policy_no){
-			$(".modal-svrPolicy-dialog").css({"width": "500px"});
-			$(".modalSvrKeyDiv").hide();
-			
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("정책 번호를 입력하세요.");
-			
-			return;
-		} else {
-			var dataObj = {
-					policy_no: Number(policy_no)
-			}
-			
-			//Key 리스트
-			$.ajax({
-				url: "/svrPolicyCodeKeyList",
-				contentType: "application/json; charset=utf-8",
-				data: JSON.stringify(dataObj),
-				type: "POST",
-				error: function(e){
-					console.log("svrPolicyCodeKeyList err : "+e.responseText);
-				},
-				success: function(data){
-					var keyListData = data.keyList;
-					
-					$(".modalSvrKeyTable > tbody").find("tr").remove();
-					
-					$.each(keyListData, function(i){
-						$(".modalSvrKeyTable > tbody").append("<tr><td><input type=radio id='selectSvrPolicyKeyCode' name='selectSvrPolicyKeyCode' value='"+keyListData[i].key_code+"'/></td><td>"+keyListData[i].msg_code+"</td></tr>");
-					});
-				},
-				complete: function(response, textStatus) {
-					$(".modal-svrPolicy-dialog").css({"width": "700px"});
-					$(".modalSvrKeyDiv").show();
-				}
-			});
+		var dataObj = {
+				policy_no: Number(policy_no)
 		}
+		
+		//Key 리스트
+		$.ajax({
+			url: "/svrPolicyCodeKeyList",
+			contentType: "application/json; charset=utf-8",
+			data: JSON.stringify(dataObj),
+			type: "POST",
+			error: function(e){
+				console.log("svrPolicyCodeKeyList err : "+e.responseText);
+			},
+			success: function(data){
+				var keyListData = data.keyList;
+				
+				$(".modalSvrKeyTable > tbody").find("tr").remove();
+				
+				$.each(keyListData, function(i){
+					$(".modalSvrKeyTable > tbody").append("<tr><td><input type=radio id='selectSvrPolicyKeyCode' name='selectSvrPolicyKeyCode' value='"+keyListData[i].key_code+"'/></td><td>"+keyListData[i].msg_code+"</td></tr>");
+				});
+			},
+			complete: function(response, textStatus) {
+				$(".modal-svrPolicy-dialog").css({"width": "740px"});
+				$(".modalSvrKeyDiv").show();
+			}
+		});
 	});
 	
 	//동기화 버튼
 	$("#svrPolicySynctBtn").click(function(){
-		$('#svrPolicySyncModal').modal('show');
+		$('#policySyncModal').modal('show');
 	});
 });
 
-function search() {
+function svrSearch() {
 	var form = document.getElementById("svrPolicyForm");
 
 	form.submit();
@@ -150,18 +134,17 @@ function search() {
 	return false;
 }
 
-function goPage(page) {
+function svrGoPage(page) {
 	var form = document.getElementById("svrPolicyForm");
 	
-	document.getElementById("page").value = page;
+	document.getElementById("svrPage").value = page;
 	
 	form.submit();
 }
 
 //등록/수정 모달
-function modalRegistBtn(){
+function svrPolicyModalRegistBtn(){
 	var idx = $("#modalSvrPolicyIdx").val(),
-		policy_no = $("#modalSvrPolicyNo").val(), 
 		conf_key = $("#modalSvrPolicyKey").val(),
 		conf_value = $("#modalSvrPolicyValue").val(),
 		conf_name = $("#modalSvrPolicyName").val(),
@@ -170,10 +153,9 @@ function modalRegistBtn(){
 		mode_text = (mode < 1) ? "등록" : "수정",
 		useyn_text = (use_yn == 2) ? "미사용" : "사용";
 	
-	var msg = "상세 정책 "+mode_text+" : 서비스 번호 = "+policy_no+", Key = "+conf_key+", Value = "+conf_value+", Name = "+conf_name+", 사용여부 = "+useyn_text+", 비고 = "+note;
+	var msg = "체계연동통제서버 Proxy "+mode_text+" : , Key = "+conf_key+", Value = "+conf_value+", Name = "+conf_name+", 사용여부 = "+useyn_text+", 비고 = "+note;
 	
 	var dataObj = {
-			policy_no: Number(policy_no),
 			conf_key: conf_key,
 			conf_value: conf_value,
 			conf_name: conf_name,
@@ -185,7 +167,6 @@ function modalRegistBtn(){
 	
 	//필수 값 체크
 	var objArr = [
-		{ key : "NUM", value : policy_no, min:1, max:32, text:"서비스 번호" },
 		{ key : "TEXT02_PATTERN", value : conf_key, min:1, max:32, text:"Key" },
 		{ key : "TEXT02_PATTERN", value : conf_value, min:1, max:32, text:"Value" },
 		{ key : "TEXT02_PATTERN", value : conf_name, min:1, max:32, text:"Name" },
@@ -214,63 +195,84 @@ function modalRegistBtn(){
 		
 		return;
     }
-	
-	//등록
-	if(mode < 1) {
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/svrPolicyRegist",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("regist err : "+e.responseText);
-				alert("등록에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			    
-			   	if(result == "success"){
-			   		alert("등록에 성공하였습니다.");
-			   		window.location.reload();
-			   	} else {
-			   		alert("등록에 실패하였습니다.");
-			   	}
-			}
-		});
-	} else { //수정
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/svrPolicyModify",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("modify err : "+e.responseText);
-				alert("수정에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			    
-			   	if(result == "success"){
-			   		alert("수정에 성공하였습니다.");
-			   		window.location.reload();
-			   	} else {
-			   		alert("수정에 실패하였습니다.");
-			   	}
-			}
-		});
-	}
+    
+	//중복 확인
+	$.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: "/svrPolicyKeyChk",
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("regist err : "+e.responseText);
+			alert("중복 확인에 실패하였습니다.");
+		},
+		success: function(responseData) {
+		    console.log(responseData);
+		    
+		   	if(responseData > 0){
+		   		alert("이미 등록된 Proxy가 존재합니다.");
+		   	} else {
+		   		//등록
+				if(mode < 1) {
+					$.ajax({
+						contentType: "application/json; charset=utf-8",
+						url: "/svrPolicyRegist",
+						type: "POST",
+						cache: false,
+						dataType: "json",
+						data: JSON.stringify(dataObj),
+						error: function(e){
+							console.log("regist err : "+e.responseText);
+							alert("등록에 실패하였습니다.");
+						},
+						success: function(responseData) {
+							var myJObject = eval(responseData);
+						    var result = myJObject.result;
+						    
+						   	if(result == "success"){
+						   		alert("등록에 성공하였습니다.");
+						   		window.location.reload();
+						   	} else {
+						   		alert("등록에 실패하였습니다.");
+						   	}
+						}
+					});
+				} else { //수정
+					$.ajax({
+						contentType: "application/json; charset=utf-8",
+						url: "/svrPolicyModify",
+						type: "POST",
+						cache: false,
+						dataType: "json",
+						data: JSON.stringify(dataObj),
+						error: function(e){
+							console.log("modify err : "+e.responseText);
+							alert("수정에 실패하였습니다.");
+						},
+						success: function(responseData) {
+							var myJObject = eval(responseData);
+						    var result = myJObject.result;
+						    
+						   	if(result == "success"){
+						   		alert("수정에 성공하였습니다.");
+						   		window.location.reload();
+						   	} else {
+						   		alert("수정에 실패하였습니다.");
+						   	}
+						}
+					});
+				}
+		   	}
+		}
+	});
 }
 
 //삭제 모달
 function modalDeleteBtn(){
 	var idx = $(":input:radio[name=selectSvrPolicyIdx]:checked").val(),
-		msg = "상세 정책 삭제 : idx = "+idx;
+		msg = "체계연동통제서버 Proxy 삭제 : idx = "+idx;
 	
 	var dataObj = {
 			idx: Number(idx),
@@ -304,7 +306,7 @@ function modalDeleteBtn(){
 
 //기동/정지 모달
 function modalSyncBtn(){
-	var msg = "상세 정책 동기화 요청";
+	var msg = "체계연동통제서버 Proxy 동기화 요청";
 	
 	var dataObj = {
 			msg: msg
@@ -333,33 +335,6 @@ function modalSyncBtn(){
 			}
 		}
 	});
-}
-
-//모달 초기화
-function modalClear(){
-	mode = 0;
-	
-	$(".modal-title").text("상세 정책 등록");
-	$("#modalRegistBtn").text("등록");
-	
-	$('#modalSvrPolicyNo').val("");
-	$('#modalSvrPolicyNo').attr('disabled', false);
-	
-	$('#modalSvrPolicyKey').val("");
-	
-	$('#modalSvrPolicyValue').val("");
-	$('#modalSvrPolicyName').val("");
-	$('#modalSvrPolicyUse').prop("checked", true);
-	
-	$('#modalSvrPolicyNote').val("");
-	
-	$('.modalWarnText').hide();
-	$('.modalWarnText').val("");
-	
-	$('#modalSvrPolicyIdx').val("");
-	
-	$(".modalSvrKeyDiv").hide();
-	$(".modal-svrPolicy-dialog").css({"width": "500px"});
 }
 
 //Key 선택

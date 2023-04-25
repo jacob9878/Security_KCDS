@@ -183,29 +183,28 @@ public class PolicyController {
 						vo.setCount(nTotalCount);
 						vo.setPages(nTotalPages);
 						
-						mav.addObject("policyListInfo", vo);
-						
-						logger.info("policyList End");
 						logger.info("svrPolicyList Start");
 						
 						int svrPolicyTotalCount = svrPolicyMapper.selectSvrPolicyCnt(svrPolicyVO);
-						int svrPolicyTotalPages = (svrPolicyTotalCount % svrPolicyVO.getListCount()) > 0 ? (svrPolicyTotalCount / svrPolicyVO.getListCount()) + 1 : (svrPolicyTotalCount / svrPolicyVO.getListCount());
+						int svrPolicyTotalPages = (svrPolicyTotalCount % svrPolicyVO.getSvrListCount()) > 0 ? (svrPolicyTotalCount / svrPolicyVO.getSvrListCount()) + 1 : (svrPolicyTotalCount / svrPolicyVO.getSvrListCount());
 						
-						if ( svrPolicyTotalPages < svrPolicyVO.getPages() ) {
-							svrPolicyVO.setSvrPolicyPage(1);
+						if ( svrPolicyTotalPages < svrPolicyVO.getSvrPages() ) {
+							svrPolicyVO.setSvrPage(1);
 						}
 						
 						// 현재 페이지 시작점
-						svrPolicyVO.setPageIndex((svrPolicyVO.getSvrPolicyPage() - 1) * svrPolicyVO.getListCount());
+						svrPolicyVO.setSvrPageIndex((svrPolicyVO.getSvrPage() - 1) * svrPolicyVO.getSvrListCount());
 						
 						List<PolicyConfigVO> svrPolicyList =  svrPolicyMapper.selectSvrPolicy(svrPolicyVO);
 						svrPolicyVO.setSvrPolicyList(svrPolicyList);
-						svrPolicyVO.setCount(svrPolicyTotalCount);
-						svrPolicyVO.setPages(svrPolicyTotalPages);
+						svrPolicyVO.setSvrCount(svrPolicyTotalCount);
+						svrPolicyVO.setSvrPages(svrPolicyTotalPages);
 						
 						mav.addObject("svrPolicyListInfo", svrPolicyVO);
-						
 						logger.info("svrPolicyList End");
+						
+						mav.addObject("policyListInfo", vo);
+						logger.info("policyList End");
 					} else {
 						mav.setViewName("error/405");
 					}

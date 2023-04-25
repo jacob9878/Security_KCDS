@@ -829,6 +829,9 @@ li.treeview.focus > a > .tree_drop {
     border-bottom: 1px solid #c3c3c3;
 }
 .modalSvrKeyTableSubDiv {
+	height: 112px;
+}
+.modalSvrKeyTableSubDiv2 {
 	height: 317px;
 }
 .modalAdmIpTableSubDiv {
@@ -914,7 +917,7 @@ tr.modalSvrKeySubTitle, tr.modalAdmIpSubTitle {
 	margin: -39px 0px 0px 0px;
 }
 tr.modalSvrKeySubTitle {
-	width: 85%;
+    width: 85%;
 }
 .modalSvrKeyTable > thead > tr, .modalSvrKeyTable > tbody > tr > td > input {
 	text-align: center;
@@ -1783,6 +1786,9 @@ p.top_na {
 .modal-footer2 .btn-cancle {
 	margin-left: 234px;
 }
+.modal-svrPolicy-dialog .modal-footer {
+	padding-right: 35px;
+}
 .modalChkBtn, .modalChkBtn2 {
 	background: #b9aea2;
 	color: #40352a;
@@ -1820,9 +1826,11 @@ p.top_na {
 	padding: 0;
 	display: inline-block;
 }
+.modal-svrPolicy-body > ul:nth-child(1) {
+	padding-left: 23px;
+}
 .modal-svrPolicy-body > ul {
-	padding-left: 15px;
-    margin-top: -20px;
+	padding-left: 10px;
 }
 .modalallowDiv {
 	width: 32px;

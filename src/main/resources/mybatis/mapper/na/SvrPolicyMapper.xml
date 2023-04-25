@@ -3,32 +3,28 @@
     
 <mapper namespace="com.secrab.na.mapper.na.SvrPolicyMapper">
 	<select id="selectSvrPolicy" resultType="PolicyConfigVO">
-		SELECT pc.idx, pc.policy_no, p.name, pc.conf_key, pc.conf_value, pc.conf_name, pc.use_yn, pc.note FROM policy_config pc
-		LEFT JOIN policy p
-		ON pc.policy_no = p.policy_no
+		SELECT idx, conf_key, conf_value, conf_name, use_yn, note FROM policy_config
 		WHERE 1=1
-		<if test="selectSvrPolicyNo != '' and selectSvrPolicyNo != null">AND pc.policy_no like CONCAT('%',#{selectSvrPolicyNo},'%')</if>
-		<if test="selectSvrPolicyKey != '' and selectSvrPolicyKey != null">AND pc.conf_key like CONCAT('%',#{selectSvrPolicyKey},'%')</if>
-		<if test="selectSvrPolicyUse > 0">AND pc.use_yn = #{selectSvrPolicyUse}</if>
-		ORDER BY pc.policy_no, pc.conf_key
-		LIMIT #{pageIndex}, #{listCount}
+		AND policy_no = 0
+		<if test="selectSvrPolicyKey != '' and selectSvrPolicyKey != null">AND conf_key like CONCAT('%',#{selectSvrPolicyKey},'%')</if>
+		<if test="selectSvrPolicyUse > 0">AND use_yn = #{selectSvrPolicyUse}</if>
+		ORDER BY conf_key
+		LIMIT #{svrPageIndex}, #{svrListCount}
 	</select>
 	
 	<select id="selectSvrPolicyCnt" resultType="int">
-		SELECT count(*) FROM policy_config pc
-		LEFT JOIN policy p
-		ON pc.policy_no = p.policy_no
+		SELECT count(*) FROM policy_config
 		WHERE 1=1
-		<if test="selectSvrPolicyNo != '' and selectSvrPolicyNo != null">AND pc.policy_no like CONCAT('%',#{selectSvrPolicyNo},'%')</if>
-		<if test="selectSvrPolicyKey != '' and selectSvrPolicyKey != null">AND pc.conf_key like CONCAT('%',#{selectSvrPolicyKey},'%')</if>
-		<if test="selectSvrPolicyUse > 0">AND pc.use_yn = #{selectSvrPolicyUse}</if>
+		AND policy_no = 0
+		<if test="selectSvrPolicyKey != '' and selectSvrPolicyKey != null">AND conf_key like CONCAT('%',#{selectSvrPolicyKey},'%')</if>
+		<if test="selectSvrPolicyUse > 0">AND use_yn = #{selectSvrPolicyUse}</if>
 	</select>
 	
 	<select id="insSvrPolicy" parameterType="PolicyConfigVO">
 		INSERT INTO policy_config
 		(policy_no, conf_key, conf_value, conf_name, use_yn, note, ins_date, upd_date) 
 		VALUES 
-		(#{policy_no}, #{conf_key}, #{conf_value}, #{conf_name}, #{use_yn}, #{note}, now(), now())
+		(0, #{conf_key}, #{conf_value}, #{conf_name}, #{use_yn}, #{note}, now(), now())
 	</select>
 	
 	<select id="selectSvrPolicyModifyView" resultType="PolicyConfigVO" parameterType="PolicyConfigVO">
@@ -38,7 +34,7 @@
 	
 	<select id="uptSvrPolicy" parameterType="PolicyConfigVO">
 		UPDATE policy_config SET
-		policy_no = #{policy_no}, conf_key = #{conf_key}, conf_value = #{conf_value}, conf_name = #{conf_name}, use_yn = #{use_yn}, note = #{note}, upd_date =now()
+		policy_no = 0, conf_key = #{conf_key}, conf_value = #{conf_value}, conf_name = #{conf_name}, use_yn = #{use_yn}, note = #{note}, upd_date =now()
 		WHERE idx = #{idx}
 	</select>
 	
@@ -57,12 +53,15 @@
 		DELETE FROM policy_config WHERE policy_no = #{policy_no}
 	</select>
 	
+	<select id="selectDuplicateKey" resultType="int">
+		SELECT count(*) FROM policy_config
+		WHERE policy_no = 0
+		AND conf_key = #{conf_key}
+		AND idx != #{idx}
+	</select>
+	
 	<select id="selectSvrPolicyAll" resultType="PolicyConfigVO">
-		SELECT pc.conf_key, pc.conf_value, pc.conf_name FROM policy_config pc
-		LEFT JOIN code c
-		ON pc.conf_key = c.key_code 
-		WHERE c.grp = 'policyconfig'
-		and pc.policy_no = #{policy_no}
-		ORDER BY pc.conf_key;
+		SELECT conf_key, conf_value, conf_name FROM policy_config
+		WHERE policy_no = #{policy_no}
 	</select>
 </mapper>

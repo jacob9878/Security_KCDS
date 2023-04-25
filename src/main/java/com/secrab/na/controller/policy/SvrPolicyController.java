@@ -12,6 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
@@ -39,11 +40,11 @@ import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
+import com.secrab.na.vo.AdmIpVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.PolicyConfigVO;
-import com.secrab.na.vo.PolicyListVO;
 import com.secrab.na.vo.PolicyVO;
 import com.secrab.na.vo.SvrPolicyListVO;
 
@@ -114,12 +115,8 @@ public class SvrPolicyController {
 			CodeVO codeVO = new CodeVO();
 			
 			int policyNo = (int) svrPolicy.get("policy_no");
+			String process = (String) svrPolicy.get("process");
 			
-			String process = "all";
-			if(policyNo > 0) {
-				policyList = policyMapper.selectPolicyConfigProtocol(svrPolicy);
-				process = policyList.get(0).getProcess();
-			}
 			codeVO.setGrp_name(process);
 			keyList = codeMapper.selectPolicyCodeKey(codeVO);
 			
@@ -290,6 +287,74 @@ public class SvrPolicyController {
 		}
 		
 		logger.info("Server Policy Sync End");
+		
+		return new ModelAndView("policy/svr_policy_list");
+	}
+	
+	@RequestMapping(value={"/svrPolicyKeyChk"}, method=RequestMethod.POST)
+	public @ResponseBody int svrPolicyKeyChkAjax (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> svrPolicy) throws Exception {
+		int chkValue = 0;
+		
+		try {
+			logger.info("svrPolicyKeyChk Start");
+			
+			chkValue = svrPolicyMapper.selectDuplicateKey(svrPolicy);
+			
+		} catch (Exception e) {
+			logger.error("svrPolicyKeyChk Err " + e);
+		} 
+		
+		logger.info("svrPolicyKeyChk End");
+		
+		return chkValue;
+	}
+	
+	@RequestMapping(value={"/svrPolicyInsert"}, method=RequestMethod.POST)
+	public ModelAndView svrPolicyInsertProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> svrPolicy, HttpSession httpSession) throws Exception {
+		String sourceIP = CommonUtil.getIp(req);
+		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		String strResult = "fail";
+		
+		try {
+			logger.info("Server Policy Insert Start");
+			
+			String policy_no = (String) svrPolicy.get("policy_no");
+			System.out.println(policy_no);
+			
+			System.out.println(svrPolicy.get("jsonArray"));
+			
+			ArrayList<PolicyConfigVO> test = (ArrayList) svrPolicy.get("jsonArray");
+			System.out.println(test);
+			
+			System.out.println("===================");
+			
+			String testtt = (String) svrPolicy.get("jsonArray");
+			
+			JSONParser jsonParser = new JSONParser();
+			JSONObject jsonObject = (JSONObject) jsonParser.parse(testtt);
+			
+			System.out.println(jsonObject.get(0));
+			System.out.println(jsonObject.get(0).toString());
+			
+			
+			//svrPolicyMapper.insSvrPolicy(svrPolicy);
+			//logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
+			
+			/*
+			 * strResult = "success";
+			 * 
+			 * JSONObject jsonObj = new JSONObject(); jsonObj.put("result", strResult);
+			 * 
+			 * 
+			 * PrintWriter out = res.getWriter(); out.print(jsonObj.toJSONString());
+			 * out.flush(); out.close();
+			 */
+			
+		} catch (Exception e) {
+			logger.error("Server Policy Insert Err " + e);
+		}
+		
+		logger.info("Server Policy Insert End");
 		
 		return new ModelAndView("policy/svr_policy_list");
 	}

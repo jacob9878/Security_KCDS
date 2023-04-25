@@ -162,6 +162,22 @@ public class ServerStateController {
 			}
 		}
 		
+		Map<String, Object> inMap = elasticService.sessionCountSearch(2, 1);
+		map.put("connTotal", (int) inMap.get("connTotal"));
+		map.put("connIp", (int) inMap.get("connIp"));
+		map.put("connMac", (int) inMap.get("connMac"));
+		map.put("connProtocol", (int) inMap.get("connProtocol"));
+		map.put("connVirus", (int) inMap.get("connVirus"));
+		map.put("connSocket", (int) inMap.get("connSocket"));
+		
+		Map<String, Object> outMap = elasticService.sessionCountSearch(2, 2);
+		map.put("outConnTotal", (int) outMap.get("connTotal"));
+		map.put("outConnIp", (int) outMap.get("connIp"));
+		map.put("outConnMac", (int) outMap.get("connMac"));
+		map.put("outConnProtocol", (int) outMap.get("connProtocol"));
+		map.put("outConnVirus", (int) outMap.get("connVirus"));
+		map.put("outConnSocket", (int) outMap.get("connSocket"));
+		
 		//map.put("elastic", getElasticDisk(ip));
 		//map.put("logPercent", logPercent);
 		//map.put("logMaxPercent", logMaxPercent);

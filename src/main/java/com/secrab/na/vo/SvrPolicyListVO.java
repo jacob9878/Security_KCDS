@@ -20,13 +20,13 @@ public class SvrPolicyListVO {
 	private int selectSvrPolicyUse;
 
 	/* 현재 페이지 */
-	private int svrPolicyPage = 1;
+	private int svrPage = 1;
 	/* 한페이지에 보여줄 목록수 */
-	private int listCount = 10;
+	private int svrListCount = 10;
 	/* 리스트 총 개수 */
-	private int count = 0;
+	private int svrCount = 0;
 	/* 페이지 총 개수 */
-	private int pages = 0;
+	private int svrPages = 0;
 	/* 현재 페이지 시작점 */
-	private int pageIndex = 0;
+	private int svrPageIndex = 0;
 }

@@ -3,6 +3,44 @@ var mode = 0;
 var demandMode = 0; //0: 정지, 1: 기동
 
 $(document).ready(function (){
+	//메뉴 클릭 이벤트
+	var sBtn = $(".sidebar-menu > .treeview");
+	sBtn.find("a").click(function(){
+		sBtn.removeClass("focus");
+		$(this).parent().addClass("focus");
+	});
+	
+	var mTab = $(".nav.menu-tab > .nav-item");
+	mTab.find("a").click(function(){
+		mTab.removeClass("active");
+		mTab.children().removeClass("active");
+		$(this).parent().addClass("active");
+		$(this).addClass("active");
+		
+		var tabId = $(this).attr("href");
+		if(tabId=="#cdspolicy"){
+			$("#cdsproxy").removeClass("show active in");
+			$("#cdsproxy").hide();
+			$("#cdsipmac").removeClass("show active in");
+			$("#cdsipmac").hide();
+		} else if(tabId=="#cdsproxy"){
+			$("#cdspolicy").removeClass("show active in");
+			$("#cdspolicy").hide();
+			$("#cdsipmac").removeClass("show active in");
+			$("#cdsipmac").hide();
+		} else {
+			$("#cdspolicy").removeClass("show active in");
+			$("#cdspolicy").hide();
+			$("#cdsproxy").removeClass("show active in");
+			$("#cdsproxy").hide();
+		}
+		
+		$(tabId).addClass("show active in");
+		$(tabId).show();
+		$('#tabId').val(tabId);
+	});
+	
+	
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
 		if (options['type'].toLowerCase() === "post") {

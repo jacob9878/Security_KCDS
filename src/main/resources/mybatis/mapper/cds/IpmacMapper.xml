@@ -7,6 +7,7 @@
 		WHERE 1=1
 		<if test="selectIpmacAllow > 0">AND location = #{selectIpmacAllow}</if>
 		<if test="selectIpmacIp != '' and selectIpmacIp != null">AND ip like CONCAT('%',#{selectIpmacIp},'%')</if>
+		LIMIT #{ipmacPageIndex}, #{ipmacListCount}
 	</select>
 	
 	<select id="selectIpmacCnt" resultType="int">
