@@ -27,6 +27,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.mapper.na.LogMapper;
@@ -318,44 +320,34 @@ public class SvrPolicyController {
 		try {
 			logger.info("Server Policy Insert Start");
 			
-			String policy_no = (String) svrPolicy.get("policy_no");
-			System.out.println(policy_no);
+			ObjectMapper mapper = new ObjectMapper();
+			List<PolicyConfigVO> item = mapper.convertValue(svrPolicy.get("jsonArray"), new TypeReference<List<PolicyConfigVO>>(){});
 			
-			System.out.println(svrPolicy.get("jsonArray"));
+			Map<String, Object> map = new HashMap<>();
+			map.put("list", item);
 			
-			ArrayList<PolicyConfigVO> test = (ArrayList) svrPolicy.get("jsonArray");
-			System.out.println(test);
+			int policyNo = item.get(0).getPolicy_no();
 			
-			System.out.println("===================");
+			svrPolicyMapper.delSvrPolicy2(policyNo);
+			svrPolicyMapper.insertSvrPolicy(map);
 			
-			String testtt = (String) svrPolicy.get("jsonArray");
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", "상세 정책 등록 : 정책 번호 = "+policyNo ));
 			
-			JSONParser jsonParser = new JSONParser();
-			JSONObject jsonObject = (JSONObject) jsonParser.parse(testtt);
+			strResult = "success";
 			
-			System.out.println(jsonObject.get(0));
-			System.out.println(jsonObject.get(0).toString());
+			JSONObject jsonObj = new JSONObject();
+			jsonObj.put("result", strResult);
 			
-			
-			//svrPolicyMapper.insSvrPolicy(svrPolicy);
-			//logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
-			
-			/*
-			 * strResult = "success";
-			 * 
-			 * JSONObject jsonObj = new JSONObject(); jsonObj.put("result", strResult);
-			 * 
-			 * 
-			 * PrintWriter out = res.getWriter(); out.print(jsonObj.toJSONString());
-			 * out.flush(); out.close();
-			 */
-			
+			PrintWriter out = res.getWriter(); 
+			out.print(jsonObj.toJSONString());
+			out.flush();
+			out.close();
 		} catch (Exception e) {
 			logger.error("Server Policy Insert Err " + e);
 		}
 		
 		logger.info("Server Policy Insert End");
 		
-		return new ModelAndView("policy/svr_policy_list");
+		return new ModelAndView("policy/policy_list");
 	}
 }

@@ -911,29 +911,26 @@ function policyDetailsModalRegistBtn() {
 		}
     });
     
-    //console.log(tdArr);
-    //console.log(valueArr);
-    
+    //값이 있는 것만 배열에 넣기
     var jsonArray = new Array();
     for(var i=0; i<valueArr.length; i++){
 		var jsonObj = new Object();
 		
 		if(valueArr[i] != ""){
-			jsonObj.key = tdArr[i];
-			jsonObj.value = valueArr[i];
+			jsonObj.policy_no = policyNo;
+			jsonObj.conf_key = tdArr[i];
+			jsonObj.conf_value = valueArr[i];
+			jsonObj.conf_name = tdArr[i];
 		
 			jsonObj = JSON.stringify(jsonObj);
 			jsonArray.push(JSON.parse(jsonObj));
 		}
 	}
-	console.log(jsonArray);
 	
 	var dataObj = {
-			jsonArray: jsonArray,
-			policy_no: policyNo
+			jsonArray: jsonArray
 	}
     
-    //값이 있는 것만 배열에 넣기
     $.ajax({
 		contentType: "application/json; charset=utf-8",
 		url: "/svrPolicyInsert",
@@ -942,11 +939,17 @@ function policyDetailsModalRegistBtn() {
 		dataType: "json",
 		data: JSON.stringify(dataObj),
 		error: function(e){
-			console.log("policySync err : "+e.responseText);
-			alert("동기화 요청에 실패하였습니다.");
+			console.log("svrPolicyInsert err : "+e.responseText);
+			alert("상세 정책 등록에 실패하였습니다.");
 		},
 		success: function(responseData) {
-			console.log(responseData);
+			var myJObject = eval(responseData);
+			var result = myJObject.result;
+			
+			if(result == "success"){
+				alert("상세 정책 등록에 성공하였습니다.");
+				window.location.reload();
+			}
 		}
 	});
 }

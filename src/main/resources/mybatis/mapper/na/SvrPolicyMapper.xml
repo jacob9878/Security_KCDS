@@ -64,4 +64,13 @@
 		SELECT conf_key, conf_value, conf_name FROM policy_config
 		WHERE policy_no = #{policy_no}
 	</select>
+	
+	<select id="insertSvrPolicy" parameterType="java.util.Map">
+		INSERT INTO policy_config
+		(policy_no, conf_key, conf_value, conf_name, use_yn, note, ins_date, upd_date) 
+		VALUES 
+		<foreach item="item" index="index" collection="list" separator=",">
+           (#{item.policy_no}, #{item.conf_key}, #{item.conf_value}, #{item.conf_name}, 1, '', now(), now())       
+       </foreach>
+	</select>
 </mapper>
