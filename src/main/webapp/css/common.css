@@ -1577,41 +1577,41 @@ p.top_na {
 }
 .chartDiv > ul > li {
 	display: inline-block;
-	width: 300px;
+	width: 241px;
 }
-.chartDiv > ul > li:nth-child(3) {
+.chartDiv > ul > li:nth-child(3), .chartDiv > ul > li:nth-child(4) {
 	display: inline-block;
-	width: 200px;
+	width: 168px;
 }
 .dashboardDiskDiv {
 	position: relative;
 	height: 220px;
 }
-#diskChart2 {
+#diskChart2, #logChart2 {
 	position: absolute;
-	transform: translateY(-112%);
-	margin-left: 15px;
+	transform: translateY(-114%);
+	margin-left: 13px;
 }
 .dashboardDiskTextDiv {
 	line-height: 1.5;
 	float: right;
 	margin-right: 4px;
-	transform: translateY(-196%);
+	transform: translateY(-169%);
 }
 .dashboardDiskTextDiv > p {
 	font-weight: 500;
 	font-size: 18px !important;
 } 
-.dashboardDiskTextDiv > .cdsDisk {
+.dashboardDiskTextDiv > .cdsDisk, .dashboardDiskTextDiv > .cdsLog {
 	color: #9467bd;
 }
-.dashboardDiskTextDiv > .naDisk {
+.dashboardDiskTextDiv > .naDisk, .dashboardDiskTextDiv > .naLog {
 	color: #17becf;
 }
 #chartUl {
     position: absolute;
-    right: -10px;
-    transform: translateY(-20px);
+    right: 10px;
+    transform: translateY(0px);
 }
 #chartUl > li {
 	width: 114px;

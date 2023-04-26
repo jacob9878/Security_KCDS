@@ -162,8 +162,8 @@ function realTimeLineChart() {
 }
 
 function realTimeLineChart2() {
-	var margin = {top: 0, right: 20, bottom: 20, left: 0},
-		width = 300,
+	var margin = {top: 0, right: 10, bottom: 20, left: 0},
+		width = 241,
 		height = 150,
 		color = [d3.schemeCategory10[4], d3.schemeCategory10[9]];
 
@@ -263,8 +263,8 @@ function realTimeLineChart2() {
 }
 
 function realTimeLineChart3() {
-	var margin = {top: 0, right: 20, bottom: 20, left: 0},
-		width = 300,
+	var margin = {top: 0, right: 10, bottom: 20, left: 0},
+		width = 241,
 		height = 150,
 		color = [d3.schemeCategory10[4], d3.schemeCategory10[9]];
 
@@ -367,10 +367,10 @@ function realTimePieChart() {
 	var color = [d3.schemeCategory10[4], "#dcdcdc"];
 	var color2 = [d3.schemeCategory10[9], "#dcdcdc"];
 	const svgDimensions = {
-	        width: 150,
-	        height: 150,
-	        width2: 120,
-	        height2: 120
+	        width: 120,
+	        height: 120,
+	        width2: 94,
+	        height2: 94
 	};
 	const radius = Math.min(svgDimensions.width, svgDimensions.height) / 2;
 	const radius2 = Math.min(svgDimensions.width2, svgDimensions.height2) / 2;
@@ -400,7 +400,7 @@ function realTimePieChart() {
 	        const g = svg.append("g")
 		        .attr("transform",`translate(${svgDimensions.width / 2}, ${svgDimensions.height / 2})`);
 			const pie = d3.pie().sort(null);
-			const arc = d3.arc().innerRadius(65).outerRadius(radius);
+			const arc = d3.arc().innerRadius(52).outerRadius(radius);
 			const arcs = g.selectAll("arc")
 				.data(pie(data))
 				.enter()
@@ -418,7 +418,7 @@ function realTimePieChart() {
 			const g2 = svg2.append("g")
 				.attr("transform",`translate(${svgDimensions.width2 / 2}, ${svgDimensions.height2 / 2})`);
 			const pie2 = d3.pie().sort(null);
-			const arc2 = d3.arc().innerRadius(50).outerRadius(radius2);
+			const arc2 = d3.arc().innerRadius(39).outerRadius(radius2);
 			const arcs2 = g2.selectAll("arc")
 				.data(pie2(data2))
 				.enter()
@@ -430,6 +430,79 @@ function realTimePieChart() {
 	        	
 	        $(".inDiskTextDiv > .cdsDisk").text(data[0]+"%");
 	        $(".inDiskTextDiv > .naDisk").text(data2[0]+"%");
+        });
+	}
+	
+	return diskChart;
+}
+
+function realTimePieChart2() {
+	var color = [d3.schemeCategory10[4], "#dcdcdc"];
+	var color2 = [d3.schemeCategory10[9], "#dcdcdc"];
+	const svgDimensions = {
+	        width: 120,
+	        height: 120,
+	        width2: 94,
+	        height2: 94
+	};
+	const radius = Math.min(svgDimensions.width, svgDimensions.height) / 2;
+	const radius2 = Math.min(svgDimensions.width2, svgDimensions.height2) / 2;
+
+	function diskChart(selection) {
+		const svgtest = d3.select("#logChart svg").remove();
+        d3.select("#logChart2 svg").remove();
+        
+		selection.each(function(data) {
+			data = ["cdsElastic", "naElastic"].map(function(c) {
+				return {
+					label: c,
+					values: data.map(function(d) {
+    	            	return {value: d[c]};
+    	          	})
+    	        };
+			});
+			
+			data2 = [data[1].values[0].value, 100-(data[1].values[0].value)];
+			data = [data[0].values[0].value, 100-(data[0].values[0].value)];
+			
+			//cds
+	      	const svg = d3.select("#logChart")
+	      		.append("svg")
+	        	.attr("width", svgDimensions.width)
+	        	.attr("height", svgDimensions.height);
+	        const g = svg.append("g")
+		        .attr("transform",`translate(${svgDimensions.width / 2}, ${svgDimensions.height / 2})`);
+			const pie = d3.pie().sort(null);
+			const arc = d3.arc().innerRadius(52).outerRadius(radius);
+			const arcs = g.selectAll("arc")
+				.data(pie(data))
+				.enter()
+				.append("g")
+				.attr("class", "arc");
+			arcs.append("path")
+	        	.attr("fill", (d, i) => color[i])
+	        	.attr("d", arc);
+			
+			//na
+			const svg2 = d3.select("#logChart2")
+	      		.append("svg")
+	        	.attr("width", svgDimensions.width2)
+	        	.attr("height", svgDimensions.height2);
+			const g2 = svg2.append("g")
+				.attr("transform",`translate(${svgDimensions.width2 / 2}, ${svgDimensions.height2 / 2})`);
+			const pie2 = d3.pie().sort(null);
+			const arc2 = d3.arc().innerRadius(39).outerRadius(radius2);
+			const arcs2 = g2.selectAll("arc")
+				.data(pie2(data2))
+				.enter()
+				.append("g")
+				.attr("class", "arc");
+			arcs2.append("path")
+	        	.attr("fill", (d, i) => color2[i])
+	        	.attr("d", arc2);
+	        	
+	        $(".logTextDiv > .cdsLog").text(data[0]+"%");
+	        $(".logTextDiv > .naLog").text(data2[0]+"%");
         });
 	}
 	

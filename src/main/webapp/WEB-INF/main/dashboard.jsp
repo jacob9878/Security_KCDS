@@ -122,13 +122,24 @@
 								<p class="dashboard_subTitle2">MEMORY</p>
 								<div id="memChart"></div>
 							</li>
-							<li class="dashboardDiskDiv inDiskDiv"><!-- DISK -->
+							<!-- DISK -->
+							<li class="dashboardDiskDiv inDiskDiv">
 								<p class="dashboard_subTitle2">DISK</p>
 								<div id="diskChart"></div>
 								<div id="diskChart2"></div>
 								<div class="dashboardDiskTextDiv inDiskTextDiv">
 									<p class="cdsDisk"></p>
 									<p class="naDisk"></p>
+								</div>
+							</li>
+							<!-- LOG -->
+							<li class="dashboardDiskDiv logDiv">
+								<p class="dashboard_subTitle2">LOG</p>
+								<div id="logChart"></div>
+								<div id="logChart2"></div>
+								<div class="dashboardDiskTextDiv logTextDiv">
+									<p class="cdsLog"></p>
+									<p class="naLog"></p>
 								</div>
 							</li>
 						</ul>
@@ -249,12 +260,12 @@
 		</div>
 	</body>
 	<script type= "text/javascript">
-		var lineArr = [], cpuArr = [], memArr = [], diskArr = [];
+		var lineArr = [], cpuArr = [], memArr = [], diskArr = [], logArr = [];
 		var outLineArr = [], outCpuArr = [], outMemArr = [], outDiskArr = [];
 	    var MAX_LENGTH = 60*5; //시간 조정
 	    var MAX_LENGTH2 = 150;
 	    var duration = 1000;
-	    var chart = realTimeLineChart(), cpuChart = realTimeLineChart2(), memChart = realTimeLineChart3(), diskChart = realTimePieChart();
+	    var chart = realTimeLineChart(), cpuChart = realTimeLineChart2(), memChart = realTimeLineChart3(), diskChart = realTimePieChart(), logChart = realTimePieChart2();
 	    var outChart = realTimeLineOutChart(), outCpuChart = realTimeLineOutChart2(naPairmode), outMemChart = realTimeLineOutChart3(naPairmode), outDiskChart = realTimePieOutChart(naPairmode);
 
 	    function randomNumberBounds(min, max) {
@@ -310,7 +321,12 @@
 			
 			outDiskArr.push({
 				outCdsDisk: 0,
-				naDisk: 0
+				outNaDisk: 0
+			});
+			
+			logArr.push({
+				cdsElastic: 0,
+				naElastic: 0
 			});
 	    }
 
@@ -338,6 +354,7 @@
 					var cpu = responseData.cdsInCpu.split("/");
 					var memory = responseData.cdsInMemory.split("/");
 					var disk = responseData.cdsInDisk.split("/");
+					var cdsElastic = responseData.cdsElastic;
 					var cpuData = cpu[0];
 					var memoryUseData = memory[1], memoryAllData = memory[0];
 					var diskUseData = disk[1], diskAllData = disk[0];
@@ -349,6 +366,7 @@
 					var naCpu = responseData.inCpu.split("/");
 					var naMemory = responseData.inMemory.split("/");
 					var naDisk = responseData.inDisk.split("/");
+					var naElastic = responseData.elastic;
 					var naCpuData = naCpu[0];
 					var naMemoryUseData = naMemory[1], naMemoryAllData = naMemory[0];
 					var naDiskUseData = naDisk[1], naDiskAllData = naDisk[0];
@@ -428,6 +446,10 @@
 						cdsDisk: cdsDisk,
 						naDisk: naDisk
 					};
+					var logData = {
+						cdsElastic: cdsElastic,
+						naElastic: naElastic
+					};
 					
 					var outLineData = {
 						time: now,
@@ -453,6 +475,7 @@
 					cpuArr.push(cpuData);
 					memArr.push(memData);
 					diskArr.push(diskData);
+					logArr.push(logData);
 					
 					outLineArr.push(outLineData);
 					outCpuArr.push(outCpuData);
@@ -470,6 +493,9 @@
 					}
 					if (diskArr.length == 2) {
 						diskArr.shift();
+					}
+					if (logArr.length == 2) {
+						logArr.shift();
 					}
 					
 					if (outLineArr.length > 30) {
@@ -489,6 +515,7 @@
 					d3.select("#cpuChart").datum(cpuArr).call(cpuChart);
 					d3.select("#memChart").datum(memArr).call(memChart);
 					d3.select("#diskChart").datum(diskArr).call(diskChart);
+					d3.select("#logChart").datum(logArr).call(logChart);
 					
 					d3.select("#outChart").datum(outLineArr).call(outChart);
 					d3.select("#outCpuChart").datum(outCpuArr).call(outCpuChart);

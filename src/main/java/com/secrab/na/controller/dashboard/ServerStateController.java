@@ -117,6 +117,9 @@ public class ServerStateController {
 		map.put("naOutDisk", naOutDisk);
 		map.put("naOutMemory", naOutMemory);
 		
+		map.put("elastic", getElasticDisk(""));
+		map.put("cdsElastic", getElasticDisk(ip));
+		
 		return map;
 	}
 	
@@ -178,7 +181,6 @@ public class ServerStateController {
 		map.put("outConnVirus", (int) outMap.get("connVirus"));
 		map.put("outConnSocket", (int) outMap.get("connSocket"));
 		
-		//map.put("elastic", getElasticDisk(ip));
 		//map.put("logPercent", logPercent);
 		//map.put("logMaxPercent", logMaxPercent);
 		
@@ -231,23 +233,20 @@ public class ServerStateController {
 	}
 	
 	public static StringBuilder getElasticDisk(String ip) throws UnknownHostException {
-		String used = "0GB";
-		String avail = "0GB";
-		String total = "0GB";
+		String used = "0";
 		StringBuilder result = new StringBuilder();
 
 		String HOST = "127.0.0.1";
 		int PORT = 1026;
 		String ID = "elastic"; 
-		String PW = "korea212$"; 
+		String PW = "Korea212$"; 
 		
 		try {
 			if (os.contains("win")) { 
-				result.append(used+"/"+avail+"/"+total);
+				result.append(used);
 			} else {
 				HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
-				//HOST = map.get("host");
-				HOST = ip;
+				HOST = (ip.equals("")) ? CommonUtil.getHostAddr("localhost") : ip;
 				PORT = Integer.parseInt(map.get("port"));
 				ID = map.get("user");
 				PW = map.get("password");
@@ -267,27 +266,19 @@ public class ServerStateController {
 						
 						JSONObject jsonObj = (JSONObject) array.get(0); 
 						
-						used = (String) jsonObj.get("disk.used");
-						used = used.toUpperCase();
-						
-						avail = (String) jsonObj.get("disk.avail");
-						avail = avail.toUpperCase();
-						
-						total = (String) jsonObj.get("disk.total");
-						total = total.toUpperCase();
-						
+						used = (String) jsonObj.get("disk.percent");
 					} catch (Exception e) {
 						e.printStackTrace();
 					}
 				}
 				
-				result.append(used+"/"+avail+"/"+total);
+				result.append(used);
 			}
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
 		
-		logger.info("Elastic >> " +result);
+		//logger.info("Elastic >> " +result);
 		
 		return result;
 	}
