@@ -1579,6 +1579,9 @@ p.top_na {
 	display: inline-block;
 	width: 241px;
 }
+.outChartDiv > ul > li {
+	width: 300px;
+}
 .chartDiv > ul > li:nth-child(3), .chartDiv > ul > li:nth-child(4) {
 	display: inline-block;
 	width: 168px;
@@ -1598,6 +1601,9 @@ p.top_na {
 	margin-right: 4px;
 	transform: translateY(-169%);
 }
+.outDiskTextDiv {
+	margin-right: -25px;
+}
 .dashboardDiskTextDiv > p {
 	font-weight: 500;
 	font-size: 18px !important;
@@ -1612,6 +1618,10 @@ p.top_na {
     position: absolute;
     right: 10px;
     transform: translateY(0px);
+}
+.outChartDiv > #chartUl {
+	right: -42px;
+    transform: translateY(-20px);
 }
 #chartUl > li {
 	width: 114px;

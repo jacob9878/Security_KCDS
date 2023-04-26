@@ -181,6 +181,11 @@ public class ServerStateController {
 		map.put("outConnVirus", (int) outMap.get("connVirus"));
 		map.put("outConnSocket", (int) outMap.get("connSocket"));
 		
+		map.put("inResult", inResult);
+		map.put("cdsInResult", cdsInResult);
+		map.put("outResult", outResult);
+		map.put("naOutResult", naOutResult);
+		
 		//map.put("logPercent", logPercent);
 		//map.put("logMaxPercent", logMaxPercent);
 		
@@ -406,7 +411,7 @@ public class ServerStateController {
 			JSONObject jsonObj = (JSONObject) array.get(0); 
 			JSONObject jsonObj2 = (JSONObject) array.get(1); 
 			
-			inResult = (String) jsonObj.get("result");
+			inResult = (String) jsonObj2.get("result");
 			inTcp = (String) jsonObj.get("origin_tcp_svc");
 			inUdp = (String) jsonObj.get("origin_udp_svc");
 			outTcp = (String) jsonObj.get("origin_udp_svc");
@@ -432,7 +437,7 @@ public class ServerStateController {
 			double cdsDiskTotal = Double.parseDouble(cdsDiskObject.get("total").toString());
 			double cdsDiskUsage = Double.parseDouble(cdsDiskObject.get("usage").toString());
 			
-			cdsInResult = (String) jsonObj.get("result");
+			cdsInResult = (String) cdsJsonObject.get("result");
 			cdsInCpu = cdsCpuObject.get("usage").toString()+"/"+cdsCpuObject.get("temperature").toString();
 			cdsInDisk = cdsDiskTotal/1024+"/"+String.format("%.1f", cdsDiskUsage/1024);
 			cdsInMemory = cdsMemObject.get("total")+"/"+cdsMemObject.get("usage");

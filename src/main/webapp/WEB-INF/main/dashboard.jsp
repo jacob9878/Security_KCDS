@@ -226,7 +226,7 @@
 						</table>
 					</div>
 					
-					<div class="chartDiv">
+					<div class="chartDiv outChartDiv">
 						<ul id="chartUl">
 							<li><p class=top_cds></p>범용보안통제서버</li>
 							<li><p class="top_na"></p>체계연동통제서버</li>
