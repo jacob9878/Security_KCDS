@@ -1,9 +1,12 @@
 package com.secrab.na.elastic;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -428,9 +431,28 @@ public class ElasticService {
     }
 	
 	public Map<String, Object> sessionCountSearch(int server, int location) throws IOException, ParseException {
+		Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "date +'%Y-%m-%dT%H:%M:%S.%Z'"});
+		BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
+		String svrDate = input.readLine();
+		//String svrDate = "2023-04-27T09:51:05.KST";
+		
+		int zIndex = svrDate.indexOf(".");
+		String zStr = svrDate.substring(zIndex, svrDate.length());
+		svrDate = svrDate.replaceAll(zStr, ""); 
+		String zStrTemp = zStr.substring(1, zStr.length());
+		
+		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
+		Date date = transFormat.parse(svrDate);
+		Calendar cal = Calendar.getInstance();
+		cal.setTime(date);
+		cal.add(Calendar.DATE, (1*-1)); //날짜 빼기
+		String startDate = transFormat.format(cal.getTime());
+		
 		SecurityLogListVO vo = new SecurityLogListVO();
 		Map<String, Object> map = new HashMap<>();
 		
+		vo.setFilterStartDate(startDate+".000"+zStrTemp);
+		vo.setFilterEndDate(svrDate+".000"+zStrTemp);
 		vo.setSelectSecurityLogLocation(location);
 		vo.setSelectSecurityLogType("6");
 		

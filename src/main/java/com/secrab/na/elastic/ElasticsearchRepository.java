@@ -1657,21 +1657,20 @@ public class ElasticsearchRepository {
 		CountRequest cntReq = null;
 		int total = 0;
 
-		/*Date to = transFormat.parse(vo.getFilterStartDate());
+		Date to = transFormat.parse(vo.getFilterStartDate());
 		Date from = transFormat.parse(vo.getFilterEndDate());
 		
 		Query dateQuery = RangeQuery.of(r -> r
 				.field("timestamp")
-		)._toQuery(); */
+		)._toQuery();
 		
 		if(vo.getSelectSecurityLogCode().equals("0")){
 			cntReq = CountRequest.of(cr -> cr
 				.index(index)
 				.query(q -> q
 	            	.bool(b -> b
-	            		//.must(dateQuery)
+	            		.must(dateQuery)
 	            		.must(m -> m.term(t -> t.field("location").value(vo.getSelectSecurityLogLocation())))
-						//.must(m -> m.term(t -> t.field("type").value(vo.getSelectSecurityLogType())))
 						.must(m -> m.bool(bb -> bb.should(s -> s.term(t -> t.field("type").value("2"))).should(s -> s.term(t -> t.field("type").value("6")))))
 						.must(m -> m.term(t -> t.field("code").value(vo.getSelectSecurityLogCode())))
 	            	)
@@ -1688,7 +1687,7 @@ public class ElasticsearchRepository {
 				.index(index)
 				.query(q -> q
 	            	.bool(b -> b
-	            		//.must(dateQuery)
+	            		.must(dateQuery)
 	            		.must(m -> m.term(t -> t.field("location").value(vo.getSelectSecurityLogLocation())))
 						.must(socketQuery)
 						.must(m -> m.term(t -> t.field("code").value(vo.getSelectSecurityLogCode())))
@@ -1700,7 +1699,7 @@ public class ElasticsearchRepository {
 				.index(index)
 				.query(q -> q
 	            	.bool(b -> b
-	            		//.must(dateQuery)
+	            		.must(dateQuery)
 	            		.must(m -> m.term(t -> t.field("location").value(vo.getSelectSecurityLogLocation())))
 						.must(m -> m.term(t -> t.field("type").value(vo.getSelectSecurityLogType())))
 						.must(m -> m.term(t -> t.field("code").value(0)))
@@ -1712,7 +1711,7 @@ public class ElasticsearchRepository {
 					.index(index)
 					.query(q -> q
 		            	.bool(b -> b
-		            		//.must(dateQuery)
+		            		.must(dateQuery)
 		            		.must(m -> m.term(t -> t.field("location").value(vo.getSelectSecurityLogLocation())))
 							.must(m -> m.term(t -> t.field("type").value(vo.getSelectSecurityLogType())))
 		            	)
@@ -1723,7 +1722,7 @@ public class ElasticsearchRepository {
 				.index(index)
 				.query(q -> q
 	            	.bool(b -> b
-	            		//.must(dateQuery)
+	            		.must(dateQuery)
 	            		.must(m -> m.match(mm -> mm.field("location").query(vo.getSelectSecurityLogLocation())))
 	            		.must(m -> m.bool(bb -> bb.should(s -> s.term(t -> t.field("type").value(vo.getSelectSecurityLogType())))))
 	            		.must(m -> m.bool(bb -> bb.should(s -> s.term(t -> t.field("code").value(vo.getSelectSecurityLogCode())))))
@@ -1731,8 +1730,6 @@ public class ElasticsearchRepository {
 				)
 	        );
 		}
-		
-		
 		
         try {
         	CountResponse cntRes;
