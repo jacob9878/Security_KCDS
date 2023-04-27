@@ -117,7 +117,7 @@ public class ServerStateController {
 		map.put("naOutDisk", naOutDisk);
 		map.put("naOutMemory", naOutMemory);
 		
-		map.put("elastic", getElasticDisk(""));
+		map.put("elastic", getElasticDisk("localhost"));
 		map.put("cdsElastic", getElasticDisk(ip));
 		
 		return map;
@@ -251,7 +251,7 @@ public class ServerStateController {
 				result.append(used);
 			} else {
 				HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
-				HOST = (ip.equals("")) ? CommonUtil.getHostAddr("localhost") : ip;
+				HOST = ip;
 				PORT = Integer.parseInt(map.get("port"));
 				ID = map.get("user");
 				PW = map.get("password");

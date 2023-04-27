@@ -1009,7 +1009,7 @@ function dashboard(){
 			console.log("getServerState err : "+e.responseText);
 		},
 		success: function(responseData) {
-			console.log(responseData);
+			//console.log(responseData);
 			
 			$(".cdsInResult > .states").empty();
 			$(".cdsInIntegrityStatus > .states").empty();
@@ -1077,7 +1077,7 @@ function dashboard(){
 			}
 			
 			/* na */
-			if(naStatusData > 0){ //정상
+			if(naStatusData != "fail"){ //정상
 				$(".naInResult > .states").append("<p class='state_green'></p>");
 			} else { //오류
 				$(".naInResult > .states").append("<p class='state_red'></p>");

@@ -1662,6 +1662,8 @@ public class ElasticsearchRepository {
 		
 		Query dateQuery = RangeQuery.of(r -> r
 				.field("timestamp")
+				.gte(JsonData.of(to))
+				.lte(JsonData.of(from))
 		)._toQuery();
 		
 		if(vo.getSelectSecurityLogCode().equals("0")){
