@@ -92,7 +92,8 @@ $(function() {
 		var policy_no = 0;
 		
 		var dataObj = {
-				policy_no: Number(policy_no)
+				policy_no: Number(policy_no),
+				process: "all"
 		}
 		
 		//Key 리스트

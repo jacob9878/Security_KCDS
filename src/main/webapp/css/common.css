@@ -916,7 +916,7 @@ tr.modalSubTitle {
 tr.modalSvrKeySubTitle, tr.modalAdmIpSubTitle {
 	margin: -39px 0px 0px 0px;
 }
-tr.modalSvrKeySubTitle {
+tr.modalSvrKeySubTitle2 {
     width: 85%;
 }
 .modalSvrKeyTable > thead > tr, .modalSvrKeyTable > tbody > tr > td > input {
