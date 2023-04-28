@@ -41,16 +41,24 @@
 						
 						<div class="box-body">
 	                       	<div class="content">
-	                       		<%-- <div class="tableDiv">
+	                       		<div class="tableDiv">
 	                       			<table class="table">
 										<tbody>
 											<tr>
-											    <th>Level</th>
+											    <th>구분</th>
 											    <td>
-													<select id="selectInstallLogLevel" name="selectInstallLogLevel" class="form-control">
-														<option value="All">전체</option>
-														<option value="I" <c:if test="${serviceDataMgmtListInfo.selectInstallLogLevel eq 'I'}">selected</c:if>>Info</option>
-														<option value="E" <c:if test="${serviceDataMgmtListInfo.selectInstallLogLevel eq 'E'}">selected</c:if>>Error</option>
+													<select id="selectServiceDataMgmtType" name="selectServiceDataMgmtType" class="form-control">
+														<option value="0">전체</option>
+														<option value="1" <c:if test="${serviceDataMgmtListInfo.selectServiceDataMgmtType eq 1}">selected</c:if>>범용보안통제서버</option>
+														<option value="2" <c:if test="${serviceDataMgmtListInfo.selectServiceDataMgmtType eq 2}">selected</c:if>>체계연동통제서버</option>
+													</select>
+											    </td>
+											    <th>도메인</th>
+											    <td>
+													<select id="selectServiceDataMgmtDomain" name="selectServiceDataMgmtDomain" class="form-control">
+														<option value="0">전체</option>
+														<option value="1" <c:if test="${serviceDataMgmtListInfo.selectServiceDataMgmtDomain eq 1}">selected</c:if>>H</option>
+														<option value="2" <c:if test="${serviceDataMgmtListInfo.selectServiceDataMgmtDomain eq 2}">selected</c:if>>N</option>
 													</select>
 											    </td>
 											</tr>
@@ -60,7 +68,7 @@
 		                       		<div class="search_btn">
 										<button class="btn" onclick="search()">검색</button>
 									</div>
-	                       		</div> --%>
+	                       		</div>
 	                       	
 	                            <div class="mt-10">
 	                          		<div class="listBox">
@@ -73,6 +81,7 @@
 												<colgroup>
 													<col width="4%" />
 													<col width="15%" />
+													<col width="15%" />
 													<col width="30%" />
 													<col/>
 												</colgroup>
@@ -80,6 +89,7 @@
 											          <tr class="title">
 											            <th width="4%">No</th>
 											            <th width="15%">구분</th>
+											            <th width="15%">도메인</th>
 											            <th width="30%">서비스 명</th>
 											            <th>서비스 정보</th>
 											          </tr>
@@ -88,7 +98,7 @@
 												<c:choose>
 													<c:when test="${serviceDataMgmtListInfo.count eq 0 }">
 														<tr>
-															<td colspan="6" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="5" class="nosearch_row">검색 결과가 없습니다.</td>
 														</tr>
 													</c:when>
 													<c:otherwise>
@@ -97,6 +107,13 @@
 															<tr>	
 																<td><c:out value="${index}" /></td>
 																<td><c:out value="${serviceDataMgmt.service_server}" /></td>
+																<c:if test="${serviceDataMgmt.service_server eq 'H'}">
+																	<td>H</td>
+																</c:if>
+																<c:if test="${serviceDataMgmt.service_server eq 'N'}">
+																	<td class="colorTd">N</td>
+																</c:if>
+																<td><c:out value="${serviceDataMgmt.service_domain}" /></td>
 																<td><c:out value="${serviceDataMgmt.service_name}" /></td>
 																<td><c:out value="${serviceDataMgmt.service_info}" /></td>
 															</tr>

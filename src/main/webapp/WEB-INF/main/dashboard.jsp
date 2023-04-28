@@ -93,12 +93,12 @@
 							</thead>
 							<tbody>
 								<tr>
-									<td class="dashBoardStatusRestartBtn">범용보안통제서버<img src="/img/restart.png"/></td>
+									<td class="dashBoardStatusRestartBtn">범용보안통제서버<img src="/img/restart.png" onclick="serviceRestartBtn('1')"/></td>
 									<td class="cdsInResult"><div class="states"></div></td>
 									<td class="cdsInIntegrityStatus"><div class="states"></div></td>
 								</tr>
 								<tr>
-									<td class="dashBoardStatusRestartBtn">체계연동통제서버<img src="/img/restart.png"/></td>
+									<td class="dashBoardStatusRestartBtn">체계연동통제서버<img src="/img/restart.png" onclick="serviceRestartBtn('2')"/></td>
 									<td class="naInResult"><div class="states"></div></td>
 									<td class="naInIntegrityStatus"><div class="states"></div></td>
 								</tr>
@@ -213,12 +213,12 @@
 							</thead>
 							<tbody>
 								<tr>
-									<td class="dashBoardStatusRestartBtn">범용보안통제서버<img src="/img/restart.png"/></td>
+									<td class="dashBoardStatusRestartBtn">범용보안통제서버<img src="/img/restart.png" onclick="serviceRestartBtn('3')"/></td>
 									<td class="cdsOutResult"><div class="states"></div></td>
 									<td class="cdsOutIntegrityStatus"><div class="states"></div></td>
 								</tr>
 								<tr>
-									<td class="dashBoardStatusRestartBtn">체계연동통제서버<img src="/img/restart.png"/></td>
+									<td class="dashBoardStatusRestartBtn">체계연동통제서버<img src="/img/restart.png" onclick="serviceRestartBtn('4')"/></td>
 									<td class="naOutResult"><div class="states"></div></td>
 									<td class="naOutIntegrityStatus"><div class="states"></div></td>
 								</tr>
@@ -254,6 +254,32 @@
 						</ul>
 					</div>
 				</section>
+			</div>
+			
+			<!-- 재기동 Modal -->
+			<div class="modal fade" id="serviceRestartModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog2">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title3">알림</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body">
+			      	<img class="modalImg" src="/img/img-notice_help.png" />
+			      	<p class="modalSyncMsg">재기동하시겠습니까?</p>
+			      	<ul class="modalSyncSubMsgDiv">
+			      		<li class="modalSyncSubMsg">* 재기동 요청 시 약간의 시간이 소요될 수 있습니다.</li>
+			      	</ul>
+			      	<hr class="modal-hr2"/>
+			      	<input class="form-control modalInput" type="hidden" id="modalServiceRestartType" name="modalServiceRestartType" />
+			      </div>
+			      <div class="modal-footer2">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalRestartBtn()">확인</button>
+			      </div>
+			    </div>
+			  </div>
 			</div>
 			
 			<%@include file="/WEB-INF/includes/footer.jsp"%>

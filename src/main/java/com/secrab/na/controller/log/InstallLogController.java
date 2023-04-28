@@ -66,8 +66,8 @@ import com.secrab.na.vo.RetuenVO;
 @Controller
 public class InstallLogController {
 	private static Logger logger = LoggerFactory.getLogger(InstallLogController.class);
-	private static String LOG_FILE = "D:\\SOYEONBAEK\\log-setup.txt";
-	//private static String LOG_FILE = "/opt/secrab/log-setup.txt";
+	//private static String LOG_FILE = "D:\\SOYEONBAEK\\log-setup.txt";
+	private static String LOG_FILE = "/opt/secrab/log-setup.txt";
 	
 	@Autowired
 	UserSessionChk userSessionChk;

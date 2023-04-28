@@ -862,7 +862,7 @@ function modalDemandBtn(){
 	});
 }
 
-//기동/정지 모달
+//동기화 모달
 function modalSyncBtn(){
 	var msg = "체계연동통제서버 정책 동기화 요청";
 	

@@ -22,6 +22,7 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.secrab.na.common.CommonService;
+import com.secrab.na.controller.dashboard.ServerStateController;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.mapper.na.LogMapper;
@@ -119,64 +120,90 @@ public class ServiceDataMgmtController {
 						mav.setViewName("system/service_data_mgmt_list");
 						
 						List<ServiceDataMgmtVO> serviceDataMgmtList = new ArrayList<ServiceDataMgmtVO>();
-						
-						ServiceDataMgmtVO dataVO = new ServiceDataMgmtVO();
+						int serverType = vo.getSelectServiceDataMgmtType();
+						int serverDomain = vo.getSelectServiceDataMgmtDomain();
 						
 						String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
-						AdmUserVO info = CommonService.getInProxyVersion(ip, 1);
-						AdmUserVO ninfo = CommonService.getOutProxyVersion(ip, 1);
+						String svrStrArr[] = {"범용보안통제서버", "체계연동통제서버"};
+						String domainStrArr[] = {"H", "N"};
+						String cdsNameStrArr[] = {"백신 버전 정보", "백신 업데이트 정보", "SCM 버전 정보", "CPU 모델 정보", "CPU 온도 정보", "Memory Total 정보", "Disk Total 정보", "SUD Mount 정보"};
+						String naNameStrArr[] = {"백신 버전 정보", "백신 업데이트 정보", "CPU 모델 정보", "CPU 온도 정보", "Memory Total 정보", "Disk Total 정보", "SUD Mount 정보"};
 						
-						dataVO.setService_server("범용보안통제서버");
-						dataVO.setService_name("백신 버전 정보");
-						dataVO.setService_info(info.getVaccine());
-						serviceDataMgmtList.add(dataVO);
+						if(serverType == 0 | serverType == 1) {
+							AdmUserVO info = CommonService.getInProxyVersion(ip, 1);
+							AdmUserVO outInfo = CommonService.getOutProxyVersion(ip, 1);
+							Map<String, Object> inSysMap = ServerStateController.getInSocketData(ip);
+							Map<String, Object> outSysMap = ServerStateController.getOutSocketData(ip);
+							
+							String inInfoStrArr[] = {info.getVaccine(), info.getVaccine_db(), info.getScm_h_ver(), inSysMap.get("model").toString(), inSysMap.get("temperature").toString()+"℃", inSysMap.get("memory").toString()+"MB", inSysMap.get("disk").toString()+"GB", inSysMap.get("sud").toString()};
+							String outInfoStrArr[] = {outInfo.getVaccine(), outInfo.getVaccine_db(), outInfo.getScm_h_ver(), outSysMap.get("model").toString(), outSysMap.get("temperature").toString()+"℃", outSysMap.get("memory").toString()+"MB", outSysMap.get("disk").toString()+"GB", outSysMap.get("sud").toString()};
+							
+							if(serverDomain == 0 | serverDomain == 1) {
+								for(int i = 0; i < cdsNameStrArr.length; i++) {
+									ServiceDataMgmtVO dataVO = new ServiceDataMgmtVO();
+									dataVO.setService_server(svrStrArr[0]);
+									dataVO.setService_domain(domainStrArr[0]);
+									dataVO.setService_name(cdsNameStrArr[i]);
+									dataVO.setService_info(inInfoStrArr[i]);
+									serviceDataMgmtList.add(dataVO);
+								}
+							}
+							
+							if(serverDomain == 0 | serverDomain == 2) {
+								for(int i = 0; i < cdsNameStrArr.length; i++) {
+									ServiceDataMgmtVO dataVO = new ServiceDataMgmtVO();
+									dataVO.setService_server(svrStrArr[0]);
+									dataVO.setService_domain(domainStrArr[1]);
+									dataVO.setService_name(cdsNameStrArr[i]);
+									dataVO.setService_info(outInfoStrArr[i]);
+									serviceDataMgmtList.add(dataVO);
+								}
+							}
+						}
 						
-						ServiceDataMgmtVO dataVO2 = new ServiceDataMgmtVO();
-						dataVO2.setService_server("범용보안통제서버");
-						dataVO2.setService_name("백신 업데이트 정보");
-						dataVO2.setService_info(info.getVaccine_db()); 
-						serviceDataMgmtList.add(dataVO2);
-						
-						ServiceDataMgmtVO dataVO3 = new ServiceDataMgmtVO();
-						dataVO3.setService_server("범용보안통제서버");
-						dataVO3.setService_name("SCM H 버전 정보");
-						dataVO3.setService_info(info.getScm_h_ver()); 
-						serviceDataMgmtList.add(dataVO3);
-						
-						ServiceDataMgmtVO dataVO4 = new ServiceDataMgmtVO();
-						dataVO4.setService_server("범용보안통제서버");
-						dataVO4.setService_name("SCM N 버전 정보");
-						dataVO4.setService_info(ninfo.getScm_n_ver());
-						serviceDataMgmtList.add(dataVO4);
-						
-						//na
-						AdmUserVO naInfo = CommonService.getInProxyVersion("", 2);
-						
-						ServiceDataMgmtVO naDataVO = new ServiceDataMgmtVO();
-						naDataVO.setService_server("체계연동통제서버");
-						naDataVO.setService_name("백신 버전 정보");
-						naDataVO.setService_info(naInfo.getVaccine());
-						serviceDataMgmtList.add(naDataVO);
-						
-						ServiceDataMgmtVO naDataVO2 = new ServiceDataMgmtVO();
-						naDataVO2.setService_server("체계연동통제서버");
-						naDataVO2.setService_name("백신 업데이트 정보");
-						naDataVO2.setService_info(naInfo.getVaccine_db()); 
-						serviceDataMgmtList.add(naDataVO2);
+						if(serverType == 0 | serverType > 1) {//na
+							AdmUserVO naInfo = CommonService.getInProxyVersion("", 2);
+							Map<String, Object> naInSysMap = ServerStateController.getInSocketData("");
+							
+							String naInfoStrArr[] = {naInfo.getVaccine(), naInfo.getVaccine_db(), naInSysMap.get("model").toString(), naInSysMap.get("temperature").toString()+"℃", naInSysMap.get("memory").toString()+"MB", naInSysMap.get("disk").toString()+"GB", naInSysMap.get("sud").toString()};
+							
+							if(serverDomain == 0 | serverDomain == 1) {
+								for(int i = 0; i < naNameStrArr.length; i++) {
+									ServiceDataMgmtVO dataVO = new ServiceDataMgmtVO();
+									dataVO.setService_server(svrStrArr[1]);
+									dataVO.setService_domain(domainStrArr[0]);
+									dataVO.setService_name(naNameStrArr[i]);
+									dataVO.setService_info(naInfoStrArr[i]);
+									serviceDataMgmtList.add(dataVO);
+								}
+							}
+							
+							if(userVO.getNa_pairmode() > 0) { 
+								if(serverDomain == 0 | serverDomain == 2) {
+									AdmUserVO naOutInfo = CommonService.getOutProxyVersion("", 2);
+									Map<String, Object> naOutSysMap = ServerStateController.getInSocketData("");
+									
+									String naOutInfoStrArr[] = {naOutInfo.getVaccine(), naOutInfo.getVaccine_db(), naOutSysMap.get("model").toString(), naOutSysMap.get("temperature").toString()+"℃", naOutSysMap.get("memory").toString()+"MB", naOutSysMap.get("disk").toString()+"GB", naOutSysMap.get("sud").toString()};
+									
+									for(int i = 0; i < naOutInfoStrArr.length; i++) {
+										ServiceDataMgmtVO dataVO = new ServiceDataMgmtVO();
+										dataVO.setService_server(svrStrArr[1]);
+										dataVO.setService_domain(domainStrArr[1]);
+										dataVO.setService_name(naNameStrArr[i]);
+										dataVO.setService_info(naOutInfoStrArr[i]);
+										serviceDataMgmtList.add(dataVO);
+									}
+								}
+							}
+						}
 						
 						int nTotalCount = serviceDataMgmtList.size();
-						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-						
-						if ( nTotalPages < vo.getPage() ) {
-							vo.setPage(1);
-						}
 						
 						// 현재 페이지 시작점
 						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 						
 						vo.setServiceDataMgmtList(serviceDataMgmtList);
 						vo.setCount(nTotalCount);
-						vo.setPages(nTotalPages);
 						
 						mav.addObject("serviceDataMgmtListInfo", vo);
 						

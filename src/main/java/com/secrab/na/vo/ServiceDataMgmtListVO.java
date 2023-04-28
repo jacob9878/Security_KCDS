@@ -15,7 +15,8 @@ public class ServiceDataMgmtListVO {
 	private List<ServiceDataMgmtVO> serviceDataMgmtList;
 	//private String filterLanguage;
 	
-	private String selectInstallLogLevel = "All";
+	private int selectServiceDataMgmtType = 0;
+	private int selectServiceDataMgmtDomain = 0;
 
 	private String filterStartDate;
 	private String filterEndDate;

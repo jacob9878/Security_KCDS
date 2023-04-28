@@ -3,6 +3,7 @@ package com.secrab.na.controller.dashboard;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.io.PrintWriter;
 import java.net.UnknownHostException;
 import java.util.HashMap;
 import java.util.Map;
@@ -23,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.servlet.ModelAndView;
 
 import com.secrab.na.elastic.ElasticService;
 import com.secrab.na.elastic.ElasticUtil;
@@ -90,7 +92,7 @@ public class ServerStateController {
 		Map<String, Object> map = new HashMap<>();
 		String naPairmode = (String) data.get("naPairmode");
 
-		//테스트용
+		//cds ip
 		String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
 		
 		getInSessionData(ip);
@@ -288,19 +290,20 @@ public class ServerStateController {
 		return result;
 	}
 	
-	public static void getInSocketData(String ip) throws UnknownHostException {
+	public static Map<String, Object> getInSocketData(String ip) throws UnknownHostException {
 		String inInfo = "";
+		Map<String, Object> map = new HashMap<>();
 		
 		logger.info("getInSocketData Start");
 		
 		if (os.contains("win")) { 
-			inInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" } }";
+			inInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
 		} else {
 			inInfo = SocketUtil.syncRequest(1022, "si hwstat\n", ip);
 		}
 			
 		if(inInfo == "error") {
-			inInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" } }";
+			inInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
 		}
 		
 		try {
@@ -309,6 +312,7 @@ public class ServerStateController {
 			JSONObject cpuObject = (JSONObject) jsonParser.parse(inJsonObject.get("cpu").toString());
 			JSONObject memObject = (JSONObject) jsonParser.parse(inJsonObject.get("memory").toString());
 			JSONObject diskObject = (JSONObject) jsonParser.parse(inJsonObject.get("storage").toString());
+			JSONObject sudObject = (JSONObject) jsonParser.parse(inJsonObject.get("sud").toString());
 			
 			double diskTotal = Double.parseDouble(diskObject.get("total").toString());
 			double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
@@ -317,6 +321,14 @@ public class ServerStateController {
 			inCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
 			inDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
 			inMemory = memObject.get("total")+"/"+memObject.get("usage");
+			
+			map.put("model", cpuObject.get("model").toString());
+			map.put("temperature", cpuObject.get("temperature").toString());
+			map.put("memory", memObject.get("total"));
+			map.put("disk", String.format("%.1f", diskTotal/1024));
+			map.put("sud", sudObject.get("mounted").toString());
+			
+			
 		} catch (ParseException e) {
 			e.printStackTrace();
 		} finally {
@@ -324,21 +336,24 @@ public class ServerStateController {
 		}
 		
 		logger.info("getInSocketData End");
+		
+		return map;
 	}
 	
-	public static void getOutSocketData(String ip) throws UnknownHostException {
+	public static Map<String, Object> getOutSocketData(String ip) throws UnknownHostException {
 		String outInfo = "";
+		Map<String, Object> map = new HashMap<>();
 		
 		logger.info("getOutSocketData Start");
 		
 		if (os.contains("win")) { 
-			outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" } }";
+			outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
 		} else {
 			outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);				
 		}
 			
 		if(outInfo == "error") {
-			outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" } }";
+			outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
 		}
 		
 		try {
@@ -347,6 +362,7 @@ public class ServerStateController {
 			JSONObject cpuObject = (JSONObject) jsonParser.parse(outJsonObject.get("cpu").toString());
 			JSONObject memObject = (JSONObject) jsonParser.parse(outJsonObject.get("memory").toString());
 			JSONObject diskObject = (JSONObject) jsonParser.parse(outJsonObject.get("storage").toString());
+			JSONObject sudObject = (JSONObject) jsonParser.parse(outJsonObject.get("sud").toString());
 			
 			double diskTotal = Double.parseDouble(diskObject.get("total").toString());
 			double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
@@ -355,6 +371,12 @@ public class ServerStateController {
 			outCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
 			outDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
 			outMemory = memObject.get("total")+"/"+memObject.get("usage");
+			
+			map.put("model", cpuObject.get("model").toString());
+			map.put("temperature", cpuObject.get("temperature").toString());
+			map.put("memory", memObject.get("total"));
+			map.put("disk", String.format("%.1f", diskTotal/1024));
+			map.put("sud", sudObject.get("mounted").toString());
 		} catch (ParseException e) {
 			e.printStackTrace();
 		} finally {
@@ -362,6 +384,8 @@ public class ServerStateController {
 		} 
 		
 		logger.info("getOutSocketData End");
+		
+		return map;
 	}
 	
 	public static int getNaStatus() {
@@ -498,5 +522,47 @@ public class ServerStateController {
 		} finally {
 			//logger.info("inInfo >> " +inInfo);
 		}
+	}
+	
+	@RequestMapping(value={"/serverRestart"}, method= {RequestMethod.POST})
+	public ModelAndView serverRestartProgress (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data) throws Exception {
+		String serverStr = (String) data.get("server"); // 1: cds_in / 2:n a_in / 3: cds_out / 4: na_out
+		int server = Integer.parseInt(serverStr);
+		String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+		String info = "";
+		String result = "fail";
+		
+		switch(server) {
+			case 1:
+				info = SocketUtil.syncRequest(1022, "restart\n", ip);
+				break;
+			case 2:
+				info = SocketUtil.syncRequest(1022, "restart\n", "");
+				break;
+			case 3:
+				info = SocketUtil.syncRequest(1023, "restart\n", ip);
+				break;
+			case 4:
+				info = SocketUtil.syncRequest(1023, "restart\n", "");
+				break;
+		}
+		
+		if(info == "error") {
+			info = "{ \"result\": \"error\" }";
+        } 
+		
+		JSONParser jsonParser = new JSONParser();
+        JSONObject jsonObject = (JSONObject) jsonParser.parse(info);
+        result = jsonObject.get("result").toString();
+        
+		JSONObject jsonObj = new JSONObject();
+		jsonObj.put("result", result);
+		
+		PrintWriter out = res.getWriter(); 
+		out.print(jsonObj.toJSONString());
+		out.flush();
+		out.close();
+		
+		return new ModelAndView("main/dashboard");
 	}
 }

@@ -1128,3 +1128,41 @@ function dashboard(){
 		}
 	});
 }
+
+function serviceRestartBtn(server) {
+	$("#modalServiceRestartType").val(server);
+	$('#serviceRestartModal').modal('show');
+}
+
+//재기동 모달
+function modalRestartBtn(){
+	var server = $("#modalServiceRestartType").val();
+	
+	var dataObj = {
+			server: server
+	}
+	
+	$.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: "/serverRestart",
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("serverRestart err : "+e.responseText);
+			alert("재기동 요청에 실패하였습니다.");
+		},
+		success: function(responseData) {
+			var myJObject = eval(responseData);
+			var result = myJObject.result;
+			
+			if(result == "ok"){
+				alert("재기동 요청에 성공하였습니다.");
+				window.location.reload();
+			} else {
+				alert("재기동 요청에 실패하였습니다. Result >> "+result);
+			} 
+		}
+	});
+}

@@ -143,11 +143,7 @@ public class CommonService {
 		
 		logger.info("getOutProxyVersion Start");
 		
-		if (os.contains("win")) { 
-			verInfo = "{ \"result\": \"fail\", \"proxy\":{ \"version\":\"unknown\", \"date\":\"0\" }, \"scm\":{ \"version\":\"unknown\" } }";
-		} else {
-			verInfo = SocketUtil.syncRequest(1023, "ver\n", ip);
-		}
+		verInfo = SocketUtil.syncRequest(1023, "ver\n", ip);
 			
 		if(verInfo.equals("error")) {
 			verInfo = failStr;
