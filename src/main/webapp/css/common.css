@@ -72,7 +72,8 @@ a:link { text-decoration: none; }
 a:visited { text-decoration: none;}
 span:hover { text-decoration: none;}
 .table-bordered > thead > tr > th, .table-bordered > tbody > tr > td, .modalSourceIpTable > thead > tr > th, .modalSourceIpTable > tbody > tr > td, .modalPolicyIpTable > thead > tr > th, .modalPolicyIpTable > tbody > tr > td,
-.modalSvrKeyTable > thead > tr > th, .modalSvrKeyTable > tbody > tr > td, .modalAdmIpTable > thead > tr > th, .modalAdmIpTable > tbody > tr > td {
+.modalSvrKeyTable > thead > tr > th, .modalSvrKeyTable > tbody > tr > td, .modalAdmIpTable > thead > tr > th, .modalAdmIpTable > tbody > tr > td,
+.modalIpmacTable > thead > tr > th, .modalIpmacTable > tbody > tr > td {
 	border: none;
 	text-align: center;
 }
@@ -436,7 +437,7 @@ li.treeview.focus > a > .tree_drop {
 	width: 100%;
 	background-color: #fff;
 }
-.modalSourceIpTable, .modalPolicyIpTable, .modalSvrKeyTable, .modalAdmIpTable {
+.modalSourceIpTable, .modalPolicyIpTable, .modalSvrKeyTable, .modalAdmIpTable, .modalIpmacTable {
 	width: 100%;
 }
 .tableList {
@@ -448,7 +449,7 @@ li.treeview.focus > a > .tree_drop {
     margin-bottom: 0px;
 }
 .table-bordered > thead > tr, .table-bordered > tbody > tr, .modalSourceIpTable > thead > tr, .modalSourceIpTable > tbody > tr, .modalPolicyIpTable > thead > tr, .modalPolicyIpTable > tbody > tr,
-.modalSvrKeyTable > thead > tr, .modalSvrKeyTable > tbody > tr, .modalAdmIpTable > thead > tr, .modalAdmIpTable > tbody > tr {
+.modalSvrKeyTable > thead > tr, .modalSvrKeyTable > tbody > tr, .modalAdmIpTable > thead > tr, .modalAdmIpTable > tbody > tr, .modalIpmacTable > thead > tr, .modalIpmacTable > tbody > tr {
 	height: 39px;
 	vertical-align: middle;
 }
@@ -820,7 +821,7 @@ li.treeview.focus > a > .tree_drop {
     margin-top: 31px;
     border-bottom: 1px solid #c3c3c3;
 }
-.modalSvrKeyTableSubDiv, .modalAdmIpTableSubDiv {
+.modalSvrKeyTableSubDiv, .modalAdmIpTableSubDiv, .modalIpmacNetListTableSubDiv {
 	overflow-y: scroll;
 	width: 100%;
     height: 155px;
@@ -828,7 +829,7 @@ li.treeview.focus > a > .tree_drop {
     margin-top: 42px;
     border-bottom: 1px solid #c3c3c3;
 }
-.modalSvrKeyTableSubDiv {
+.modalSvrKeyTableSubDiv, .modalIpmacNetListTableSubDiv {
 	height: 112px;
 }
 .modalSvrKeyTableSubDiv2 {
@@ -919,7 +920,10 @@ tr.modalSvrKeySubTitle, tr.modalAdmIpSubTitle {
 tr.modalSvrKeySubTitle2 {
     width: 85%;
 }
-.modalSvrKeyTable > thead > tr, .modalSvrKeyTable > tbody > tr > td > input {
+tr.modalIpmacSubTitle {
+    width: 30%;
+}
+.modalSvrKeyTable > thead > tr, .modalSvrKeyTable > tbody > tr > td > input, .modalIpmacTable > thead > tr {
 	text-align: center;
 }
 th#leftborder {
@@ -1852,12 +1856,15 @@ p.top_na {
 	vertical-align: top;
 	float: right;
 }
-.modalSvrKeyDiv, .modalAdmIpDiv {
+.modalSvrKeyDiv, .modalAdmIpDiv, .modalIpmacDiv {
 	margin-left: 40px;
 	vertical-align: top;
 }
 .modalKeyLiDiv {
 	width: 201px;
+}
+.modalIpmacNetListDiv {
+	width: 254px;
 }
 .modalPolicyIpDiv {
 	margin-left: 0;
@@ -1897,7 +1904,7 @@ p.top_na {
     padding: 0;
     padding-top: 23px;
 }
-#modalSvrKeySelectBtn, #modalAdmIpSelectBtn {
+#modalSvrKeySelectBtn, #modalAdmIpSelectBtn, #modalIpmacSelectBtn {
 	margin-top: 10px;
     width: 100%;
 }

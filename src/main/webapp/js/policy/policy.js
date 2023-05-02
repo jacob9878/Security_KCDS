@@ -405,9 +405,6 @@ $(function() {
 					var keyListData = data.keyList,
 						detailsListData = data.detailsList;
 						
-					console.log(keyListData);
-					console.log(detailsListData);
-					
 					$(".modalSvrKeyTable > tbody").find("tr").remove();
 					
 					$.each(keyListData, function(i){

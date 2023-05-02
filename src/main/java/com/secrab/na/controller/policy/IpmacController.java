@@ -5,6 +5,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -54,6 +55,7 @@ import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
+import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ElasticLogVO;
 
 
@@ -261,6 +263,40 @@ public class IpmacController {
 		logger.info("Ipmac Sync End");
 		
 		return new ModelAndView("policy/cds_policy_list");
+	}
+	
+	@RequestMapping(value={"/ipmacNetList"}, method=RequestMethod.POST)
+	public @ResponseBody Map<String, Object> ipmacNetListProcess (HttpServletRequest req, HttpServletResponse res, HttpSession httpSession) throws Exception {
+		List<IpmacVO> netList = new ArrayList<IpmacVO>();
+		Map<String, Object> map = new HashMap<>();
+		
+		try {
+			logger.info("ipmacNetList Start");
+			
+			String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+			String in = SocketUtil.syncRequest(1022, "si netneigh\n", ip);
+			
+			JSONParser jsonParser = new JSONParser();
+			JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
+			
+			for(int i=1; i<inJsonObject.size(); i++) {
+				JSONObject temp = (JSONObject) jsonParser.parse(inJsonObject.get("00"+i).toString());
+				
+				IpmacVO vo = new IpmacVO();
+				vo.setIp(temp.get("ip").toString());
+				vo.setMac(temp.get("mac").toString());
+				netList.add(vo);
+			}
+			
+			map.put("netList", netList);
+			
+		} catch (Exception e) {
+			logger.error("ipmacNetList Err " + e);
+		}
+		
+		logger.info("ipmacNetList End");
+		
+		return map;
 	}
 	
 	@RequestMapping(value = "/ipmacExcel", method = RequestMethod.POST)

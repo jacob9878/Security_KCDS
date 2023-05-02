@@ -106,6 +106,32 @@ $(function() {
 		}
 	});
 	
+	//키 검색 버튼
+	$("#modalMenuSearchBtn").click(function(){
+		//ipmac 리스트
+		$.ajax({
+			url: "/ipmacNetList",
+			contentType: "application/json; charset=utf-8",
+			type: "POST",
+			error: function(e){
+				console.log("ipmacNetList err : "+e.responseText);
+			},
+			success: function(data){
+				var netListData = data.netList;
+				
+				$(".modalIpmacTable > tbody").find("tr").remove();
+				
+				$.each(netListData, function(i){
+					$(".modalIpmacTable > tbody").append("<tr><td><input type=radio id='selectIpmacNetListIdx' name='selectIpmacNetListIdx' value='"+i+"'/></td><td>"+netListData[i].ip+"</td><td>"+netListData[i].mac+"</td></tr>");
+				});
+			},
+			complete: function(response, textStatus) {
+				$(".modal-svrPolicy-dialog").css({"width": "804px"});
+				$(".modalIpmacDiv").show();
+			}
+		});
+	});
+	
 	//동기화 버튼
 	$("#cdsPolicySynctBtn").click(function(){
 		$('#cdsPolicySyncModal').modal('show');
@@ -239,4 +265,17 @@ function ipmacModalRegistBtn(){
 			}
 		});
 	}
+}
+
+//NetList 선택
+function modalIpmacSelectBtn(){
+	var idx = $(":input:radio[name=selectIpmacNetListIdx]:checked")
+		ip = idx.parent().parent().children().eq(1).text(),
+		mac = idx.parent().parent().children().eq(2).text();
+	
+	$('#modalIpmacIp').val(ip);
+	$('#modalIpmacMac').val(mac);
+	
+	$(".modalIpmacDiv").hide();
+	$(".modal-svrPolicy-dialog").css({"width": "500px"});
 }

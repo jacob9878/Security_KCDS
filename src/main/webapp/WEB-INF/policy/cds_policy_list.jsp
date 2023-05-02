@@ -1443,14 +1443,14 @@
 			<!-- ipmac -->
 			<!-- 등록/수정 Modal -->
 			<div class="modal fade" id="ipmacModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog">
+			  <div class="modal-dialog modal-svrPolicy-dialog">
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
 			        <h4 class="modal-title">IP·MAC 등록</h4>
 			        <hr class="modal-hr"/>
 			      </div>
-			      <div class="modal-body">
+			      <div class="modal-body modal-svrPolicy-body">
 			        <ul>
 			        	<li>
 			        		<span class="madalSub">* 도메인</span>
@@ -1474,7 +1474,8 @@
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* IP</span>
-			        		<input class="form-control modalInput" type="text" id="modalIpmacIp" name="modalIpmacIp" />
+			        		<input class="form-control modalInput modalInput2" type="text" id="modalIpmacIp" name="modalIpmacIp" />
+			        		<button type="button" class="btn modalChkBtn" id="modalMenuSearchBtn">검색</button>
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* MAC</span>
@@ -1484,6 +1485,27 @@
 			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
 			        	
 			        	<input class="form-control modalInput" type="hidden" id="modalIpmacIdx" name="modalIpmacIdx" />
+			        </ul>
+			        
+			        <ul class="modalIpmacDiv" style="display: none;">
+			        	<li class="modalIpmacNetListDiv">
+			        		<div class="modalIpmacNetListTableSubDiv">
+								<table class="modalIpmacTable tableList" id="selectTable">
+									<thead>
+								    	<tr class="modalSubTitle modalSvrKeySubTitle modalIpmacSubTitle">
+								        	<th>&nbsp;</th>
+								            <th>IP</th>
+								            <th>MAC</th>
+								        </tr>
+								     </thead>
+								     <tbody></tbody>
+								</table>
+			        		</div>
+			        		
+			        		<button type="button" class="btn modalChkBtn" id="modalIpmacSelectBtn" onclick="modalIpmacSelectBtn()">선택</button>
+			        	</li>
+			        	
+			        	<p class="modalSourceIpWarnText" style="display: none;">* 오류메세지 : <span></span></p>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
