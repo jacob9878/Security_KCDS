@@ -8,7 +8,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -713,6 +712,12 @@ public class CvipController {
 //				cvipMapper.uptCvipTypeBodySize(vo);
 //			}
 			
+			if(colKind == 1) {
+				cvipMapper.uptCvipTypeHeadSize(vo);
+			} else {
+				cvipMapper.uptCvipTypeBodySize(vo);
+			}
+			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
 			
 			strResult = "success";
@@ -825,10 +830,10 @@ public class CvipController {
 			cvip.put("col_kind", colKind);
 			int len = cvipMapper.selectCvipTypeMemberHeadBodyCnt(cvip);
 			
-//			CvipTypeVO vo = new CvipTypeVO();
-//			vo.setHead_size(len);
-//			vo.setBody_size(len);
-//			vo.setType_idx(typeIdx);
+			CvipTypeVO vo = new CvipTypeVO();
+			vo.setHead_size(len);
+			vo.setBody_size(len);
+			vo.setType_idx(typeIdx);
 			
 			//cvipFrame table update TODO: Cvip Type Member Check 직접 등록으로 인해 주석처리
 //			if(colKind == 1) {
@@ -846,6 +851,12 @@ public class CvipController {
 //					cvipMapper.uptCvipTypeMemberBCheck(cvip);
 //				}
 //			}
+			
+			if(colKind == 1) {
+				cvipMapper.uptCvipTypeHeadSize(vo);
+			} else {
+				cvipMapper.uptCvipTypeBodySize(vo);
+			}
 			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
 			
