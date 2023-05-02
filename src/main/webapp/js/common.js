@@ -391,6 +391,20 @@ function samePswdChk(pswd) {
 	return returnCode;
 }
 
+function enterKeyEvent(key) {
+	if (window.event.keyCode == 13) {
+		if (key == "infoPswd") {
+			pswdModalBtn();
+		} else if(key == 'admIp') {
+			admIpList();
+		} else if (key == "admPswd") {
+			admPswdChkModalBtn();
+		} else if (key == "pswd") {
+			dataMgmtPswdChkModalBtn();
+		}
+	}
+}
+
 function logMaskCheckBox(value){
 	switch(value){
 		case 0: case "0": 

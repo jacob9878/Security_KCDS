@@ -293,7 +293,7 @@
 			        
 			        <ul class="modalAdmIpDiv" style="display: none;">
 			        	<li>
-			        		<input class="form-control modalInput modalInput8" type="text" id="modalSvrKeySearch" name="modalSvrKeySearch" onkeyup="enterKeyEvent('ip')" />
+			        		<input class="form-control modalInput modalInput8" type="text" id="modalSvrKeySearch" name="modalSvrKeySearch" onkeyup="enterKeyEvent('admIp')" />
 			        	</li>
 			        	
 			        	<li class="modalKeyLiDiv">
@@ -410,7 +410,7 @@
 			        	<p class="admPswdChkModalText">관리자 수정을 위해 Password를 입력해주세요.</p>
 			        	<li>
 			        		<span class="admPswdMadalSub">* Password</span>
-							<input class="form-control modalInput" type="password" id="admPswdChk" name="admPswdChk" onkeyup="enterKeyEvent('pswd')" />
+							<input class="form-control modalInput" type="password" id="admPswdChk" name="admPswdChk" onkeyup="enterKeyEvent('admPswd')" />
 						</li>
 			        	
 			        	<p class="admPswdChkModalWarnText" style="display: none;">* 오류메세지 : <span></span></p>

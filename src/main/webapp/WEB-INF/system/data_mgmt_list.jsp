@@ -176,7 +176,7 @@
 						</li>
 						<li>
 			        		<span class="pswdMadalSub">* Password 확인</span>
-							<input class="form-control modalInput" type="password" id="modalDataMgmtPswdChk" name="modalDataMgmtPswdChk" />
+							<input class="form-control modalInput" type="password" id="modalDataMgmtPswdChk" name="modalDataMgmtPswdChk" onkeyup="enterKeyEvent('pswd')" />
 						</li>
 			        	
 			        	<input class="form-control modalInput" type="hidden" id="modalDataMgmtCommand" name="modalDataMgmtCommand" />

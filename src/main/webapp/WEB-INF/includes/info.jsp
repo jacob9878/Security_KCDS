@@ -38,15 +38,15 @@
         <ul>
         	<li>
         		<span class="pswdMadalSub">* 이전 Password</span>
-				<input class="form-control modalInput" type="password" id="pswdModalBefore" name="pswdModalBefore" />
+				<input class="form-control modalInput" type="password" id="pswdModalBefore" name="pswdModalBefore" onkeyup="enterKeyEvent('infoPswd')" />
 			</li>
         	<li>
         		<span class="pswdMadalSub">* 변경 Password</span>
-				<input class="form-control modalInput" type="password" id="pswdModalAfter" name="pswdModalAfter" />
+				<input class="form-control modalInput" type="password" id="pswdModalAfter" name="pswdModalAfter" onkeyup="enterKeyEvent('infoPswd')" />
 			</li>
         	<li>
         		<span class="pswdMadalSub">* Password 확인</span>
-				<input class="form-control modalInput" type="password" id="pswdModalAfterChk" name="pswdModalAfterChk" />
+				<input class="form-control modalInput" type="password" id="pswdModalAfterChk" name="pswdModalAfterChk" onkeyup="enterKeyEvent('infoPswd')" />
 			</li>
         	
         	<p class="pswdModalWarnText" style="display: none;">* 오류메세지 : <span></span></p>

@@ -1039,16 +1039,6 @@ function modalAdmIpSelectBtn(){
 	$("#modalSvrKeySearch").val("");
 }
 
-function enterKeyEvent(key) {
-	if (window.event.keyCode == 13) {
-		if(key == 'ip') {
-			admIpList();
-		} else if (key == "pswd") {
-			admPswdChkModalBtn();
-		}
-	}
-}
-
 function admIpList() {
 	var level = $("#modalAdmLevel option:selected").val(),
 		search = $("#modalSvrKeySearch").val();

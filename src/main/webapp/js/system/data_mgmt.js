@@ -42,8 +42,10 @@ $(function() {
 		$('#dataMgmtPswdModal').modal('show');
 	});
 	
-	//Password Fail Count 초기화 
+	//데이터 복구 버튼 
 	$("#dataMgmtRestoreBtn").click(function(){
+		modalClear();
+		
 		$('#dataMgmtRestoreModal').modal('show');
 	});
 });
@@ -62,14 +64,6 @@ function goPage(page) {
 	document.getElementById("page").value = page;
 	
 	form.submit();
-}
-
-function enterKeyEvent(key) {
-	if (window.event.keyCode == 13) {
-		if (key == "pswd") {
-			admPswdChkModalBtn();
-		}
-	}
 }
 
 function dataMgmtPswdChkModalBtn(){
@@ -275,4 +269,6 @@ function modalClear(){
 	$('#modalDataMgmtPswd').val("");
 	$('#modalDataMgmtPswdChk').val("");
 	$('.dataMgmtPswdChkModalWarnText').hide();
+	
+	$('input:checkbox[name=selectDataMgmtRestore]').prop("checked", false);
 }
