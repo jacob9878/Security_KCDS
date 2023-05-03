@@ -483,34 +483,54 @@ public class Scheduler {
     
     /**
      * check Process status
+     * @throws Exception 
      */
     private void checkProcess() {
     	logger.info("NA-Guard Process Status Check Start ");
     	String os = System.getProperty("os.name").toLowerCase();
-    	int result = 0;
-		try {
+    	String inInfo ="", outInfo = "";
+        int inResult = 2, outResult = 2;
+        int result = 0;
+        
+        try {
 			if (os.contains("win")) { 
 				result = 1;
-			}
-			else {
-				Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "ps -e | egrep 'na_mng' | grep -v grep"});
-				BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
+			} else {
+				int pairMode = userMapper.selNaPairMode();
 				
-				while(input.readLine() != null) {
-					result++;
+				inInfo = SocketUtil.syncRequest(1022, "si hwstat\n", "");
+				if(inInfo != "error") {
+					inResult = 1;
 				}
 				
-				if (result < 1) {
-					logger.info("Process Status Check Result Err :  "+result);
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-							.message(MsgUtil.getCodeMsg("PS001", 0, MsgUtil.getCodeMsg("TX007"), "na_mng is down")).module(MODULE1).build(), "");
+				if(pairMode > 0) {
+					outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", "");
+					if(outInfo != "error") {
+						outResult = 1;
+					}
+					
+					if (inResult == 1 && outResult == 1 ) {
+						logger.info("Process Status Check Result OK:  "+inResult+"/"+outResult);
+						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), "");
+						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), "");
+					} else {
+						logger.warn("Process Status Check Result Error:  "+inResult+"/"+outResult);
+						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), "");
+						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(2).type(ConstUtil.GENERAL).code(outResult).module(MODULE1).build(), "");
+					}
 				} else {
-					logger.info("Process Status Check Result OK:  "+result);
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-							.message(MsgUtil.getCodeMsg("PS001", 0, MsgUtil.getCodeMsg("TX006"), "check ok")).module(MODULE1).build(), "");
+					if (inResult == 1) {
+						logger.info("Process Status Check Result OK:  "+inResult);
+						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), "");
+					} else {
+						logger.warn("Process Status Check Result Error:  "+inResult);
+						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), "");
+					}
 				}
 			}
 		} catch (IOException e) {
+			e.printStackTrace();
+		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		
@@ -518,43 +538,40 @@ public class Scheduler {
 	}
 	    
     private void checkCdsProcess(String ip) {
-          logger.info("CDS-Guard Process Status Check Start ");
-          String os = System.getProperty("os.name").toLowerCase();
-          String inInfo ="", outInfo = "";
-          int inResult = 2, outResult = 2;
-          int result = 0;
-         try {
-            if (os.contains("win")) { 
-               result = 1;
+    	logger.info("CDS-Guard Process Status Check Start ");
+    	String os = System.getProperty("os.name").toLowerCase();
+    	String inInfo ="", outInfo = "";
+    	int inResult = 2, outResult = 2;
+    	int result = 0;
+        
+    	try {
+    		if (os.contains("win")) { 
+    			result = 1;
+            } else {
+            	inInfo = SocketUtil.syncRequest(1022, "si hwstat\n", ip);
+            	if(inInfo != "error") {
+            		inResult = 1;
+            	}
+               
+            	outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
+            	if(outInfo != "error") {
+            		outResult = 1;
+            	}
+               
+            	if (inResult == 1 && outResult == 1 ) {
+            		logger.info("Process Status Check Result OK:  "+inResult+"/"+outResult);
+            		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), ip);
+            		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), ip);
+            	} else {
+            		logger.warn("Process Status Check Result Error:  "+inResult+"/"+outResult);
+            		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), ip);
+            		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(2).type(ConstUtil.GENERAL).code(outResult).module(MODULE1).build(), ip);
+            	}
             }
-            else {
-               
-               inInfo = SocketUtil.syncRequest(1022, "si hwstat\n", ip);
-               if(inInfo != "error") {
-                  inResult = 1;
-               }
-               
-               outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
-               if(outInfo != "error") {
-                  outResult = 1;
-               }
-               
-               if (inResult == 1 && outResult == 1 ) {
-                  logger.info("Process Status Check Result OK:  "+inResult+"/"+outResult);
-                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), ip);
-                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), ip);
-               } 
-               else {
-                  logger.warn("Process Status Check Result Error:  "+inResult+"/"+outResult);logger.info("Process Status Check Result Err :  "+result);
-                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), ip);
-                  elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(2).type(ConstUtil.GENERAL).code(outResult).module(MODULE1).build(), ip);
-                  
-               }
-            }
-         } catch (IOException e) {
-            e.printStackTrace();
-         }
+    	} catch (IOException e) {
+    		e.printStackTrace();
+    	}
          
-         logger.info("CDS-Guard Process Status Check End");
-      }
+        logger.info("CDS-Guard Process Status Check End");
+	}
 }

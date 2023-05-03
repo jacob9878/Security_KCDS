@@ -22,6 +22,7 @@ import com.secrab.na.vo.SystemLogListVO;
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.FieldSort;
 import co.elastic.clients.elasticsearch._types.SortOrder;
+import co.elastic.clients.elasticsearch._types.query_dsl.MatchQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch._types.query_dsl.RangeQuery;
 import co.elastic.clients.elasticsearch.core.CountRequest;
@@ -66,42 +67,44 @@ public class ElasticsearchRepository {
 					.lte(JsonData.of(from))
 			)._toQuery();
 			
-				if (vo.getSelectSystemLogLocation() > -1 && (vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "")) {
-					String[] typeArr = vo.getSelectSystemLogType().split(",");
+			if ((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "")) {
+				String[] typeArr = vo.getSelectSystemLogType().split(",");
 					
-					switch (typeArr.length) {
-						case 1:
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(q -> q
-					                		.bool(b -> b
-					                				.must(dateQuery)
-			        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-			        								.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-					                		)
-					                )
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							break;
-						case 2:
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(q -> q
-					                		.bool(b -> b
-					                				.must(dateQuery)
-					                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-													.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-					                		)
-					                )
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							break;
-					}
-				} else if (vo.getSelectSystemLogLocation() > -1) {
+				switch (typeArr.length) {
+					case 1:
+						req = SearchRequest.of(sr -> sr
+								.trackTotalHits(h -> h.enabled(Boolean.TRUE))
+								.size(listCount) 
+				                .from(pageStart) //시작점
+				                .index(index)
+				                .query(q -> q
+				                	.bool(b -> b
+					                	.must(dateQuery)
+			        						.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
+					                	)
+				                )
+					        	.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+						break;
+					case 2:
+						req = SearchRequest.of(sr -> sr
+					      	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					       	    .size(listCount) 
+					            .from(pageStart) //시작점
+					            .index(index)
+					            .query(q -> q
+					            	.bool(b -> b
+					                	.must(dateQuery)
+											.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
+					                	)
+					            )
+					        	.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+						break;
+				}
+			} else if ((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") && !(vo.getSelectSystemLogModule().equals(""))) {
+				String[] typeArr = vo.getSelectSystemLogType().split(",");
+				
+				switch (typeArr.length) {
+					case 1:
 						req = SearchRequest.of(sr -> sr
 				        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
 				        	    .size(listCount) 
@@ -109,45 +112,13 @@ public class ElasticsearchRepository {
 				                .index(index)
 				                .query(q -> q
 				                		.bool(b -> b
-				                				.must(dateQuery)
-				                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
+		        								.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
+		        								.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
 				                		)
 				                )
 				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-				} else if (vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") {
-						String[] typeArr = vo.getSelectSystemLogType().split(",");
-						
-						switch (typeArr.length) {
-							case 1:
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(q -> q
-						                		.bool(b -> b
-						                				.must(dateQuery)
-						                				.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-						                		)
-						                )
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-								break;
-							case 2:
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(q -> q
-						                		.bool(b -> b
-						                				.must(dateQuery)
-						                				.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-						                		)
-						                )
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-								break;
-						} 
-				} else if (!(vo.getSelectSystemLogModule().equals(""))) {
+						break;
+					case 2:
 						req = SearchRequest.of(sr -> sr
 				        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
 				        	    .size(listCount) 
@@ -155,13 +126,15 @@ public class ElasticsearchRepository {
 				                .index(index)
 				                .query(q -> q
 				                		.bool(b -> b
-				                				.must(dateQuery)
-				                				.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
+												.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
+												.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
 				                		)
 				                )
 				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-				} else if (vo.getSelectSystemLogLocation() > -1 && !(vo.getSelectSystemLogModule().equals("")) ) {
-					req = SearchRequest.of(sr -> sr
+						break;
+				}
+			} else {
+				 req = SearchRequest.of(sr -> sr
 			        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
 			        	    .size(listCount) 
 			                .from(pageStart) //시작점
@@ -169,97 +142,12 @@ public class ElasticsearchRepository {
 			                .query(q -> q
 			                		.bool(b -> b
 			                				.must(dateQuery)
-			                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
 			                				.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
 			                		)
 			                )
 			        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-				} else if (vo.getSelectSystemLogLocation() > -1 && (vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") && !(vo.getSelectSystemLogModule().equals(""))) {
-					String[] typeArr = vo.getSelectSystemLogType().split(",");
-					
-					switch (typeArr.length) {
-						case 1:
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(q -> q
-					                		.bool(b -> b
-					                				.must(dateQuery)
-			        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-			        								.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-			        								.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-					                		)
-					                )
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							break;
-						case 2:
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(q -> q
-					                		.bool(b -> b
-					                				.must(dateQuery)
-					                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-													.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-													.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-					                		)
-					                )
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							break;
-					}
-				} else if ((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") && !(vo.getSelectSystemLogModule().equals(""))) {
-					String[] typeArr = vo.getSelectSystemLogType().split(",");
-					
-					switch (typeArr.length) {
-						case 1:
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(q -> q
-					                		.bool(b -> b
-					                				.must(dateQuery)
-			        								.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-			        								.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-					                		)
-					                )
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							break;
-						case 2:
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(q -> q
-					                		.bool(b -> b
-					                				.must(dateQuery)
-													.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-													.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-					                		)
-					                )
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							break;
-					}
-				} else {
-					 req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-				        	    .size(listCount) 
-				                .from(pageStart) //시작점
-				                .index(index)
-				                .query(q -> q
-				                		.bool(b -> b
-				                				.must(dateQuery)
-				                		)
-				                )
-				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-				 }
-		} else if (vo.getSelectSystemLogLocation() > -1 && (vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "")) {
+			 }
+		} else if ((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "")) {
 			String[] typeArr = vo.getSelectSystemLogType().split(",");
 			
 			switch (typeArr.length) {
@@ -269,12 +157,7 @@ public class ElasticsearchRepository {
 			        	    .size(listCount) 
 			                .from(pageStart) //시작점
 			                .index(index)
-			                .query(q -> q
-			                		.bool(b -> b
-	        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-	        								.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-			                		)
-			                )
+			                .query(q -> q.bool(b -> b.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))))
 			        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 					break;
 				case 2:
@@ -285,116 +168,12 @@ public class ElasticsearchRepository {
 			                .index(index)
 			                .query(q -> q
 			                		.bool(b -> b
-			                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
 											.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
 			                		)
 			                )
 			        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 					break;
 				}
-		} else if (vo.getSelectSystemLogLocation() > -1) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-	                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-	                		)
-	                )
-	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else if (vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") {
-			String[] typeArr = vo.getSelectSystemLogType().split(",");
-			
-			switch (typeArr.length) {
-			case 1:
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-		                		)
-		                )
-		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-				break;
-			case 2:
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-		                		)
-		                )
-		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-				break;
-			}
-		} else if (!(vo.getSelectSystemLogModule().equals(""))) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-	                				.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-	                		)
-	                )
-	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else if (vo.getSelectSystemLogLocation() > -1 && !(vo.getSelectSystemLogModule().equals("")) ) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-	                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-	                				.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-	                		)
-	                )
-	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else if (vo.getSelectSystemLogLocation() > -1 && (vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") && !(vo.getSelectSystemLogModule().equals(""))) {
-			String[] typeArr = vo.getSelectSystemLogType().split(",");
-			
-			switch (typeArr.length) {
-				case 1:
-					req = SearchRequest.of(sr -> sr
-			        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-			        	    .size(listCount) 
-			                .from(pageStart) //시작점
-			                .index(index)
-			                .query(q -> q
-			                		.bool(b -> b
-	        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-	        								.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-	        								.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-			                		)
-			                )
-			        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					break;
-				case 2:
-					req = SearchRequest.of(sr -> sr
-			        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
-			        	    .size(listCount) 
-			                .from(pageStart) //시작점
-			                .index(index)
-			                .query(q -> q
-			                		.bool(b -> b
-			                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-											.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-											.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-			                		)
-			                )
-			        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					break;
-			}
 		} else if ((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") && !(vo.getSelectSystemLogModule().equals(""))) {
 			String[] typeArr = vo.getSelectSystemLogType().split(",");
 			
@@ -434,6 +213,7 @@ public class ElasticsearchRepository {
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
+	                .query(q -> q.bool(b -> b.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))))
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		}
         
@@ -452,7 +232,7 @@ public class ElasticsearchRepository {
 		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
 		CountRequest cntReq = null;
 		int total = 0;
-
+		
         //기간 검색 조건
         if(vo.getSelectSystemLogDate() != "") {
 			Date to = transFormat.parse(vo.getFilterStartDate());
@@ -464,19 +244,14 @@ public class ElasticsearchRepository {
 					.lte(JsonData.of(from))
 			)._toQuery();
 			
-			if (vo.getSelectSystemLogLocation() > -1 && (vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "")) {
+			if ((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "")) {
 				String[] typeArr = vo.getSelectSystemLogType().split(",");
 				
 				switch (typeArr.length) {
 					case 1:
 						cntReq = CountRequest.of(cr -> cr
 									.index(index)
-					                .query(q -> q
-					                		.bool(b -> b
-					                				.must(dateQuery)
-			        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-			        								.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-					                		)
+					                .query(q -> q.bool(b -> b.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))))))
 				                ));
 						break;
 					case 2:
@@ -484,97 +259,7 @@ public class ElasticsearchRepository {
 									.index(index)
 					                .query(q -> q
 					                		.bool(b -> b
-					                				.must(dateQuery)
-					                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
 													.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-					                		)
-					                )
-								);
-						break;
-					}
-			} else if (vo.getSelectSystemLogLocation() > -1) {
-				cntReq = CountRequest.of(cr -> cr
-							.index(index)
-			                .query(q -> q
-			                		.bool(b -> b
-			                				.must(dateQuery)
-			                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-			                		)
-			                )
-						);
-			} else if (vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") {
-				String[] typeArr = vo.getSelectSystemLogType().split(",");
-					
-				switch (typeArr.length) {
-				case 1:
-					cntReq = CountRequest.of(cr -> cr
-								.index(index)
-				                .query(q -> q
-				                		.bool(b -> b
-				                				.must(dateQuery)
-				                				.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-				                		)
-				                )
-							);
-					break;
-				case 2:
-					cntReq = CountRequest.of(cr -> cr
-								.index(index)
-				                .query(q -> q
-				                		.bool(b -> b
-				                				.must(dateQuery)
-				                				.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-				                		)
-				                )
-							);
-					break;
-				}
-			} else if (!(vo.getSelectSystemLogModule().equals(""))) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-		                				.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-		                		)
-		                )
-					);
-			} else if (vo.getSelectSystemLogLocation() > -1 && !(vo.getSelectSystemLogModule().equals(""))) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-		                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-		                				.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-		                		)
-		                )
-					);
-			} else if (vo.getSelectSystemLogLocation() > -1 && (vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") && !(vo.getSelectSystemLogModule().equals(""))) {
-				String[] typeArr = vo.getSelectSystemLogType().split(",");
-				
-				switch (typeArr.length) {
-					case 1:
-						cntReq = CountRequest.of(cr -> cr
-									.index(index)
-					                .query(q -> q
-					                		.bool(b -> b
-					                				.must(dateQuery)
-			        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-			        								.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-			        								.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-					                		)
-				                ));
-						break;
-					case 2:
-						cntReq = CountRequest.of(cr -> cr
-									.index(index)
-					                .query(q -> q
-					                		.bool(b -> b
-					                				.must(dateQuery)
-					                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-													.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-													.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
 					                		)
 					                )
 								);
@@ -589,7 +274,6 @@ public class ElasticsearchRepository {
 									.index(index)
 					                .query(q -> q
 					                		.bool(b -> b
-					                				.must(dateQuery)
 			        								.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
 			        								.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
 					                		)
@@ -600,7 +284,6 @@ public class ElasticsearchRepository {
 									.index(index)
 					                .query(q -> q
 					                		.bool(b -> b
-					                				.must(dateQuery)
 													.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
 													.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
 					                		)
@@ -614,23 +297,20 @@ public class ElasticsearchRepository {
 				             .query(q -> q
 				            		 .bool(b -> b
 				            				 .must(dateQuery)
+				            				 .must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
 				            		 )
 				             )
 				 );
 			}
 		} 
-        else if (vo.getSelectSystemLogLocation() > -1 && (vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "")) {
+        else if ((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "")) {
 			String[] typeArr = vo.getSelectSystemLogType().split(",");
 			
 			switch (typeArr.length) {
 				case 1:
 					cntReq = CountRequest.of(cr -> cr
 								.index(index)
-				                .query(q -> q
-				                		.bool(b -> b
-		        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-		        								.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-				                		)
+				                .query(q -> q.bool(b -> b.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))))))
 			                ));
 					break;
 				case 2:
@@ -638,95 +318,13 @@ public class ElasticsearchRepository {
 								.index(index)
 				                .query(q -> q
 				                		.bool(b -> b
-				                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
 												.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
 				                		)
 				                )
 							);
 					break;
 				}
-		} else if (vo.getSelectSystemLogLocation() > -1) {
-			cntReq = CountRequest.of(cr -> cr
-						.index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-		                		)
-		                )
-					);
-		} else if (vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") {
-			String[] typeArr = vo.getSelectSystemLogType().split(",");
-			
-			switch (typeArr.length) {
-			case 1:
-				cntReq = CountRequest.of(cr -> cr
-							.index(index)
-			                .query(q -> q
-			                		.bool(b -> b
-			                				.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-			                		)
-			                )
-						);
-				break;
-			case 2:
-				cntReq = CountRequest.of(cr -> cr
-							.index(index)
-			                .query(q -> q
-			                		.bool(b -> b
-			                				.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-			                		)
-			                )
-						);
-				break;
-			}
-		} else if (!(vo.getSelectSystemLogModule().equals(""))) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-	                				.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-	                		)
-	                )
-				);
-		} else if (vo.getSelectSystemLogLocation() > -1 && !(vo.getSelectSystemLogModule().equals(""))) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-	                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-	                				.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-	                		)
-	                )
-				);
 		} else if (vo.getSelectSystemLogLocation() > -1 && (vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") && !(vo.getSelectSystemLogModule().equals(""))) {
-			String[] typeArr = vo.getSelectSystemLogType().split(",");
-			
-			switch (typeArr.length) {
-				case 1:
-					cntReq = CountRequest.of(cr -> cr
-								.index(index)
-				                .query(q -> q
-				                		.bool(b -> b
-		        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-		        								.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-		        								.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-				                		)
-			                ));
-					break;
-				case 2:
-					cntReq = CountRequest.of(cr -> cr
-								.index(index)
-				                .query(q -> q
-				                		.bool(b -> b
-				                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSystemLogLocation())))
-												.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-												.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-				                		)
-				                )
-							);
-					break;
-				}
-		} else if ((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") && !(vo.getSelectSystemLogModule().equals(""))) {
 			String[] typeArr = vo.getSelectSystemLogType().split(",");
 			
 			switch (typeArr.length) {
@@ -755,6 +353,7 @@ public class ElasticsearchRepository {
 		} else {
 			cntReq = CountRequest.of(cr -> cr
 						.index(index)
+						.query(q -> q.bool(b -> b.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))))
 					);
 		}
 		
@@ -784,6 +383,21 @@ public class ElasticsearchRepository {
 	public List<Hit<Object>> integrityLogSearch(String index, int pageStart, int listCount, IntegrityLogListVO vo, int server) throws IOException, ParseException {
 		SearchRequest req = null;
 		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
+		
+		Query locationQuery = MatchQuery.of(m -> m 
+		    .field("location")
+		    .query(vo.getSelectIntegrityLogLocation())
+		)._toQuery();
+		
+		Query typeQuery = MatchQuery.of(m -> m 
+			.field("type")
+			.query(vo.getSelectIntegrityLogReq())
+		)._toQuery();
+		
+		Query codeQuery = MatchQuery.of(m -> m 
+			.field("code")
+			.query(vo.getSelectIntegrityLogStatus())
+		)._toQuery();
 
         //기간 검색 조건
         if(vo.getSelectIntegrityLogDate() != "") {
@@ -796,20 +410,13 @@ public class ElasticsearchRepository {
 					.lte(JsonData.of(from))
 			)._toQuery();
 			
-			
 			if (vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 				req = SearchRequest.of(sr -> sr
 		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery).must(codeQuery)))
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 				req = SearchRequest.of(sr -> sr
@@ -817,13 +424,7 @@ public class ElasticsearchRepository {
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(codeQuery)))
 		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1) {
 				req = SearchRequest.of(sr -> sr
@@ -831,13 +432,7 @@ public class ElasticsearchRepository {
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery)))
 		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 				req = SearchRequest.of(sr -> sr
@@ -845,14 +440,7 @@ public class ElasticsearchRepository {
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery).must(codeQuery)))
 		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectIntegrityLogReq() > -1) {
 				req = SearchRequest.of(sr -> sr
@@ -860,12 +448,7 @@ public class ElasticsearchRepository {
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery)))
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectIntegrityLogStatus() > -1) {
 				req = SearchRequest.of(sr -> sr
@@ -873,12 +456,7 @@ public class ElasticsearchRepository {
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery).must(codeQuery)))
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectIntegrityLogLocation() > -1) {
 				req = SearchRequest.of(sr -> sr
@@ -886,12 +464,7 @@ public class ElasticsearchRepository {
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery)))
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else {
 				req = SearchRequest.of(sr -> sr
@@ -899,11 +472,7 @@ public class ElasticsearchRepository {
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery)))
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			}
 		} 
@@ -913,12 +482,7 @@ public class ElasticsearchRepository {
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-    								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-	                		)
-	                )
+	                .query(q -> q.bool(b -> b.must(typeQuery).must(codeQuery)))
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 			req = SearchRequest.of(sr -> sr
@@ -926,12 +490,7 @@ public class ElasticsearchRepository {
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-    								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-	                		)
-	                )
+	                .query(q -> q.bool(b -> b.must(locationQuery).must(codeQuery)))
 	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1) {
 			req = SearchRequest.of(sr -> sr
@@ -939,12 +498,7 @@ public class ElasticsearchRepository {
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-	                		)
-	                )
+	                .query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery)))
 	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 			req = SearchRequest.of(sr -> sr
@@ -952,13 +506,7 @@ public class ElasticsearchRepository {
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-    								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-	                		)
-	                )
+	                .query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery).must(codeQuery)))
 	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectIntegrityLogReq() > -1) {
 			req = SearchRequest.of(sr -> sr
@@ -966,11 +514,7 @@ public class ElasticsearchRepository {
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-	                		)
-	                )
+	                .query(q -> q.bool(b -> b.must(typeQuery)))
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectIntegrityLogStatus() > -1) {
 			req = SearchRequest.of(sr -> sr
@@ -978,11 +522,7 @@ public class ElasticsearchRepository {
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-	                		)
-	                )
+	                .query(q -> q.bool(b -> b.must(codeQuery)))
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectIntegrityLogLocation() > -1) {
 			req = SearchRequest.of(sr -> sr
@@ -990,11 +530,7 @@ public class ElasticsearchRepository {
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-	                		)
-	                )
+	                .query(q -> q.bool(b -> b.must(locationQuery)))
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else {
 			req = SearchRequest.of(sr -> sr
@@ -1020,6 +556,21 @@ public class ElasticsearchRepository {
 		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
 		CountRequest cntReq = null;
 		int total = 0;
+		
+		Query locationQuery = MatchQuery.of(m -> m 
+		    .field("location")
+		    .query(vo.getSelectIntegrityLogLocation())
+		)._toQuery();
+		
+		Query typeQuery = MatchQuery.of(m -> m 
+			.field("type")
+			.query(vo.getSelectIntegrityLogReq())
+		)._toQuery();
+		
+		Query codeQuery = MatchQuery.of(m -> m 
+			.field("code")
+			.query(vo.getSelectIntegrityLogStatus())
+		)._toQuery();
 
         //기간 검색 조건
         if(vo.getSelectIntegrityLogDate() != "") {
@@ -1035,162 +586,82 @@ public class ElasticsearchRepository {
 			if (vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 				cntReq = CountRequest.of(cr -> cr
 						.index(index)
-						.query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-		                		)
-		                )
+						.query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery).must(codeQuery)))
 	            );
 			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 				cntReq = CountRequest.of(cr -> cr
 						.index(index)
-						.query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-		                		)
-		                )
+						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(codeQuery)))
 	            );
 			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1) {
 				cntReq = CountRequest.of(cr -> cr
 						.index(index)
-						.query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-		                		)
-		                )
+						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery)))
 	            );
 			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 				cntReq = CountRequest.of(cr -> cr
 						.index(index)
-						.query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-		                		)
-		                )
+						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery).must(codeQuery)))
 	            );
 			} else if (vo.getSelectIntegrityLogReq() > -1) {
 				cntReq = CountRequest.of(cr -> cr
 						.index(index)
-						.query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-		                		)
-		                )
+						.query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery)))
 	            );
 			} else if (vo.getSelectIntegrityLogStatus() > -1) {
 				cntReq = CountRequest.of(cr -> cr
 						.index(index)
-						.query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-		                				.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-		                		)
-		                )
+						.query(q -> q.bool(b -> b.must(dateQuery).must(codeQuery)))
 	            );
 			} else if (vo.getSelectIntegrityLogLocation() > -1) {
 				cntReq = CountRequest.of(cr -> cr
 						.index(index)
-						.query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-		                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-		                		)
-		                )
+						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery)))
 	            );
 			} else {
 				 cntReq = CountRequest.of(cr -> cr
-							 .index(index)
-				             .query(q -> q
-				            		 .bool(b -> b
-				            				 .must(dateQuery)
-				            		 )
-				             )
-						);
+						 .index(index)
+				         .query(q -> q.bool(b -> b.must(dateQuery)))
+				 );
 			}
         } 
         else if (vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 			cntReq = CountRequest.of(cr -> cr
 					.index(index)
-					.query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-    								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-	                		)
-	                )
+					.query(q -> q.bool(b -> b.must(typeQuery).must(codeQuery)))
             );
 		} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 			cntReq = CountRequest.of(cr -> cr
 					.index(index)
-					.query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-    								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-	                		)
-	                )
+					.query(q -> q.bool(b -> b.must(locationQuery).must(codeQuery)))
             );
 		} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1) {
 			cntReq = CountRequest.of(cr -> cr
 					.index(index)
-					.query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-	                		)
-	                )
+					.query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery)))
             );
 		} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 			cntReq = CountRequest.of(cr -> cr
 					.index(index)
-					.query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-    								.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-	                		)
-	                )
+					.query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery).must(codeQuery)))
             );
 		} else if (vo.getSelectIntegrityLogReq() > -1) {
 			cntReq = CountRequest.of(cr -> cr
 					.index(index)
-					.query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectIntegrityLogReq())))
-	                		)
-	                )
+					.query(q -> q.bool(b -> b.must(typeQuery)))
             );
 		} else if (vo.getSelectIntegrityLogStatus() > -1) {
 			cntReq = CountRequest.of(cr -> cr
 					.index(index)
-					.query(q -> q
-	                		.bool(b -> b
-	                				.must(m -> m.term(t -> t.field("code").value(vo.getSelectIntegrityLogStatus())))
-	                		)
-	                )
+					.query(q -> q.bool(b -> b.must(codeQuery)))
             );
 		} else if (vo.getSelectIntegrityLogLocation() > -1) {
 			cntReq = CountRequest.of(cr -> cr
 					.index(index)
-					.query(q -> q
-	                		.bool(b -> b
-	                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectIntegrityLogLocation())))
-	                		)
-	                )
+					.query(q -> q.bool(b -> b.must(locationQuery)))
             );
-		} 
-        else {
-				cntReq = CountRequest.of(cr -> cr
-							.index(index)
-						);
+		} else {
+			cntReq = CountRequest.of(cr -> cr.index(index));
 		}
         
         try {
@@ -1216,11 +687,24 @@ public class ElasticsearchRepository {
 		return total;
 	}
 	
-	
-	
 	public List<Hit<Object>> selfTestLogSearch(String index, int pageStart, int listCount, SelfTestLogListVO vo, int server) throws IOException, ParseException {
 		SearchRequest req = null;
 		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
+		
+		Query locationQuery = MatchQuery.of(m -> m 
+			.field("location")
+			.query(vo.getSelectSelfTestLogLocation())
+		)._toQuery();
+		
+		Query typeQuery = MatchQuery.of(m -> m 
+			.field("type")
+			.query(vo.getSelectSelfTestLogReq())
+		)._toQuery();
+		
+		Query codeQuery = MatchQuery.of(m -> m 
+			.field("code")
+			.query(vo.getSelectSelfTestLogStatus())
+		)._toQuery();
 
         //기간 검색 조건
         if(vo.getSelectSelfTestLogDate() != "") {
@@ -1239,13 +723,7 @@ public class ElasticsearchRepository {
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery).must(codeQuery)))
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 				req = SearchRequest.of(sr -> sr
@@ -1253,13 +731,7 @@ public class ElasticsearchRepository {
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(codeQuery)))
 		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1) {
 				req = SearchRequest.of(sr -> sr
@@ -1267,13 +739,7 @@ public class ElasticsearchRepository {
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery)))
 		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 				req = SearchRequest.of(sr -> sr
@@ -1281,14 +747,7 @@ public class ElasticsearchRepository {
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery).must(codeQuery)))
 		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectSelfTestLogReq() > -1) {
 				req = SearchRequest.of(sr -> sr
@@ -1296,12 +755,7 @@ public class ElasticsearchRepository {
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery)))
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectSelfTestLogStatus() > -1) {
 				req = SearchRequest.of(sr -> sr
@@ -1309,12 +763,7 @@ public class ElasticsearchRepository {
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery).must(codeQuery)))
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectSelfTestLogLocation() > -1) {
 				req = SearchRequest.of(sr -> sr
@@ -1322,12 +771,7 @@ public class ElasticsearchRepository {
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery)))
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else {
 				req = SearchRequest.of(sr -> sr
@@ -1335,11 +779,7 @@ public class ElasticsearchRepository {
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
-		                .query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-		                		)
-		                )
+		                .query(q -> q.bool(b -> b.must(dateQuery)))
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			}
 		} 
@@ -1349,12 +789,7 @@ public class ElasticsearchRepository {
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-    								.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-	                		)
-	                )
+	                .query(q -> q.bool(b -> b.must(typeQuery).must(codeQuery)))
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 			req = SearchRequest.of(sr -> sr
@@ -1362,12 +797,7 @@ public class ElasticsearchRepository {
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-    								.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-	                		)
-	                )
+	                .query(q -> q.bool(b -> b.must(locationQuery).must(codeQuery)))
 	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1) {
 			req = SearchRequest.of(sr -> sr
@@ -1375,12 +805,7 @@ public class ElasticsearchRepository {
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-	                		)
-	                )
+	                .query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery)))
 	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 			req = SearchRequest.of(sr -> sr
@@ -1388,13 +813,7 @@ public class ElasticsearchRepository {
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-    								.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-	                		)
-	                )
+	                .query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery).must(codeQuery)))
 	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectSelfTestLogReq() > -1) {
 			req = SearchRequest.of(sr -> sr
@@ -1402,11 +821,7 @@ public class ElasticsearchRepository {
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-	                		)
-	                )
+	                .query(q -> q.bool(b -> b.must(typeQuery)))
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectSelfTestLogStatus() > -1) {
 			req = SearchRequest.of(sr -> sr
@@ -1414,11 +829,7 @@ public class ElasticsearchRepository {
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-	                		)
-	                )
+	                .query(q -> q.bool(b -> b.must(codeQuery)))
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectSelfTestLogLocation() > -1) {
 			req = SearchRequest.of(sr -> sr
@@ -1426,11 +837,7 @@ public class ElasticsearchRepository {
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-	                		)
-	                )
+	                .query(q -> q.bool(b -> b.must(locationQuery)))
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else {
 			req = SearchRequest.of(sr -> sr
@@ -1456,6 +863,21 @@ public class ElasticsearchRepository {
 		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
 		CountRequest cntReq = null;
 		int total = 0;
+		
+		Query locationQuery = MatchQuery.of(m -> m 
+			.field("location")
+			.query(vo.getSelectSelfTestLogLocation())
+		)._toQuery();
+		
+		Query typeQuery = MatchQuery.of(m -> m 
+			.field("type")
+			.query(vo.getSelectSelfTestLogReq())
+		)._toQuery();
+		
+		Query codeQuery = MatchQuery.of(m -> m 
+			.field("code")
+			.query(vo.getSelectSelfTestLogStatus())
+		)._toQuery();
 
         //기간 검색 조건
         if(vo.getSelectSelfTestLogDate() != "") {
@@ -1471,162 +893,82 @@ public class ElasticsearchRepository {
 			if (vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 				cntReq = CountRequest.of(cr -> cr
 						.index(index)
-						.query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-		                		)
-		                )
+						.query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery).must(codeQuery)))
 	            );
 			} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 				cntReq = CountRequest.of(cr -> cr
 						.index(index)
-						.query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-		                		)
-		                )
+						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(codeQuery)))
 	            );
 			} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1) {
 				cntReq = CountRequest.of(cr -> cr
 						.index(index)
-						.query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-		                		)
-		                )
+						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery)))
 	            );
 			} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 				cntReq = CountRequest.of(cr -> cr
 						.index(index)
-						.query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-        								.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-		                		)
-		                )
+						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery).must(codeQuery)))
 	            );
 			} else if (vo.getSelectSelfTestLogReq() > -1) {
 				cntReq = CountRequest.of(cr -> cr
 						.index(index)
-						.query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-        								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-		                		)
-		                )
+						.query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery)))
 	            );
 			} else if (vo.getSelectSelfTestLogStatus() > -1) {
 				cntReq = CountRequest.of(cr -> cr
 						.index(index)
-						.query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-		                				.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-		                		)
-		                )
+						.query(q -> q.bool(b -> b.must(dateQuery).must(codeQuery)))
 	            );
 			} else if (vo.getSelectSelfTestLogLocation() > -1) {
 				cntReq = CountRequest.of(cr -> cr
 						.index(index)
-						.query(q -> q
-		                		.bool(b -> b
-		                				.must(dateQuery)
-		                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-		                		)
-		                )
+						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery)))
 	            );
 			} else {
 				 cntReq = CountRequest.of(cr -> cr
-							 .index(index)
-				             .query(q -> q
-				            		 .bool(b -> b
-				            				 .must(dateQuery)
-				            		 )
-				             )
-						);
+						  .index(index)
+				          .query(q -> q.bool(b -> b.must(dateQuery)))
+				 );
 			}
         } 
         else if (vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 			cntReq = CountRequest.of(cr -> cr
 					.index(index)
-					.query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-    								.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-	                		)
-	                )
+					.query(q -> q.bool(b -> b.must(typeQuery).must(codeQuery)))
             );
 		} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 			cntReq = CountRequest.of(cr -> cr
 					.index(index)
-					.query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-    								.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-	                		)
-	                )
+					.query(q -> q.bool(b -> b.must(locationQuery).must(codeQuery)))
             );
 		} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1) {
 			cntReq = CountRequest.of(cr -> cr
 					.index(index)
-					.query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-	                		)
-	                )
+					.query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery)))
             );
 		} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 			cntReq = CountRequest.of(cr -> cr
 					.index(index)
-					.query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-    								.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-	                		)
-	                )
+					.query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery).must(codeQuery)))
             );
 		} else if (vo.getSelectSelfTestLogReq() > -1) {
 			cntReq = CountRequest.of(cr -> cr
 					.index(index)
-					.query(q -> q
-	                		.bool(b -> b
-    								.must(m -> m.term(t -> t.field("type").value(vo.getSelectSelfTestLogReq())))
-	                		)
-	                )
+					.query(q -> q.bool(b -> b.must(typeQuery)))
             );
 		} else if (vo.getSelectSelfTestLogStatus() > -1) {
 			cntReq = CountRequest.of(cr -> cr
 					.index(index)
-					.query(q -> q
-	                		.bool(b -> b
-	                				.must(m -> m.term(t -> t.field("code").value(vo.getSelectSelfTestLogStatus())))
-	                		)
-	                )
+					.query(q -> q.bool(b -> b.must(codeQuery)))
             );
 		} else if (vo.getSelectSelfTestLogLocation() > -1) {
 			cntReq = CountRequest.of(cr -> cr
 					.index(index)
-					.query(q -> q
-	                		.bool(b -> b
-	                				.must(m -> m.term(t -> t.field("location").value(vo.getSelectSelfTestLogLocation())))
-	                		)
-	                )
+					.query(q -> q.bool(b -> b.must(locationQuery)))
             );
-		}
-        else {
-			cntReq = CountRequest.of(cr -> cr
-						.index(index)
-			);
+		} else {
+			cntReq = CountRequest.of(cr -> cr.index(index));
 		}
 		
         try {
@@ -1762,7 +1104,7 @@ public class ElasticsearchRepository {
 		try {
 			CountRequest cntReq = CountRequest.of(cr -> cr
 					.index(index)
-				);
+			);
 			
 			CountResponse cntRes;
 			
@@ -1796,11 +1138,7 @@ public class ElasticsearchRepository {
 	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
 	        	    .size(1) 
 	                .index(index)
-	                .query(q -> q
-	                		.bool(b -> b
-									.must(m -> m.term(t -> t.field("location").value(location)))
-	                		)
-	                )
+	                .query(q -> q.bool(b -> b.must(m -> m.term(t -> t.field("location").value(location)))))
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else {
 			req = SearchRequest.of(sr -> sr
