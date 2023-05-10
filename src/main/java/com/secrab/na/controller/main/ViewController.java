@@ -118,6 +118,11 @@ public class ViewController {
 		return "error/404";
 	}
 	
+	@RequestMapping(value= "/error/error")
+	public String err() throws Exception {
+		return "error/error";
+	}
+	
 	@RequestMapping(value= "/error/405")
 	public String err405() throws Exception {
 		return "error/405";

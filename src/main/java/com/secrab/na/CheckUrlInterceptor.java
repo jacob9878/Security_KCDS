@@ -65,7 +65,13 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
             			String ip = CommonUtil.getIp(request);
             			retVO.setError(MsgUtil.getCodeMsg("LO020", 0, ip));
             			request.getSession().setAttribute("ret", retVO);
-            			response.sendRedirect("/error/404");
+            			
+            			if(urlPath.equals("/errlogout")) {
+            				response.sendRedirect("/login");
+            			} else {
+            				response.sendRedirect("/error/404");
+            			}
+            			
             	        return false;
             		}
             		else if (isLogin.equals("duplicate")) {//세션 확인 후 중복로그인 처리

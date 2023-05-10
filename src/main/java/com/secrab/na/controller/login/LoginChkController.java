@@ -436,7 +436,8 @@ public class LoginChkController {
 			e.printStackTrace();
 			retVO.setError(e.getCause().getMessage());
 			redirectAttributes.addFlashAttribute("ret", retVO);
-			mav.setViewName("/error/error");
+			//mav.setViewName("/error/error");
+			mav.setViewName("redirect:/error/error");
 		}
 		
 		return mav;
