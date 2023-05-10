@@ -136,7 +136,7 @@ public class ServiceDataMgmtController {
 							Map<String, Object> outSysMap = ServerStateController.getOutSocketData(ip);
 							
 							String inInfoStrArr[] = {info.getVaccine(), info.getVaccine_db(), info.getScm_h_ver(), inSysMap.get("model").toString(), inSysMap.get("temperature").toString()+"℃", inSysMap.get("memory").toString()+"MB", inSysMap.get("disk").toString()+"GB", inSysMap.get("sud").toString()};
-							String outInfoStrArr[] = {outInfo.getVaccine(), outInfo.getVaccine_db(), outInfo.getScm_h_ver(), outSysMap.get("model").toString(), outSysMap.get("temperature").toString()+"℃", outSysMap.get("memory").toString()+"MB", outSysMap.get("disk").toString()+"GB", outSysMap.get("sud").toString()};
+							String outInfoStrArr[] = {outInfo.getVaccine(), outInfo.getVaccine_db(), outInfo.getScm_n_ver(), outSysMap.get("model").toString(), outSysMap.get("temperature").toString()+"℃", outSysMap.get("memory").toString()+"MB", outSysMap.get("disk").toString()+"GB", outSysMap.get("sud").toString()};
 							
 							if(serverDomain == 0 | serverDomain == 1) {
 								for(int i = 0; i < cdsNameStrArr.length; i++) {

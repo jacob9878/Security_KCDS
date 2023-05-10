@@ -157,7 +157,11 @@ public class CommonService {
 			}
 			
 			JSONObject proxyObject = (JSONObject) jsonParser.parse(jsonObject.get("proxy").toString());
+			JSONObject vaccineObject = (JSONObject) jsonParser.parse(jsonObject.get("vaccine").toString());
+			
 			vo.setProxy_n_ver(proxyObject.get("version").toString());
+			vo.setVaccine(vaccineObject.get("product").toString()+" "+vaccineObject.get("version").toString());
+			vo.setVaccine_db(vaccineObject.get("database").toString());
 			
 			if(type < 2) {
 				JSONObject scmObject = (JSONObject) jsonParser.parse(jsonObject.get("scm").toString());
