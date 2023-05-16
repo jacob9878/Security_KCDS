@@ -371,10 +371,20 @@ public class LoginChkController {
 						
 						//Lv1 관리자 로그인 시 접속 중인 Lv1 관리자 있는지 확인
 						if ( admUserVO.getLevel() == ConstUtil.LV1 ) {
-							String loginLv1UseId = (userMapper.selAdmSessionLv1User(reqUser.getId()) != null) ? userMapper.selAdmSessionLv1User(reqUser.getId()) : "";
+							//String loginLv1UseId = (userMapper.selAdmSessionLv1User(reqUser.getId()) != null) ? userMapper.selAdmSessionLv1User(reqUser.getId()) : "";
 							
-							if(loginLv1UseId != "") {
-								userMapper.updAdmSessionDuplicateLv1(loginLv1UseId);
+							List<String> loginLv1UseId = userMapper.selAdmSessionLv1User(reqUser.getId());
+							int loginLv1UserCnt = loginLv1UseId.size();
+							
+							if(loginLv1UserCnt > 0) {
+								for(int i = 0; i < loginLv1UserCnt; i++) {
+									userMapper.updAdmSessionDuplicateLv1(loginLv1UseId.get(i));
+								}
+								
+								//adm_session Lv1 관리자 2명 초과일 시
+								if(loginLv1UserCnt > 1) { 
+									logMapper.insAdmActionLog(new AdmActionLogVO(reqUser.getId(), sourceIP, "Login", MsgUtil.getCodeMsg("LO022")));
+								}
 							}
 						}
 						

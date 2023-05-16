@@ -25,4 +25,6 @@ public class CdsPolicyVO {
 	private int dst_port;
 	private int dst_options;
 	private int log_mask;
+	
+	private String multicast_ip;
 }

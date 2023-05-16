@@ -1,4 +1,4 @@
-//0: 등록, 1: 수정
+ //0: 등록, 1: 수정
 var mode = 0;
 var demandMode = 0; //0: 정지, 1: 기동
 
@@ -267,26 +267,35 @@ $(function() {
 								}
 							}
 														
+							$('#modalPolicyMulticastIp').val(cdsPolicyData[0].multicast_ip);
 							$('#modalPolicyProxyPort').val(cdsPolicyData[0].proxy_port);
 
 							var valueArray = [];
 							var typeArray = [];
 							switch (cdsPolicyData[0].src_protocol) {
 								case 1: case "1": 
-									valueArray = [1];
-									typeArray = ["TCP"];
+									valueArray = [1, 2, 151];
+									typeArray = ["TCP", "UDP", "UDP over TCP"];
+									
+									$("#modalPolicyMulticastIpDiv").hide();
 									break;
 								case 2: case "2": //UDP
-									valueArray = [2, 151];
-									typeArray = ["UDP", "UDP over TCP"];
+									valueArray = [1, 2, 151];
+									typeArray = ["TCP", "UDP", "UDP over TCP"];
+									
+									$("#modalPolicyMulticastIpDiv").show();
 									break;
 								case 151: case "151": //UDP over TCP
 									valueArray = [1, 2];
 									typeArray = ["TCP", "UDP"];
+									
+									$("#modalPolicyMulticastIpDiv").hide();
 									break;
 								case 241: case "241": 
 									valueArray = [241];
 									typeArray = ["STUN UDP 서버"];
+									
+									$("#modalPolicyMulticastIpDiv").hide();
 									break;
 							}
 							for (var i = 0; i < typeArray.length; i++) {
@@ -370,20 +379,28 @@ $(function() {
 		
 		switch (srcProtocol) { //TCP, CDE
 			case 1: case "1": 
-				valueArray = [1];
-				typeArray = ["TCP"];
+				valueArray = [1, 2, 151];
+				typeArray = ["TCP", "UDP", "UDP over TCP"];
+				
+				$("#modalPolicyMulticastIpDiv").hide();
 				break;
 			case 2: case "2": //UDP
-				valueArray = [2, 151];
-				typeArray = ["UDP", "UDP over TCP"];
+				valueArray = [1, 2, 151];
+				typeArray = ["TCP", "UDP", "UDP over TCP"];
+				
+				$("#modalPolicyMulticastIpDiv").show();
 				break;
 			case 151: case "151": //UDP over TCP
 				valueArray = [1, 2];
 				typeArray = ["TCP", "UDP"];
+				
+				$("#modalPolicyMulticastIpDiv").hide();
 				break;
 			case 241: case "241": 
 				valueArray = [241];
 				typeArray = ["STUN UDP 서버"];
+				
+				$("#modalPolicyMulticastIpDiv").hide();
 				break;
 		}
 		
@@ -431,6 +448,7 @@ function modalRegistBtn(){
 		src_protocol = $("#modalPolicySrcProtocol option:selected").val(),
 		src_ip = $("#modalPolicySrcIp").val(),
 		src_options = 0,
+		multicast_ip = $("#modalPolicyMulticastIp").val(),
 		proxy_port = $("#modalPolicyProxyPort").val(),
 		dst_protocol = $("#modalPolicyDstProtocol option:selected").val(),
 		dst_ip = $("#modalPolicyDstIp").val(),
@@ -568,7 +586,7 @@ function modalRegistBtn(){
 	}
 	
 	var msg = "범용보안통제서버 정책 "+mode_text+" : 접속 방향 = "+direct_text+", 정책명 = "+label+", 권한 = "+permission_text+", 출발지 프로토콜 = "+srcProtocol_text+", 출발지 IP = "+src_ip+", 출발지 옵션 = "+srcOptions_text
-			+", 중계 PORT = "+proxy_port+", 목적지 프로토콜 = "+dstProtocol_text+", 목적지 IP = "+dst_ip+", 목적지 PORT = "+dst_port+", 목적지 옵션 = "+dstOptions_text+", 로그 Mask ="+logMask_text;
+			+", 멀티캐스트 IP = "+multicast_ip+", 중계 PORT = "+proxy_port+", 목적지 프로토콜 = "+dstProtocol_text+", 목적지 IP = "+dst_ip+", 목적지 PORT = "+dst_port+", 목적지 옵션 = "+dstOptions_text+", 로그 Mask ="+logMask_text;
 	 
 	var dataObj = {
 			idx: Number(idx),
@@ -579,6 +597,7 @@ function modalRegistBtn(){
 			src_protocol: Number(src_protocol),
 			src_ip: src_ip,
 			src_options: Number(src_options),
+			multicast_ip: multicast_ip,
 			proxy_port: proxy_port,
 			dst_protocol: Number(dst_protocol),
 			dst_ip: dst_ip,
@@ -595,6 +614,7 @@ function modalRegistBtn(){
 		{ key : "NUM", value : permission, required:false, min:1, max:32, text:"권한" },
 		{ key : "NUM", value : src_protocol, min:1, max:32, text:"출발지 프로토콜" },
 		{ key : "IPTEXT_PATTERN", value : src_ip, min:1, max:511, text:"출발지 IP" },
+		{ key : "IPV46_PATTERN", value : multicast_ip, required:false, min:1, max:44, text:"멀티캐스트 IP" },
 		{ key : "PROXYPORT_PATTERN", value : proxy_port, min:1, max:32, text:"중계 PORT" }, // 1 ~ 1019, 1036 ~
 		{ key : "NUM", value : dst_protocol, min:1, max:32, text:"목적지 프로토콜" },
 		{ key : "IPV46DOMAINDST_PATTERN", value : dst_ip, min:1, max:256, text:"목적지 IP" },
@@ -884,6 +904,9 @@ function modalClear(){
 	$('#modalPolicyLogMask').val("");
 	
 	$(".modalWarnText").hide();
+	
+	
+	$("#modalPolicyMulticastIpDiv").hide();
 	
 	//proxy
 	$('#modalProxyLocation').val("");

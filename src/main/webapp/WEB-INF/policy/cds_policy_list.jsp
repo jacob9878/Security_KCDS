@@ -1277,6 +1277,10 @@
 			        		<!-- <select class="form-control modalInput" id="modalPolicySrcOptions" name="modalPolicySrcOptions"></select> -->
 			        		<div class="modalInput modalInput10" id="modalPolicySrcOptions"></div>
 			        	</li>
+			        	<li id="modalPolicyMulticastIpDiv" style="display: none;">
+			        		<span class="madalSub">멀티캐스트 IP</span>
+			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyMulticastIp" name="modalPolicyMulticastIp"/>
+			        	</li>
 			        	<li>
 			        		<span class="madalSub">* 중계 PORT</span>
 			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyProxyPort" name="modalPolicyProxyPort" />

@@ -21,5 +21,9 @@
 
 
 
-
-
+/* 1280*1024 */
+@media (max-width: 1280px){
+	.error-info {
+		width: 95%;
+	}
+}

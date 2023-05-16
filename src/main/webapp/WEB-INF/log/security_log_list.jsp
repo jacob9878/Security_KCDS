@@ -97,7 +97,7 @@
 											<tr>
 												<th>출발지 IP</th>
 											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogSrcIp" name="selectSecurityLogSrcIp" value="${securityLogListInfo.selectSecurityLogSrcIp}" ></td>
-												<th>Bind PORT</th>
+												<th>중계 PORT</th>
 											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogSrcPort" name="selectSecurityLogSrcPort" value="${securityLogListInfo.selectSecurityLogSrcPort}" ></td>
 												<th>목적지 IP</th>
 											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogDstIp" name="selectSecurityLogDstIp" value="${securityLogListInfo.selectSecurityLogDstIp}" ></td>
