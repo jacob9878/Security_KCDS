@@ -64,7 +64,8 @@ function modalProcessChkBtn(){
 	var server = $("#selectSelfTestLogServer option:selected").val();
 	
 	var dataObj = {
-		server: Number(server)
+		server: Number(server),
+		naPairmode: naPairmode
 	}
 	
 	$.ajax({
@@ -89,12 +90,22 @@ function modalProcessChkBtn(){
 					alert("프로세스 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason > H : "+inResult+" / N : "+outResult);
 				}
 			} else{
-				var statusData = responseData.status;
+				var inResult = responseData.inResult;
 				
-				if ( statusData > 0 ){
-					alert("프로세스 수동검사 성공.");
-				} else{
-					alert("프로세스 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason>"+statusData);
+				if(Number(naPairmode) > 0) {
+					var outResult = responseData.outResult;
+					
+					if ( inResult==outResult && inResult == "success" ){
+						alert("프로세스 수동검사 성공.");
+					} else {
+						alert("프로세스 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason > H : "+inResult+" / N : "+outResult);
+					}
+				} else {
+					if ( inResult == "success" ){
+						alert("프로세스 수동검사 성공.");
+					} else {
+						alert("프로세스 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason > H : "+inResult);
+					}
 				}
 			}
 			search();

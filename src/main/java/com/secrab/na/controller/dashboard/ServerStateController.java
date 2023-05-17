@@ -223,14 +223,24 @@ public class ServerStateController {
 			elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.START).code(outCode)
 					.message("프로세스 수동검사 요청").module("CHECK_WEB").build(), ip);
 		} else {
-			int result = getNaStatus();
+			//pair_mode 적용
+			String naPairmode = (String) param.get("naPairmode");
 			
-			map.put("status", result);
+			inResult = SocketUtil.handleRequest(1022, "");
+			int inCode = (inResult.equals("success")) ? 1 : 2;
+			map.put("inResult", inResult);
 			
-			int code = (result > 0) ? 1 : 2;
-			
-			elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.START).code(code)
+			elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.START).code(inCode)
 					.message("프로세스 수동검사 요청").module("CHECK_WEB").build(), "");
+			
+			if (naPairmode.equals("1")) {
+				outResult = SocketUtil.handleRequest(1023, "");
+				int outCode = (outResult.equals("success")) ? 1 : 2;
+				map.put("outResult", outResult);
+				
+				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.START).code(outCode)
+						.message("프로세스 수동검사 요청").module("CHECK_WEB").build(), "");
+			}
 		}
 		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
 		
