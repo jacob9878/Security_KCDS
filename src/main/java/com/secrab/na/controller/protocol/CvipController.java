@@ -67,7 +67,7 @@ import com.secrab.na.vo.CvipTypeVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.ProtocolVersionVO;
-import com.secrab.na.vo.RetuenVO;
+import com.secrab.na.vo.ReturnVO;
 
 
 @Controller
@@ -201,7 +201,7 @@ public class CvipController {
 						//사용자 세션 삭제
 				    	userMapper.delAdmSession(userVO2.getId());
 				    	
-				    	RetuenVO retVO = new RetuenVO();
+				    	ReturnVO retVO = new ReturnVO();
 						SessionConfig.removeSession(req.getSession().getId());
 		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
 		    			req.getSession().setAttribute("ret", retVO);

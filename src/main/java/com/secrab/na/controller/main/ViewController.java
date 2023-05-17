@@ -33,7 +33,7 @@ import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
-import com.secrab.na.vo.RetuenVO;
+import com.secrab.na.vo.ReturnVO;
 import com.secrab.na.vo.AdmPolicyVO;
 
 
@@ -60,7 +60,7 @@ public class ViewController {
 	
 	@RequestMapping(value= {"/duplicate"})
 	public String duplicate(HttpServletRequest req) throws Exception {
-		RetuenVO retVO = (RetuenVO) req.getSession().getAttribute("ret");
+		ReturnVO retVO = (ReturnVO) req.getSession().getAttribute("ret");
 		AdmUserVO admUserVO = (AdmUserVO) req.getSession().getAttribute("user");
 		String msg = retVO.getError().replace("<br>", "");
 		
@@ -80,7 +80,7 @@ public class ViewController {
 	public String errlogout(HttpServletRequest req, HttpServletResponse res) throws Exception {
 		String userid = (String) req.getSession().getAttribute(SessionConfig.USER_ID_KEY);
 		String ip = CommonUtil.getIp(req);
-		RetuenVO retVO = new RetuenVO();
+		ReturnVO retVO = new ReturnVO();
 		
 		retVO.setError(MsgUtil.getCodeMsg("SE002", 0, ip, 1, userid));
 		
@@ -105,7 +105,7 @@ public class ViewController {
 	
 	@RequestMapping(value= "/error/404")
 	public String err404(HttpServletRequest req) throws Exception {
-		RetuenVO retVO = (RetuenVO) req.getSession().getAttribute("ret");
+		ReturnVO retVO = (ReturnVO) req.getSession().getAttribute("ret");
 		String msg = retVO.getError().replace("<br>", "");
 		
 		//로그아웃 이력 기록
@@ -168,7 +168,7 @@ public class ViewController {
 	public Map<String, Object> pswdDictionary() throws Exception {
 		List<String> pswdDictionaryList = new ArrayList<String>();
 		Map<String, Object> map = new HashMap<>();
-		String array[] = {"qwe123!@#", "qwe123#@!", "1q2w3e4r", "q1w2e3r4", "q1w2e3r4t5y6", "~!@#$%^&*()", "admin12345678!", "admin12345678@", "idc!QASW@"};
+		String array[] = {"qwe123!@#", "qwe123#@!", "1q2w3e4r", "q1w2e3r4", "q1w2e3r4t5y6", "~!@#$%^&*()", "admin12345678!", "admin12345678@", "idc!QASW@"}; //사전 정의 Password
 		
 		for (int i = 0; i < array.length; i++) {
 			pswdDictionaryList.add(i, array[i]);
@@ -183,7 +183,6 @@ public class ViewController {
 	public @ResponseBody int admPswdChangeProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> param, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String strResult = "fail";
 		String msg = (String) param.get("msg");
 		int result = 0;
 		

@@ -39,7 +39,7 @@ import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
-import com.secrab.na.vo.RetuenVO;
+import com.secrab.na.vo.ReturnVO;
 import com.secrab.na.vo.ServiceDataMgmtListVO;
 import com.secrab.na.vo.ServiceDataMgmtVO;
 
@@ -216,7 +216,7 @@ public class ServiceDataMgmtController {
 						//사용자 세션 삭제
 				    	userMapper.delAdmSession(userVO2.getId());
 				    	
-				    	RetuenVO retVO = new RetuenVO();
+				    	ReturnVO retVO = new ReturnVO();
 						SessionConfig.removeSession(req.getSession().getId());
 		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
 		    			req.getSession().setAttribute("ret", retVO);

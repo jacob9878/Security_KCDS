@@ -35,7 +35,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
-import com.secrab.na.vo.RetuenVO;
+import com.secrab.na.vo.ReturnVO;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.DataMgmtMapper;
 import com.secrab.na.mapper.na.LogMapper;
@@ -216,7 +216,7 @@ public class BackupController {
 						//사용자 세션 삭제
 				    	userMapper.delAdmSession(userVO2.getId());
 				    	
-				    	RetuenVO retVO = new RetuenVO();
+				    	ReturnVO retVO = new ReturnVO();
 						SessionConfig.removeSession(req.getSession().getId());
 		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
 		    			req.getSession().setAttribute("ret", retVO);

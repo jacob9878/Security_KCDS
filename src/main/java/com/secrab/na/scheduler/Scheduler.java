@@ -4,7 +4,6 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -93,7 +92,6 @@ public class Scheduler {
 	 
 	private Runnable getRunnable(){
 	        return () -> {
-	        	
 	        	//로그 정책 & 메시지 DB에서 불러오기
 	        	List<AdmPolicyVO> pswdPolicyList;
 	        	List<MessagesVO> msgList;
@@ -118,6 +116,8 @@ public class Scheduler {
 		    	int logDiskCnt = CommonUtil.getStringtoIntDefault(pswdPolicy.get("log_disk_cnt"), 100); // 로그 삭제 갯수
 		    	logger.info("========> log cycle used : "+logCycleUsed + " / Days : "+logCycleDays);
 		    	
+		    	
+		    	//CDS IP set
 		    	String ip = "";
 				try {
 					ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
@@ -142,7 +142,7 @@ public class Scheduler {
 						logger.error(e.getMessage());
 					}
 		    	}
-		    	else if ( persent >= logDiskMaxPercent ) { // 디스크 포화시 로그 삭제 및 
+		    	else if ( persent >= logDiskMaxPercent ) { // 디스크 포화시 로그 삭제
 		    		logDeleteByDisk(logDiskDownPercent, logFullDays, logDiskCnt, "");
 		    	}
 		    	
@@ -496,6 +496,7 @@ public class Scheduler {
 			if (os.contains("win")) { 
 				result = 1;
 			} else {
+				//NA Pairmode default : 0, N 존재 시 : 1
 				int pairMode = userMapper.selNaPairMode();
 				
 				inInfo = SocketUtil.syncRequest(1022, "si hwstat\n", "");

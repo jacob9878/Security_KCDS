@@ -17,7 +17,7 @@ import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.vo.AdmUserVO;
-import com.secrab.na.vo.RetuenVO;
+import com.secrab.na.vo.ReturnVO;
 
 import lombok.RequiredArgsConstructor;
 
@@ -36,7 +36,7 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
     	//접근 IP
     	String clientIpAddress = CommonUtil.getIp(request);
     	
-    	if(!ipAddressMatcherManager.isAccessible(clientIpAddress)) {
+    	if(!ipAddressMatcherManager.isAccessible(clientIpAddress)) { //웹페이지 접근 IP 제어.
     		String requestURI = request.getRequestURI();
     		logger.info("Forbidden access. request uri={}, client ip={}", requestURI, clientIpAddress);
     		response.sendRedirect("/error/error_access");
@@ -61,7 +61,7 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
             		String isLogin = (String) reqSession.getAttribute(SessionConfig.IS_LOGIN_KEY);
             		
             		if ( isLogin == null) { //로그인 한적이 없는 경우 오류 페이지 전송
-            			RetuenVO retVO = new RetuenVO();
+            			ReturnVO retVO = new ReturnVO();
             			String ip = CommonUtil.getIp(request);
             			retVO.setError(MsgUtil.getCodeMsg("LO020", 0, ip));
             			request.getSession().setAttribute("ret", retVO);
@@ -75,7 +75,7 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
             	        return false;
             		}
             		else if (isLogin.equals("duplicate")) {//세션 확인 후 중복로그인 처리
-            			RetuenVO retVO = new RetuenVO();
+            			ReturnVO retVO = new ReturnVO();
             			String ip = CommonUtil.getIp(request);
             			AdmUserVO admUserVO = (AdmUserVO) reqSession.getAttribute(SessionConfig.USER_INFO_KEY);
             			
@@ -105,7 +105,7 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
             	request.getSession().setAttribute("scriptMsgs", new ObjectMapper().writeValueAsString(MsgUtil.getMsgMap()));
             	request.getSession().setAttribute("msgs", MsgUtil.getMsgMap());
             	
-            	if(!urlPath.equals("/getSessionCount")) {
+            	if(!urlPath.equals("/getSessionCount")) { //dashboard interval 시 log 남기지 않도록.
             		logger.info("url path : {}, pass success2", urlPath);
             	}
 

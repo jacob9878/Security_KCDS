@@ -19,7 +19,7 @@ import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
-import com.secrab.na.vo.RetuenVO;
+import com.secrab.na.vo.ReturnVO;
 
 @Controller
 public class LogoutChkController {
@@ -37,7 +37,7 @@ public class LogoutChkController {
 	public String loginChkError() { return "error/405"; }
 	
 	//리턴 메시지
-	RetuenVO retVO = new RetuenVO();
+	ReturnVO retVO = new ReturnVO();
 	@RequestMapping(value= {"/login/logout"}, method = RequestMethod.POST)
 	public ModelAndView logOut( HttpServletRequest req, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
 		String msg = "";

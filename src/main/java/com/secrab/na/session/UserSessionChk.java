@@ -17,7 +17,7 @@ import com.secrab.na.util.MsgUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
-import com.secrab.na.vo.RetuenVO;
+import com.secrab.na.vo.ReturnVO;
 
 @Component
 public class UserSessionChk {
@@ -32,7 +32,7 @@ public class UserSessionChk {
 	public String getUserSessionInfo(HttpServletRequest request, HttpServletResponse response, HttpSession reqSession){
 		//login session 체크
 		AdmUserVO userVO = (AdmUserVO) reqSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		RetuenVO retVO = new RetuenVO();
+		ReturnVO retVO = new ReturnVO();
 		String result = "OK";
 		
 		try {

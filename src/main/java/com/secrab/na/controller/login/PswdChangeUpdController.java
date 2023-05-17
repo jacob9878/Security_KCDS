@@ -29,7 +29,7 @@ import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.MessagesVO;
 import com.secrab.na.vo.AdmPolicyVO;
-import com.secrab.na.vo.RetuenVO;
+import com.secrab.na.vo.ReturnVO;
 
 @Controller
 public class PswdChangeUpdController {
@@ -49,7 +49,7 @@ public class PswdChangeUpdController {
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
 	//리턴 메시지
-	RetuenVO retVO = new RetuenVO();
+	ReturnVO retVO = new ReturnVO();
 	
 	@RequestMapping(value= {"/pswdChangeUpd"}, method = RequestMethod.GET) 
 	public String firestLoginUpdError() { return "/error/405"; }

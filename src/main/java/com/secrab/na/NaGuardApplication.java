@@ -8,7 +8,6 @@ import javax.sql.DataSource;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpSessionListener;
 
-import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -22,9 +21,7 @@ import com.secrab.na.scheduler.SchedulerRunner;
 import com.secrab.na.session.SessionConfig;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 
-@Slf4j
 @RequiredArgsConstructor
 @RestController
 @SpringBootApplication
@@ -51,7 +48,7 @@ public class NaGuardApplication implements CommandLineRunner{
 	public void run(String... args) throws Exception {
 		String encString = Pbkdf2PasswordEncoderUtil.key();
 		
-		if(!encString.equals("")) {
+		if(!encString.equals("")) { //최초 키 등록 시 adm info update
 			String sql = "UPDATE adm_user SET pswd='"+encString+"' WHERE id ='admin'",
 					sql2 ="UPDATE adm_pswd_history SET adm_pswd='"+encString+"' WHERE adm_id='admin'",
 					sql3 = "UPDATE adm_policy SET value='"+encString+"' WHERE pkey='default_pswd'";

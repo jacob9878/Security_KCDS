@@ -7,7 +7,7 @@ import lombok.ToString;
 @Getter
 @Setter
 @ToString
-public class RetuenVO {
+public class ReturnVO {
 	String url;
 	String code;
 	String msg;

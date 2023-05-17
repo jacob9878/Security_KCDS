@@ -71,6 +71,7 @@ public class CdsDBConfig {
         		url = "jdbc:mariadb://"+inetAddress.getHostAddress()+":"+config.get("port")+"/"+database+"?characterEncoding=UTF-8&serverTimezone=UTC";
         }
         
+        //ssl set
         Properties dsProperties = new Properties();
         dsProperties.setProperty("sslMode", "trust");
         dsProperties.setProperty("useSsl", "true");

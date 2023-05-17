@@ -43,7 +43,7 @@ import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.MessagesVO;
 import com.secrab.na.vo.AdmPolicyVO;
-import com.secrab.na.vo.RetuenVO;
+import com.secrab.na.vo.ReturnVO;
 
 @Controller
 public class LoginChkController {
@@ -75,7 +75,7 @@ public class LoginChkController {
 	public String loginChkError() { return "error/405"; }
 	
 	//리턴 메시지
-	RetuenVO retVO = new RetuenVO();
+	ReturnVO retVO = new ReturnVO();
 	//비밀번호 정책
 	Map<String, String> pswdPolicy = new HashMap<String, String>();
 	
@@ -272,7 +272,7 @@ public class LoginChkController {
 					
 					//03. 최초 로그인 체크
 					if ( admUserVO.getLast_login() == null ) {
-						retVO = new RetuenVO();
+						retVO = new ReturnVO();
 						retVO.setId(reqUser.getId());
 						//mav.setViewName("redirect:/firstLogin");
 						
@@ -317,7 +317,7 @@ public class LoginChkController {
 					// 비밀번호 변경일 확인
 					else if ( admUserVO.getLevel() != ConstUtil.LV999 && diffChangeDays >= changeCycle) {
 						loginProcessChk = ConstUtil.FAIL;
-						retVO = new RetuenVO();
+						retVO = new ReturnVO();
 						retVO.setId(reqUser.getId());
 						redirectAttributes.addFlashAttribute("adm_policy", new ObjectMapper().writeValueAsString(pswdPolicy));
 						

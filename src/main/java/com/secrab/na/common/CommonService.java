@@ -1,8 +1,6 @@
 package com.secrab.na.common;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -34,7 +32,6 @@ public class CommonService {
 	private static Logger logger = LoggerFactory.getLogger(CommonService.class);
 	private static String VER_FILE = "/opt/secrab/ssfs/version.txt";
 	//private static String VER_FILE = "D:\\SOYEONBAEK\\version.txt";
-	private static String os = System.getProperty("os.name").toLowerCase();
 	
 	@Autowired
 	private MenuMapper menuMapper;
