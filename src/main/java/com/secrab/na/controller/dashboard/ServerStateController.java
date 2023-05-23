@@ -86,9 +86,8 @@ public class ServerStateController {
 	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
 	
-	//페이지 호출 시 리스트
 	@RequestMapping(value={"/getSessionCount"}, method= {RequestMethod.POST})
-	public @ResponseBody Map getSessionCount (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data) throws Exception {
+	public @ResponseBody Map<String, Object> getSessionCount (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data) throws Exception {
 		Map<String, Object> map = new HashMap<>();
 		String naPairmode = (String) data.get("naPairmode");
 
@@ -125,16 +124,13 @@ public class ServerStateController {
 		return map;
 	}
 	
-	//페이지 호출 시 리스트
 	@RequestMapping(value={"/getServerState"}, method= {RequestMethod.POST})
-	public @ResponseBody Map serverState (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data) throws Exception {
+	public @ResponseBody Map<String, Object> serverState (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data) throws Exception {
 		Map<String, Object> map = new HashMap<>();
 		String naPairmode = (String) data.get("naPairmode");
 		
 		//int logPercent = admPolicyMapper.selectLogDiskPercent("log_disk_percent");
 		//int logMaxPercent = admPolicyMapper.selectLogDiskPercent("log_disk_max_percent");
-		
-		String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
 		
 		int code = elasticService.searchIntegrityDashboard("secrab-integrity", 1, 1);
 		int naCode = elasticService.searchIntegrityDashboard("secrab-integrity", 1, 2);
@@ -195,7 +191,7 @@ public class ServerStateController {
 	}
 	
 	@RequestMapping(value={"/getProcessStatus"}, method= {RequestMethod.POST})
-	public @ResponseBody Map processStatus (HttpServletRequest req, HttpServletResponse res, HttpSession httpSession, @RequestBody Map<String, Object> param) throws Exception {
+	public @ResponseBody Map<String, Object> processStatus (HttpServletRequest req, HttpServletResponse res, HttpSession httpSession, @RequestBody Map<String, Object> param) throws Exception {
 		Map<String, Object> map = new HashMap<>();
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
@@ -535,27 +531,51 @@ public class ServerStateController {
 	}
 	
 	@RequestMapping(value={"/serverRestart"}, method= {RequestMethod.POST})
-	public ModelAndView serverRestartProgress (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data) throws Exception {
-		String serverStr = (String) data.get("server"); // 1: cds_in / 2:n a_in / 3: cds_out / 4: na_out
+	public ModelAndView serverRestartProgress (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data, HttpSession httpSession) throws Exception {
+		String sourceIP = CommonUtil.getIp(req);
+		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		String serverStr = (String) data.get("server"); // 1: cds_in / 2:na_in / 4: cds_out / 5: na_out
 		int server = Integer.parseInt(serverStr);
+		String msg = (String) data.get("msg");
 		String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
 		String info = "";
 		String result = "fail";
+		String serverName = "";
 		
 		switch(server) {
 			case 1:
+				serverName = "범용보안통제서버 H";
 				info = SocketUtil.syncRequest(1022, "restart\n", ip);
 				break;
 			case 2:
+				serverName = "체계연동통제서버 H";
 				info = SocketUtil.syncRequest(1022, "restart\n", "");
 				break;
 			case 3:
-				info = SocketUtil.syncRequest(1023, "restart\n", ip);
+				serverName = "범용보안통제서버 H / 체계연동통제서버 H";
+				info = SocketUtil.syncRequest(1022, "restart\n", ip);
+				result = info;
+				info = SocketUtil.syncRequest(1022, "restart\n", "");
+				info = (result.equals(info)) ? info : "fail";
 				break;
 			case 4:
+				serverName = "범용보안통제서버 N";
+				info = SocketUtil.syncRequest(1023, "restart\n", ip);
+				break;
+			case 5:
+				serverName = "체계연동통제서버 N";
 				info = SocketUtil.syncRequest(1023, "restart\n", "");
 				break;
+			case 6:
+				serverName = "범용보안통제서버 N / 체계연동통제서버 N";
+				info = SocketUtil.syncRequest(1023, "restart\n", ip);
+				result = info;
+				info = SocketUtil.syncRequest(1023, "restart\n", "");
+				info = (result.equals(info)) ? info : "fail";
+				break;
 		}
+		
+		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Data", msg+serverName));
 		
 		if(info == "error") {
 			info = "{ \"result\": \"error\" }";

@@ -211,8 +211,8 @@
 		 		    	<li class="modalDelSubMsg">* Data를 복구할 서버를 선택해주세요.</li>
 			      	</ul>
 			      	<div class="selectRestoreDiv">
-			      		<input type="checkbox" id="selectRestoreCds" name="selectDataMgmtRestore" value="1"><label for="selectRestoreCds"><img src="/img/check.png"/>범용보안통제서버</label>
-     					<input type="checkbox" id="selectRestoreNa" name="selectDataMgmtRestore" value="2"><label for="selectRestoreNa"><img src="/img/check.png"/>체계연동통제서버</label>
+			      		<input type="checkbox" id="selectRestoreCds" name="selectDataMgmtRestore" value="1"><label for="selectRestoreCds">범용보안통제서버</label>
+     					<input type="checkbox" id="selectRestoreNa" name="selectDataMgmtRestore" value="2"><label for="selectRestoreNa">체계연동통제서버</label>
 			      	</div>
 			      	<hr class="modal-hr2"/>
 			      </div>

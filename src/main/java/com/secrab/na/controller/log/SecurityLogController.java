@@ -142,9 +142,7 @@ public class SecurityLogController {
 							String startDate = securityLogDateArr[0].trim();
 							String endDate = securityLogDateArr[1].trim();
 							
-							//String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T00:00:00.000KST";
 							String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T"+startDate.substring(9,17)+".000KST";
-							//String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T23:59:59.000KST";
 							String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T"+endDate.substring(9,17)+".999KST";
 							
 							vo.setFilterStartDate(startfullDate);
@@ -261,9 +259,7 @@ public class SecurityLogController {
 			String startDate = securityLogDateArr[0].trim();
 			String endDate = securityLogDateArr[1].trim();
 			
-			//String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T00:00:00.000KST";
 			String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T"+startDate.substring(9,17)+".000KST";
-			//String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T23:59:59.000KST";
 			String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T"+endDate.substring(9,17)+".999KST";
 			
 			vo.setFilterStartDate(startfullDate);

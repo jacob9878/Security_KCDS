@@ -55,7 +55,6 @@ import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
-import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ElasticLogVO;
 
 
@@ -121,7 +120,6 @@ public class IpmacController {
 			
 			JSONObject jsonObj = new JSONObject();
 			jsonObj.put("result", strResult);
-			
 			
 			PrintWriter out = res.getWriter(); 
 			out.print(jsonObj.toJSONString());

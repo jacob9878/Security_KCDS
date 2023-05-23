@@ -5,7 +5,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.sql.Connection;
-import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -179,7 +178,7 @@ public class CdsPolicyController {
 								vo.setPage(1);
 							}
 							
-							// 현재 페이지 시작점
+							//정책 페이지 시작점
 							vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 							
 							List<CdsPolicyVO> cdsPolicyList =  cdsPolicyMapper.selectPolicy(vo);
@@ -207,7 +206,7 @@ public class CdsPolicyController {
 								proxyVO.setProxyPage(1);
 							}
 							
-							// 현재 페이지 시작점
+							//Proxy 페이지 시작점
 							proxyVO.setProxyPageIndex((proxyVO.getProxyPage() - 1) * proxyVO.getProxyListCount());
 							
 							List<ConfigProxyVO> proxyList = proxyMapper.selectProxy(proxyVO);
@@ -224,7 +223,7 @@ public class CdsPolicyController {
 								ipmacVO.setIpmacPage(1);
 							}
 							
-							// 현재 페이지 시작점
+							//ipmac 페이지 시작점
 							ipmacVO.setIpmacPageIndex((ipmacVO.getIpmacPage() - 1) * ipmacVO.getIpmacListCount());
 							
 							List<IpmacVO> ipmacList =  ipmacMapper.selectIpmac(ipmacVO);

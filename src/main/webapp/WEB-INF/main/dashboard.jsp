@@ -28,230 +28,260 @@
 			
 			<div class="content-wrapper" style="overflow: hidden;">
 				<section class="left-content">
-					<h3 class="box-title box-title2">High Security Domain</h3>
-					<div>
-						<p class="dashboard_subTitle2">일일 접속 현황</p>
-						<table class="table-bordered tableList">
-							<colgroup>
-								<col width="10%" />
-								<col width="10%" />
-								<col width="10%" />
-								<col width="10%" />
-								<col width="10%" />
-								<col width="10%" />
-								<col width="10%" />
-							</colgroup>
-							<thead>
-								<tr>
-									<th width="10%">Total</th>
-									<th width="10%">IP차단</th>
-									<th width="10%">MAC차단</th>
-									<th width="10%">악성코드차단</th>
-									<th width="10%">프로토콜차단</th>
-									<th width="10%">소켓연결오류</th>
-									<th width="10%">기타</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td class="connTotal"></td>
-									<td class="connIp"></td>
-									<td class="connMac"></td>
-									<td class="connVirus"></td>
-									<td class="connProtocol"></td>
-									<td class="connSocket"></td>
-									<td class="connEtc"></td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-					
-					<div>
-						<p class="dashboard_subTitle2">실시간 세션 현황</p>
-						<div id="chart"></div>
-					</div>
-					
-					<!-- 상태 -->
-					<div class="dashboardStatusDiv">
-						<ul>
-							<li><p class=top_green></p>성공</li>
-							<li><p class="top_yellow"></p>연결오류</li>
-							<li><p class="top_red"></p>실패</li>
-						</ul>
-						<table class="table-bordered tableList">
-							<colgroup>
-								<col width="10%" />
-								<col width="10%" />
-								<col width="10%" />
-							</colgroup>
-							<thead>
-								<tr>
-									<th width="10%">&nbsp;</th>
-									<th width="10%">동작상태</th>
-									<th width="10%">무결정 검증 결과</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td class="dashBoardStatusRestartBtn">범용보안통제서버<img src="/img/restart.png" onclick="serviceRestartBtn('1')"/></td>
-									<td class="cdsInResult"><div class="states"></div></td>
-									<td class="cdsInIntegrityStatus"><div class="states"></div></td>
-								</tr>
-								<tr>
-									<td class="dashBoardStatusRestartBtn">체계연동통제서버<img src="/img/restart.png" onclick="serviceRestartBtn('2')"/></td>
-									<td class="naInResult"><div class="states"></div></td>
-									<td class="naInIntegrityStatus"><div class="states"></div></td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-					
-					<div class="chartDiv">
-						<ul id="chartUl">
-							<li><p class=top_cds></p>범용보안통제서버</li>
-							<li><p class="top_na"></p>체계연동통제서버</li>
-						</ul>
-						<ul>
-							<li>
-								<!-- CPU -->
-								<p class="dashboard_subTitle2">CPU</p>
-								<div id="cpuChart"></div>
-							</li>
-							<li>
-								<!-- MEMORY -->
-								<p class="dashboard_subTitle2">MEMORY</p>
-								<div id="memChart"></div>
-							</li>
-							<!-- DISK -->
-							<li class="dashboardDiskDiv inDiskDiv">
-								<p class="dashboard_subTitle2">DISK</p>
-								<div id="diskChart"></div>
-								<div id="diskChart2"></div>
-								<div class="dashboardDiskTextDiv inDiskTextDiv">
-									<p class="cdsDisk"></p>
-									<p class="naDisk"></p>
+					<div class="dashboardMargin">
+						<h3 class="box-title box-title2">High Security Domain<img src="/img/icon-high.png"/></h3>
+						<hr class="modal-hr"/>
+						<div>
+							<p class="dashboard_subTitle2">일일 접속 현황</p>
+							<div class="dashboardSectionDiv">
+								<ul class="dashboardConnDiv">
+									<li>
+										<p class="connTitle">Total</p>
+										<p class="connCount connTotal"></p>
+									</li>
+									<li>
+										<p class="connTitle">IP차단</p>
+										<p class="connCount connIp"></p>
+									</li>
+									<li>
+										<p class="connTitle">MAC차단</p>
+										<p class="connCount connMac"></p>
+									</li>
+									<li>
+										<p class="connTitle">악성코드차단</p>
+										<p class="connCount connVirus"></p>
+									</li>
+									<li>
+										<p class="connTitle">프로토콜차단</p>
+										<p class="connCount connProtocol"></p>
+									</li>
+									<li>
+										<p class="connTitle">소켓연결오류</p>
+										<p class="connCount connSocket"></p>
+									</li>
+									<li>
+										<p class="connTitle">기타오류</p>
+										<p class="connCount connEtc"></p>
+									</li>
+								</ul>								
+							</div>
+						</div>
+						
+						<div>
+							<p class="dashboard_subTitle2">실시간 세션 현황</p>
+							<div class="dashboardSectionDiv">							
+								<div id="chart"></div>
+							</div>
+						</div>
+						
+						<div>
+							<p class="dashboard_subTitle2">통제장비</p>
+							<ul id="chartUl">
+								<li><p class=top_cds></p>범용보안통제서버</li>
+								<li><p class="top_na"></p>체계연동통제서버</li>
+							</ul>
+							
+							<div class="dashboardSectionDiv dashboardSectionDiv2">
+								<!-- 상태 -->
+								<ul class="dashboardStatusUl">
+									<li><p class=top_green></p>성공</li>
+									<li><p class="top_yellow"></p>연결오류</li>
+									<li><p class="top_red"></p>실패</li>
+								</ul>
+								
+								<ul class="dashboardStatusDiv">
+									<li>
+										<div class="dashboardStatus">
+											<ul>
+												<li>동작상태<span id="dashboardRestart" class="iconBtn restartBtn" onclick="serviceRestartBtn('0')"></span></li>
+												<li><div class="states"></div></li>
+												<li><div class="states"></div></li>
+											</ul>
+										</div>
+									</li>
+									<li>
+										<div class="dashboardStatus">
+											<ul>
+												<li>무결성 검증 결과</li>
+												<li><div class="states"></div></li>
+												<li><div class="states"></div></li>
+											</ul>
+										</div>
+									</li>
+								</ul>
+							
+								<div class="chartDiv">
+									<ul>
+										<li id="chartFirstDiv">
+											<!-- CPU -->
+											<div class="dashboardStatus">
+												<p class="chartBackText">CPU</p>
+												<div id="cpuChart"></div>
+											</div>
+										</li>
+										<!-- DISK -->
+										<li class="dashboardDiskDiv inDiskDiv">
+											<!-- <p class="dashboard_subTitle2">DISK</p> -->
+											<div class="dashboardStatus">
+												<div id="diskChart"></div>
+												<div id="diskChart2"></div>
+												<div class="dashboardDiskTextDiv inDiskTextDiv">
+													<p class="cdsDisk"></p>
+													<p class="naDisk"></p>
+												</div>
+											</div>
+										</li>
+									</ul>
+									
+									<ul>
+										<li id="chartFirstDiv">
+											<!-- MEMORY -->
+											<div class="dashboardStatus">
+												<p class="chartBackText">MEMORY</p>
+												<div id="memChart"></div>
+											</div>
+										</li>
+										<!-- LOG -->
+										<li class="dashboardDiskDiv logDiv">
+											<!-- <p class="dashboard_subTitle2">LOG</p> -->
+											<div class="dashboardStatus">
+												<div id="logChart"></div>
+												<div id="logChart2"></div>
+												<div class="dashboardDiskTextDiv logTextDiv">
+													<p class="cdsLog"></p>
+													<p class="naLog"></p>
+												</div>
+											</div>
+										</li>
+									</ul>
 								</div>
-							</li>
-							<!-- LOG -->
-							<li class="dashboardDiskDiv logDiv">
-								<p class="dashboard_subTitle2">LOG</p>
-								<div id="logChart"></div>
-								<div id="logChart2"></div>
-								<div class="dashboardDiskTextDiv logTextDiv">
-									<p class="cdsLog"></p>
-									<p class="naLog"></p>
-								</div>
-							</li>
-						</ul>
+							</div>
+						</div>
 					</div>
 				</section>
 				
 				<!-- 외부 -->
 				<section class="right-content">
-					<h3 class="box-title box-title2">Normal Security Domain</h3>
-					<div>
-						<p class="dashboard_subTitle2">일일 접속 현황</p>
-						<table class="table-bordered tableList">
-							<colgroup>
-								<col width="10%" />
-								<col width="10%" />
-								<col width="10%" />
-								<col width="10%" />
-								<col width="10%" />
-								<col width="10%" />
-								<col width="10%" />
-							</colgroup>
-							<thead>
-								<tr>
-									<th width="10%">Total</th>
-									<th width="10%">IP차단</th>
-									<th width="10%">MAC차단</th>
-									<th width="10%">악성코드차단</th>
-									<th width="10%">프로토콜차단</th>
-									<th width="10%">소켓연결오류</th>
-									<th width="10%">기타</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td class="outConnTotal"></td>
-									<td class="outConnIp"></td>
-									<td class="outConnMac"></td>
-									<td class="outConnVirus"></td>
-									<td class="outConnProtocol"></td>
-									<td class="outConnSocket"></td>
-									<td class="outConnEtc"></td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-					
-					<div>
-						<p class="dashboard_subTitle2">실시간 세션 현황</p>
-						<div id="outChart"></div>
-					</div>
-					
-					<!-- 상태 -->
-					<div class="dashboardStatusDiv">
-						<ul>
-							<li><p class=top_green></p>성공</li>
-							<li><p class="top_yellow"></p>연결오류</li>
-							<li><p class="top_red"></p>실패</li>
-						</ul>
-						<table class="table-bordered tableList outStatusTable">
-							<colgroup>
-								<col width="10%" />
-								<col width="10%" />
-								<col width="10%" />
-							</colgroup>
-							<thead>
-								<tr>
-									<th width="10%">&nbsp;</th>
-									<th width="10%">동작상태</th>
-									<th width="10%">무결정 검증 결과</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td class="dashBoardStatusRestartBtn">범용보안통제서버<img src="/img/restart.png" onclick="serviceRestartBtn('3')"/></td>
-									<td class="cdsOutResult"><div class="states"></div></td>
-									<td class="cdsOutIntegrityStatus"><div class="states"></div></td>
-								</tr>
-								<tr>
-									<td class="dashBoardStatusRestartBtn">체계연동통제서버<img src="/img/restart.png" onclick="serviceRestartBtn('4')"/></td>
-									<td class="naOutResult"><div class="states"></div></td>
-									<td class="naOutIntegrityStatus"><div class="states"></div></td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-					
-					<div class="chartDiv outChartDiv">
-						<ul id="chartUl">
-							<li><p class=top_cds></p>범용보안통제서버</li>
-							<li><p class="top_na"></p>체계연동통제서버</li>
-						</ul>
-						<ul>
-							<li>
-								<!-- CPU -->
-								<p class="dashboard_subTitle2">CPU</p>
-								<div id="outCpuChart"></div>
-							</li>
-							<li>
-								<!-- MEMORY -->
-								<p class="dashboard_subTitle2">MEMORY</p>
-								<div id="outMemChart"></div>
-							</li>
-							<li class="dashboardDiskDiv inDiskDiv"><!-- DISK -->
-								<p class="dashboard_subTitle2">DISK</p>
-								<div id="outDiskChart"></div>
-								<div id="outDskChart2"></div>
-								<div class="dashboardDiskTextDiv outDiskTextDiv">
-									<p class="cdsDisk"></p>
-									<p class="naDisk"></p>
+					<div class="dashboardMargin">
+						<h3 class="box-title box-title2">Normal Security Domain<img src="/img/icon-normal.png"/></h3>
+						<hr class="modal-hr"/>
+						<div>
+							<p class="dashboard_subTitle2">일일 접속 현황</p>
+							<div class="dashboardSectionDiv">
+								<ul class="dashboardConnDiv">
+									<li>
+										<p class="connTitle">Total</p>
+										<p class="connCount outConnTotal"></p>
+									</li>
+									<li>
+										<p class="connTitle">IP차단</p>
+										<p class="connCount outConnIp"></p>
+									</li>
+									<li>
+										<p class="connTitle">MAC차단</p>
+										<p class="connCount outConnMac"></p>
+									</li>
+									<li>
+										<p class="connTitle">악성코드차단</p>
+										<p class="connCount outConnVirus"></p>
+									</li>
+									<li>
+										<p class="connTitle">프로토콜차단</p>
+										<p class="connCount outConnProtocol"></p>
+									</li>
+									<li>
+										<p class="connTitle">소켓연결오류</p>
+										<p class="connCount outConnSocket"></p>
+									</li>
+									<li>
+										<p class="connTitle">기타오류</p>
+										<p class="connCount outConnEtc"></p>
+									</li>
+								</ul>								
+							</div>
+						</div>
+						
+						<div>
+							<p class="dashboard_subTitle2">실시간 세션 현황</p>
+							<div class="dashboardSectionDiv">
+								<div id="outChart"></div>
+							</div>
+						</div>
+						
+						<div>
+							<p class="dashboard_subTitle2">통제장비</p>
+							<ul id="chartUl">
+								<li><p class=top_cds></p>범용보안통제서버</li>
+								<li><p class="top_na"></p>체계연동통제서버</li>
+							</ul>
+						
+						
+							<div class="dashboardSectionDiv dashboardSectionDiv2">
+								<!-- 상태 -->
+								<ul class="dashboardStatusUl">
+									<li><p class=top_green></p>성공</li>
+									<li><p class="top_yellow"></p>연결오류</li>
+									<li><p class="top_red"></p>실패</li>
+								</ul>
+								
+								<ul class="dashboardStatusDiv">
+									<li>
+										<div class="dashboardStatus">
+											<ul>
+												<li>동작상태<span id="dashboardRestart" class="iconBtn restartBtn2" onclick="serviceRestartBtn('3')"></span></li>
+												<li class="cdsOutResult"><div class="states"></div></li>
+												<li class="naOutResult"><div class="states"></div></li>
+											</ul>
+										</div>
+									</li>
+									<li>
+										<div class="dashboardStatus">
+											<ul>
+												<li>무결성 검증 결과</li>
+												<li class="cdsOutIntegrityStatus"><div class="states"></div></li>
+												<li class="naOutIntegrityStatus"><div class="states"></div></li>
+											</ul>
+										</div>
+									</li>
+								</ul>
+								
+								<div class="chartDiv outChartDiv">
+									<ul>
+										<li id="chartFirstDiv">
+											<!-- CPU -->
+											<div class="dashboardStatus">
+												<p class="chartBackText">CPU</p>
+												<div id="outCpuChart"></div>
+											</div>
+										</li>
+										<!-- DISK -->
+										<li class="dashboardDiskDiv inDiskDiv">
+											<!-- <p class="dashboard_subTitle2">DISK</p> -->
+											<div class="dashboardStatus">
+												<div id="outDiskChart"></div>
+												<div id="outDskChart2"></div>
+												<div class="dashboardDiskTextDiv outDiskTextDiv">
+													<p class="cdsDisk"></p>
+													<p class="naDisk"></p>
+												</div>
+											</div>
+										</li>
+									</ul>
+									
+									<ul>
+										<li id="chartFirstDiv">
+											<!-- MEMORY -->
+											<div class="dashboardStatus">
+												<p class="chartBackText">MEMORY</p>
+												<div id="outMemChart"></div>
+											</div>
+										</li>
+										
+										<li class="dashboardDiskDiv inDiskDiv"></li>
+									</ul>
 								</div>
-							</li>
-						</ul>
+							</div>
+						</div>
 					</div>
 				</section>
 			</div>
@@ -271,6 +301,10 @@
 			      	<ul class="modalSyncSubMsgDiv">
 			      		<li class="modalSyncSubMsg">* 재기동 요청 시 약간의 시간이 소요될 수 있습니다.</li>
 			      	</ul>
+			      	<div class="selectRestoreDiv">
+			      		<input type="checkbox" id="selectRestartCds" name="selectDashboardRestart" value="1"><label for="selectRestartCds">범용보안통제서버</label>
+     					<input type="checkbox" id="selectRestartNa" name="selectDashboardRestart" value="2"><label for="selectRestartNa">체계연동통제서버</label>
+			      	</div>
 			      	<hr class="modal-hr2"/>
 			      	<input class="form-control modalInput" type="hidden" id="modalServiceRestartType" name="modalServiceRestartType" />
 			      </div>
@@ -561,8 +595,32 @@
 			if (d3.select("#outChart svg").empty()) {
 				return;
 			}
-			chart.width(+d3.select("#outChart").style("width").replace(/(px)/g, ""));
+			outChart.width(+d3.select("#outChart").style("width").replace(/(px)/g, ""));
 			d3.select("#outChart").call(outChart);
+			
+			if (d3.select("#cpuChart svg").empty()) {
+				return;
+			}
+			cpuChart.width(+d3.select("#cpuChart").style("width").replace(/(px)/g, ""));
+			d3.select("#cpuChart").call(cpuChart);
+			
+			if (d3.select("#memChart svg").empty()) {
+				return;
+			}
+			memChart.width(+d3.select("#memChart").style("width").replace(/(px)/g, ""));
+			d3.select("#memChart").call(memChart);
+			
+			if (d3.select("#outCpuChart svg").empty()) {
+				return;
+			}
+			outCpuChart.width(+d3.select("#outCpuChart").style("width").replace(/(px)/g, ""));
+			d3.select("#outCpuChart").call(outCpuChart);
+			
+			if (d3.select("#outMemChart svg").empty()) {
+				return;
+			}
+			outMemChart.width(+d3.select("#outMemChart").style("width").replace(/(px)/g, ""));
+			d3.select("#outMemChart").call(outMemChart);
 		}
 
 		document.addEventListener("DOMContentLoaded", function() {
@@ -575,6 +633,7 @@
 			d3.select("#outChart").datum(outLineArr).call(outChart);
 			d3.select("#outCpuChart").datum(outCpuArr).call(outCpuChart);
 			d3.select("#outMemChart").datum(outMemArr).call(outMemChart);
+			
 			d3.select(window).on('resize', resize);
 	    });
 	</script>
