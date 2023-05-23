@@ -7,15 +7,19 @@ $(document).ready(function (){
 	});
 	
 	dashboard();
+	
+	setInterval(function(){ 
+		dashboard();
+	}, 3000);
 });
 
 var duration = 1000;
 
 function realTimeLineChart() {
 	var margin = {top: 0, right: 20, bottom: 20, left: 0},
-		width = 815,
-		height = 260,
-		color = d3.schemeCategory10;
+		width = 765,
+		height = 240,
+		color = ["#af32b0", "#377a1a"];
 
 		function chart(selection) {
 			selection.each(function(data) {
@@ -70,16 +74,16 @@ function realTimeLineChart() {
 
 				var legendEnter = gEnter.append("g")
 					.attr("class", "legend")
-					.attr("transform", "translate(" + (width-margin.right-margin.left-85) + ",10)");
+					.attr("transform", "translate(" + (width-margin.right-margin.left-118) + ",5)");
 				legendEnter.append("rect")
-					.attr("width", 110).attr("height", 40)
-					.attr("fill", "#ffffff")
-					.attr("fill-opacity", 0.7);
+					.attr("width", 120).attr("height", 30)
+					.attr("fill", "#e6e0d0")
+					//.attr("fill-opacity", 1);
 				legendEnter.selectAll("text")
 					.data(data).enter()
 					.append("text")
-					.attr("y", 25)
-					.attr("x", function(d, i) { return (i*45) + 10; })
+					.attr("y", 20)
+					.attr("x", function(d, i) { return (i*55) + 10; })
 					.attr("fill", function(d) { return z(d.label); });
 
 				var svg = selection.select("svg");
@@ -163,9 +167,9 @@ function realTimeLineChart() {
 
 function realTimeLineChart2() {
 	var margin = {top: 0, right: 10, bottom: 20, left: 0},
-		width = 241,
+		width = 500,
 		height = 150,
-		color = [d3.schemeCategory10[4], d3.schemeCategory10[9]];
+		color = ["#f08435", "#7f4d28"];
 
 		function cpuChart(selection) {
 			selection.each(function(data) {
@@ -258,15 +262,45 @@ function realTimeLineChart2() {
 				}
 		});
 	}
+	
+	cpuChart.margin = function(_) {
+		if (!arguments.length) return margin;
+		margin = _;
+		return cpuChart;
+	};
+
+	cpuChart.width = function(_) {
+		if (!arguments.length) return width;
+		width = _;
+		return cpuChart;
+	};
+
+	cpuChart.height = function(_) {
+		if (!arguments.length) return height;
+		height = _;
+		return cpuChart;
+	};
+
+	cpuChart.color = function(_) {
+		if (!arguments.length) return color;
+		color = _;
+		return cpuChart;
+	};
+
+	cpuChart.duration = function(_) {
+		if (!arguments.length) return duration;
+		duration = _;
+		return cpuChart;
+	};
 
 	return cpuChart;
 }
 
 function realTimeLineChart3() {
 	var margin = {top: 0, right: 10, bottom: 20, left: 0},
-		width = 241,
+		width = 500,
 		height = 150,
-		color = [d3.schemeCategory10[4], d3.schemeCategory10[9]];
+		color = ["#f08435", "#7f4d28"];
 
 		function memChart(selection) {
 			selection.each(function(data) {
@@ -359,13 +393,43 @@ function realTimeLineChart3() {
 				}
 		});
 	}
+	
+	memChart.margin = function(_) {
+		if (!arguments.length) return margin;
+		margin = _;
+		return memChart;
+	};
+
+	memChart.width = function(_) {
+		if (!arguments.length) return width;
+		width = _;
+		return memChart;
+	};
+
+	memChart.height = function(_) {
+		if (!arguments.length) return height;
+		height = _;
+		return memChart;
+	};
+
+	memChart.color = function(_) {
+		if (!arguments.length) return color;
+		color = _;
+		return memChart;
+	};
+
+	memChart.duration = function(_) {
+		if (!arguments.length) return duration;
+		duration = _;
+		return memChart;
+	};
 
 	return memChart;
 }
 
 function realTimePieChart() {
-	var color = [d3.schemeCategory10[4], "#dcdcdc"];
-	var color2 = [d3.schemeCategory10[9], "#dcdcdc"];
+	var color = ["#f08435", "#baae9e"];
+	var color2 = ["#7f4d28", "#baae9e"];
 	const svgDimensions = {
 	        width: 120,
 	        height: 120,
@@ -437,8 +501,8 @@ function realTimePieChart() {
 }
 
 function realTimePieChart2() {
-	var color = [d3.schemeCategory10[4], "#dcdcdc"];
-	var color2 = [d3.schemeCategory10[9], "#dcdcdc"];
+	var color = ["#f08435", "#baae9e"];
+	var color2 = ["#7f4d28", "#baae9e"];
 	const svgDimensions = {
 	        width: 120,
 	        height: 120,
@@ -511,9 +575,9 @@ function realTimePieChart2() {
 
 function realTimeLineOutChart() {
 	var margin = {top: 0, right: 20, bottom: 20, left: 0},
-		width = 815,
-		height = 260,
-		color = d3.schemeCategory10;
+		width = 765,
+		height = 240,
+		color = ["#af32b0", "#377a1a"];
 
 		function outChart(selection) {
 			selection.each(function(data) {
@@ -568,16 +632,16 @@ function realTimeLineOutChart() {
 
 				var legendEnter = gEnter.append("g")
 					.attr("class", "legend")
-					.attr("transform", "translate(" + (width-margin.right-margin.left-85) + ",10)");
+					.attr("transform", "translate(" + (width-margin.right-margin.left-118) + ",5)");
 				legendEnter.append("rect")
-					.attr("width", 110).attr("height", 40)
-					.attr("fill", "#ffffff")
-					.attr("fill-opacity", 0.2);
+					.attr("width", 120).attr("height", 30)
+					.attr("fill", "#d7e2e5")
+					//.attr("fill-opacity", 1);
 				legendEnter.selectAll("text")
 					.data(data).enter()
 					.append("text")
-					.attr("y", 25)
-					.attr("x", function(d, i) { return (i*45) + 10; })
+					.attr("y", 20)
+					.attr("x", function(d, i) { return (i*55) + 10; })
 					.attr("fill", function(d) { return z(d.label); });
 
 				var svg = selection.select("svg");
@@ -626,34 +690,34 @@ function realTimeLineOutChart() {
 		});
 	}
 
-	chart.margin = function(_) {
+	outChart.margin = function(_) {
 		if (!arguments.length) return margin;
 		margin = _;
-		return chart;
+		return outChart;
 	};
 
-	chart.width = function(_) {
+	outChart.width = function(_) {
 		if (!arguments.length) return width;
 		width = _;
-		return chart;
+		return outChart;
 	};
 
-	chart.height = function(_) {
+	outChart.height = function(_) {
 		if (!arguments.length) return height;
 		height = _;
-		return chart;
+		return outChart;
 	};
 
-	chart.color = function(_) {
+	outChart.color = function(_) {
 		if (!arguments.length) return color;
 		color = _;
-		return chart;
+		return outChart;
 	};
 
-	chart.duration = function(_) {
+	outChart.duration = function(_) {
 		if (!arguments.length) return duration;
 		duration = _;
-		return chart;
+		return outChart;
 	};
 
 	return outChart;
@@ -661,9 +725,9 @@ function realTimeLineOutChart() {
 
 function realTimeLineOutChart2(naPairmode) {
 	var margin = {top: 0, right: 20, bottom: 20, left: 0},
-		width = 300,
+		width = 500,
 		height = 150,
-		color = [d3.schemeCategory10[4], d3.schemeCategory10[9]];
+		color = ["#f08435", "#7f4d28"];
 
 		function outCpuChart(selection) {
 			selection.each(function(data) {
@@ -767,15 +831,45 @@ function realTimeLineOutChart2(naPairmode) {
 				}
 		});
 	}
+	
+	outCpuChart.margin = function(_) {
+		if (!arguments.length) return margin;
+		margin = _;
+		return outCpuChart;
+	};
+
+	outCpuChart.width = function(_) {
+		if (!arguments.length) return width;
+		width = _;
+		return outCpuChart;
+	};
+
+	outCpuChart.height = function(_) {
+		if (!arguments.length) return height;
+		height = _;
+		return outCpuChart;
+	};
+
+	outCpuChart.color = function(_) {
+		if (!arguments.length) return color;
+		color = _;
+		return outCpuChart;
+	};
+
+	outCpuChart.duration = function(_) {
+		if (!arguments.length) return duration;
+		duration = _;
+		return outCpuChart;
+	};
 
 	return outCpuChart;
 }
 
 function realTimeLineOutChart3(naPairmode) {
 	var margin = {top: 0, right: 20, bottom: 20, left: 0},
-		width = 300,
+		width = 500,
 		height = 150,
-		color = [d3.schemeCategory10[4], d3.schemeCategory10[9]];
+		color = ["#f08435", "#7f4d28"];
 
 		function outMemChart(selection) {
 			selection.each(function(data) {
@@ -879,18 +973,48 @@ function realTimeLineOutChart3(naPairmode) {
 				}
 		});
 	}
+	
+	outMemChart.margin = function(_) {
+		if (!arguments.length) return margin;
+		margin = _;
+		return outMemChart;
+	};
+
+	outMemChart.width = function(_) {
+		if (!arguments.length) return width;
+		width = _;
+		return outMemChart;
+	};
+
+	outMemChart.height = function(_) {
+		if (!arguments.length) return height;
+		height = _;
+		return outMemChart;
+	};
+
+	outMemChart.color = function(_) {
+		if (!arguments.length) return color;
+		color = _;
+		return outMemChart;
+	};
+
+	outMemChart.duration = function(_) {
+		if (!arguments.length) return duration;
+		duration = _;
+		return outMemChart;
+	};
 
 	return outMemChart;
 }
 
 function realTimePieOutChart(naPairmode) {
-	var color = [d3.schemeCategory10[4], "#dcdcdc"];
-	var color2 = [d3.schemeCategory10[9], "#dcdcdc"];
+	var color = ["#f08435", "#baae9e"];
+	var color2 = ["#7f4d28", "#baae9e"];
 	const svgDimensions = {
-	        width: 150,
-	        height: 150,
-	        width2: 120,
-	        height2: 120
+	        width: 120,
+	        height: 120,
+	        width2: 94,
+	        height2: 94
 	};
 	const radius = Math.min(svgDimensions.width, svgDimensions.height) / 2;
 	const radius2 = Math.min(svgDimensions.width2, svgDimensions.height2) / 2;
@@ -922,7 +1046,7 @@ function realTimePieOutChart(naPairmode) {
 		        const g = svg.append("g")
 			        .attr("transform",`translate(${svgDimensions.width / 2}, ${svgDimensions.height / 2})`);
 				const pie = d3.pie().sort(null);
-				const arc = d3.arc().innerRadius(65).outerRadius(radius);
+				const arc = d3.arc().innerRadius(52).outerRadius(radius);
 				const arcs = g.selectAll("arc")
 					.data(pie(data))
 					.enter()
@@ -940,7 +1064,7 @@ function realTimePieOutChart(naPairmode) {
 				const g2 = svg2.append("g")
 					.attr("transform",`translate(${svgDimensions.width2 / 2}, ${svgDimensions.height2 / 2})`);
 				const pie2 = d3.pie().sort(null);
-				const arc2 = d3.arc().innerRadius(50).outerRadius(radius2);
+				const arc2 = d3.arc().innerRadius(39).outerRadius(radius2);
 				const arcs2 = g2.selectAll("arc")
 					.data(pie2(data2))
 					.enter()
@@ -974,7 +1098,7 @@ function realTimePieOutChart(naPairmode) {
 		        const g = svg.append("g")
 			        .attr("transform",`translate(${svgDimensions.width / 2}, ${svgDimensions.height / 2})`);
 				const pie = d3.pie().sort(null);
-				const arc = d3.arc().innerRadius(65).outerRadius(radius);
+				const arc = d3.arc().innerRadius(52).outerRadius(radius);
 				const arcs = g.selectAll("arc")
 					.data(pie(data))
 					.enter()
@@ -1051,43 +1175,43 @@ function dashboard(){
 			
 			/* cds */			
 			if(inResult != "fail"){ //정상
-				$(".cdsInResult > .states").append("<p class='state_green'></p>");
+				$(".cdsInResult > .states").append("<p class='state_cds'></p><p class='state_back'><span class='state_success'></span></p>");
 			} else { //오류
-				$(".cdsInResult > .states").append("<p class='state_red'></p>");
+				$(".cdsInResult > .states").append("<p class='state_cds'></p><p class='state_back'><span class='state_fail'></span></p>");
 			}
 			if(integrityData > 2){ //연결 오류
-				$(".cdsInIntegrityStatus > .states").append("<p class='state_yellow'></p>");
+				$(".cdsInIntegrityStatus > .states").append("<p class='state_cds'></p><p class='state_back'><span class='state_warn'></span></p>");
 			} else if (integrityData > 1){ //실패
-				$(".cdsInIntegrityStatus > .states").append("<p class='state_red'></p>");
+				$(".cdsInIntegrityStatus > .states").append("<p class='state_cds'></p><p class='state_back'><span class='state_fail'></span></p>");
 			} else { //성공
-				$(".cdsInIntegrityStatus > .states").append("<p class='state_green'></p>");
+				$(".cdsInIntegrityStatus > .states").append("<p class='state_cds'></p><p class='state_back'><span class='state_success'></span></p>");
 			}
 			/* out */
 			if(outResult != "fail"){ //정상
-				$(".cdsOutResult > .states").append("<p class='state_green'></p>");
+				$(".cdsOutResult > .states").append("<p class='state_cds'></p><p class='state_back'><span class='state_success'></span></p>");
 			} else { //오류
-				$(".cdsOutResult > .states").append("<p class='state_red'></p>");
+				$(".cdsOutResult > .states").append("<p class='state_cds'></p><p class='state_back'><span class='state_fail'></span></p>");
 			}
 			if(outIntegrityData > 2){ //연결 오류
-				$(".cdsOutIntegrityStatus > .states").append("<p class='state_yellow'></p>");
+				$(".cdsOutIntegrityStatus > .states").append("<p class='state_cds'></p><p class='state_back'><span class='state_warn'></span></p>");
 			} else if (outIntegrityData > 1){ //실패
-				$(".cdsOutIntegrityStatus > .states").append("<p class='state_red'></p>");
+				$(".cdsOutIntegrityStatus > .states").append("<p class='state_cds'></p><p class='state_back'><span class='state_fail'></span></p>");
 			} else { //성공
-				$(".cdsOutIntegrityStatus > .states").append("<p class='state_green'></p>");
+				$(".cdsOutIntegrityStatus > .states").append("<p class='state_cds'></p><p class='state_back'><span class='state_success'></span></p>");
 			}
 			
 			/* na */
 			if(naStatusData != "fail"){ //정상
-				$(".naInResult > .states").append("<p class='state_green'></p>");
+				$(".naInResult > .states").append("<p class='state_na'></p><p class='state_back'><span class='state_success'></span></p>");
 			} else { //오류
-				$(".naInResult > .states").append("<p class='state_red'></p>");
+				$(".naInResult > .states").append("<p class='state_na'></p><p class='state_back'><span class='state_fail'></span></p>");
 			}
 			if(naIntegrityData > 2){ //연결 오류
-				$(".naInIntegrityStatus > .states").append("<p class='state_yellow'></p>");
+				$(".naInIntegrityStatus > .states").append("<p class='state_na'></p><p class='state_back'><span class='state_warn'></span></p>");
 			} else if (naIntegrityData > 1){ //실패
-				$(".naInIntegrityStatus > .states").append("<p class='state_red'></p>");
+				$(".naInIntegrityStatus > .states").append("<p class='state_na'></p><p class='state_back'><span class='state_fail'></span></p>");
 			} else { //성공
-				$(".naInIntegrityStatus > .states").append("<p class='state_green'></p>");
+				$(".naInIntegrityStatus > .states").append("<p class='state_na'></p><p class='state_back'><span class='state_success'></span></p>");
 			}
 			
 			/* out */
@@ -1095,16 +1219,16 @@ function dashboard(){
 				$(".outStatusTable > tbody > tr:nth-child(2)").show();
 				
 				if(naOutResult != "fail"){ //정상
-					$(".naOutResult > .states").append("<p class='state_green'></p>");
+					$(".naOutResult > .states").append("<p class='state_na'></p><p class='state_back'><span class='state_success'></span></p>");
 				} else { //오류
-					$(".naOutResult > .states").append("<p class='state_red'></p>");
+					$(".naOutResult > .states").append("<p class='state_na'></p><p class='state_back'><span class='state_fail'></span></p>");
 				}
 				if(naOutIntegrityData > 2){ //연결 오류
-					$(".naOutIntegrityStatus > .states").append("<p class='state_yellow'></p>");
+					$(".naOutIntegrityStatus > .states").append("<p class='state_na'></p><p class='state_back'><span class='state_warn'></span></p>");
 				} else if (naOutIntegrityData > 1){ //실패
-					$(".naOutIntegrityStatus > .states").append("<p class='state_red'></p>");
+					$(".naOutIntegrityStatus > .states").append("<p class='state_na'></p><p class='state_back'><span class='state_fail'></span></p>");
 				} else { //성공
-					$(".naOutIntegrityStatus > .states").append("<p class='state_green'></p>");
+					$(".naOutIntegrityStatus > .states").append("<p class='state_na'></p><p class='state_back'><span class='state_success'></span></p>");
 				}
 			} else {
 				$(".outStatusTable > tbody > tr:nth-child(2)").hide();	
@@ -1130,39 +1254,56 @@ function dashboard(){
 }
 
 function serviceRestartBtn(server) {
+	$('input:checkbox[name=selectDashboardRestart]').prop("checked", false);
+	
 	$("#modalServiceRestartType").val(server);
 	$('#serviceRestartModal').modal('show');
 }
 
 //재기동 모달
 function modalRestartBtn(){
-	var server = $("#modalServiceRestartType").val();
+	var server = Number($("#modalServiceRestartType").val());
+	var chkValue = server;
+	var msg = "대시보드 서비스 재기동 요청 : ";
 	
-	var dataObj = {
-			server: server
-	}
-	
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/serverRestart",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("serverRestart err : "+e.responseText);
-			alert("재기동 요청에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-			var result = myJObject.result;
-			
-			if(result == "ok"){
-				alert("재기동 요청에 성공하였습니다.");
-				window.location.reload();
-			} else {
-				alert("재기동 요청에 실패하였습니다. Result >> "+result);
-			} 
+	if($('input:checkbox[name=selectDashboardRestart]:checked').length > 0){
+		if($('input[id="selectRestartCds"]').is(":checked")) {
+			chkValue += Number($('input:checkbox[id="selectRestartCds"]').val());
 		}
-	});
+		if($('input[id="selectRestartNa"]').is(":checked")) {
+			chkValue += Number($('input:checkbox[id="selectRestartNa"]').val());
+		}
+		
+		var dataObj = {
+			server: chkValue
+		}
+		
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/serverRestart",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("serverRestart err : "+e.responseText);
+				alert("재기동 요청에 실패하였습니다.");
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+				var result = myJObject.result;
+				
+				if(result == "ok"){
+					alert("재기동 요청에 성공하였습니다.");
+					window.location.reload();
+				} else {
+					alert("재기동 요청에 실패하였습니다. Result >> "+result);
+				} 
+			}
+		});
+		
+	} else {
+		event.stopPropagation();
+        event.preventDefault();
+	}
 }
