@@ -177,10 +177,10 @@
 																<td><c:out value="${index}" /></td>
 																<td><c:out value="${policyList.policy_no}" /></td>
 																<c:if test="${policyList.direct eq '1'}">
-																	<td>H->N</td>
+																	<td class="colorTdH">H->N</td>
 																</c:if>
 																<c:if test="${policyList.direct eq '2'}">
-																	<td class="colorTd">N->H</td>
+																	<td class="colorTdN">N->H</td>
 																</c:if>
 																<c:if test="${policyList.demand eq '0'}">
 																	<td>정지요청</td>
@@ -790,7 +790,7 @@
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="modalRegistBtn()">등록</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="svrPolicyModalRegistBtn()">등록</button>
 			      </div>
 			    </div>
 			  </div>

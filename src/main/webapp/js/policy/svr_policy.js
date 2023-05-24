@@ -17,6 +17,7 @@ $(function() {
 	$("#svrPolicyRegistBtn").click(function(){
 		modalClear();
 		$(".modal-title").text("Proxy 등록");
+		$("#svrPolicyModal #modalRegistBtn").text("등록");
 		$('#svrPolicyModal').modal('show');
 	});
 
@@ -47,7 +48,7 @@ $(function() {
 					mode = 1;
 					
 					$(".modal-title").text("Proxy 수정");
-					$("#modalRegistBtn").text("수정");
+					$("#svrPolicyModal #modalRegistBtn").text("수정");
 					
 					$('#modalSvrPolicyKey').val(data[0].conf_key);
 					$('#modalSvrPolicyValue').val(data[0].conf_value);

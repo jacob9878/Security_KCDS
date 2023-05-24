@@ -52,7 +52,8 @@ $(function() {
 		form.submit();
 	});
 	
-	$(".colorTd").parent().css("background-color", "#E7E2DD");
+	$(".colorTdH").parent().css("background-color", "#f1f0e8");
+	$(".colorTdN").parent().css("background-color", "#e9eff1");
 	
 	var i = 0;
 	//checkbox 전체 선택

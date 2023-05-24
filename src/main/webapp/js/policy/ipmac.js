@@ -39,7 +39,7 @@ $(function() {
 		modalClear();
 		
 		$(".modal-title").text("IP·MAC 등록");
-		$("#modalRegistBtn").text("등록");
+		$("#ipmacModal #modalRegistBtn").text("등록");
 		$('#ipmacModal').modal('show');
 	});
 
@@ -68,7 +68,7 @@ $(function() {
 					mode = 1;
 					
 					$(".modal-title").text("IP·MAC 수정");
-					$("#modalRegistBtn").text("수정");
+					$("#ipmacModal #modalRegistBtn").text("수정");
 					
 					$('#modalIpmacLocation').val(data[0].location).prop("selected", true);
 					

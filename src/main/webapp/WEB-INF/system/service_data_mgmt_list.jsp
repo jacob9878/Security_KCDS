@@ -107,13 +107,18 @@
 															<tr>	
 																<td><c:out value="${index}" /></td>
 																<td><c:out value="${serviceDataMgmt.service_server}" /></td>
-																<c:if test="${serviceDataMgmt.service_server eq 'H'}">
-																	<td>H</td>
+																<c:if test="${serviceDataMgmt.service_domain eq 'H' && serviceDataMgmt.service_server eq '범용보안통제서버'}">
+																	<td class="colorTd1">H</td>
 																</c:if>
-																<c:if test="${serviceDataMgmt.service_server eq 'N'}">
-																	<td class="colorTd">N</td>
+																<c:if test="${serviceDataMgmt.service_domain eq 'H' && serviceDataMgmt.service_server eq '체계연동통제서버'}">
+																	<td class="colorTd2">H</td>
 																</c:if>
-																<td><c:out value="${serviceDataMgmt.service_domain}" /></td>
+																<c:if test="${serviceDataMgmt.service_domain eq 'N' && serviceDataMgmt.service_server eq '범용보안통제서버'}">
+																	<td class="colorTd3">N</td>
+																</c:if>
+																<c:if test="${serviceDataMgmt.service_domain eq 'N' && serviceDataMgmt.service_server eq '체계연동통제서버'}">
+																	<td class="colorTd4">N</td>
+																</c:if>
 																<td><c:out value="${serviceDataMgmt.service_name}" /></td>
 																<td><c:out value="${serviceDataMgmt.service_info}" /></td>
 															</tr>

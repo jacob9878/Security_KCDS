@@ -69,7 +69,8 @@ $(function() {
 		form.submit();
 	});
 	
-	$(".colorTd").parent().css("background-color", "#E7E2DD");
+	$(".colorTdH").parent().css("background-color", "#f1f0e8");
+	$(".colorTdN").parent().css("background-color", "#e9eff1");
 	
 	//등록 버튼
 	$("#cdsPolicyRegistBtn").click(function(){

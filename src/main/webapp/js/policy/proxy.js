@@ -77,7 +77,7 @@ $(function() {
 							mode = 1;
 							
 							$(".modal-title").text("Proxy 수정");
-							$("#modalRegistBtn").text("수정");
+							$("#proxyModal #modalRegistBtn").text("수정");
 							
 							$('#modalProxyLocation').val(data[0].location).prop("selected", true);
 							
