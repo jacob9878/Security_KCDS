@@ -158,41 +158,33 @@
 	.content-wrapper, .main-footer {
 	    width: 80%;
 	}
-	
 	.tableSubDiv {
 	    max-height: 53%;
 	}
-	
 	.dashboardStatus li {
 		font-size: 12px !important;
 	}
-	
 	#chart > svg, #outChart > svg {
 		width: 455px;
 	}
-	
 	#cpuChart > svg, #memChart > svg, #chartFirstDiv {
 		width: 250px;
 	}
-	
 	.chartBackText {
 		font-size: 42px !important;
 	    transform: translateX(15%);
 	    width: 197px;
 	    line-height: 3;
 	}
-	
 	.chartDiv > ul > li {
 		width: 193px;
 	}
-	
 	.dashboardConnDiv li {
 	    min-width: 63px;
 	}
 	.connTitle {
 		font-size: 11px !important;
 	}
-	
 	.connCount {
 		font-size: 16px !important;
 	}

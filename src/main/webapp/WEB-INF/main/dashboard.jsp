@@ -121,8 +121,8 @@
 										</li>
 										<!-- DISK -->
 										<li class="dashboardDiskDiv inDiskDiv">
-											<!-- <p class="dashboard_subTitle2">DISK</p> -->
 											<div class="dashboardStatus">
+												<p class="dashboardChartTitle">DISK</p>
 												<div id="diskChart"></div>
 												<div id="diskChart2"></div>
 												<div class="dashboardDiskTextDiv inDiskTextDiv">
@@ -143,8 +143,8 @@
 										</li>
 										<!-- LOG -->
 										<li class="dashboardDiskDiv logDiv">
-											<!-- <p class="dashboard_subTitle2">LOG</p> -->
 											<div class="dashboardStatus">
+												<p class="dashboardChartTitle">LOG</p>
 												<div id="logChart"></div>
 												<div id="logChart2"></div>
 												<div class="dashboardDiskTextDiv logTextDiv">
@@ -256,8 +256,8 @@
 										</li>
 										<!-- DISK -->
 										<li class="dashboardDiskDiv inDiskDiv">
-											<!-- <p class="dashboard_subTitle2">DISK</p> -->
 											<div class="dashboardStatus">
+												<p class="dashboardChartTitle">DISK</p>
 												<div id="outDiskChart"></div>
 												<div id="outDiskChart2"></div>
 												<div class="dashboardDiskTextDiv outDiskTextDiv">

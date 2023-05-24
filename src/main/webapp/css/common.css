@@ -1851,6 +1851,15 @@ p.top_na {
 .dashboardConnDiv li:nth-child(7) > p {
 	color: #3a5cbf;
 }
+.dashboardChartTitle {
+	position: absolute;
+    font-size: 19px !important;
+    font-weight: 400;
+    text-align: center;
+    line-height: 1;
+    width: 45px;
+    transform: translate(52px, 64px);
+}
 
 /* Modal */
 @media (min-width: 768px){
