@@ -74,9 +74,9 @@
 		                       	
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
-	                            		<span id="dataMgmtDBPswdBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="DB Password 변경"></span>
-	                            		<span id="dataMgmtESPswdBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="ElasticSearch Password 변경"></span>
-	                            		<span id="dataMgmtRestoreBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="top" title="ElasticSearch Data 복구"></span>
+	                            		<span id="dataMgmtDBPswdBtn" class="iconBtn dbPswdChangebtn" data-toggle="tooltip" data-placement="top" title="DB Password 변경"></span>
+	                            		<span id="dataMgmtESPswdBtn" class="iconBtn esPswdChangebtn" data-toggle="tooltip" data-placement="top" title="ElasticSearch Password 변경"></span>
+	                            		<span id="dataMgmtRestoreBtn" class="iconBtn esRestoreBtn" data-toggle="tooltip" data-placement="top" title="ElasticSearch Data 복구"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">

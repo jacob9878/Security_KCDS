@@ -565,10 +565,11 @@ li.treeview.focus > a > .tree_drop {
 .btn:hover {
 	color: #fff;
 }
-.registBtn, .modifybtn, .delBtn, .copyBtn, .exportBtn, .importBtn, .startBtn, .stopBtn, .infoBtn, .syncBtn, .chkBtn, .usbBtn, .allImportBtn, .allExportBtn, .issueBtn, .issueImportBtn, .detailsBtn {
+.registBtn, .modifybtn, .delBtn, .copyBtn, .exportBtn, .importBtn, .startBtn, .stopBtn, .infoBtn, .syncBtn, .chkBtn, .usbBtn, .allImportBtn, .allExportBtn, .issueBtn, .issueImportBtn, .detailsBtn, .dbPswdChangebtn, .esPswdChangebtn, .esRestoreBtn {
 	width: 29px;
 	height: 29px;
 	display: inline-block;
+	cursor: pointer;
 }
 .registBtn {
 	background: url(/img/btn_add.png) no-repeat left center;
@@ -620,6 +621,15 @@ li.treeview.focus > a > .tree_drop {
 }
 .issueImportBtn {
 	background: url(/img/btn_issue_import.png) no-repeat left center;
+}
+.dbPswdChangebtn {
+	background: url(/img/btn_db_pswd.png) no-repeat left center;
+}
+.esPswdChangebtn {
+	background: url(/img/btn_es_pswd.png) no-repeat left center;
+}
+.esRestoreBtn {
+	background: url(/img/btn_es_restore.png) no-repeat left center;
 }
 .registBtn:hover {
 	background: url(/img/btn_add_over.png) no-repeat left center;
@@ -688,6 +698,15 @@ li.treeview.focus > a > .tree_drop {
 .detailsBtn:hover {
 	background: url(/img/btn_details_over.png) no-repeat left center;
 	cursor: pointer;
+}
+.dbPswdChangebtn:hover {
+	background: url(/img/btn_db_pswd_over.png) no-repeat left center;
+}
+.esPswdChangebtn:hover {
+	background: url(/img/btn_es_pswd_over.png) no-repeat left center;
+}
+.esRestoreBtn:hover {
+	background: url(/img/btn_es_restore_over.png) no-repeat left center;
 }
 .restartBtn, .restartBtn2 {
 	width: 26px;
