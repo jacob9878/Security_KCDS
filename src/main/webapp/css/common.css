@@ -2340,10 +2340,6 @@ p.top_na {
 .issueBtn + .tooltip > .tooltip-inner, .issueImportBtn + .tooltip > .tooltip-inner {
 	width: 120px;
 }
-#admKeyIssueBtn + .tooltip > .tooltip-inner {
-	width: 90px;
-	text-align: right;
-}
 #processChkBtn + .tooltip > .tooltip-inner {
 	width: 110px;
 }
@@ -2353,6 +2349,9 @@ p.top_na {
 }
 #dataMgmtESPswdBtn + .tooltip > .tooltip-inner, #dataMgmtRestoreBtn + .tooltip > .tooltip-inner {
 	width: 100px;
+}
+#admKeyIssueBtn + .tooltip > .tooltip-inner {
+	width: 120px;
 }
 
 /* policy ip&mac */
