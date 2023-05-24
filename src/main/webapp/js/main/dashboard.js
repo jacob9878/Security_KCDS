@@ -1256,6 +1256,14 @@ function dashboard(){
 function serviceRestartBtn(server) {
 	$('input:checkbox[name=selectDashboardRestart]').prop("checked", false);
 	
+	if(server == 3 && naPairmode > 0) {
+		$('label[for="selectRestartNa"]').show();
+	} else if(server == 3) {
+		$('label[for="selectRestartNa"]').hide();
+	} else {
+		$('label[for="selectRestartNa"]').show();
+	}
+	
 	$("#modalServiceRestartType").val(server);
 	$('#serviceRestartModal').modal('show');
 }

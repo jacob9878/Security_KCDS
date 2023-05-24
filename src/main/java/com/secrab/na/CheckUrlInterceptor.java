@@ -106,7 +106,9 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
             	request.getSession().setAttribute("msgs", MsgUtil.getMsgMap());
             	
             	if(!urlPath.equals("/getSessionCount")) { //dashboard interval 시 log 남기지 않도록.
-            		logger.info("url path : {}, pass success2", urlPath);
+            		if(!urlPath.equals("/getServerState")) {
+            			logger.info("url path : {}, pass success2", urlPath);
+            		}
             	}
 
             	return true;

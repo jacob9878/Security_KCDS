@@ -1695,7 +1695,7 @@ p.top_na {
 #diskChart, #logChart, #outDiskChart {
 	padding: 14px;
 }
-#diskChart2, #logChart2 {
+#diskChart2, #logChart2, #outDiskChart2 {
 	position: absolute;
 	transform: translateY(-128%);
 	margin-left: 27px;

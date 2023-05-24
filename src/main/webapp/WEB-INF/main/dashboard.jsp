@@ -94,8 +94,8 @@
 										<div class="dashboardStatus">
 											<ul>
 												<li>동작상태<span id="dashboardRestart" class="iconBtn restartBtn" onclick="serviceRestartBtn('0')"></span></li>
-												<li><div class="states"></div></li>
-												<li><div class="states"></div></li>
+												<li class="cdsInResult"><div class="states"></div></li>
+												<li class="naInResult"><div class="states"></div></li>
 											</ul>
 										</div>
 									</li>
@@ -103,8 +103,8 @@
 										<div class="dashboardStatus">
 											<ul>
 												<li>무결성 검증 결과</li>
-												<li><div class="states"></div></li>
-												<li><div class="states"></div></li>
+												<li class="cdsInIntegrityStatus"><div class="states"></div></li>
+												<li class="naInIntegrityStatus"><div class="states"></div></li>
 											</ul>
 										</div>
 									</li>
@@ -259,7 +259,7 @@
 											<!-- <p class="dashboard_subTitle2">DISK</p> -->
 											<div class="dashboardStatus">
 												<div id="outDiskChart"></div>
-												<div id="outDskChart2"></div>
+												<div id="outDiskChart2"></div>
 												<div class="dashboardDiskTextDiv outDiskTextDiv">
 													<p class="cdsDisk"></p>
 													<p class="naDisk"></p>
@@ -303,7 +303,7 @@
 			      	</ul>
 			      	<div class="selectRestoreDiv">
 			      		<input type="checkbox" id="selectRestartCds" name="selectDashboardRestart" value="1"><label for="selectRestartCds">범용보안통제서버</label>
-     					<input type="checkbox" id="selectRestartNa" name="selectDashboardRestart" value="2"><label for="selectRestartNa">체계연동통제서버</label>
+     					<input type="checkbox" id="selectRestartNa" name="selectDashboardRestart" value="2"><label for="selectRestartNa" style="display: none;">체계연동통제서버</label>
 			      	</div>
 			      	<hr class="modal-hr2"/>
 			      	<input class="form-control modalInput" type="hidden" id="modalServiceRestartType" name="modalServiceRestartType" />
