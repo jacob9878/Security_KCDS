@@ -174,6 +174,7 @@ public class ServerStateController {
 		map.put("connProtocol", (int) inMap.get("connProtocol"));
 		map.put("connVirus", (int) inMap.get("connVirus"));
 		map.put("connSocket", (int) inMap.get("connSocket"));
+		map.put("connEtc", (int) inMap.get("connEtc"));
 		
 		Map<String, Object> outMap = elasticService.sessionCountSearch(2, 2);
 		map.put("outConnTotal", (int) outMap.get("connTotal"));
@@ -182,6 +183,7 @@ public class ServerStateController {
 		map.put("outConnProtocol", (int) outMap.get("connProtocol"));
 		map.put("outConnVirus", (int) outMap.get("connVirus"));
 		map.put("outConnSocket", (int) outMap.get("connSocket"));
+		map.put("outConnEtc", (int) outMap.get("connEtc"));
 		
 		map.put("inResult", inResult);
 		map.put("cdsInResult", cdsInResult);
@@ -442,10 +444,11 @@ public class ServerStateController {
 			JSONObject jsonObj = (JSONObject) array.get(0); 
 			JSONObject jsonObj2 = (JSONObject) array.get(1); 
 			
+			//_int > 내부 정책, _svc > 고객사 정책
 			inResult = (String) jsonObj2.get("result");
 			inTcp = (String) jsonObj.get("origin_tcp_svc");
 			inUdp = (String) jsonObj.get("origin_udp_svc");
-			outTcp = (String) jsonObj.get("origin_udp_svc");
+			outTcp = (String) jsonObj.get("opposite_tcp_svc");
 			outUdp = (String) jsonObj.get("opposite_udp_svc");
 			
 			JSONObject cpuObject = (JSONObject) jsonObj2.get("cpu");

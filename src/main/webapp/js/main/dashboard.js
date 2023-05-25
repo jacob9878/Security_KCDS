@@ -1159,19 +1159,19 @@ function dashboard(){
 
 			//elastic
 			var connTotal = responseData.connTotal,
-				connIp = 0,
-				connMac = 0,
-				connVirus = 0,
-				connProtocol = 0,
-				connSocket = 0,
-				connEtc = 0,
-				outConnTotal = 0,
-				outConnIp = 0,
-				outConnMac = 0,
-				outConnVirus = 0,
-				outConnProtocol = 0,
-				outConnSocket = 0,
-				outConnEtc = 0;
+				connIp = responseData.connIp,
+				connMac = responseData.connMac,
+				connVirus = responseData.connVirus,
+				connProtocol = responseData.connProtocol,
+				connSocket = responseData.connSocket,
+				connEtc = responseData.connEtc,
+				outConnTotal = responseData.outConnTotal,
+				outConnIp = responseData.outConnIp,
+				outConnMac = responseData.outConnMac,
+				outConnVirus = responseData.outConnVirus,
+				outConnProtocol = responseData.outConnProtocol,
+				outConnSocket = responseData.outConnSocket,
+				outConnEtc = responseData.outConnEtc;
 			
 			/* cds */			
 			if(inResult != "fail"){ //정상
