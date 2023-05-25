@@ -94,6 +94,10 @@ public class ServerStateController {
 		//cds ip
 		String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
 		
+		//임계 값, 포화 값
+		int logPercent = admPolicyMapper.selectLogDiskPercent("log_disk_percent");
+		int logMaxPercent = admPolicyMapper.selectLogDiskPercent("log_disk_max_percent");
+		
 		getInSessionData(ip);
 		getOutSessionData(ip, naPairmode);
 		
@@ -121,6 +125,9 @@ public class ServerStateController {
 		map.put("elastic", getElasticDisk("localhost"));
 		map.put("cdsElastic", getElasticDisk(ip));
 		
+		map.put("logPercent", logPercent);
+		map.put("logMaxPercent", logMaxPercent);
+		
 		return map;
 	}
 	
@@ -128,9 +135,6 @@ public class ServerStateController {
 	public @ResponseBody Map<String, Object> serverState (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data) throws Exception {
 		Map<String, Object> map = new HashMap<>();
 		String naPairmode = (String) data.get("naPairmode");
-		
-		//int logPercent = admPolicyMapper.selectLogDiskPercent("log_disk_percent");
-		//int logMaxPercent = admPolicyMapper.selectLogDiskPercent("log_disk_max_percent");
 		
 		int code = elasticService.searchIntegrityDashboard("secrab-integrity", 1, 1);
 		int naCode = elasticService.searchIntegrityDashboard("secrab-integrity", 1, 2);
@@ -183,9 +187,6 @@ public class ServerStateController {
 		map.put("cdsInResult", cdsInResult);
 		map.put("outResult", outResult);
 		map.put("naOutResult", naOutResult);
-		
-		//map.put("logPercent", logPercent);
-		//map.put("logMaxPercent", logMaxPercent);
 		
 		return map;
 	}

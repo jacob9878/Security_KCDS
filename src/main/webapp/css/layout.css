@@ -188,4 +188,7 @@
 	.connCount {
 		font-size: 16px !important;
 	}
+	.dashboardSectionDiv2 {
+		height: 42%;
+	}
 }

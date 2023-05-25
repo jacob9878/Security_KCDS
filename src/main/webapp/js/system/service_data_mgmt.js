@@ -6,10 +6,10 @@ $(function() {
 		}
 	});
 	
-	$(".colorTd1").parent().css("background-image", "linear-gradient(90deg, #f08435, #f1f0e8 30%)");
-	$(".colorTd2").parent().css("background-image", "linear-gradient(90deg, #7f4d28, #f1f0e8 30%)");
-	$(".colorTd3").parent().css("background-image", "linear-gradient(90deg, #f08435, #e9eff1 30%)");
-	$(".colorTd4").parent().css("background-image", "linear-gradient(90deg, #7f4d28, #e9eff1 30%)");
+	$(".colorTd1").parent().css("background-image", "linear-gradient(90deg, #f08435, #f1f0e8 20%)");
+	$(".colorTd2").parent().css("background-image", "linear-gradient(90deg, #7f4d28, #f1f0e8 20%)");
+	$(".colorTd3").parent().css("background-image", "linear-gradient(90deg, #f08435, #e9eff1 20%)");
+	$(".colorTd4").parent().css("background-image", "linear-gradient(90deg, #7f4d28, #e9eff1 20%)");
 	
 	$("#pageNumList").change(function(){
 		var page = $("#page").val(),

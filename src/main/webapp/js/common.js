@@ -90,7 +90,7 @@ $(function(){
  * Description : mouseOverListRow 
  * param1      : obj
  */
-function mouseOverListRow(obj) {
+function mouseOverListRowHN(obj) {
 	if(obj != null){
 		if(obj.getElementsByClassName("colorTdH").length > 0) {
 			obj.style.backgroundColor = '#ede7d7';
@@ -101,11 +101,18 @@ function mouseOverListRow(obj) {
 	}
 }
 
+function mouseOverListRow(obj) {
+    if(obj != null){
+        obj.style.backgroundColor = '#F0F0D0';
+        obj.style.cursor = 'pointer';
+    }
+}
+
 /**
  * Description : mouseOutListRow 
  * param1      : obj
  */
-function mouseOutListRow(obj) {
+function mouseOutListRowHN(obj) {
 	var objChk = obj.firstChild.nextSibling.firstChild.checked;
 	
 	if(obj != null && objChk != true) {
@@ -117,7 +124,15 @@ function mouseOutListRow(obj) {
 	}
 }
 
-function clickListEvent(obj, id){
+function mouseOutListRow(obj) {
+	var objChk = obj.firstChild.nextSibling.firstChild.checked;
+	
+	if(obj != null && objChk != true) {
+		obj.style.backgroundColor = 'transparent';
+    }
+}
+
+function clickListEventHN(obj, id){
 	var objValue = obj.firstChild.nextSibling.firstChild.value;
 	
 	for (var i = 0; i < obj.parentNode.children.length; i++) {
@@ -135,6 +150,17 @@ function clickListEvent(obj, id){
 	} else {
 		obj.style.backgroundColor = '#e0e8ea';
 	} 
+}
+
+function clickListEvent(obj, id){
+	var objValue = obj.firstChild.nextSibling.firstChild.value;
+	
+	for (var i = 0; i < obj.parentNode.children.length; i++) {
+		obj.parentNode.children[i].style.backgroundColor = 'transparent';
+	}
+	
+	$("input:radio[name="+id+"]:radio[value='"+objValue+"']").prop('checked', true);
+	obj.style.backgroundColor = '#F0F0D0';
 }
 
 /**

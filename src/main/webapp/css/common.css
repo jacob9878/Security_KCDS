@@ -326,6 +326,7 @@ li.treeview.focus > a > .tree_drop {
 	font-size: 21px !important;
 	font-weight: 500;
 	color: #dd1380;
+	padding-top: 10px;
 }
 .box-title2 > img {
 	margin-left: 8px;
@@ -346,7 +347,7 @@ li.treeview.focus > a > .tree_drop {
 .dashboard_in_disk_error, .dashboard_in_memory_error, .dashboard_in_cpu_error, .dashboard_na_disk_error, .dashboard_na_memory_error, 
 .dashboard_na_cpu_error, .dashboard_na_log_error, .dashboard_na_error {
 	display: inline-block;
-    font-size: 15px !important;
+    font-size: 12px !important;
     vertical-align: bottom;
     color: #cb3e4b;
     font-weight: 500;
@@ -354,18 +355,17 @@ li.treeview.focus > a > .tree_drop {
     line-height: 2;
 }
 .dashboard_in_disk_error, .dashboard_out_disk_error, .dashboard_in_memory_error, .dashboard_out_memory_error,
-.dashboard_in_cpu_error, .dashboard_out_cpu_error, .dashboard_na_disk_error, .dashboard_na_memory_error, .dashboard_na_cpu_error {
-	vertical-align: baseline;
-	line-height: 1.6;
-	float: right;
-}
-.dashboard_in_cpu_error, .dashboard_out_cpu_error {
-	float: none;
-	margin-left: 10px;
-}
+.dashboard_in_cpu_error, .dashboard_out_cpu_error, .dashboard_na_disk_error, .dashboard_na_memory_error, .dashboard_na_cpu_error,
 .dashboard_log_error {
-	line-height: 4;
-	display: inline-block;
+	line-height: 1;
+	float: right;
+	position: absolute;
+	transform: translateY(-10px);
+}
+.dashboard_in_cpu_error, .dashboard_out_cpu_error, .dashboard_in_memory_error, .dashboard_out_memory_error {
+	float: none;
+	margin-left: 4px;
+	transform: translateY(-149px);
 }
 .dashboard_na_log_error {
 	vertical-align: baseline;
@@ -1760,7 +1760,7 @@ p.top_na {
 	background-color: #e0e8ea;
 }
 .dashboardSectionDiv2 {
-	height: 100%;
+	height: 49%;
 }
 .dashboardSectionDiv li {
 	display: inline-block;
@@ -1872,12 +1872,23 @@ p.top_na {
 }
 .dashboardChartTitle {
 	position: absolute;
-    font-size: 19px !important;
-    font-weight: 400;
+    font-size: 24px !important;
+    font-weight: 800;
     text-align: center;
     line-height: 1;
-    width: 45px;
-    transform: translate(52px, 64px);
+    width: 82px;
+    transform: translate(34px, 63px);
+	color: #d1c8b0;
+}
+.dashboardChartTitle2 {
+	position: absolute;
+    font-size: 24px !important;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1;
+    width: 82px;
+    transform: translate(34px, 63px);
+    color: #b1c6cb;
 }
 
 /* Modal */

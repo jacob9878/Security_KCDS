@@ -172,7 +172,7 @@
 													<c:otherwise>
 														<c:set var="index" value="${1 + ((policyListInfo.page - 1) * policyListInfo.listCount)}"/>
 														<c:forEach var="policyList" items="${policyListInfo.policyList}" varStatus="policy" >
-															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectPolicyNo")'>	
+															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListEventHN(this, "selectPolicyNo")'>	
 																<td class="hiddenRadio"><input type=radio id="selectPolicyNo" class="hiddenRadio" name="selectPolicyNo" value="${policyList.policy_no}"></td>
 																<td><c:out value="${index}" /></td>
 																<td><c:out value="${policyList.policy_no}" /></td>
@@ -355,7 +355,7 @@
 													<c:otherwise>
 														<c:set var="svrIndex" value="${1 + ((svrPolicyListInfo.svrPage - 1) * svrPolicyListInfo.svrListCount)}"/>
 														<c:forEach var="svrPolicyList" items="${svrPolicyListInfo.svrPolicyList}" varStatus="svrPolicy" >
-															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick="clickListEvent(this,'selectSvrPolicyIdx')">	
+															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick="clickListEventHN(this,'selectSvrPolicyIdx')">	
 																<td class="hiddenRadio"><input type=radio id="selectSvrPolicyIdx" class="hiddenRadio" name="selectSvrPolicyIdx" value="${svrPolicyList.idx}"></td>
 																<td><c:out value="${svrIndex}" /></td>
 																<td><c:out value="${svrPolicyList.conf_key}" /></td>

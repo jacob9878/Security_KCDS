@@ -1033,8 +1033,8 @@ public class ElasticUtil {
 		if (!vo.getSelectSecurityLogDstIp().equals("")) {
 			dataObj = new JSONObject();
 			matchObj = new JSONObject();
-			dataObj.put("dst_ip", vo.getSelectSecurityLogDstIp());
-			matchObj.put("match", dataObj);
+			dataObj.put("dst_ip", "*"+vo.getSelectSecurityLogDstIp()+"*");
+			matchObj.put("wildcard", dataObj);
 			mustArr.add(matchObj);
 		}
 		
@@ -1245,8 +1245,8 @@ public class ElasticUtil {
 		if (!vo.getSelectSecurityLogDstIp().equals("")) {
 			dataObj = new JSONObject();
 			matchObj = new JSONObject();
-			dataObj.put("dst_ip", vo.getSelectSecurityLogDstIp());
-			matchObj.put("match", dataObj);
+			dataObj.put("dst_ip", "*"+vo.getSelectSecurityLogDstIp()+"*");
+			matchObj.put("wildcard", dataObj);
 			mustArr.add(matchObj);
 		}
 		

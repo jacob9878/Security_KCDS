@@ -157,7 +157,7 @@
 													<c:otherwise>
 														<c:set var="index" value="${1 + ((cdsPolicyListInfo.page - 1) * cdsPolicyListInfo.listCount)}"/>
 														<c:forEach var="cdsPolicyList" items="${cdsPolicyListInfo.cdsPolicyList}" varStatus="policy" >
-															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectCdsPolicyIdx")'>	
+															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListEventHN(this, "selectCdsPolicyIdx")'>	
 																<td class="hiddenRadio"><input type=radio id="selectCdsPolicyIdx" class="hiddenRadio" name="selectCdsPolicyIdx" value="${cdsPolicyList.idx}"></td>
 																<td><c:out value="${index}" /></td>
 																<c:if test="${cdsPolicyList.connection_dir eq '1'}">
@@ -1054,7 +1054,7 @@
 													<c:otherwise>
 														<c:set var="proxyIndex" value="${1 + ((proxyListInfo.proxyPage - 1) * proxyListInfo.proxyListCount)}"/>
 														<c:forEach var="proxyList" items="${proxyListInfo.proxyList}" varStatus="proxy" >
-															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectProxyIdx")'>	
+															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListEventHN(this, "selectProxyIdx")'>	
 																<td class="hiddenRadio"><input type=radio id="selectProxyIdx" class="hiddenRadio" name="selectProxyIdx" value="${proxyList.idx}"></td>
 																<td><c:out value="${proxyIndex}" /></td>
 																<c:if test="${proxyList.location eq '1'}">
@@ -1175,7 +1175,7 @@
 													<c:otherwise>
 														<c:set var="ipmacIndex" value="${1 + ((ipmacListInfo.ipmacPage - 1) * ipmacListInfo.ipmacListCount)}"/>
 														<c:forEach var="ipmacList" items="${ipmacListInfo.ipmacList}" varStatus="ipmac" >
-															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick="clickListEvent(this,'selectIpmacIdx')">	
+															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick="clickListEventHN(this,'selectIpmacIdx')">	
 																<td class="hiddenRadio"><input type=radio id="selectIpmacIdx" class="hiddenRadio" name="selectIpmacIdx" value="${ipmacList.idx}"></td>
 																<td>${ipmacIndex}</td>
 																<c:if test="${ipmacList.location eq '1'}">

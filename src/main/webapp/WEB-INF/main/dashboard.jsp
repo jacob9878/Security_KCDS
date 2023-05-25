@@ -117,6 +117,8 @@
 											<div class="dashboardStatus">
 												<p class="chartBackText">CPU</p>
 												<div id="cpuChart"></div>
+												
+												<p class="dashboard_in_cpu_error"></p>
 											</div>
 										</li>
 										<!-- DISK -->
@@ -129,6 +131,8 @@
 													<p class="cdsDisk"></p>
 													<p class="naDisk"></p>
 												</div>
+												
+												<p class="dashboard_in_disk_error"></p>
 											</div>
 										</li>
 									</ul>
@@ -139,6 +143,8 @@
 											<div class="dashboardStatus">
 												<p class="chartBackText">MEMORY</p>
 												<div id="memChart"></div>
+												
+												<p class="dashboard_in_memory_error"></p>
 											</div>
 										</li>
 										<!-- LOG -->
@@ -151,6 +157,8 @@
 													<p class="cdsLog"></p>
 													<p class="naLog"></p>
 												</div>
+												
+												<p class="dashboard_log_error"></p>
 											</div>
 										</li>
 									</ul>
@@ -252,18 +260,22 @@
 											<div class="dashboardStatus">
 												<p class="chartBackText">CPU</p>
 												<div id="outCpuChart"></div>
+												
+												<p class="dashboard_out_cpu_error"></p>
 											</div>
 										</li>
 										<!-- DISK -->
 										<li class="dashboardDiskDiv inDiskDiv">
 											<div class="dashboardStatus">
-												<p class="dashboardChartTitle">DISK</p>
+												<p class="dashboardChartTitle2">DISK</p>
 												<div id="outDiskChart"></div>
 												<div id="outDiskChart2"></div>
 												<div class="dashboardDiskTextDiv outDiskTextDiv">
 													<p class="cdsDisk"></p>
 													<p class="naDisk"></p>
 												</div>
+												
+												<p class="dashboard_out_disk_error"></p>
 											</div>
 										</li>
 									</ul>
@@ -274,6 +286,8 @@
 											<div class="dashboardStatus">
 												<p class="chartBackText">MEMORY</p>
 												<div id="outMemChart"></div>
+												
+												<p class="dashboard_out_memory_error"></p>
 											</div>
 										</li>
 										
@@ -456,6 +470,9 @@
 					var outNaMemoryResult = Math.floor((outNaMemoryUseData / outNaMemoryAllData) * 100);
 					var outNaDiskResult = Math.floor((outNaDiskUseData / outNaDiskAllData) * 100);
 					
+					var logPercentData = responseData.logPercent;
+					var logMaxPercentData = responseData.logMaxPercent;
+					
 					//난수 체크
 					memoryResult = isNaN(memoryResult) ? 0 : memoryResult;
 					diskResult = isNaN(diskResult) ? 0 : diskResult;
@@ -581,6 +598,123 @@
 					d3.select("#outCpuChart").datum(outCpuArr).call(outCpuChart);
 					d3.select("#outMemChart").datum(outMemArr).call(outMemChart);
 					d3.select("#outDiskChart").datum(outDiskArr).call(outDiskChart);
+					
+					//로그 임계, 포화 이상
+					if(Number(cdsElastic) >= Number(logMaxPercentData) || Number(naElastic) >= Number(logMaxPercentData)){
+						$(".dashboard_log_error").text("게이지가 포화 기준 "+logMaxPercentData+"% 이상입니다.");
+						
+						if(Number(cdsElastic) >= Number(logMaxPercentData) && Number(naElastic) >= Number(logMaxPercentData)) {
+							$(".cdsLog").css({"color":"#cb3e4b"});
+							$(".naLog").css({"color":"#cb3e4b"});
+						} else if (Number(cdsElastic) >= Number(logMaxPercentData)){
+							$(".cdsLog").css({"color":"#cb3e4b"});
+						} else {
+							$(".naLog").css({"color":"#cb3e4b"});
+						}
+					} else if(Number(cdsElastic) >= Number(logPercentData) || Number(naElastic) >= Number(logPercentData)){
+						$(".dashboard_log_error").text("게이지가 임계 기준 "+logPercentData+"% 이상입니다.");
+						
+						if(Number(cdsElastic) >= Number(logPercentData) && Number(naElastic) >= Number(logPercentData)) {
+							$(".cdsLog").css({"color":"#cb3e4b"});	
+							$(".naLog").css({"color":"#cb3e4b"});
+						} else if (Number(cdsElastic) >= Number(logPercentData)){
+							$(".cdsLog").css({"color":"#cb3e4b"});
+						} else {
+							$(".naLog").css({"color":"#cb3e4b"});
+						}
+					} else {
+						$(".dashboard_log_error").text("");
+					}
+					
+					//디스크 임계, 포화 이상 H
+					if(Number(cdsDisk) >= Number(logMaxPercentData) || Number(naDisk) >= Number(logMaxPercentData)){
+						$(".dashboard_in_disk_error").text("게이지가 포화 기준 "+logMaxPercentData+"% 이상입니다.");
+						
+						if(Number(cdsDisk) >= Number(logMaxPercentData) && Number(naDisk) >= Number(logMaxPercentData)) {
+							$(".inDiskTextDiv > .cdsDisk").css({"color":"#cb3e4b"});
+							$(".inDiskTextDiv > .naDisk").css({"color":"#cb3e4b"});
+						} else if (Number(cdsDisk) >= Number(logMaxPercentData)){
+							$(".inDiskTextDiv > .cdsDisk").css({"color":"#cb3e4b"});
+						} else {
+							$(".inDiskTextDiv > .naDisk").css({"color":"#cb3e4b"});
+						}
+					} else if(Number(cdsDisk) >= Number(logPercentData) || Number(naDisk) >= Number(logPercentData)){
+						$(".dashboard_in_disk_error").text("게이지가 임계 기준 "+logPercentData+"% 이상입니다.");
+						
+						if(Number(cdsDisk) >= Number(logPercentData) && Number(naDisk) >= Number(logPercentData)) {
+							$(".inDiskTextDiv > .cdsDisk").css({"color":"#cb3e4b"});	
+							$(".inDiskTextDiv > .naDisk").css({"color":"#cb3e4b"});
+						} else if (Number(cdsDisk) >= Number(logPercentData)){
+							$(".inDiskTextDiv > .cdsDisk").css({"color":"#cb3e4b"});
+						} else {
+							$(".inDiskTextDiv > .naDisk").css({"color":"#cb3e4b"});
+						}
+					} else {
+						$(".dashboard_in_disk_error").text("");
+					}
+					
+					//디스크 임계, 포화 이상 N
+					if(Number(cdsDisk) >= Number(logMaxPercentData) || Number(naDisk) >= Number(logMaxPercentData)){
+						$(".dashboard_out_disk_error").text("게이지가 포화 기준 "+logMaxPercentData+"% 이상입니다.");
+						
+						if(Number(cdsDisk) >= Number(logMaxPercentData) && Number(naDisk) >= Number(logMaxPercentData)) {
+							$(".outDiskTextDiv > .cdsDisk").css({"color":"#cb3e4b"});
+							$(".outDiskTextDiv > .naDisk").css({"color":"#cb3e4b"});
+						} else if (Number(cdsDisk) >= Number(logMaxPercentData)){
+							$(".outDiskTextDiv > .cdsDisk").css({"color":"#cb3e4b"});
+						} else {
+							$(".outDiskTextDiv > .naDisk").css({"color":"#cb3e4b"});
+						}
+					} else if(Number(cdsDisk) >= Number(logPercentData) || Number(naDisk) >= Number(logPercentData)){
+						$(".dashboard_out_disk_error").text("게이지가 임계 기준 "+logPercentData+"% 이상입니다.");
+						
+						if(Number(cdsDisk) >= Number(logPercentData) && Number(naDisk) >= Number(logPercentData)) {
+							$(".outDiskTextDiv > .cdsDisk").css({"color":"#cb3e4b"});
+							$(".outDiskTextDiv > .naDisk").css({"color":"#cb3e4b"});
+						} else if (Number(cdsDisk) >= Number(logPercentData)){
+							$(".outDiskTextDiv > .cdsDisk").css({"color":"#cb3e4b"});
+						} else {
+							$(".outDiskTextDiv > .naDisk").css({"color":"#cb3e4b"});
+						}
+					} else {
+						$(".dashboard_out_disk_error").text("");
+					}
+					
+					//cpu 임계, 포화 이상 H
+					if(Number(cdsCpu) >= Number(logMaxPercentData) || Number(naCpu) >= Number(logMaxPercentData)){
+						$(".dashboard_in_cpu_error").text("게이지가 포화 기준 "+logMaxPercentData+"% 이상입니다.");
+					} else if(Number(cdsCpu) >= Number(logPercentData) || Number(naCpu) >= Number(logPercentData)){
+						$(".dashboard_in_cpu_error").text("게이지가 임계 기준 "+logPercentData+"% 이상입니다.");
+					} else {
+						$(".dashboard_in_cpu_error").text("");
+					}
+					
+					//cpu 임계, 포화 이상 N
+					if(Number(outCdsCpu) >= Number(logMaxPercentData) || Number(outNaCpu) >= Number(logMaxPercentData)){
+						$(".dashboard_out_cpu_error").text("게이지가 포화 기준 "+logMaxPercentData+"% 이상입니다.");
+					} else if(Number(outCdsCpu) >= Number(logPercentData) || Number(outNaCpu) >= Number(logPercentData)){
+						$(".dashboard_out_cpu_error").text("게이지가 임계 기준 "+logPercentData+"% 이상입니다.");
+					} else {
+						$(".dashboard_out_cpu_error").text("");
+					}
+					
+					//memory 임계, 포화 이상 H
+					if(Number(cdsMemory) >= Number(logMaxPercentData) || Number(naMemory) >= Number(logMaxPercentData)){
+						$(".dashboard_in_memory_error").text("게이지가 포화 기준 "+logMaxPercentData+"% 이상입니다.");
+					} else if(Number(cdsMemory) >= Number(logPercentData) || Number(naMemory) >= Number(logPercentData)){
+						$(".dashboard_in_memory_error").text("게이지가 임계 기준 "+logPercentData+"% 이상입니다.");
+					} else {
+						$(".dashboard_in_memory_error").text("");
+					}
+					
+					//memory 임계, 포화 이상 N
+					if(Number(outCdsMemory) >= Number(logMaxPercentData) || Number(outNaMemory) >= Number(logMaxPercentData)){
+						$(".dashboard_out_memory_error").text("게이지가 포화 기준 "+logMaxPercentData+"% 이상입니다.");
+					} else if(Number(outCdsMemory) >= Number(logPercentData) || Number(outNaMemory) >= Number(logPercentData)){
+						$(".dashboard_out_memory_error").text("게이지가 임계 기준 "+logPercentData+"% 이상입니다.");
+					} else {
+						$(".dashboard_out_memory_error").text("");
+					}
 				}
 			});
 	    }

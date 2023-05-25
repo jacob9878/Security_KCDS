@@ -94,7 +94,7 @@ function realTimeLineChart() {
 				g.select("g.axis.x")
 					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
 					.transition(t)
-					.call(d3.axisBottom(x).ticks(5));
+					.call(d3.axisBottom(x).ticks(5)); //가로 축 분할
 				g.select("g.axis.y")
 					.transition(t)
 					.attr("class", "axis y")
@@ -225,7 +225,7 @@ function realTimeLineChart2() {
 				g.select("g.axis.x")
 					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
 					.transition(t)
-					.call(d3.axisBottom(x).ticks(5));
+					.call(d3.axisBottom(x).ticks(3)); //가로 축 분할
 				g.select("g.axis.y")
 					.transition(t)
 					.attr("class", "axis y")
@@ -356,7 +356,7 @@ function realTimeLineChart3() {
 				g.select("g.axis.x")
 					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
 					.transition(t)
-					.call(d3.axisBottom(x).ticks(5));
+					.call(d3.axisBottom(x).ticks(3)); //가로 축 분할
 				g.select("g.axis.y")
 					.transition(t)
 					.attr("class", "axis y")
@@ -652,7 +652,7 @@ function realTimeLineOutChart() {
 				g.select("g.axis.x")
 					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
 					.transition(t)
-					.call(d3.axisBottom(x).ticks(5));
+					.call(d3.axisBottom(x).ticks(5)); //가로 축 분할
 				g.select("g.axis.y")
 					.transition(t)
 					.attr("class", "axis y")
@@ -794,7 +794,7 @@ function realTimeLineOutChart2(naPairmode) {
 				g.select("g.axis.x")
 					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
 					.transition(t)
-					.call(d3.axisBottom(x).ticks(5));
+					.call(d3.axisBottom(x).ticks(3)); //가로 축 분할
 				g.select("g.axis.y")
 					.transition(t)
 					.attr("class", "axis y")
@@ -897,7 +897,7 @@ function realTimeLineOutChart3(naPairmode) {
 					x = d3.scaleTime().rangeRound([0, width-margin.left-margin.right]),
 					y = d3.scaleLinear().rangeRound([height-margin.top-margin.bottom, 0]),
 					z = d3.scaleOrdinal(color);
-
+					
 				var xMin = d3.min(data, function(c) { return d3.min(c.values, function(d) { return d.time; })});
 				var xMax = new Date(new Date(d3.max(data, function(c) {
 					return d3.max(c.values, function(d) { return d.time; })
@@ -911,7 +911,7 @@ function realTimeLineOutChart3(naPairmode) {
 					.curve(d3.curveBasis)
 					.x(function(d) { return x(d.time); })
 					.y(function(d) { return y(d.value); });
-
+					
 				var svg = d3.select(this).selectAll("svg").data([data]);
 				var gEnter = svg.enter().append("svg").append("g");
     	      
@@ -936,7 +936,7 @@ function realTimeLineOutChart3(naPairmode) {
 				g.select("g.axis.x")
 					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
 					.transition(t)
-					.call(d3.axisBottom(x).ticks(5));
+					.call(d3.axisBottom(x).ticks(3)); //가로 축 분할
 				g.select("g.axis.y")
 					.transition(t)
 					.attr("class", "axis y")
@@ -1156,7 +1156,7 @@ function dashboard(){
 			var naIntegrityData = responseData.naIntegrity;
 			var naOutIntegrityData = responseData.naOutIntegrity;
 			var naOutResult = responseData.naOutResult;
-			
+
 			//elastic
 			var connTotal = responseData.connTotal,
 				connIp = 0,
