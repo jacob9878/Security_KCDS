@@ -1015,14 +1015,13 @@ public class ElasticsearchRepository {
 	            	.bool(b -> b
 	            		.must(dateQuery)
 	            		.must(m -> m.term(t -> t.field("location").value(vo.getSelectSecurityLogLocation())))
-						.must(m -> m.bool(bb -> bb.should(s -> s.term(t -> t.field("type").value("2"))).should(s -> s.term(t -> t.field("type").value("6")))))
-						.must(m -> m.term(t -> t.field("code").value(vo.getSelectSecurityLogCode())))
+						.must(m -> m.bool(bb -> bb.should(s -> s.term(t -> t.field("type").value("2"))).should(s -> s.term(t -> t.field("type").value("3")))))
 	            	)
 				)
 	        );
 		} else if (vo.getSelectSecurityLogCode().equals("768")) {
 			Query socketQuery = RangeQuery.of(r -> r
-					.field("type")
+					.field("code")
 					.gte(JsonData.of("768"))
 					.lte(JsonData.of("1023"))
 				)._toQuery();
@@ -1033,8 +1032,8 @@ public class ElasticsearchRepository {
 	            	.bool(b -> b
 	            		.must(dateQuery)
 	            		.must(m -> m.term(t -> t.field("location").value(vo.getSelectSecurityLogLocation())))
-						.must(socketQuery)
-						.must(m -> m.term(t -> t.field("code").value(vo.getSelectSecurityLogCode())))
+	            		.must(m -> m.term(t -> t.field("type").value(vo.getSelectSecurityLogType())))
+	            		.must(socketQuery)
 	            	)
 				)
 	        );
@@ -1051,6 +1050,12 @@ public class ElasticsearchRepository {
 				)
 	        );
 		} else if (vo.getSelectSecurityLogCode().equals("999")) {
+			Query etcQuery = RangeQuery.of(r -> r
+					.field("code")
+					.gte(JsonData.of("1"))
+					.lte(JsonData.of("4095"))
+				)._toQuery();
+			
 			cntReq = CountRequest.of(cr -> cr
 					.index(index)
 					.query(q -> q
@@ -1058,6 +1063,7 @@ public class ElasticsearchRepository {
 		            		.must(dateQuery)
 		            		.must(m -> m.term(t -> t.field("location").value(vo.getSelectSecurityLogLocation())))
 							.must(m -> m.term(t -> t.field("type").value(vo.getSelectSecurityLogType())))
+							.must(etcQuery)
 		            	)
 					)
 		        );

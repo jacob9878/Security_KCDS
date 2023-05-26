@@ -16,7 +16,7 @@ $(document).ready(function (){
 var duration = 1000;
 
 function realTimeLineChart() {
-	var margin = {top: 0, right: 20, bottom: 20, left: 0},
+	var margin = {top: 10, right: 20, bottom: 20, left: 40},
 		width = 765,
 		height = 240,
 		color = ["#af32b0", "#377a1a"];
@@ -74,16 +74,16 @@ function realTimeLineChart() {
 
 				var legendEnter = gEnter.append("g")
 					.attr("class", "legend")
-					.attr("transform", "translate(" + (width-margin.right-margin.left-118) + ",5)");
+					.attr("transform", "translate(" + (width-margin.right-margin.left-138) + ",5)");
 				legendEnter.append("rect")
-					.attr("width", 120).attr("height", 30)
+					.attr("width", 142).attr("height", 30)
 					.attr("fill", "#e6e0d0")
-					//.attr("fill-opacity", 1);
+					.attr("fill-opacity", 0.8);
 				legendEnter.selectAll("text")
 					.data(data).enter()
 					.append("text")
 					.attr("y", 20)
-					.attr("x", function(d, i) { return (i*55) + 10; })
+					.attr("x", function(d, i) { return (i*65) + 12; })
 					.attr("fill", function(d) { return z(d.label); });
 
 				var svg = selection.select("svg");
@@ -96,9 +96,15 @@ function realTimeLineChart() {
 					.transition(t)
 					.call(d3.axisBottom(x).ticks(5)); //가로 축 분할
 				g.select("g.axis.y")
-					.transition(t)
+					//.transition(t)
 					.attr("class", "axis y")
-					.call(d3.axisLeft(y).tickFormat(formatAsPercentage));
+					//.call(d3.axisLeft(y).tickFormat(formatAsPercentage));
+					.call(d3.axisLeft(y).ticks(8));
+					//.attr('transform','translate(0,0)');
+				g.select("g.axis.y path.domain").remove();
+				g.selectAll("g.axis.y .tick line")
+					.attr("x2", width-margin.left-margin.right)
+		          	.attr("stroke-opacity", 0.1);
 				g.select("defs clipPath rect")
 					.transition(t)
 					.attr("width", width-margin.left-margin.right)
@@ -166,7 +172,7 @@ function realTimeLineChart() {
 }
 
 function realTimeLineChart2() {
-	var margin = {top: 0, right: 10, bottom: 20, left: 0},
+	var margin = {top: 10, right: 20, bottom: 20, left: 40},
 		width = 500,
 		height = 150,
 		color = ["#f08435", "#7f4d28"];
@@ -225,12 +231,24 @@ function realTimeLineChart2() {
 				g.select("g.axis.x")
 					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
 					.transition(t)
+					.attr("stroke-opacity", 0.8)
 					.call(d3.axisBottom(x).ticks(3)); //가로 축 분할
 				g.select("g.axis.y")
-					.transition(t)
+					//.transition(t)
 					.attr("class", "axis y")
-					.call(d3.axisLeft(y));
+					//.call(d3.axisLeft(y))
+					.call(d3.axisLeft(y).ticks(5))
+					.attr('transform','translate(0,0)');
 				g.select("defs clipPath rect")
+					.transition(t)
+					.attr("width", width-margin.left-margin.right)
+					.attr("height", height-margin.top-margin.right);
+				g.select("g.axis.y path.domain").remove();
+				g.selectAll("g.axis.y .tick line")
+					.attr("x2", width-margin.left-margin.right)
+		          	.attr("stroke-opacity", 0.1);
+		        g.selectAll("g.axis.y .tick text").append("tspan").text("%");
+		        g.select("defs clipPath rect")
 					.transition(t)
 					.attr("width", width-margin.left-margin.right)
 					.attr("height", height-margin.top-margin.right);
@@ -297,7 +315,7 @@ function realTimeLineChart2() {
 }
 
 function realTimeLineChart3() {
-	var margin = {top: 0, right: 10, bottom: 20, left: 0},
+	var margin = {top: 10, right: 20, bottom: 20, left: 40},
 		width = 500,
 		height = 150,
 		color = ["#f08435", "#7f4d28"];
@@ -356,11 +374,23 @@ function realTimeLineChart3() {
 				g.select("g.axis.x")
 					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
 					.transition(t)
+					.attr("stroke-opacity", 0.8)
 					.call(d3.axisBottom(x).ticks(3)); //가로 축 분할
 				g.select("g.axis.y")
-					.transition(t)
+					//.transition(t)
 					.attr("class", "axis y")
-					.call(d3.axisLeft(y));
+					//.call(d3.axisLeft(y))
+					.call(d3.axisLeft(y).ticks(5))
+					.attr('transform','translate(0,0)');
+				g.select("defs clipPath rect")
+					.transition(t)
+					.attr("width", width-margin.left-margin.right)
+					.attr("height", height-margin.top-margin.right);
+				g.select("g.axis.y path.domain").remove();
+				g.selectAll("g.axis.y .tick line")
+					.attr("x2", width-margin.left-margin.right)
+		          	.attr("stroke-opacity", 0.1);
+		        g.selectAll("g.axis.y .tick text").append("tspan").text("%");
 				g.select("defs clipPath rect")
 					.transition(t)
 					.attr("width", width-margin.left-margin.right)
@@ -574,7 +604,7 @@ function realTimePieChart2() {
 }
 
 function realTimeLineOutChart() {
-	var margin = {top: 0, right: 20, bottom: 20, left: 0},
+	var margin = {top: 10, right: 20, bottom: 20, left: 40},
 		width = 765,
 		height = 240,
 		color = ["#af32b0", "#377a1a"];
@@ -632,16 +662,16 @@ function realTimeLineOutChart() {
 
 				var legendEnter = gEnter.append("g")
 					.attr("class", "legend")
-					.attr("transform", "translate(" + (width-margin.right-margin.left-118) + ",5)");
+					.attr("transform", "translate(" + (width-margin.right-margin.left-138) + ",5)");
 				legendEnter.append("rect")
-					.attr("width", 120).attr("height", 30)
+					.attr("width", 142).attr("height", 30)
 					.attr("fill", "#d7e2e5")
-					//.attr("fill-opacity", 1);
+					.attr("fill-opacity", 0.8);
 				legendEnter.selectAll("text")
 					.data(data).enter()
 					.append("text")
 					.attr("y", 20)
-					.attr("x", function(d, i) { return (i*55) + 10; })
+					.attr("x", function(d, i) { return (i*65) + 12; })
 					.attr("fill", function(d) { return z(d.label); });
 
 				var svg = selection.select("svg");
@@ -654,9 +684,15 @@ function realTimeLineOutChart() {
 					.transition(t)
 					.call(d3.axisBottom(x).ticks(5)); //가로 축 분할
 				g.select("g.axis.y")
-					.transition(t)
+					//.transition(t)
 					.attr("class", "axis y")
-					.call(d3.axisLeft(y).tickFormat(formatAsPercentage));
+					//.call(d3.axisLeft(y).tickFormat(formatAsPercentage));
+					.call(d3.axisLeft(y).ticks(8));
+					//.attr('transform','translate(0,0)');
+				g.select("g.axis.y path.domain").remove();
+				g.selectAll("g.axis.y .tick line")
+					.attr("x2", width-margin.left-margin.right)
+		          	.attr("stroke-opacity", 0.1);
 				g.select("defs clipPath rect")
 					.transition(t)
 					.attr("width", width-margin.left-margin.right)
@@ -724,7 +760,7 @@ function realTimeLineOutChart() {
 }
 
 function realTimeLineOutChart2(naPairmode) {
-	var margin = {top: 0, right: 20, bottom: 20, left: 0},
+	var margin = {top: 10, right: 20, bottom: 20, left: 40},
 		width = 500,
 		height = 150,
 		color = ["#f08435", "#7f4d28"];
@@ -794,11 +830,19 @@ function realTimeLineOutChart2(naPairmode) {
 				g.select("g.axis.x")
 					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
 					.transition(t)
+					.attr("stroke-opacity", 0.8)
 					.call(d3.axisBottom(x).ticks(3)); //가로 축 분할
 				g.select("g.axis.y")
-					.transition(t)
+					//.transition(t)
 					.attr("class", "axis y")
-					.call(d3.axisLeft(y));
+					//.call(d3.axisLeft(y))
+					.call(d3.axisLeft(y).ticks(5))
+					.attr('transform','translate(0,0)');
+				g.select("g.axis.y path.domain").remove();
+				g.selectAll("g.axis.y .tick line")
+					.attr("x2", width-margin.left-margin.right)
+		          	.attr("stroke-opacity", 0.1);
+		        g.selectAll("g.axis.y .tick text").append("tspan").text("%");
 				g.select("defs clipPath rect")
 					.transition(t)
 					.attr("width", width-margin.left-margin.right)
@@ -866,7 +910,7 @@ function realTimeLineOutChart2(naPairmode) {
 }
 
 function realTimeLineOutChart3(naPairmode) {
-	var margin = {top: 0, right: 20, bottom: 20, left: 0},
+	var margin = {top: 10, right: 20, bottom: 20, left: 40},
 		width = 500,
 		height = 150,
 		color = ["#f08435", "#7f4d28"];
@@ -932,19 +976,27 @@ function realTimeLineOutChart3(naPairmode) {
 				var svg = selection.select("svg");
 				svg.attr('width', width).attr('height', height);
 				var g = svg.select("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
-
+				
 				g.select("g.axis.x")
 					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
 					.transition(t)
+					.attr("stroke-opacity", 0.8)
 					.call(d3.axisBottom(x).ticks(3)); //가로 축 분할
 				g.select("g.axis.y")
-					.transition(t)
+					//.transition(t)
 					.attr("class", "axis y")
-					.call(d3.axisLeft(y));
+					//.call(d3.axisLeft(y))
+					.call(d3.axisLeft(y).ticks(5))
+					.attr('transform','translate(0,0)');
 				g.select("defs clipPath rect")
 					.transition(t)
 					.attr("width", width-margin.left-margin.right)
 					.attr("height", height-margin.top-margin.right);
+				g.select("g.axis.y path.domain").remove();
+				g.selectAll("g.axis.y .tick line")
+					.attr("x2", width-margin.left-margin.right)
+		          	.attr("stroke-opacity", 0.1);
+		        g.selectAll("g.axis.y .tick text").append("tspan").text("%");
 				g.selectAll("g path.data")
 					.data(data)
 					.style("stroke", function(d) { return z(d.label); })

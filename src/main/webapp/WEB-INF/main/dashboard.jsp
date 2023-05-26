@@ -30,7 +30,7 @@
 				<section class="left-content">
 					<div class="dashboardMargin">
 						<h3 class="box-title box-title2">High Security Domain<img src="/img/icon-high.png"/></h3>
-						<hr class="modal-hr"/>
+						<hr class="dashboard-hr"/>
 						<div>
 							<p class="dashboard_subTitle2">일일 접속 현황</p>
 							<div class="dashboardSectionDiv">
@@ -172,7 +172,7 @@
 				<section class="right-content">
 					<div class="dashboardMargin">
 						<h3 class="box-title box-title2">Normal Security Domain<img src="/img/icon-normal.png"/></h3>
-						<hr class="modal-hr"/>
+						<hr class="dashboard-hr"/>
 						<div>
 							<p class="dashboard_subTitle2">일일 접속 현황</p>
 							<div class="dashboardSectionDiv">

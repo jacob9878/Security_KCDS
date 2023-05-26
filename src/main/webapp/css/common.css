@@ -1936,6 +1936,11 @@ p.top_na {
 	margin-bottom: 0px;
 	margin-top: 9px;
 }
+.dashboard-hr {
+	border-top: 1px solid #cfc7bb;
+	margin-bottom: 0px;
+	margin-top: 9px;
+}
 .modal-title, .pswdModal-title, .modal-title2, .admPswdMadal-title, .modal-title3{
 	font-size: 18px !important;
 	color: #776100;

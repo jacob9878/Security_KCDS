@@ -454,37 +454,44 @@ public class ElasticService {
 		vo.setFilterStartDate(startDate+".000"+zStrTemp);
 		vo.setFilterEndDate(svrDate+".000"+zStrTemp);
 		vo.setSelectSecurityLogLocation(location);
-		vo.setSelectSecurityLogType("6");
 		
 		vo.setSelectSecurityLogCode("0");
 		int connTotal = repository.sessionCount("secrab-connection", vo, server);
         map.put("connTotal", connTotal);
         
+        vo.setSelectSecurityLogType("2");
         vo.setSelectSecurityLogCode("1");
         int connIp = repository.sessionCount("secrab-connection", vo, server);
         map.put("connIp", connIp);
         
+        vo.setSelectSecurityLogType("2");
         vo.setSelectSecurityLogCode("2");
         int connMac = repository.sessionCount("secrab-connection", vo, server);
         map.put("connMac", connMac);
-        
+
+        vo.setSelectSecurityLogType("6");
         vo.setSelectSecurityLogCode("3");
         int connProtocol = repository.sessionCount("secrab-connection", vo, server);
         map.put("connProtocol", connProtocol);
         
+        vo.setSelectSecurityLogType("6");
         vo.setSelectSecurityLogCode("4");
         int connVirus = repository.sessionCount("secrab-connection", vo, server);
         map.put("connVirus", connVirus);
         
+        vo.setSelectSecurityLogType("6");
         vo.setSelectSecurityLogCode("768");
         int connSocket = repository.sessionCount("secrab-connection", vo, server);
         map.put("connSocket", connSocket);
-        
+
+        vo.setSelectSecurityLogType("6");
         vo.setSelectSecurityLogCode("999"); //기타
         int connEtc = repository.sessionCount("secrab-connection", vo, server);
-        vo.setSelectSecurityLogCode("998"); //기타
-        int connTemp = repository.sessionCount("secrab-connection", vo, server);
-        map.put("connEtc", connEtc-(connTemp+connIp+connMac+connProtocol+connVirus+connSocket));
+        
+        //vo.setSelectSecurityLogCode("998"); //기타
+        //int connTemp = repository.sessionCount("secrab-connection", vo, server);
+        
+        map.put("connEtc", connEtc-(connProtocol+connVirus+connSocket));
         
         return map;
     }
