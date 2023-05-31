@@ -73,7 +73,7 @@ public class ElasticsearchRepository {
 				switch (typeArr.length) {
 					case 1:
 						req = SearchRequest.of(sr -> sr
-								.trackTotalHits(h -> h.enabled(Boolean.TRUE))
+								.trackTotalHits(h -> h.enabled(Boolean.FALSE))
 								.size(listCount) 
 				                .from(pageStart) //시작점
 				                .index(index)
@@ -87,7 +87,7 @@ public class ElasticsearchRepository {
 						break;
 					case 2:
 						req = SearchRequest.of(sr -> sr
-					      	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					      	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					       	    .size(listCount) 
 					            .from(pageStart) //시작점
 					            .index(index)
@@ -106,7 +106,7 @@ public class ElasticsearchRepository {
 				switch (typeArr.length) {
 					case 1:
 						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 				        	    .size(listCount) 
 				                .from(pageStart) //시작점
 				                .index(index)
@@ -120,7 +120,7 @@ public class ElasticsearchRepository {
 						break;
 					case 2:
 						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 				        	    .size(listCount) 
 				                .from(pageStart) //시작점
 				                .index(index)
@@ -135,7 +135,7 @@ public class ElasticsearchRepository {
 				}
 			} else {
 				 req = SearchRequest.of(sr -> sr
-			        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+			        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 			        	    .size(listCount) 
 			                .from(pageStart) //시작점
 			                .index(index)
@@ -153,7 +153,7 @@ public class ElasticsearchRepository {
 			switch (typeArr.length) {
 				case 1:
 					req = SearchRequest.of(sr -> sr
-			        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+			        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 			        	    .size(listCount) 
 			                .from(pageStart) //시작점
 			                .index(index)
@@ -162,7 +162,7 @@ public class ElasticsearchRepository {
 					break;
 				case 2:
 					req = SearchRequest.of(sr -> sr
-			        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+			        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 			        	    .size(listCount) 
 			                .from(pageStart) //시작점
 			                .index(index)
@@ -180,7 +180,7 @@ public class ElasticsearchRepository {
 			switch (typeArr.length) {
 				case 1:
 					req = SearchRequest.of(sr -> sr
-			        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+			        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 			        	    .size(listCount) 
 			                .from(pageStart) //시작점
 			                .index(index)
@@ -194,7 +194,7 @@ public class ElasticsearchRepository {
 					break;
 				case 2:
 					req = SearchRequest.of(sr -> sr
-			        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+			        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 			        	    .size(listCount) 
 			                .from(pageStart) //시작점
 			                .index(index)
@@ -209,7 +209,7 @@ public class ElasticsearchRepository {
 			}
 		} else {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -412,7 +412,7 @@ public class ElasticsearchRepository {
 			
 			if (vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -420,7 +420,7 @@ public class ElasticsearchRepository {
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -428,7 +428,7 @@ public class ElasticsearchRepository {
 		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1) {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -436,7 +436,7 @@ public class ElasticsearchRepository {
 		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -444,7 +444,7 @@ public class ElasticsearchRepository {
 		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectIntegrityLogReq() > -1) {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -452,7 +452,7 @@ public class ElasticsearchRepository {
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectIntegrityLogStatus() > -1) {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -460,7 +460,7 @@ public class ElasticsearchRepository {
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectIntegrityLogLocation() > -1) {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -468,7 +468,7 @@ public class ElasticsearchRepository {
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -478,7 +478,7 @@ public class ElasticsearchRepository {
 		} 
         else if (vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -486,7 +486,7 @@ public class ElasticsearchRepository {
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -494,7 +494,7 @@ public class ElasticsearchRepository {
 	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1) {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -502,7 +502,7 @@ public class ElasticsearchRepository {
 	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -510,7 +510,7 @@ public class ElasticsearchRepository {
 	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectIntegrityLogReq() > -1) {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -518,7 +518,7 @@ public class ElasticsearchRepository {
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectIntegrityLogStatus() > -1) {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -526,7 +526,7 @@ public class ElasticsearchRepository {
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectIntegrityLogLocation() > -1) {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -534,7 +534,7 @@ public class ElasticsearchRepository {
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -719,7 +719,7 @@ public class ElasticsearchRepository {
 			
 			if (vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -727,7 +727,7 @@ public class ElasticsearchRepository {
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -735,7 +735,7 @@ public class ElasticsearchRepository {
 		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1) {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -743,7 +743,7 @@ public class ElasticsearchRepository {
 		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -751,7 +751,7 @@ public class ElasticsearchRepository {
 		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectSelfTestLogReq() > -1) {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -759,7 +759,7 @@ public class ElasticsearchRepository {
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectSelfTestLogStatus() > -1) {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -767,7 +767,7 @@ public class ElasticsearchRepository {
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else if (vo.getSelectSelfTestLogLocation() > -1) {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -775,7 +775,7 @@ public class ElasticsearchRepository {
 		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 			} else {
 				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 		        	    .size(listCount) 
 		                .from(pageStart) //시작점
 		                .index(index)
@@ -785,7 +785,7 @@ public class ElasticsearchRepository {
 		} 
         else if (vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -793,7 +793,7 @@ public class ElasticsearchRepository {
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -801,7 +801,7 @@ public class ElasticsearchRepository {
 	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1) {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -809,7 +809,7 @@ public class ElasticsearchRepository {
 	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -817,7 +817,7 @@ public class ElasticsearchRepository {
 	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectSelfTestLogReq() > -1) {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -825,7 +825,7 @@ public class ElasticsearchRepository {
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectSelfTestLogStatus() > -1) {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -833,7 +833,7 @@ public class ElasticsearchRepository {
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else if (vo.getSelectSelfTestLogLocation() > -1) {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -841,7 +841,7 @@ public class ElasticsearchRepository {
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
@@ -1202,7 +1202,7 @@ public class ElasticsearchRepository {
 							if(!vo.getSelectSecurityLogDstPort().equals("")) {
 								if(vo.getSelectSecurityLogLocation() > -1) {
 									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 							        	    .size(listCount) 
 							                .from(pageStart) //시작점
 							                .index(index)
@@ -1210,7 +1210,7 @@ public class ElasticsearchRepository {
 							        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 								} else {
 									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 							        	    .size(listCount) 
 							                .from(pageStart) //시작점
 							                .index(index)
@@ -1219,7 +1219,7 @@ public class ElasticsearchRepository {
 								}
 							} else if(vo.getSelectSecurityLogLocation() > -1) {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1227,7 +1227,7 @@ public class ElasticsearchRepository {
 						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 							} else {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1237,7 +1237,7 @@ public class ElasticsearchRepository {
 						} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
 							if(vo.getSelectSecurityLogLocation() > -1) {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1245,7 +1245,7 @@ public class ElasticsearchRepository {
 						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 							} else {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1254,7 +1254,7 @@ public class ElasticsearchRepository {
 							}
 						} else if(vo.getSelectSecurityLogLocation() > -1) {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1262,7 +1262,7 @@ public class ElasticsearchRepository {
 					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 						} else {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1273,7 +1273,7 @@ public class ElasticsearchRepository {
 						if(!vo.getSelectSecurityLogDstPort().equals("")) {
 							if(vo.getSelectSecurityLogLocation() > -1) {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1281,7 +1281,7 @@ public class ElasticsearchRepository {
 						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 							} else {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1290,7 +1290,7 @@ public class ElasticsearchRepository {
 							}
 						} else if (vo.getSelectSecurityLogLocation() > -1) {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1298,7 +1298,7 @@ public class ElasticsearchRepository {
 					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 						} else {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1308,7 +1308,7 @@ public class ElasticsearchRepository {
 					} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
 						if (!vo.getSelectSecurityLogDstPort().equals("") && vo.getSelectSecurityLogLocation() > -1) {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1316,7 +1316,7 @@ public class ElasticsearchRepository {
 					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 						} else {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1325,7 +1325,7 @@ public class ElasticsearchRepository {
 						}
 					} else if(vo.getSelectSecurityLogLocation() > -1) {
 						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 				        	    .size(listCount) 
 				                .from(pageStart) //시작점
 				                .index(index)
@@ -1333,7 +1333,7 @@ public class ElasticsearchRepository {
 				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 					} else {
 						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 				        	    .size(listCount) 
 				                .from(pageStart) //시작점
 				                .index(index)
@@ -1350,7 +1350,7 @@ public class ElasticsearchRepository {
 							if(!vo.getSelectSecurityLogDstPort().equals("")) {
 								if(vo.getSelectSecurityLogLocation() > -1) {
 									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 							        	    .size(listCount) 
 							                .from(pageStart) //시작점
 							                .index(index)
@@ -1358,7 +1358,7 @@ public class ElasticsearchRepository {
 							        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 								} else {
 									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 							        	    .size(listCount) 
 							                .from(pageStart) //시작점
 							                .index(index)
@@ -1367,7 +1367,7 @@ public class ElasticsearchRepository {
 								}
 							} else if(vo.getSelectSecurityLogLocation() > -1) {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1375,7 +1375,7 @@ public class ElasticsearchRepository {
 						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 							} else {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1385,7 +1385,7 @@ public class ElasticsearchRepository {
 						} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
 							if(vo.getSelectSecurityLogLocation() > -1) {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1393,7 +1393,7 @@ public class ElasticsearchRepository {
 						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 							} else {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1402,7 +1402,7 @@ public class ElasticsearchRepository {
 							}
 						} else if(vo.getSelectSecurityLogLocation() > -1) {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1410,7 +1410,7 @@ public class ElasticsearchRepository {
 					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 						} else {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1421,7 +1421,7 @@ public class ElasticsearchRepository {
 						if(!vo.getSelectSecurityLogDstPort().equals("")) {
 							if(vo.getSelectSecurityLogLocation() > -1) {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1429,7 +1429,7 @@ public class ElasticsearchRepository {
 						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 							} else {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1438,7 +1438,7 @@ public class ElasticsearchRepository {
 							}
 						} else if (vo.getSelectSecurityLogLocation() > -1) {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1446,7 +1446,7 @@ public class ElasticsearchRepository {
 					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 						} else {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1456,7 +1456,7 @@ public class ElasticsearchRepository {
 					} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
 						if (!vo.getSelectSecurityLogDstPort().equals("") && vo.getSelectSecurityLogLocation() > -1) {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1464,7 +1464,7 @@ public class ElasticsearchRepository {
 					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 						} else {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1473,7 +1473,7 @@ public class ElasticsearchRepository {
 						}
 					} else if(vo.getSelectSecurityLogLocation() > -1) {
 						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 				        	    .size(listCount) 
 				                .from(pageStart) //시작점
 				                .index(index)
@@ -1481,7 +1481,7 @@ public class ElasticsearchRepository {
 				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 					} else {
 						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 				        	    .size(listCount) 
 				                .from(pageStart) //시작점
 				                .index(index)
@@ -1498,7 +1498,7 @@ public class ElasticsearchRepository {
 							if(!vo.getSelectSecurityLogDstPort().equals("")) {
 								if(vo.getSelectSecurityLogLocation() > -1) {
 									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 							        	    .size(listCount) 
 							                .from(pageStart) //시작점
 							                .index(index)
@@ -1506,7 +1506,7 @@ public class ElasticsearchRepository {
 							        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 								} else {
 									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 							        	    .size(listCount) 
 							                .from(pageStart) //시작점
 							                .index(index)
@@ -1515,7 +1515,7 @@ public class ElasticsearchRepository {
 								}
 							} else if(vo.getSelectSecurityLogLocation() > -1) {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1523,7 +1523,7 @@ public class ElasticsearchRepository {
 						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 							} else {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1533,7 +1533,7 @@ public class ElasticsearchRepository {
 						} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
 							if(vo.getSelectSecurityLogLocation() > -1) {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1541,7 +1541,7 @@ public class ElasticsearchRepository {
 						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 							} else {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1550,7 +1550,7 @@ public class ElasticsearchRepository {
 							}
 						} else if(vo.getSelectSecurityLogLocation() > -1) {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1558,7 +1558,7 @@ public class ElasticsearchRepository {
 					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 						} else {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1569,7 +1569,7 @@ public class ElasticsearchRepository {
 						if(!vo.getSelectSecurityLogDstPort().equals("")) {
 							if(vo.getSelectSecurityLogLocation() > -1) {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1577,7 +1577,7 @@ public class ElasticsearchRepository {
 						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 							} else {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1586,7 +1586,7 @@ public class ElasticsearchRepository {
 							}
 						} else if (vo.getSelectSecurityLogLocation() > -1) {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1594,7 +1594,7 @@ public class ElasticsearchRepository {
 					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 						} else {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1604,7 +1604,7 @@ public class ElasticsearchRepository {
 					} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
 						if (!vo.getSelectSecurityLogDstPort().equals("") && vo.getSelectSecurityLogLocation() > -1) {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1612,7 +1612,7 @@ public class ElasticsearchRepository {
 					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 						} else {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1621,7 +1621,7 @@ public class ElasticsearchRepository {
 						}
 					} else if(vo.getSelectSecurityLogLocation() > -1) {
 						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 				        	    .size(listCount) 
 				                .from(pageStart) //시작점
 				                .index(index)
@@ -1629,7 +1629,7 @@ public class ElasticsearchRepository {
 				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 					} else {
 						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 				        	    .size(listCount) 
 				                .from(pageStart) //시작점
 				                .index(index)
@@ -1646,7 +1646,7 @@ public class ElasticsearchRepository {
 							if(!vo.getSelectSecurityLogDstPort().equals("")) {
 								if(vo.getSelectSecurityLogLocation() > -1) {
 									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 							        	    .size(listCount) 
 							                .from(pageStart) //시작점
 							                .index(index)
@@ -1654,7 +1654,7 @@ public class ElasticsearchRepository {
 							        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 								} else {
 									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 							        	    .size(listCount) 
 							                .from(pageStart) //시작점
 							                .index(index)
@@ -1663,7 +1663,7 @@ public class ElasticsearchRepository {
 								}
 							} else if(vo.getSelectSecurityLogLocation() > -1) {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1671,7 +1671,7 @@ public class ElasticsearchRepository {
 						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 							} else {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1681,7 +1681,7 @@ public class ElasticsearchRepository {
 						} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
 							if(vo.getSelectSecurityLogLocation() > -1) {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1689,7 +1689,7 @@ public class ElasticsearchRepository {
 						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 							} else {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1698,7 +1698,7 @@ public class ElasticsearchRepository {
 							}
 						} else if(vo.getSelectSecurityLogLocation() > -1) {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1706,7 +1706,7 @@ public class ElasticsearchRepository {
 					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 						} else {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1717,7 +1717,7 @@ public class ElasticsearchRepository {
 						if(!vo.getSelectSecurityLogDstPort().equals("")) {
 							if(vo.getSelectSecurityLogLocation() > -1) {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1725,7 +1725,7 @@ public class ElasticsearchRepository {
 						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 							} else {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1734,7 +1734,7 @@ public class ElasticsearchRepository {
 							}
 						} else if (vo.getSelectSecurityLogLocation() > -1) {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1742,7 +1742,7 @@ public class ElasticsearchRepository {
 					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 						} else {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1752,7 +1752,7 @@ public class ElasticsearchRepository {
 					} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
 						if (!vo.getSelectSecurityLogDstPort().equals("") && vo.getSelectSecurityLogLocation() > -1) {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1760,7 +1760,7 @@ public class ElasticsearchRepository {
 					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 						} else {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1769,7 +1769,7 @@ public class ElasticsearchRepository {
 						}
 					} else if(vo.getSelectSecurityLogLocation() > -1) {
 						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 				        	    .size(listCount) 
 				                .from(pageStart) //시작점
 				                .index(index)
@@ -1777,7 +1777,7 @@ public class ElasticsearchRepository {
 				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 					} else {
 						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 				        	    .size(listCount) 
 				                .from(pageStart) //시작점
 				                .index(index)
@@ -1794,7 +1794,7 @@ public class ElasticsearchRepository {
 							if(!vo.getSelectSecurityLogDstPort().equals("")) {
 								if(vo.getSelectSecurityLogLocation() > -1) {
 									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 							        	    .size(listCount) 
 							                .from(pageStart) //시작점
 							                .index(index)
@@ -1802,7 +1802,7 @@ public class ElasticsearchRepository {
 							        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 								} else {
 									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 							        	    .size(listCount) 
 							                .from(pageStart) //시작점
 							                .index(index)
@@ -1811,7 +1811,7 @@ public class ElasticsearchRepository {
 								}
 							} else if(vo.getSelectSecurityLogLocation() > -1) {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1819,7 +1819,7 @@ public class ElasticsearchRepository {
 						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 							} else {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1829,7 +1829,7 @@ public class ElasticsearchRepository {
 						} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
 							if(vo.getSelectSecurityLogLocation() > -1) {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1837,7 +1837,7 @@ public class ElasticsearchRepository {
 						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 							} else {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1846,7 +1846,7 @@ public class ElasticsearchRepository {
 							}
 						} else if(vo.getSelectSecurityLogLocation() > -1) {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1854,7 +1854,7 @@ public class ElasticsearchRepository {
 					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 						} else {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1865,7 +1865,7 @@ public class ElasticsearchRepository {
 						if(!vo.getSelectSecurityLogDstPort().equals("")) {
 							if(vo.getSelectSecurityLogLocation() > -1) {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1873,7 +1873,7 @@ public class ElasticsearchRepository {
 						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 							} else {
 								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 						        	    .size(listCount) 
 						                .from(pageStart) //시작점
 						                .index(index)
@@ -1882,7 +1882,7 @@ public class ElasticsearchRepository {
 							}
 						} else if (vo.getSelectSecurityLogLocation() > -1) {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1890,7 +1890,7 @@ public class ElasticsearchRepository {
 					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 						} else {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1900,7 +1900,7 @@ public class ElasticsearchRepository {
 					} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
 						if (!vo.getSelectSecurityLogDstPort().equals("") && vo.getSelectSecurityLogLocation() > -1) {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1908,7 +1908,7 @@ public class ElasticsearchRepository {
 					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 						} else {
 							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 					        	    .size(listCount) 
 					                .from(pageStart) //시작점
 					                .index(index)
@@ -1917,7 +1917,7 @@ public class ElasticsearchRepository {
 						}
 					} else if(vo.getSelectSecurityLogLocation() > -1) {
 						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 				        	    .size(listCount) 
 				                .from(pageStart) //시작점
 				                .index(index)
@@ -1925,7 +1925,7 @@ public class ElasticsearchRepository {
 				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 					} else {
 						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 				        	    .size(listCount) 
 				                .from(pageStart) //시작점
 				                .index(index)
@@ -1937,12 +1937,12 @@ public class ElasticsearchRepository {
 			}
         } else {
         	req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(listCount) 
 	                .from(pageStart) //시작점
 	                .index(index)
 	                .query(qb)
-	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
         } 
 		
         SearchResponse<Object> response;
@@ -2613,14 +2613,14 @@ public class ElasticsearchRepository {
 		
 		if (location > 0) {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(1) 
 	                .index(index)
 	                .query(q -> q.bool(b -> b.must(m -> m.term(t -> t.field("location").value(location)))))
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
 		} else {
 			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
+	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
 	        	    .size(1) 
 	                .index(index)
 	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));

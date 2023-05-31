@@ -417,6 +417,7 @@ function samePswdChk(pswd) {
 	return returnCode;
 }
 
+//Enter keyboard event
 function enterKeyEvent(key) {
 	if (window.event.keyCode == 13) {
 		if (key == "infoPswd") {
@@ -429,6 +430,14 @@ function enterKeyEvent(key) {
 			dataMgmtPswdChkModalBtn();
 		}
 	}
+}
+
+//천단위 , 추가
+function addComma(value){
+	value = String(value);
+	value = value.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+	
+	return value; 
 }
 
 function logMaskCheckBox(value){

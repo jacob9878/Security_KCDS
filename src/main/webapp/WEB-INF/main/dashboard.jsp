@@ -83,11 +83,11 @@
 							
 							<div class="dashboardSectionDiv dashboardSectionDiv2">
 								<!-- 상태 -->
-								<ul class="dashboardStatusUl">
+								<!-- <ul class="dashboardStatusUl">
 									<li><p class=top_green></p>성공</li>
 									<li><p class="top_yellow"></p>연결오류</li>
 									<li><p class="top_red"></p>실패</li>
-								</ul>
+								</ul> -->
 								
 								<ul class="dashboardStatusDiv">
 									<li>
@@ -226,11 +226,11 @@
 						
 							<div class="dashboardSectionDiv dashboardSectionDiv2">
 								<!-- 상태 -->
-								<ul class="dashboardStatusUl">
+								<!-- <ul class="dashboardStatusUl">
 									<li><p class=top_green></p>성공</li>
 									<li><p class="top_yellow"></p>연결오류</li>
 									<li><p class="top_red"></p>실패</li>
-								</ul>
+								</ul> -->
 								
 								<ul class="dashboardStatusDiv">
 									<li>
@@ -504,8 +504,8 @@
 					var now = new Date();
 					var lineData = {
 						time: now,
-						//tcp: randomNumberBounds(0, 5),
-						//udp: randomNumberBounds(0, 2.5)
+						//tcp: randomNumberBounds(0, 5000),
+						//udp: randomNumberBounds(0, 1000)
 						tcp: tcp,
 						udp: udp
 					};
@@ -530,6 +530,8 @@
 					
 					var outLineData = {
 						time: now,
+						//tcp: randomNumberBounds(0, 100),
+						//udp: randomNumberBounds(0, 1500)
 						tcp: opTcp,
 						udp: opUdp
 					};

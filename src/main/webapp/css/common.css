@@ -364,8 +364,9 @@ li.treeview.focus > a > .tree_drop {
 }
 .dashboard_in_cpu_error, .dashboard_out_cpu_error, .dashboard_in_memory_error, .dashboard_out_memory_error {
 	float: none;
-	margin-left: 4px;
+	margin-left: 34px;
 	transform: translateY(-149px);
+	font-weight: 600;
 }
 .dashboard_na_log_error {
 	vertical-align: baseline;
@@ -767,7 +768,7 @@ li.treeview.focus > a > .tree_drop {
 }
 .page_count {
 	position: absolute;
-    width: 136px;
+    width: 50%;
     right: 0;
 }
 .page_count2 {
@@ -784,6 +785,8 @@ li.treeview.focus > a > .tree_drop {
 	display: inline-block;
 	height: 24px;
 	line-height: 2;
+	position: absolute;
+	right: 70px;
 }
 .installLog_total {
 	display: block;
@@ -1810,6 +1813,7 @@ p.top_na {
 }
 .dashboardStatusDiv {
 	padding: 0;
+	padding-top: 10px;
 	text-align: center;
 }
 .chartBackText {

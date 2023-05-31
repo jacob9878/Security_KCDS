@@ -16,7 +16,7 @@ $(document).ready(function (){
 var duration = 1000;
 
 function realTimeLineChart() {
-	var margin = {top: 10, right: 20, bottom: 20, left: 40},
+	var margin = {top: 15, right: 20, bottom: 20, left: 40},
 		width = 765,
 		height = 240,
 		color = ["#af32b0", "#377a1a"];
@@ -74,7 +74,7 @@ function realTimeLineChart() {
 
 				var legendEnter = gEnter.append("g")
 					.attr("class", "legend")
-					.attr("transform", "translate(" + (width-margin.right-margin.left-138) + ",5)");
+					.attr("transform", "translate(" + (width/3) + ",-10)");
 				legendEnter.append("rect")
 					.attr("width", 142).attr("height", 30)
 					.attr("fill", "#e6e0d0")
@@ -98,11 +98,10 @@ function realTimeLineChart() {
 				g.select("g.axis.y")
 					//.transition(t)
 					.attr("class", "axis y")
-					//.call(d3.axisLeft(y).tickFormat(formatAsPercentage));
-					.call(d3.axisLeft(y).ticks(8));
+					.call(d3.axisLeft(y).tickFormat(null, formatAsPercentage));
 					//.attr('transform','translate(0,0)');
 				g.select("g.axis.y path.domain").remove();
-				g.selectAll("g.axis.y .tick line")
+				g.selectAll("g.axis.y .tick line") //그래프 배경 라인
 					.attr("x2", width-margin.left-margin.right)
 		          	.attr("stroke-opacity", 0.1);
 				g.select("defs clipPath rect")
@@ -121,7 +120,7 @@ function realTimeLineChart() {
 				g.selectAll("g .legend text")
 					.data(data)
 					.text(function(d) {
-						return d.label.toUpperCase() + ": " + d.values[d.values.length-1].value;
+						return d.label.toUpperCase() + ": " + addComma((d.values[d.values.length-1].value));
     	        	});
 
 				function tick() {
@@ -604,7 +603,7 @@ function realTimePieChart2() {
 }
 
 function realTimeLineOutChart() {
-	var margin = {top: 10, right: 20, bottom: 20, left: 40},
+	var margin = {top: 15, right: 20, bottom: 20, left: 40},
 		width = 765,
 		height = 240,
 		color = ["#af32b0", "#377a1a"];
@@ -662,7 +661,7 @@ function realTimeLineOutChart() {
 
 				var legendEnter = gEnter.append("g")
 					.attr("class", "legend")
-					.attr("transform", "translate(" + (width-margin.right-margin.left-138) + ",5)");
+					.attr("transform", "translate(" + (width/3) + ",-10)");
 				legendEnter.append("rect")
 					.attr("width", 142).attr("height", 30)
 					.attr("fill", "#d7e2e5")
@@ -686,8 +685,7 @@ function realTimeLineOutChart() {
 				g.select("g.axis.y")
 					//.transition(t)
 					.attr("class", "axis y")
-					//.call(d3.axisLeft(y).tickFormat(formatAsPercentage));
-					.call(d3.axisLeft(y).ticks(8));
+					.call(d3.axisLeft(y).tickFormat(null, formatAsPercentage));
 					//.attr('transform','translate(0,0)');
 				g.select("g.axis.y path.domain").remove();
 				g.selectAll("g.axis.y .tick line")
@@ -709,7 +707,7 @@ function realTimeLineOutChart() {
 				g.selectAll("g .legend text")
 					.data(data)
 					.text(function(d) {
-						return d.label.toUpperCase() + ": " + d.values[d.values.length-1].value;
+						return d.label.toUpperCase() + ": " + addComma(d.values[d.values.length-1].value);
     	        	});
 
 				function tick() {
@@ -1210,20 +1208,20 @@ function dashboard(){
 			var naOutResult = responseData.naOutResult;
 
 			//elastic
-			var connTotal = responseData.connTotal,
-				connIp = responseData.connIp,
-				connMac = responseData.connMac,
-				connVirus = responseData.connVirus,
-				connProtocol = responseData.connProtocol,
-				connSocket = responseData.connSocket,
-				connEtc = responseData.connEtc,
-				outConnTotal = responseData.outConnTotal,
-				outConnIp = responseData.outConnIp,
-				outConnMac = responseData.outConnMac,
-				outConnVirus = responseData.outConnVirus,
-				outConnProtocol = responseData.outConnProtocol,
-				outConnSocket = responseData.outConnSocket,
-				outConnEtc = responseData.outConnEtc;
+			var connTotal = addComma(responseData.connTotal),
+				connIp = addComma(responseData.connIp),
+				connMac = addComma(responseData.connMac),
+				connVirus = addComma(responseData.connVirus),
+				connProtocol = addComma(responseData.connProtocol),
+				connSocket = addComma(responseData.connSocket),
+				connEtc = addComma(responseData.connEtc),
+				outConnTotal = addComma(responseData.outConnTotal),
+				outConnIp = addComma(responseData.outConnIp),
+				outConnMac = addComma(responseData.outConnMac),
+				outConnVirus = addComma(responseData.outConnVirus),
+				outConnProtocol = addComma(responseData.outConnProtocol),
+				outConnSocket = addComma(responseData.outConnSocket),
+				outConnEtc = addComma(responseData.outConnEtc);
 			
 			/* cds */			
 			if(inResult != "fail"){ //정상
