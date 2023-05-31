@@ -128,6 +128,11 @@ public class ViewController {
 		return "error/405";
 	}
 	
+	@RequestMapping(value= "/error/403")
+	public String err403() throws Exception {
+		return "error/403";
+	}
+	
 	@RequestMapping(value= "/error/error_access")
 	public String noAccess() throws Exception {
 		return "error/error_access";

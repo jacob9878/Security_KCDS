@@ -27,6 +27,7 @@ import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
@@ -278,7 +279,10 @@ public class IpmacController {
 			JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
 			
 			for(int i=1; i<inJsonObject.size(); i++) {
-				JSONObject temp = (JSONObject) jsonParser.parse(inJsonObject.get("00"+i).toString());
+				//001~999
+				String idx = String.format("%03d%n",i).trim();
+				
+				JSONObject temp = (JSONObject) jsonParser.parse(inJsonObject.get(idx).toString());
 				
 				IpmacVO vo = new IpmacVO();
 				vo.setIp(temp.get("ip").toString());
