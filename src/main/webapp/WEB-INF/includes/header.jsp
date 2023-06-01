@@ -92,46 +92,48 @@
 	</ul>
 </section>
 <script>
-var msgs = ${scriptMsgs};
-
-var adm_policy=${adm_policy};
-
-//세션 타임 아웃 설정
-$(document).ready(function(){
-	var sessionTime = 10;
-	if ( adm_policy.session_time != undefined || adm_policy.session_time != 0){
-		sessionTime = adm_policy.session_time;
-	}
-	var time = sessionTime*60000;
-    var LogOutTimer = function() {
-    var S = {
-              timer : null,
-              limit : time,
-              fnc   : function() {},
-              start : function() {
-                        S.timer = window.setTimeout(S.fnc, S.limit);
-                      },
-              reset : function() {
-                        window.clearTimeout(S.timer);
-                        S.start();
-                      }
-            };
-    
-    document.onmousemove = function() { S.reset(); };
-    
-    return S;
-  }();
-  
-  // 로그아웃 체크시간 설정
-  LogOutTimer.limit = time;
-  
-  // 로그아웃 함수 설정
-  LogOutTimer.fnc = function() {
-      logout("timeout");
-      alert(msgs.SE001);
-  }
-  
-  // 로그아웃 타이머 실행
-  LogOutTimer.start();
-});
+	var msgs = ${scriptMsgs};
+	var adm_policy=${adm_policy};
+	
+	//세션 타임 아웃 설정
+	$(document).ready(function(){
+		var url = document.documentURI;
+		
+		if (!url.match("main")){ //대시보드 타이머 제외
+			var sessionTime = 10;
+			if ( adm_policy.session_time != undefined || adm_policy.session_time != 0){
+				sessionTime = adm_policy.session_time;
+			}
+			var time = sessionTime*60000;
+		    var LogOutTimer = function() {
+			    var S = {
+					timer: null,
+					limit: time,
+					fnc: function() {},
+					start: function() {
+						S.timer = window.setTimeout(S.fnc, S.limit);
+					},
+					reset : function() {
+						window.clearTimeout(S.timer);
+							S.start();
+					}
+				};
+			    document.onmousemove = function() { S.reset(); };
+			    
+			    return S;
+			}();
+		  
+			// 로그아웃 체크시간 설정
+			LogOutTimer.limit = time;
+			  
+			// 로그아웃 함수 설정
+			LogOutTimer.fnc = function() {
+				logout("timeout");
+				alert(msgs.SE001);
+			}
+			
+			// 로그아웃 타이머 실행
+			LogOutTimer.start();	  
+		}
+	});
 </script>
