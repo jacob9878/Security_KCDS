@@ -402,6 +402,11 @@
 				cdsElastic: 0,
 				naElastic: 0
 			});
+			
+			//pie chart 최초 호출. 데이터 로딩 전 차트 생성.
+			d3.select("#diskChart").datum(diskArr).call(diskChart);
+			d3.select("#logChart").datum(logArr).call(logChart);
+			d3.select("#outDiskChart").datum(outDiskArr).call(outDiskChart);
 	    }
 
 	    function updateData() {

@@ -265,15 +265,23 @@ public class IpmacController {
 	}
 	
 	@RequestMapping(value={"/ipmacNetList"}, method=RequestMethod.POST)
-	public @ResponseBody Map<String, Object> ipmacNetListProcess (HttpServletRequest req, HttpServletResponse res, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, Object> ipmacNetListProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> ipmac, HttpSession httpSession) throws Exception {
 		List<IpmacVO> netList = new ArrayList<IpmacVO>();
 		Map<String, Object> map = new HashMap<>();
+		int location = Integer.parseInt((String) ipmac.get("location"));
+		String in = "";
 		
 		try {
 			logger.info("ipmacNetList Start");
 			
 			String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
-			String in = SocketUtil.syncRequest(1022, "si netneigh\n", ip);
+			
+			// H:1, N:2
+			if(location > 1) {
+				in = SocketUtil.syncRequest(1023, "si netneigh\n", ip);
+			} else {
+				in = SocketUtil.syncRequest(1022, "si netneigh\n", ip);
+			}
 			
 			JSONParser jsonParser = new JSONParser();
 			JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);

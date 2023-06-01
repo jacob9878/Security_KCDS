@@ -108,28 +108,47 @@ $(function() {
 	
 	//키 검색 버튼
 	$("#modalMenuSearchBtn").click(function(){
-		//ipmac 리스트
-		$.ajax({
-			url: "/ipmacNetList",
-			contentType: "application/json; charset=utf-8",
-			type: "POST",
-			error: function(e){
-				console.log("ipmacNetList err : "+e.responseText);
-			},
-			success: function(data){
-				var netListData = data.netList;
-				
-				$(".modalIpmacTable > tbody").find("tr").remove();
-				
-				$.each(netListData, function(i){
-					$(".modalIpmacTable > tbody").append("<tr><td><input type=radio id='selectIpmacNetListIdx' name='selectIpmacNetListIdx' value='"+i+"'/></td><td>"+netListData[i].ip+"</td><td>"+netListData[i].mac+"</td></tr>");
-				});
-			},
-			complete: function(response, textStatus) {
-				$(".modal-svrPolicy-dialog").css({"width": "804px"});
-				$(".modalIpmacDiv").show();
+		//도메인 필수 값
+		var location = $("#modalIpmacLocation option:selected").val();
+		
+		if(!location){
+			$(".modalWarnText").show();
+			$(".modalWarnText > span").text("도메인을 선택하세요.");
+			
+			$(".modal-svrPolicy-dialog").css({"width": "500px"});
+			$(".modalIpmacDiv").hide();
+		} else {
+			var dataObj = {
+				location: location
 			}
-		});
+			
+			//ipmac 리스트
+			$.ajax({
+				url: "/ipmacNetList",
+				contentType: "application/json; charset=utf-8",
+				data: JSON.stringify(dataObj),
+				type: "POST",
+				error: function(e){
+					console.log("ipmacNetList err : "+e.responseText);
+				},
+				success: function(data){
+					var netListData = data.netList;
+					
+					$(".modalIpmacTable > tbody").find("tr").remove();
+					
+					$.each(netListData, function(i){
+						$(".modalIpmacTable > tbody").append("<tr><td><input type=radio id='selectIpmacNetListIdx' name='selectIpmacNetListIdx' value='"+i+"'/></td><td>"+netListData[i].ip+"</td><td>"+netListData[i].mac+"</td></tr>");
+					});
+				},
+				complete: function(response, textStatus) {
+					$(".modalWarnText").hide();
+					$(".modalWarnText > span").text("");
+					
+					$(".modal-svrPolicy-dialog").css({"width": "804px"});
+					$(".modalIpmacDiv").show();
+				}
+			});
+		}
 	});
 	
 	//동기화 버튼
