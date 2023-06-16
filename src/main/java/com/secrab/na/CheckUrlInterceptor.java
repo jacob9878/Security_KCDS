@@ -44,6 +44,9 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
     	}
     	
     	String urlPath = request.getServletPath();
+    	ReturnVO retVO = new ReturnVO();
+		String ip = CommonUtil.getIp(request);
+    	
         for (String urls : allowedUrls) {
             if(urls.startsWith(urlPath) || urls.equalsIgnoreCase("/")) {
             	//login 관련 예외처리
@@ -61,8 +64,6 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
             		String isLogin = (String) reqSession.getAttribute(SessionConfig.IS_LOGIN_KEY);
             		
             		if ( isLogin == null) { //로그인 한적이 없는 경우 오류 페이지 전송
-            			ReturnVO retVO = new ReturnVO();
-            			String ip = CommonUtil.getIp(request);
             			retVO.setError(MsgUtil.getCodeMsg("LO020", 0, ip));
             			request.getSession().setAttribute("ret", retVO);
             			
@@ -75,8 +76,6 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
             	        return false;
             		}
             		else if (isLogin.equals("duplicate")) {//세션 확인 후 중복로그인 처리
-            			ReturnVO retVO = new ReturnVO();
-            			String ip = CommonUtil.getIp(request);
             			AdmUserVO admUserVO = (AdmUserVO) reqSession.getAttribute(SessionConfig.USER_INFO_KEY);
             			
             			SessionConfig.removeSession(request.getSession().getId());
@@ -92,6 +91,9 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
             		//referer 체크
             		String referer = (String) request.getHeader("REFERER");
             		if(referer == null) {
+            			retVO.setError(MsgUtil.getCodeMsg("LO020", 0, ip));
+            			request.getSession().setAttribute("ret", retVO);
+            			
             			response.sendRedirect("/error/404");
             	        return false;
             		}
@@ -114,6 +116,9 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
             	return true;
             }
         }
+        
+        retVO.setError(MsgUtil.getCodeMsg("LO020", 0, ip));
+		request.getSession().setAttribute("ret", retVO);
         response.sendRedirect("/error/404");
         return false;
     }
