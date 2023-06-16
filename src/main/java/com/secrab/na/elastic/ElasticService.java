@@ -438,21 +438,18 @@ public class ElasticService {
 		
 		int zIndex = svrDate.indexOf(".");
 		String zStr = svrDate.substring(zIndex, svrDate.length());
-		svrDate = svrDate.replaceAll(zStr, ""); 
 		String zStrTemp = zStr.substring(1, zStr.length());
 		
-		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
-		Date date = transFormat.parse(svrDate);
-		Calendar cal = Calendar.getInstance();
-		cal.setTime(date);
-		cal.add(Calendar.DATE, (1*-1)); //날짜 빼기
-		String startDate = transFormat.format(cal.getTime());
+		int zIndex2 = svrDate.indexOf("T");
+		String zStr2 = svrDate.substring(zIndex2, svrDate.length());
+		svrDate = svrDate.replaceAll(zStr2, "");
 		
 		SecurityLogListVO vo = new SecurityLogListVO();
 		Map<String, Object> map = new HashMap<>();
 		
-		vo.setFilterStartDate(startDate+".000"+zStrTemp);
-		vo.setFilterEndDate(svrDate+".000"+zStrTemp);
+		//vo.setFilterStartDate(startDate+".000"+zStrTemp);
+		vo.setFilterStartDate(svrDate+"T00:00:00.000"+zStrTemp);
+		vo.setFilterEndDate(svrDate+"T23:59:59.999"+zStrTemp);
 		vo.setSelectSecurityLogLocation(location);
 		
 		vo.setSelectSecurityLogCode("0");
