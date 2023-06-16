@@ -398,7 +398,6 @@ public class PolicyController {
 		} catch (Exception e) {
 			logger.error("Get Src List Err " + e);
 		}
-		System.out.println(srcList.toString());
 		map.put("srcList", srcList);
 		return map;
 	}

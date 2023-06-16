@@ -121,11 +121,6 @@ $(function() {
 			}
 		});
 	});
-	
-	//동기화 버튼
-	$("#svrPolicySynctBtn").click(function(){
-		$('#policySyncModal').modal('show');
-	});
 });
 
 function svrSearch() {
@@ -302,39 +297,6 @@ function modalDeleteBtn(){
 		   	} else {
 		   		alert("삭제에 실패하였습니다.");
 		   	}
-		}
-	});
-}
-
-//기동/정지 모달
-function modalSyncBtn(){
-	var msg = "체계연동통제서버 Proxy 동기화 요청";
-	
-	var dataObj = {
-			msg: msg
-	}
-	
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/svrPolicySync",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("policySync err : "+e.responseText);
-			alert("동기화 요청에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-			var result = myJObject.result;
-			
-			if(result == "success"){
-				alert("동기화 요청에 성공하였습니다.");
-				window.location.reload();
-			} else {
-				alert("동기화 요청에 실패하였습니다. Result >> "+result);
-			}
 		}
 	});
 }
