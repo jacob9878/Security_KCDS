@@ -35,6 +35,7 @@ import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
+import com.secrab.na.util.MultiThreadUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
@@ -98,8 +99,10 @@ public class ServerStateController {
 		int logPercent = admPolicyMapper.selectLogDiskPercent("log_disk_percent");
 		int logMaxPercent = admPolicyMapper.selectLogDiskPercent("log_disk_max_percent");
 		
-		getInSessionData(ip);
-		getOutSessionData(ip, naPairmode);
+		/*getInSessionData(ip);
+		getOutSessionData(ip, naPairmode);*/
+		
+		dataParsing(MultiThreadUtil.atomicCdsHData.toString(), MultiThreadUtil.atomicNaHData.toString(), MultiThreadUtil.atomicCdsNData.toString(), MultiThreadUtil.atomicNaNData.toString());
 		
 		map.put("inTcp", inTcp);
 		map.put("inUdp", inUdp);
@@ -134,7 +137,6 @@ public class ServerStateController {
 	@RequestMapping(value={"/getServerState"}, method= {RequestMethod.POST})
 	public @ResponseBody Map<String, Object> serverState (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data) throws Exception {
 		Map<String, Object> map = new HashMap<>();
-		String naPairmode = (String) data.get("naPairmode");
 		
 		int code = elasticService.searchIntegrityDashboard("secrab-integrity", 1, 1);
 		int naCode = elasticService.searchIntegrityDashboard("secrab-integrity", 1, 2);
@@ -149,22 +151,6 @@ public class ServerStateController {
 			map.put("naIntegrity", 3);
 		} else {
 			map.put("naIntegrity", naCode);
-		}
-		
-		int outCode = elasticService.searchIntegrityDashboard("secrab-integrity", 2, 1);
-		if(outCode < 0) { //no such index
-			map.put("outIntegrity", 3);	
-		} else {
-			map.put("outIntegrity", outCode);
-		}
-		
-		if(naPairmode.equals("1")) {
-			int naOutCode = elasticService.searchIntegrityDashboard("secrab-integrity", 2, 2);
-			if(naOutCode < 0) { //no such index
-				map.put("naOutIntegrity", 3);	
-			} else {
-				map.put("naOutIntegrity", naOutCode);
-			}
 		}
 		
 		Map<String, Object> inMap = elasticService.sessionCountSearch(2, 1);
@@ -598,5 +584,88 @@ public class ServerStateController {
 		out.close();
 		
 		return new ModelAndView("main/dashboard");
+	}
+	
+	public static void dataParsing(String cdsHInfo, String naHInfo, String cdsNInfo, String naNInfo) throws UnknownHostException {
+		try {
+			JSONParser jsonParser = new JSONParser();
+			
+			//cds H
+			if(!cdsHInfo.equals("null")) {
+				JSONObject cdsJsonObject = (JSONObject) jsonParser.parse(cdsHInfo);
+				JSONObject cdsCpuObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("cpu").toString());
+				JSONObject cdsMemObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("memory").toString());
+				JSONObject cdsDiskObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("storage").toString());
+				
+				double cdsDiskTotal = Double.parseDouble(cdsDiskObject.get("total").toString());
+				double cdsDiskUsage = Double.parseDouble(cdsDiskObject.get("usage").toString());
+				
+				cdsInResult = "ok";
+				cdsInCpu = cdsCpuObject.get("usage").toString()+"/"+cdsCpuObject.get("temperature").toString();
+				cdsInDisk = cdsDiskTotal/1024+"/"+String.format("%.1f", cdsDiskUsage/1024);
+				cdsInMemory = cdsMemObject.get("total")+"/"+cdsMemObject.get("usage");
+			}
+			
+			//na H
+			if(!naHInfo.equals("null")) {
+				JSONArray naArray = (JSONArray) jsonParser.parse(naHInfo);
+				JSONObject naJsonObj = (JSONObject) naArray.get(0); 
+				JSONObject naJsonObj2 = (JSONObject) naArray.get(1);
+				
+				//_int > 내부 정책, _svc > 고객사 정책
+				inTcp = (String) naJsonObj.get("origin_tcp_svc");
+				inUdp = (String) naJsonObj.get("origin_udp_svc");
+				outTcp = (String) naJsonObj.get("opposite_tcp_svc");
+				outUdp = (String) naJsonObj.get("opposite_udp_svc");
+				
+				JSONObject naCpuObject = (JSONObject) naJsonObj2.get("cpu");
+				JSONObject naMemObject = (JSONObject) naJsonObj2.get("memory");
+				JSONObject naDiskObject = (JSONObject) naJsonObj2.get("storage");
+				
+				double naDiskTotal = Double.parseDouble(naDiskObject.get("total").toString());
+				double naDiskUsage = Double.parseDouble(naDiskObject.get("usage").toString());
+	
+				inResult = "ok";
+				inCpu = naCpuObject.get("usage").toString()+"/"+naCpuObject.get("temperature").toString();
+				inDisk = naDiskTotal/1024+"/"+String.format("%.1f", naDiskUsage/1024);
+				inMemory = naMemObject.get("total")+"/"+naMemObject.get("usage");
+			}
+			
+			//cds N
+			if(!cdsNInfo.equals("null")) {
+				JSONObject cdsNJsonObject = (JSONObject) jsonParser.parse(cdsNInfo);
+				JSONObject cdsNCpuObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("cpu").toString());
+				JSONObject cdsNMemObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("memory").toString());
+				JSONObject cdsNDiskObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("storage").toString());
+				
+				double cdsNDiskTotal = Double.parseDouble(cdsNDiskObject.get("total").toString());
+				double cdsNDiskUsage = Double.parseDouble(cdsNDiskObject.get("usage").toString());
+				
+				outResult = "ok";
+				outCpu = cdsNCpuObject.get("usage").toString()+"/"+cdsNCpuObject.get("temperature").toString();
+				outDisk = cdsNDiskTotal/1024+"/"+String.format("%.1f", cdsNDiskUsage/1024);
+				outMemory = cdsNMemObject.get("total")+"/"+cdsNMemObject.get("usage");
+			}
+			
+			//na N
+			if(!naNInfo.equals("null")) { //pairmoad single mode 일 시 null
+				JSONObject naNJsonObject = (JSONObject) jsonParser.parse(naNInfo);
+				JSONObject naNCpuObject = (JSONObject) jsonParser.parse(naNJsonObject.get("cpu").toString());
+				JSONObject naNMemObject = (JSONObject) jsonParser.parse(naNJsonObject.get("memory").toString());
+				JSONObject naNDiskObject = (JSONObject) jsonParser.parse(naNJsonObject.get("storage").toString());
+				
+				double naNDiskTotal = Double.parseDouble(naNDiskObject.get("total").toString());
+				double naNDiskUsage = Double.parseDouble(naNDiskObject.get("usage").toString());
+				
+				naOutResult = "ok";
+				naOutCpu = naNCpuObject.get("usage").toString()+"/"+naNCpuObject.get("temperature").toString();
+				naOutDisk = naNDiskTotal/1024+"/"+String.format("%.1f", naNDiskUsage/1024);
+				naOutMemory = naNMemObject.get("total")+"/"+naNMemObject.get("usage");
+			}
+		} catch (ParseException e) {
+			e.printStackTrace();
+		} finally {
+			//logger.info("inInfo >> " +inInfo);
+		}
 	}
 }

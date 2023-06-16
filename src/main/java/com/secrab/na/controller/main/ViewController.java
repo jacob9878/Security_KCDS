@@ -26,11 +26,13 @@ import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.LogMapper;
+import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.MsgUtil;
+import com.secrab.na.util.MultiThreadUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.ReturnVO;
@@ -52,6 +54,9 @@ public class ViewController {
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
+	
+	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
+	ProxyConfigMapper proxyConfigMapper;
 	
 	@RequestMapping(value= {"/","/login"})
 	public String index() throws Exception {
@@ -149,6 +154,15 @@ public class ViewController {
 		
 		if(sessionChk.equals("OK") == false) {
 			return sessionChk;
+		} else {
+			//ip setting
+			String cdsIp = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+			String naIp = CommonUtil.getHostAddr("localhost");
+			
+			//na pair mode 0 : single, 1: pair
+            int pairMode = userMapper.selNaPairMode();
+			
+			MultiThreadUtil.start(cdsIp, naIp, pairMode);
 		}
     	
         return "main/dashboard";

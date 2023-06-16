@@ -48,6 +48,22 @@ public class CommonUtil {
 	                ip = request.getRemoteAddr();
 	            }
 	            
+	            //dashboard Thread close
+	            Thread cdsHThread = MultiThreadUtil.getCdsHThread();
+	            Thread naHThread = MultiThreadUtil.getNaHThread();
+	            Thread cdsNThread = MultiThreadUtil.getCdsNThread();
+	            Thread naNThread = MultiThreadUtil.getNaNThread();
+	            
+	            if(cdsHThread != null) {
+	            	MultiThreadUtil.interrupt(cdsHThread);
+	            	MultiThreadUtil.interrupt(naHThread);
+	            	MultiThreadUtil.interrupt(cdsNThread);
+	            }
+	            
+	            if (naNThread != null) { //pairmode로 인해 따로 처리
+	            	MultiThreadUtil.interrupt(naNThread);
+	            }
+	            
 	            logger.info(">>>> Result : IP Address : "+ip);
         	 } else {
         		 if (ip == null) {

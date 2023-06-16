@@ -20,6 +20,7 @@ function realTimeLineChart() {
 		width = 765,
 		height = 240,
 		color = ["#af32b0", "#377a1a"];
+	var standard2 = 0;
 
 		function chart(selection) {
 			selection.each(function(data) {
@@ -36,6 +37,12 @@ function realTimeLineChart() {
 					x = d3.scaleTime().rangeRound([0, width-margin.left-margin.right]),
 					y = d3.scaleLinear().rangeRound([height-margin.top-margin.bottom, 0]),
 					z = d3.scaleOrdinal(color);
+					
+				//기준 값 계산
+				var temp = data[0].values[data[0].values.length-1].value;
+				var temp2 = data[1].values[data[1].values.length-1].value;
+				standard = temp > temp2 ? temp : temp2;
+				standard2 = standard2 > standard ? standard2 : standard;
 
 				//그래프 누적 5분
 				var xMin = d3.min(data, function(c) { return d3.min(c.values, function(d) { return d.time; })});
@@ -46,7 +53,7 @@ function realTimeLineChart() {
 				x.domain([xMin, xMax]);
 				y.domain([
 					d3.min(data, function(c) { return d3.min(c.values, function(d) { return d.value; })}),
-					d3.max(data, function(c) { return d3.max(c.values, function(d) { return d.value; })})
+					Number(standard2)+5
 				]);
 				z.domain(data.map(function(c) { return c.label; }));
 
@@ -90,7 +97,7 @@ function realTimeLineChart() {
 				svg.attr('width', width).attr('height', height);
 				var g = svg.select("g").attr("transform", "translate(" + margin.left + "," + margin.top + ")");
 				var formatAsPercentage = d3.format(",d");
-
+				
 				g.select("g.axis.x")
 					.attr("transform", "translate(0," + (height-margin.bottom-margin.top) + ")")
 					.transition(t)
@@ -98,7 +105,7 @@ function realTimeLineChart() {
 				g.select("g.axis.y")
 					//.transition(t)
 					.attr("class", "axis y")
-					.call(d3.axisLeft(y).tickFormat(null, formatAsPercentage));
+					.call(d3.axisLeft(y).ticks(4, null));
 					//.attr('transform','translate(0,0)');
 				g.select("g.axis.y path.domain").remove();
 				g.selectAll("g.axis.y .tick line") //그래프 배경 라인
@@ -607,6 +614,7 @@ function realTimeLineOutChart() {
 		width = 765,
 		height = 240,
 		color = ["#af32b0", "#377a1a"];
+	var standard2 = 0;
 
 		function outChart(selection) {
 			selection.each(function(data) {
@@ -624,6 +632,7 @@ function realTimeLineOutChart() {
 					y = d3.scaleLinear().rangeRound([height-margin.top-margin.bottom, 0]),
 					z = d3.scaleOrdinal(color);
 
+				/*
 				//그래프 누적 5분
 				var xMin = d3.min(data, function(c) { return d3.min(c.values, function(d) { return d.time; })});
 				var xMax = new Date(new Date(d3.max(data, function(c) {
@@ -634,6 +643,25 @@ function realTimeLineOutChart() {
 				y.domain([
 					d3.min(data, function(c) { return d3.min(c.values, function(d) { return d.value; })}),
 					d3.max(data, function(c) { return d3.max(c.values, function(d) { return d.value; })})
+				]);
+				z.domain(data.map(function(c) { return c.label; })); */
+				
+				//기준 값 계산
+				var temp = data[0].values[data[0].values.length-1].value;
+				var temp2 = data[1].values[data[1].values.length-1].value;
+				standard = temp > temp2 ? temp : temp2;
+				standard2 = standard2 > standard ? standard2 : standard;
+				
+				//그래프 누적 5분
+				var xMin = d3.min(data, function(c) { return d3.min(c.values, function(d) { return d.time; })});
+				var xMax = new Date(new Date(d3.max(data, function(c) {
+					return d3.max(c.values, function(d) { return d.time; })
+				})).getTime() - (duration*2));
+
+				x.domain([xMin, xMax]);
+				y.domain([
+					d3.min(data, function(c) { return d3.min(c.values, function(d) { return d.value; })}),
+					Number(standard2)+5
 				]);
 				z.domain(data.map(function(c) { return c.label; }));
 
@@ -685,7 +713,7 @@ function realTimeLineOutChart() {
 				g.select("g.axis.y")
 					//.transition(t)
 					.attr("class", "axis y")
-					.call(d3.axisLeft(y).tickFormat(null, formatAsPercentage));
+					.call(d3.axisLeft(y).ticks(height/40));
 					//.attr('transform','translate(0,0)');
 				g.select("g.axis.y path.domain").remove();
 				g.selectAll("g.axis.y .tick line")
