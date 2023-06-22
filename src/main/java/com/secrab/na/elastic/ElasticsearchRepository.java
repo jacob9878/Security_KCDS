@@ -1093,9 +1093,9 @@ public class ElasticsearchRepository {
         	total = (int) cntRes.count();
 		} catch (Exception e) {
 			if(e.getMessage().contains("index_not_found_exception")) { //인덱스 없음
-				total = -2;
+				total = 0;
 			} else { //연결 실패
-				total = -1;
+				total = 0;
 			}
 			
 			logger.error(e.getMessage());

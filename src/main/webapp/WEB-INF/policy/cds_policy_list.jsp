@@ -196,378 +196,7 @@
 																	</c:if>
 																</c:forEach>
 																<td><c:out value="${cdsPolicyList.src_ip}" /></td>
-																<c:choose>
-																	<c:when test="${cdsPolicyList.src_options eq 0}">
-																		<td>없음</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 3}">
-																		<td>MAC검증<br/>악성코드검사</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 5}">
-																		<td>MAC검증<br/>KCDS헤더</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 6}">
-																		<td>악성코드검사<br/>KCDS헤더</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 7}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS 헤더</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 9}">
-																		<td>MAC검증<br/>Labeling</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 10}">
-																		<td>악성코드검사<br/>Labeling</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 11}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 12}">
-																		<td>KCDS헤더<br/>Labeling</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 13}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 14}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 15}">
-																		<td>MAC검증<br/>악성코드검사<br/><br/>KCDS헤더<br/>Labeling</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 17}">
-																		<td>MAC검증<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 18}">
-																		<td>악성코드검사<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 19}">
-																		<td>MAC검증<br/>악성코드검사<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 20}">
-																		<td>KCDS헤더<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 21}">
-																		<td>MAC검증<br/>KCDS헤더<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 22}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 23}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 24}">
-																		<td>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 25}">
-																		<td>MAC검증<br/>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 26}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 27}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 28}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 29}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 30}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 31}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 33}">
-																		<td>MAC검증<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 34}">
-																		<td>악성코드검사<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 35}">
-																		<td>MAC검증<br/>악성코드검사<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 36}">
-																		<td>KCDS 헤더<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 37}">
-																		<td>MAC검증<br/>KCDS헤더<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 38}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 39}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS 헤더<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 40}">
-																		<td>Labeling<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 41}">
-																		<td>MAC검증<br/>Labeling<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 42}">
-																		<td>악성코드검사<br/>Labeling<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 43}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 44}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 45}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 46}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 47}">
-																		<td>MAC검증<br/>악성코드검사<br/><br/>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 48}">
-																		<td>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 49}">
-																		<td>MAC검증<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 50}">
-																		<td>악성코드검사<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 51}">
-																		<td>MAC검증<br/>악성코드검사<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 52}">
-																		<td>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 53}">
-																		<td>MAC검증<br/>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 54}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 55}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 56}">
-																		<td>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 57}">
-																		<td>MAC검증<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 58}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 59}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 60}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 61}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 62}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 63}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 257}">
-																		<td>MAC검증<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 258}">
-																		<td>악성코드검사<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 259}">
-																		<td>MAC검증<br/>악성코드검사<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 260}">
-																		<td>KCDS헤더<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 261}">
-																		<td>MAC검증<br/>KCDS헤더<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 262}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 263}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS 헤더<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 264}">
-																		<td>Labeling<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 265}">
-																		<td>MAC검증<br/>Labeling<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 266}">
-																		<td>악성코드검사<br/>Labeling<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 267}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 268}">
-																		<td>KCDS헤더<br/>Labeling<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 269}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 270}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 271}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 272}">
-																		<td>(D)TLS<br/>L7검출/td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 273}">
-																		<td>MAC검증<br/>(D)TLS<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 274}">
-																		<td>악성코드검사<br/>(D)TLS<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 275}">
-																		<td>MAC검증<br/>악성코드검사<br/>(D)TLS<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 276}">
-																		<td>KCDS헤더<br/>(D)TLS<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 277}">
-																		<td>MAC검증<br/>KCDS헤더<br/>(D)TLS<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 278}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>(D)TLS<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 279}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>(D)TLS<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 280}">
-																		<td>Labeling<br/>(D)TLS<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 281}">
-																		<td>MAC검증<br/>Labeling<br/>(D)TLS<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 282}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 283}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling<br/>(D)TLS<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 284}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 285}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 286}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 287}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 288}">
-																		<td>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 289}">
-																		<td>MAC검증<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 290}">
-																		<td>악성코드검사<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 291}">
-																		<td>MAC검증<br/>악성코드검사<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 292}">
-																		<td>KCDS 헤더<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 293}">
-																		<td>MAC검증<br/>KCDS헤더<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 294}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 295}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS 헤더<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 296}">
-																		<td>Labeling<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 297}">
-																		<td>MAC검증<br/>Labeling<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 298}">
-																		<td>악성코드검사<br/>Labeling<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 299}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 300}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 301}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 302}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 303}">
-																		<td>MAC검증<br/>악성코드검사<br/><br/>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 304}">
-																		<td>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 305}">
-																		<td>MAC검증<br/>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 306}">
-																		<td>악성코드검사<br/>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 307}">
-																		<td>MAC검증<br/>악성코드검사<br/>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 308}">
-																		<td>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 309}">
-																		<td>MAC검증<br/>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 310}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 311}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 312}">
-																		<td>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 313}">
-																		<td>MAC검증<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 314}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 315}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 316}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 317}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 318}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.src_options eq 319}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>L7검출</td>
-																	</c:when>
-																	<c:otherwise>
-																		<c:forEach var="srcOptionsList" items="${cdsPolicyListInfo.srcOptionsList}" varStatus="srcOptions" >
-	                                                                           <c:if test="${cdsPolicyList.src_options eq srcOptionsList.key_code}">
-	                                                                               <td><c:out value="${srcOptionsList.msg_code}" /></td>
-	                                                                           </c:if>    
-	                                                                       </c:forEach>
-																	</c:otherwise>
-																</c:choose>
+																<td></td>
 																<td><c:out value="${cdsPolicyList.proxy_port}" /></td>
 																<c:forEach var="dstProtocolList" items="${cdsPolicyListInfo.dstProtocolList}" varStatus="dstProtocol" >
 																	<c:if test="${cdsPolicyList.dst_protocol eq dstProtocolList.key_code}">
@@ -576,379 +205,86 @@
 																</c:forEach>
 																<td><c:out value="${cdsPolicyList.dst_ip}" /></td>
 																<td><c:out value="${cdsPolicyList.dst_port}" /></td>
-																<c:choose>
-																	<c:when test="${cdsPolicyList.dst_options eq 0}">
-																		<td>없음</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 3}">
-																		<td>MAC검증<br/>악성코드검사</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 5}">
-																		<td>MAC검증<br/>KCDS헤더</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 6}">
-																		<td>악성코드검사<br/>KCDS헤더</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 7}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 9}">
-																		<td>MAC검증<br/>Labeling</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 10}">
-																		<td>악성코드검사<br/>Labeling</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 11}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 12}">
-																		<td>KCDS헤더<br/>Labeling</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 13}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 14}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 15}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>Labeling</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 17}">
-																		<td>MAC검증<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 18}">
-																		<td>악성코드검사<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 19}">
-																		<td>MAC검증<br/>악성코드검사<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 20}">
-																		<td>KCDS헤더<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 21}">
-																		<td>MAC검증<br/>KCDS헤더<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 22}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 23}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 24}">
-																		<td>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 25}">
-																		<td>MAC검증<br/>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 26}">
-																		<td>악성코드검사<br/>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 27}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 28}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 29}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 30}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 31}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 33}">
-																		<td>MAC검증<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 34}">
-																		<td>악성코드검사<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 35}">
-																		<td>MAC검증<br/>악성코드검사<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 36}">
-																		<td>KCDS헤더<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 37}">
-																		<td>MAC검증<br/>KCDS헤더<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 38}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 39}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 40}">
-																		<td>Labeling<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 41}">
-																		<td>MAC검증<br/>Labeling<<br/>(D)TLS Legacy/td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 42}">
-																		<td>악성코드검사<br/>Labeling<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 43}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 44}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 45}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 46}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 47}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 48}">
-																		<td>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 49}">
-																		<td>MAC검증<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 50}">
-																		<td>악성코드검사<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 51}">
-																		<td>MAC검증<br/>악성코드검사<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 52}">
-																		<td>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 53}">
-																		<td>MAC검증<br/>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 54}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 55}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 56}">
-																		<td>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 57}">
-																		<td>MAC검증<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 58}">
-																		<td>악성코드검사<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 59}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 60}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 61}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 62}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 63}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 257}">
-																		<td>MAC검증<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 258}">
-																		<td>악성코드검사<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 259}">
-																		<td>MAC검증<br/>악성코드검사<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 260}">
-																		<td>KCDS헤더<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 261}">
-																		<td>MAC검증<br/>KCDS헤더<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 262}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 263}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 264}">
-																		<td>Labeling<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 265}">
-																		<td>MAC검증<br/>Labeling<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 266}">
-																		<td>악성코드검사<br/>Labeling<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 267}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 268}">
-																		<td>KCDS헤더<br/>Labeling<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 269}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 270}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 271}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 272}">
-																		<td>(D)TL<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 273}">
-																		<td>MAC검증<br/>(D)TLS<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 274}">
-																		<td>악성코드검사<br/>(D)TLS<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 275}">
-																		<td>MAC검증<br/>악성코드검사<br/>(D)TLS<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 276}">
-																		<td>KCDS헤더<br/>(D)TLS<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 277}">
-																		<td>MAC검증<br/>KCDS헤더<br/>(D)TLS<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 278}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>(D)TLS<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 279}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>(D)TLS<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 280}">
-																		<td>Labeling<br/>(D)TLS<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 281}">
-																		<td>MAC검증<br/>Labeling<br/>(D)TLS<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 282}">
-																		<td>악성코드검사<br/>Labeling<br/>(D)TLS<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 283}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling<br/>(D)TLS<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 284}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 285}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 286}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 287}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>출발지포트유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 288}">
-																		<td>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 289}">
-																		<td>MAC검증<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 290}">
-																		<td>악성코드검사<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 291}">
-																		<td>MAC검증<br/>악성코드검사<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 292}">
-																		<td>KCDS헤더<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 293}">
-																		<td>MAC검증<br/>KCDS헤더<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 294}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 295}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 296}">
-																		<td>Labeling<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 297}">
-																		<td>MAC검증<br/>Labeling<<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 298}">
-																		<td>악성코드검사<br/>Labeling<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 299}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 300}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 301}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 302}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 303}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 304}">
-																		<td>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 305}">
-																		<td>MAC검증<br/>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 306}">
-																		<td>악성코드검사<br/>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 307}">
-																		<td>MAC검증<br/>악성코드검사<br/>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 308}">
-																		<td>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 309}">
-																		<td>MAC검증<br/>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 310}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 311}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 312}">
-																		<td>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 313}">
-																		<td>MAC검증<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 314}">
-																		<td>악성코드검사<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 315}">
-																		<td>MAC검증<br/>악성코드검사<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 316}">
-																		<td>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 317}">
-																		<td>MAC검증<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 318}">
-																		<td>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.dst_options eq 319}">
-																		<td>MAC검증<br/>악성코드검사<br/>KCDS헤더<br/>Labeling<br/>(D)TLS<br/>(D)TLS Legacy<br/>출발지포트 유지</td>
-																	</c:when>
-																	<c:otherwise>
-																		<c:forEach var="dstOptionsList" items="${cdsPolicyListInfo.dstOptionsList}" varStatus="dstOptions" >
-                                                                           <c:if test="${cdsPolicyList.dst_options eq dstOptionsList.key_code}">
-                                                                               <td><c:out value="${dstOptionsList.msg_code}" /></td>
-                                                                           </c:if>
-                                                                       </c:forEach>
-																	</c:otherwise>
-																</c:choose>
+																<td></td>
 																<td><c:out value="${cdsPolicyList.log_mask}" /></td>
+																<script type= "text/javascript">
+																	var srcOptionsData = ${cdsPolicyList.src_options};
+																	var srcOptionsResult = srcOptionsData.toString(2).padStart(16, '0');
+																	var srcOptionsArr = new Array();
+																	var srcOptionText = "";
+																	
+																	for(let i = 0; i < srcOptionsResult.length; i++) {
+																		srcOptionsArr[i] = srcOptionsResult.substr(i, 1);
+																		
+																		if(srcOptionsArr[i] > 0) {
+																			switch(i){ //역순
+																				case 15: case "15":  //MAX 검증
+																					srcOptionText += "MAX검증<br/>";
+																					break;
+																				case 14: case "14": //악성코드 검사
+																					srcOptionText += "악성코드검사<br/>";
+																					break;
+																				case 13: case "13": //KCDS 헤더
+																					srcOptionText += "KCDS헤더<br/>";
+																					break;
+																				case 12: case "12": //TLS
+																					srcOptionText += "Labeling<br/>";
+																					break;
+																				case 11: case "11": //TLS Legacy
+																					srcOptionText += "(D)TLS<br/>";
+																					break;
+																				case 10: case "10":  //(D)TLS Legacy
+																					srcOptionText += "(D)TLS Legacy<br/>";
+																					break;	
+																				case 7: case "7": //L7 검출
+																					srcOptionText += "L7 검출<br/>";
+																					break;
+																				/* case 0: case "0": //포트 예외
+																					$("input:checkbox[name='srcOptionsPORT']").prop("checked", true);
+																					break; */
+																			}
+																		}
+																	}
+																	
+																	$("#selectTable > tbody > tr:nth-child("+${index}+")").eq(0).children().eq(8).html(srcOptionText);
+																	
+																	var dstOptionsData = ${cdsPolicyList.dst_options};
+																	var dstOptionsResult = dstOptionsData.toString(2).padStart(9, '0');
+																	var dstOptionsArr = new Array();
+																	var dstOptionText = "";
+																	
+																	for(let i = 0; i < dstOptionsResult.length; i++) {
+																		dstOptionsArr[i] = dstOptionsResult.substr(i, 1);
+																		
+																		if(dstOptionsArr[i] > 0) {
+																			switch(i){ //역순
+																				case 8: case "8":
+																					dstOptionText += "MAX검증<br/>";
+																					break;
+																				case 7: case "7": 
+																					dstOptionText += "악성코드검사<br/>";
+																					break;
+																				case 6: case "6":
+																					dstOptionText += "KCDS헤더<br/>";
+																					break;
+																				case 5: case "5":
+																					dstOptionText += "Labeling<br/>";
+																					break;
+																				case 4: case "4":
+																					dstOptionText += "(D)TLS<br/>";
+																					break;
+																				case 3: case "3":
+																					dstOptionText += "(D)TLS Legacy<br/>";
+																					break;
+																				case 0: case "0":
+																					dstOptionText += "출발지포트유지<br/>";
+																					break;
+																			}
+																		}
+																	}
+																	
+																	$("#selectTable > tbody > tr:nth-child("+${index}+")").eq(0).children().eq(13).html(dstOptionText);
+																</script>
 															</tr>
 															<c:set var="index" value="${index+1  }"/>
 														</c:forEach>
