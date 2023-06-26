@@ -275,20 +275,26 @@ $(function() {
 							var typeArray = [];
 							switch (cdsPolicyData[0].src_protocol) {
 								case 1: case "1": 
-									valueArray = [1, 2, 151];
-									typeArray = ["TCP", "UDP", "UDP over TCP"];
+									valueArray = [1, 2, 3, 151];
+									typeArray = ["TCP", "UDP", "SCTP", "UDP over TCP"];
 									
 									$("#modalPolicyMulticastIpDiv").hide();
 									break;
 								case 2: case "2": //UDP
-									valueArray = [1, 2, 151];
-									typeArray = ["TCP", "UDP", "UDP over TCP"];
+									valueArray = [1, 2, 3, 151];
+									typeArray = ["TCP", "UDP", "SCTP", "UDP over TCP"];
+									
+									$("#modalPolicyMulticastIpDiv").show();
+									break;
+								case 3: case "3": //SCTP
+									valueArray = [1, 2, 3, 151];
+									typeArray = ["TCP", "UDP", "SCTP", "UDP over TCP"];
 									
 									$("#modalPolicyMulticastIpDiv").show();
 									break;
 								case 151: case "151": //UDP over TCP
-									valueArray = [1, 2];
-									typeArray = ["TCP", "UDP"];
+									valueArray = [1, 2, 3];
+									typeArray = ["TCP", "UDP", "SCTP"];
 									
 									$("#modalPolicyMulticastIpDiv").hide();
 									break;
@@ -380,20 +386,26 @@ $(function() {
 		
 		switch (srcProtocol) { //TCP, CDE
 			case 1: case "1": 
-				valueArray = [1, 2, 151];
-				typeArray = ["TCP", "UDP", "UDP over TCP"];
+				valueArray = [1, 2, 3, 151];
+				typeArray = ["TCP", "UDP", "SCTP", "UDP over TCP"];
 				
 				$("#modalPolicyMulticastIpDiv").hide();
 				break;
 			case 2: case "2": //UDP
-				valueArray = [1, 2, 151];
-				typeArray = ["TCP", "UDP", "UDP over TCP"];
+				valueArray = [1, 2, 3, 151];
+				typeArray = ["TCP", "UDP", "SCTP", "UDP over TCP"];
+				
+				$("#modalPolicyMulticastIpDiv").show();
+				break;
+			case 3: case "3": //SCTP
+				valueArray = [1, 2, 3, 151];
+				typeArray = ["TCP", "UDP", "SCTP", "UDP over TCP"];
 				
 				$("#modalPolicyMulticastIpDiv").show();
 				break;
 			case 151: case "151": //UDP over TCP
-				valueArray = [1, 2];
-				typeArray = ["TCP", "UDP"];
+				valueArray = [1, 2, 3];
+				typeArray = ["TCP", "UDP", "SCTP"];
 				
 				$("#modalPolicyMulticastIpDiv").hide();
 				break;
