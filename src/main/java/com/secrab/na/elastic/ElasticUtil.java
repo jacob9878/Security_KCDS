@@ -141,7 +141,7 @@ public class ElasticUtil {
 		Date retDate = new Date();
 		SimpleDateFormat dateformat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.S");
 		dateformat.setTimeZone(TimeZone.getTimeZone("GMT"));
-		
+		ElasticsearchTransport transport = null;
 		logger.info("Elastic getElasticDisk :>> " +NA_HOST+":"+PORT);
 
 		try {
@@ -177,7 +177,7 @@ public class ElasticUtil {
 	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
 	                .registerModule(new JavaTimeModule());
 
-	        ElasticsearchTransport transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
+	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
 	        
 	        client = new ElasticsearchClient(transport);
 	        
@@ -213,6 +213,14 @@ public class ElasticUtil {
 				logger.info(index+" index_not_found retDate:::::::::: "+retDate.toString());
 			} else { //연결 실패
 				logger.error(e.getMessage());
+			}
+		}
+		finally {
+	    	 try {
+	    		 if ( transport != null ) transport.close();
+	    	 }
+	    	 catch (Exception e) {
+	    		 logger.info(e.getMessage());
 			}
 		}
 		
@@ -340,7 +348,7 @@ public class ElasticUtil {
 	 */
 	public void insertAdmLogs(AdmActionLogVO vo) throws IOException {
 		String index = "secrab-history";
-		
+		ElasticsearchTransport transport = null;
 		try {
 			logger.info("Elasticsearch INFO :: Connect Host : "+NA_HOST+"/ Port : "+PORT);
 			
@@ -376,7 +384,7 @@ public class ElasticUtil {
 	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
 	                .registerModule(new JavaTimeModule());
 
-	        ElasticsearchTransport transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
+	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
 	        
 	        client = new ElasticsearchClient(transport);
 	        
@@ -399,6 +407,14 @@ public class ElasticUtil {
 				logger.error(e.getMessage());
 			}
 		}
+		finally {
+	    	 try {
+	    		 if ( transport != null ) transport.close();
+	    	 }
+	    	 catch (Exception e) {
+	    		 logger.info(e.getMessage());
+			}
+		}
 	}
 	
 	/**
@@ -408,6 +424,8 @@ public class ElasticUtil {
 	 */
 	public void insertSystemLogs(SystemLogVO systemLogVO) throws IOException {
 		String index = "secrab-system";
+		
+		ElasticsearchTransport transport = null;
 		
 		try {
 			logger.info("Elasticsearch INFO :: Connect Host : "+NA_HOST+"/ Port : "+PORT);
@@ -444,7 +462,7 @@ public class ElasticUtil {
 	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
 	                .registerModule(new JavaTimeModule());
 
-	        ElasticsearchTransport transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
+	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
 	        
 	        client = new ElasticsearchClient(transport);
 	        
@@ -467,6 +485,14 @@ public class ElasticUtil {
 				logger.error(e.getMessage());
 			}
 		}
+		finally {
+			try {
+	    		 if ( transport != null) transport.close();
+	    	 }
+	    	 catch (Exception e) {
+	    		 logger.info(e.getMessage());
+			}
+		}
 	}
 	
 	/**
@@ -475,6 +501,9 @@ public class ElasticUtil {
 	 * @throws IOException 
 	 */
 	public void insertElsLogs(ElasticLogVO elasticLogVO, String server) throws IOException {
+		
+
+        ElasticsearchTransport transport = null;
 		try {
 			String host = NA_HOST;
 			if (!server.equals("")) {
@@ -514,14 +543,13 @@ public class ElasticUtil {
 	                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
 	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
 	                .registerModule(new JavaTimeModule());
-
-	        ElasticsearchTransport transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
+	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
 	        
 	        client = new ElasticsearchClient(transport);
 	        
 	        String test = "{\"level\": \""+elasticLogVO.getLevel()+"\", \"node\": \""+elasticLogVO.getNode()+"\", \"location\": \""+elasticLogVO.getLocation()+"\", \"type\": \""+elasticLogVO.getType()+"\", \"code\": \""+elasticLogVO.getCode()+"\", \"message\": \""+elasticLogVO.getMessage()+"\", \"module\": \""+elasticLogVO.getModule()+"\"}";
 	        
-			IndexRequest request = IndexRequest.of(i -> i
+			IndexRequest<?> request = IndexRequest.of(i -> i
 			    .index(elasticLogVO.getIndexs())
 			    .document(new PreserializedJson(test))
 			);
@@ -540,6 +568,14 @@ public class ElasticUtil {
 				logger.error(e.getMessage());
 			}
 		}
+		finally {
+			try {
+	    		 if ( transport != null) transport.close();
+	    	 }
+	    	 catch (Exception e) {
+	    		 logger.info(e.getMessage());
+			}
+		}
 	}
 	
 	/**
@@ -551,6 +587,9 @@ public class ElasticUtil {
 		String index = "secrab-dbbackup";
 		String result = "fail";
 		String host = NA_HOST;
+		
+		ElasticsearchTransport transport = null;
+		
 		try {
 			host = (server.equals("")) ? NA_HOST : server;
 			
@@ -588,7 +627,7 @@ public class ElasticUtil {
 	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
 	                .registerModule(new JavaTimeModule());
 
-	        ElasticsearchTransport transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
+	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
 	        
 	        client = new ElasticsearchClient(transport);
 	        
@@ -680,12 +719,21 @@ public class ElasticUtil {
 				logger.error(e.getMessage());
 			}
 		}
+		finally {
+			try {
+	    		 if ( transport != null) transport.close();
+	    	 }
+	    	 catch (Exception e) {
+	    		 logger.info(e.getMessage());
+			}
+		}
 		
 		return result;
 	}
 	
 	public String searchDBBackupDate(String index) throws IOException {
-		String PRODUCT_INDEX = index;
+
+		ElasticsearchTransport transport = null;
 		
 		try {
 			logger.info("Elasticsearch INFO :: Connect Host : "+NA_HOST+"/ Port : "+PORT);
@@ -722,13 +770,13 @@ public class ElasticUtil {
 	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
 	                .registerModule(new JavaTimeModule());
 
-	        ElasticsearchTransport transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
+	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
 	        
 	        client = new ElasticsearchClient(transport);
 			
 		} catch (Exception e) { 
 			logger.error(e.getMessage()); 
-		} 
+		}
 		
 		String date = "";
 		List<DBBackupListVO> productList = new ArrayList<>();
@@ -783,6 +831,14 @@ public class ElasticUtil {
 			
 			logger.error(e.getMessage());
 		}
+		finally {
+			try {
+	    		 if ( transport != null) transport.close();
+	    	 }
+	    	 catch (Exception e) {
+	    		 logger.info(e.getMessage());
+			}
+		}
 		
 		return date; 
 	}
@@ -800,6 +856,8 @@ public class ElasticUtil {
 		// 계정 설정 
 		final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
 		credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
+		
+		ElasticsearchTransport transport = null;
 		
 		try {
 			sslContext = SSLContexts.custom().useProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
@@ -829,7 +887,7 @@ public class ElasticUtil {
                 .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
                 .registerModule(new JavaTimeModule());
 
-        ElasticsearchTransport transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
+        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
         
         client = new ElasticsearchClient(transport);
       
@@ -885,6 +943,15 @@ public class ElasticUtil {
 	             ret = "-1";
 	          }
 	      }
+	      finally {
+	    	 try {
+	    		 if ( transport != null ) transport.close();
+	    	 }
+	    	 catch (Exception e) {
+	    		 logger.info(e.getMessage());
+			}
+	    	 
+		}
 
 	    return ret; 
 	}
@@ -1140,6 +1207,7 @@ public class ElasticUtil {
 		    	logger.info("Res Code ::::::::::: "+conn.getResponseCode());
 		    	logger.info("Res Msg ::::::::::: "+conn.getResponseMessage());
 	    	}
+	    	conn.disconnect();
 	    	
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -1350,7 +1418,7 @@ public class ElasticUtil {
 		    	logger.info("Res Code ::::::::::: "+conn.getResponseCode());
 		    	logger.info("Res Msg ::::::::::: "+conn.getResponseMessage());
 	    	}
-	    	
+	    	conn.disconnect();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
