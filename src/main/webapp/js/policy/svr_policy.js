@@ -267,7 +267,7 @@ function svrPolicyModalRegistBtn(){
 }
 
 //삭제 모달
-function modalDeleteBtn(){
+function modalSvrDeleteBtn(){
 	var idx = $(":input:radio[name=selectSvrPolicyIdx]:checked").val(),
 		msg = "체계연동통제서버 Proxy 삭제 : idx = "+idx;
 	

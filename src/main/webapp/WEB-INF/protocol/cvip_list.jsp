@@ -187,7 +187,7 @@
 		                            	
 		                          		<div class="rightBottomlistBox">
 		                          			<div class="page_count2" style="top:-106px;">
-											  	<div class="total_box">Total <c:out value="${cvipListInfo.frameMemCount}" /></div>
+											  	<div class="total_box" style="width: 50px;">Total <c:out value="${cvipListInfo.frameMemCount}" /></div>
 											</div>
 											
 											<div class="tableSubDiv8">
@@ -338,7 +338,7 @@
 		                            	
 		                          		<div class="rightToplistBox">
 		                          			<div class="page_count2">
-											  	<div class="total_box">Total <c:out value="${cvipListInfo.typeCount}" /></div>
+											  	<div class="total_box" style="width: 50px;">Total <c:out value="${cvipListInfo.typeCount}" /></div>
 											</div>
 											
 											<div class="tableSubDiv7">
@@ -436,7 +436,7 @@
 		                            	
 		                          		<div class="rightBottomlistBox">
 		                          			<div class="page_count2">
-											  	<div class="total_box">Total <c:out value="${cvipListInfo.typeMemCount}" /></div>
+											  	<div class="total_box" style="width: 50px;">Total <c:out value="${cvipListInfo.typeMemCount}" /></div>
 											</div>
 											
 											<div class="tableSubDiv9">
