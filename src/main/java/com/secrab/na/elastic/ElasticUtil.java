@@ -20,8 +20,11 @@ import java.security.SecureRandom;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -1332,20 +1335,31 @@ public class ElasticUtil {
 		//logger.info("dst port ok"+mustArr.toJSONString());
 		
 		//등록일시
-		if(vo.getSelectSecurityLogDate() != "") {
-			Date to = null, from = null;
-			try {
+		Date to = null, from = null;
+		try {
+			if(vo.getSelectSecurityLogDate() != "") {
 				to = transFormat.parse(vo.getFilterStartDate());
 				from = transFormat.parse(vo.getFilterEndDate());
-			} catch (java.text.ParseException e) {
-				e.printStackTrace();
+				dataObj = new JSONObject();
+				dataObj.put("gte", transFormat.format(to));
+				dataObj.put("lte", transFormat.format(from));
+				rdataObj.put("timestamp", dataObj);
+				rangeObj.put("range", rdataObj);
+				mustArr.add(rangeObj);
 			}
-			dataObj = new JSONObject();
-			dataObj.put("gte", transFormat.format(to));
-			dataObj.put("lte", transFormat.format(from));
-			rdataObj.put("timestamp", dataObj);
-			rangeObj.put("range", rdataObj);
-			mustArr.add(rangeObj);
+			else {
+				Calendar cal = Calendar.getInstance();
+				cal.add(Calendar.DATE, -7);
+				cal.set(Calendar.HOUR, 0);
+				cal.set(Calendar.MINUTE, 0);
+				cal.set(Calendar.SECOND, 0);
+				dataObj.put("gte", transFormat.format(cal.getTime()));
+				rdataObj.put("timestamp", dataObj);
+				rangeObj.put("range", rdataObj);
+				mustArr.add(rangeObj);
+			}
+		} catch (java.text.ParseException e) {
+			e.printStackTrace();
 		}
 		
 		if ( mustArr.size() != 0 ) {

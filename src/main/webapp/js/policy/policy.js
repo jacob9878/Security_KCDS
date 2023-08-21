@@ -127,7 +127,7 @@ $(function() {
 	//수정 버튼
 	$("#policyModifyBtn").click(function(){
 		var policyNo = $(":input:radio[name=selectPolicyNo]:checked").val();
-			protocol = $(":input:radio[name=selectPolicyNo]:checked").parent().parent().children().eq(16).text();
+			protocol = $(":input:radio[name=selectPolicyNo]:checked").parent().parent().children().eq(7).text();
 			
 		var dataObj = {
 				policy_no: Number(policyNo),
