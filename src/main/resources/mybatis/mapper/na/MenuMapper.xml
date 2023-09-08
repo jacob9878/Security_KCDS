@@ -8,8 +8,8 @@
 		ON m.msg_code = ms.code
 		WHERE 1=1
 		<if test="selectMenuDiv > 0">AND m.menu_div = #{selectMenuDiv}</if>
-		<if test="selectMenuCode != '' and selectMenuCode != null">AND menu_name like CONCAT('%',#{selectMenuCode},'%')</if>
-		<if test="selectMenuName != '' and selectMenuName != null">AND m.menu_code like CONCAT('%',#{selectMenuName},'%')</if>
+		<if test="selectMenuCode != '' and selectMenuCode != null">AND menu_code like CONCAT('%',#{selectMenuCode},'%')</if>
+		<if test="selectMenuName != '' and selectMenuName != null">AND ms.kor like CONCAT('%',#{selectMenuName},'%')</if>
 		<if test="selectMenuUse > 0">AND m.use_yn = #{selectMenuUse}</if>
 		<if test="selectMenuLevel > 0">AND m.level = #{selectMenuLevel}</if>
 		ORDER BY m.sort
@@ -23,8 +23,8 @@
 		ON m.msg_code = ms.code
 		WHERE 1=1
 		<if test="selectMenuDiv > 0">AND m.menu_div = #{selectMenuDiv}</if>
-		<if test="selectMenuCode != '' and selectMenuCode != null">AND menu_name like CONCAT('%',#{selectMenuCode},'%')</if>
-		<if test="selectMenuName != '' and selectMenuName != null">AND m.menu_code like CONCAT('%',#{selectMenuName},'%')</if>
+		<if test="selectMenuCode != '' and selectMenuCode != null">AND menu_code like CONCAT('%',#{selectMenuCode},'%')</if>
+		<if test="selectMenuName != '' and selectMenuName != null">AND ms.kor like CONCAT('%',#{selectMenuName},'%')</if>
 		<if test="selectMenuUse > 0">AND m.use_yn = #{selectMenuUse}</if>
 		<if test="selectMenuLevel > 0">AND m.level = #{selectMenuLevel}</if>
 	</select>

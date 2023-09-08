@@ -113,38 +113,40 @@
 											<table class="table-bordered tableList" id="selectTable">
 												<colgroup>
 													<col width="1%" />
+													<col width="3%" />
 													<col width="4%" />
+													<col width="10%" />
+													<col width="3%" />
+													<col width="6%" />
 													<col width="6%" />
 													<col width="10%" />
-													<col width="4%" />
 													<col width="6%" />
-													<col width="6%" />
-													<col width="12%" />
-													<col width="6%" />
+													<col width="10%" />
 													<col width="8%" />
 													<col width="6%" />
-													<col width="12%" />
+													<col width="10%" />
 													<col width="8%" />
 													<col width="6%" />
-													<col width="6%" />
+													<col width="3%" />
 												</colgroup>
 												<thead>
 											          <tr class="title">
 											          	<th width="1%">&nbsp;</th>
-											            <th width="4%">No</th>
-											            <th width="6%">접속 방향</th>
+											            <th width="3%">No</th>
+											            <th width="4%">접속 방향</th>
 											            <th width="10%">정책명</th>
-											            <th width="4%">사용여부</th>
+											            <th width="3%">사용여부</th>
 											            <th width="6%">권한</th>
 											            <th width="6">출발지<br/>프로토콜</th>
-											            <th width="12%">출발지 IP</th>
+											            <th width="10%">출발지 IP</th>
 											            <th width="6%">출발지 옵션</th>
+											            <th width="10%">중계 IP</th>
 											            <th width="8%">중계 PORT</th>
 											            <th width="6%">목적지<br/>프로토콜</th>
-											            <th width="12%">목적지 IP</th>
+											            <th width="10%">목적지 IP</th>
 											            <th width="8%">목적지<br/>PORT</th>
 											            <th width="6%">목적지 옵션</th>
-											            <th width="6%">로그 Mask</th>
+											            <th width="3%">로그<br/>Mask</th>
 											          </tr>
 											      </thead>
 											      <tbody>
@@ -197,6 +199,7 @@
 																</c:forEach>
 																<td><c:out value="${cdsPolicyList.src_ip}" /></td>
 																<td></td>
+																<td><c:out value="${cdsPolicyList.proxy_ip}" /></td>
 																<td><c:out value="${cdsPolicyList.proxy_port}" /></td>
 																<c:forEach var="dstProtocolList" items="${cdsPolicyListInfo.dstProtocolList}" varStatus="dstProtocol" >
 																	<c:if test="${cdsPolicyList.dst_protocol eq dstProtocolList.key_code}">
@@ -218,8 +221,8 @@
 																		
 																		if(srcOptionsArr[i] > 0) {
 																			switch(i){ //역순
-																				case 15: case "15":  //MAX 검증
-																					srcOptionText += "MAX검증<br/>";
+																				case 15: case "15":  //MAC 검증
+																					srcOptionText += "MAC검증<br/>";
 																					break;
 																				case 14: case "14": //악성코드 검사
 																					srcOptionText += "악성코드검사<br/>";
@@ -259,7 +262,7 @@
 																		if(dstOptionsArr[i] > 0) {
 																			switch(i){ //역순
 																				case 8: case "8":
-																					dstOptionText += "MAX검증<br/>";
+																					dstOptionText += "MAC검증<br/>";
 																					break;
 																				case 7: case "7": 
 																					dstOptionText += "악성코드검사<br/>";
@@ -283,7 +286,7 @@
 																		}
 																	}
 																	
-																	$("#selectTable > tbody > tr:nth-child("+${index}+")").eq(0).children().eq(13).html(dstOptionText);
+																	$("#selectTable > tbody > tr:nth-child("+${index}+")").eq(0).children().eq(14).html(dstOptionText);
 																</script>
 															</tr>
 															<c:set var="index" value="${index+1  }"/>
@@ -616,6 +619,10 @@
 			        	<li id="modalPolicyMulticastIpDiv" style="display: none;">
 			        		<span class="madalSub">멀티캐스트 IP</span>
 			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyMulticastIp" name="modalPolicyMulticastIp"/>
+			        	</li>
+			        	<li id="modalPolicyProxyIpDiv">
+			        		<span class="madalSub">중계 IP</span>
+			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyProxyIp" name="modalPolicyProxyIp"/>
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* 중계 PORT</span>

@@ -30,9 +30,9 @@
 	
 	<select id="insPolicy" parameterType="CdsPolicyVO" resultType="CdsPolicyVO">
 		INSERT INTO policy
-		(connection_dir, label, enabled, permission, src_protocol, src_ip, src_options, multicast_ip, proxy_port, dst_protocol, dst_ip, dst_port, dst_options, log_mask) 
+		(connection_dir, label, enabled, permission, src_protocol, src_ip, src_options, multicast_ip, proxy_ip, proxy_port, dst_protocol, dst_ip, dst_port, dst_options, log_mask) 
 		VALUES 
-		(#{connection_dir}, #{label}, #{enabled}, #{permission}, #{src_protocol}, #{src_ip}, #{src_options}, #{multicast_ip}, #{proxy_port}, #{dst_protocol}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask})
+		(#{connection_dir}, #{label}, #{enabled}, #{permission}, #{src_protocol}, #{src_ip}, #{src_options}, #{multicast_ip}, #{proxy_ip}, #{proxy_port}, #{dst_protocol}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask})
 	</select>
 	
 	<select id="selectPolicyModifyView" resultType="CdsPolicyVO" parameterType="CdsPolicyVO">
@@ -43,7 +43,7 @@
 	<select id="uptPolicy" parameterType="CdsPolicyVO">
 		UPDATE policy SET
 		connection_dir = #{connection_dir}, label = #{label}, enabled = #{enabled}, permission = #{permission}, src_protocol = #{src_protocol}, src_ip = #{src_ip}, src_options = #{src_options},
-		multicast_ip = #{multicast_ip}, proxy_port = #{proxy_port}, dst_protocol = #{dst_protocol}, dst_ip = #{dst_ip}, dst_port = #{dst_port}, dst_options = #{dst_options}, log_mask = #{log_mask}
+		multicast_ip = #{multicast_ip}, proxy_ip = #{proxy_ip}, proxy_port = #{proxy_port}, dst_protocol = #{dst_protocol}, dst_ip = #{dst_ip}, dst_port = #{dst_port}, dst_options = #{dst_options}, log_mask = #{log_mask}
 		WHERE idx = #{idx}
 	</select>
 	

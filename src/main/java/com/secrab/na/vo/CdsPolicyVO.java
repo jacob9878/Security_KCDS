@@ -19,6 +19,7 @@ public class CdsPolicyVO {
 	private int src_protocol;
 	private String src_ip;
 	private int src_options;
+	private String proxy_ip;
 	private String proxy_port;
 	private int dst_protocol;
 	private String dst_ip;

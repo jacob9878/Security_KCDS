@@ -269,6 +269,7 @@ $(function() {
 							}
 														
 							$('#modalPolicyMulticastIp').val(cdsPolicyData[0].multicast_ip);
+							$('#modalPolicyProxyIp').val(cdsPolicyData[0].proxy_ip);
 							$('#modalPolicyProxyPort').val(cdsPolicyData[0].proxy_port);
 
 							var valueArray = [];
@@ -462,6 +463,7 @@ function modalRegistBtn(){
 		src_ip = $("#modalPolicySrcIp").val(),
 		src_options = 0,
 		multicast_ip = $("#modalPolicyMulticastIp").val(),
+		proxy_ip = $("#modalPolicyProxyIp").val(),
 		proxy_port = $("#modalPolicyProxyPort").val(),
 		dst_protocol = $("#modalPolicyDstProtocol option:selected").val(),
 		dst_ip = $("#modalPolicyDstIp").val(),
@@ -599,7 +601,7 @@ function modalRegistBtn(){
 	}
 	
 	var msg = "범용보안통제서버 정책 "+mode_text+" : 접속 방향 = "+direct_text+", 정책명 = "+label+", 권한 = "+permission_text+", 출발지 프로토콜 = "+srcProtocol_text+", 출발지 IP = "+src_ip+", 출발지 옵션 = "+srcOptions_text
-			+", 멀티캐스트 IP = "+multicast_ip+", 중계 PORT = "+proxy_port+", 목적지 프로토콜 = "+dstProtocol_text+", 목적지 IP = "+dst_ip+", 목적지 PORT = "+dst_port+", 목적지 옵션 = "+dstOptions_text+", 로그 Mask ="+logMask_text;
+			+", 멀티캐스트 IP = "+multicast_ip+",중계 IP = "+proxy_ip+", 중계 PORT = "+proxy_port+", 목적지 프로토콜 = "+dstProtocol_text+", 목적지 IP = "+dst_ip+", 목적지 PORT = "+dst_port+", 목적지 옵션 = "+dstOptions_text+", 로그 Mask ="+logMask_text;
 	 
 	var dataObj = {
 			idx: Number(idx),
@@ -611,6 +613,7 @@ function modalRegistBtn(){
 			src_ip: src_ip,
 			src_options: Number(src_options),
 			multicast_ip: multicast_ip,
+			proxy_ip: proxy_ip,
 			proxy_port: proxy_port,
 			dst_protocol: Number(dst_protocol),
 			dst_ip: dst_ip,
@@ -628,6 +631,7 @@ function modalRegistBtn(){
 		{ key : "NUM", value : src_protocol, min:1, max:32, text:"출발지 프로토콜" },
 		{ key : "IPTEXT_PATTERN", value : src_ip, min:1, max:511, text:"출발지 IP" },
 		{ key : "IPV46_PATTERN", value : multicast_ip, required:false, min:1, max:44, text:"멀티캐스트 IP" },
+		{ key : "IPV46_PATTERN", value : proxy_ip, required:false, min:1, max:44, text:"중계 IP" },
 		{ key : "PROXYPORT_PATTERN", value : proxy_port, min:1, max:32, text:"중계 PORT" }, // 1 ~ 1019, 1036 ~
 		{ key : "NUM", value : dst_protocol, min:1, max:32, text:"목적지 프로토콜" },
 		{ key : "IPV46DOMAINDST_PATTERN", value : dst_ip, min:1, max:256, text:"목적지 IP" },
@@ -909,6 +913,7 @@ function modalClear(){
 	$('#modalPolicySrcProtocol').val("");
 	$('#modalPolicySrcIp').val("");
 	$('#modalPolicySrcOptions').val("");
+	$('#modalPolicyProxyIp').val("");
 	$('#modalPolicyProxyPort').val("");
 	$('#modalPolicyDstProtocol').val("");
 	$('#modalPolicyDstIp').val("");
