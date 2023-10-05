@@ -995,6 +995,9 @@ tr.modalSvrKeySubTitle, tr.modalAdmIpSubTitle {
 tr.modalSvrKeySubTitle2 {
     width: 85%;
 }
+tr.modalSvrKeySubTitle3 {
+    width: 87%;
+}
 tr.modalIpmacSubTitle {
     width: 30%;
 }
@@ -1937,6 +1940,11 @@ p.top_na {
 	
 	.modal-policy-dialog {
 		width: 830px;
+	    margin: 8% auto;
+	}
+	
+	.modal-http-dialog {
+		width: 660px;
 	    margin: 8% auto;
 	}
 	

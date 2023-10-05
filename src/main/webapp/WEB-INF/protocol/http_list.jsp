@@ -359,7 +359,7 @@
 			
 			<!-- 확장자유형(Mime) 등록/수정 Modal -->
 			<div class="modal fade" id="httpMimeModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog">
+			  <div class="modal-dialog modal-http-dialog">
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
@@ -374,18 +374,18 @@
 									<colgroup>
 										<col width="5%" />
 										<col width="20%" />
-										<col width="25%" />
-										<col width="25%" />
-										<col />
+										<col width="20%" />
+										<col width="35%" />
+										<col width="20%"/>
 									</colgroup>
 								
 									<thead>
-								    	<tr class="modalSubTitle modalSvrKeySubTitle modalSvrKeySubTitle2">
+								    	<tr class="modalSubTitle modalSvrKeySubTitle modalSvrKeySubTitle3">
 								            <th width="5%"><input type="checkbox" id="modalHttpMimeChkAll" name="modalHttpMimeChkAll" /></th>
 								            <th width="20%">정책</th>
-								            <th width="25%">확장자</th>
-								            <th width="25%">Value</th>
-								            <th width="25%">비고</th>
+								            <th width="20%">확장자</th>
+								            <th width="35%">Value</th>
+								            <th width="20%">비고</th>
 								        </tr>
 								     </thead>
 								     <tbody></tbody>
