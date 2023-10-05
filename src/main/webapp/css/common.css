@@ -414,6 +414,15 @@ li.treeview.focus > a > .tree_drop {
 	width: 49%;
 	height: 93%;
 }
+.div_left2{
+	margin-right: 15px;
+}
+.div_left2, .div_right2 {
+	display: inline-block;
+	width: 49.2%;
+	height: 50%;
+	margin-top: 10px;
+}
 .div_left25 {
 	width: 24%;
 }
@@ -788,6 +797,16 @@ li.treeview.focus > a > .tree_drop {
 	position: absolute;
 	right: 70px;
 }
+
+.total_box2 {
+	display: inline-block;
+	height: 24px;
+	min-width: 50px;
+	line-height: 2;
+	position: absolute;
+	right: 70px;
+}
+
 .installLog_total {
 	display: block;
 	text-align: right;
@@ -886,6 +905,10 @@ li.treeview.focus > a > .tree_drop {
 }
 .modalSvrKeyTableSubDiv2 {
 	height: 317px;
+}
+.modalSvrKeyTableSubDiv3 {
+	height: 317px;
+	margin-left: -20px;
 }
 .modalAdmIpTableSubDiv {
 	height: 301px;
@@ -2008,6 +2031,9 @@ p.top_na {
 }
 .modalInput10 {
 	width: 328px;
+}
+.modalInput11 {
+	width: 90px;
 }
 .modal-header {
 	border: none;

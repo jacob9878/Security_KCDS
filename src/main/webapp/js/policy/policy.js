@@ -225,11 +225,11 @@ $(function() {
 							}
 							
 							if(policyData[0].flow_in > 2 && policyData[0].flow_out > 2){
-                                $(".modalTableSubDiv").css("height","424px");
+                                $(".modalTableSubDiv").css("height","458px");
                             } else if(policyData[0].flow_in > 2 || policyData[0].flow_out > 2){
-                                $(".modalTableSubDiv").css("height","386px");
+                                $(".modalTableSubDiv").css("height","428px");
                             } else {
-                                $(".modalTableSubDiv").css("height","348px");
+                                $(".modalTableSubDiv").css("height","386px");
 							}
 							
 							$('#modalPolicyBindIp').val(policyData[0].b_ip);
@@ -483,30 +483,30 @@ $(function() {
 			}
 			
 			if(flowOutType > 2 && mode == 1){
-                $(".modalTableSubDiv").css("height","424px"); 
+                $(".modalTableSubDiv").css("height","458px"); 
                 $("#modalPolicyFlowInProtocolVerDiv").show();
             } else if(flowOutType > 2 && mode == 0){
-                $(".modalTableSubDiv").css("height","386px");
+                $(".modalTableSubDiv").css("height","428px");
                 $("#modalPolicyFlowInProtocolVerDiv").show();
             } else if(flowOutType < 2 && mode == 0){
-                $(".modalTableSubDiv").css("height","348px"); 
+                $(".modalTableSubDiv").css("height","390px"); 
                 $("#modalPolicyFlowInProtocolVerDiv").show();
             } else {
-                $(".modalTableSubDiv").css("height","386px");  
+                $(".modalTableSubDiv").css("height","428px");  
                 $("#modalPolicyFlowInProtocolVerDiv").show();
             }
         } else {
             if(flowOutType > 2 && mode == 1){
-                $(".modalTableSubDiv").css("height","386px"); 
+                $(".modalTableSubDiv").css("height","428px"); 
                 $("#modalPolicyFlowInProtocolVerDiv").hide();
             } else if(flowOutType > 2 && mode == 0) {
-                $(".modalTableSubDiv").css("height","348px"); 
+                $(".modalTableSubDiv").css("height","386px"); 
                 $("#modalPolicyFlowInProtocolVerDiv").hide();
             } else if(flowOutType < 2 && mode == 0){
-                $(".modalTableSubDiv").css("height","310px"); 
+                $(".modalTableSubDiv").css("height","350px"); 
                 $("#modalPolicyFlowInProtocolVerDiv").hide();
             } else {
-                $(".modalTableSubDiv").css("height","348px"); 
+                $(".modalTableSubDiv").css("height","386px"); 
                 $("#modalPolicyFlowInProtocolVerDiv").hide();
             }
 		}
@@ -530,33 +530,33 @@ $(function() {
 			}
 			
 			if(flowInType > 2 && mode == 1){
-                $(".modalTableSubDiv").css("height","424px");
+                $(".modalTableSubDiv").css("height","458px");
                 $("#modalPolicyFlowOutProtocolVerDiv").show();
             } else if(flowInType > 2 && mode == 0) {
-                $(".modalTableSubDiv").css("height","386px");
+                $(".modalTableSubDiv").css("height","428px");
                 $("#modalPolicyFlowOutProtocolVerDiv").show();
             } else if(flowInType < 2 && mode == 0){
-                $(".modalTableSubDiv").css("height","348px"); 
-                $("#modalPolicyFlowOutProtocolVerDiv").show();
-            } else if(flowInType <= 2 && mode == 1){
                 $(".modalTableSubDiv").css("height","386px"); 
                 $("#modalPolicyFlowOutProtocolVerDiv").show();
+            } else if(flowInType <= 2 && mode == 1){
+                $(".modalTableSubDiv").css("height","428px"); 
+                $("#modalPolicyFlowOutProtocolVerDiv").show();
             }  else {
-                $(".modalTableSubDiv").css("height","348px");
+                $(".modalTableSubDiv").css("height","386px");
 				$("#modalPolicyFlowOutProtocolVerDiv").show();
 			}
 		} else {
 			if(flowInType > 2 && mode == 1){
-                $(".modalTableSubDiv").css("height","386px"); 
+                $(".modalTableSubDiv").css("height","428px"); 
                 $("#modalPolicyFlowOutProtocolVerDiv").hide();
             } else if(flowInType > 2 && mode == 0) {
-                $(".modalTableSubDiv").css("height","348px"); 
+                $(".modalTableSubDiv").css("height","386px"); 
                 $("#modalPolicyFlowOutProtocolVerDiv").hide();
             } else if(flowInType < 2 && mode == 0) {
-                $(".modalTableSubDiv").css("height","310px"); 
+                $(".modalTableSubDiv").css("height","350px"); 
                 $("#modalPolicyFlowOutProtocolVerDiv").hide();
             } else {
-                $(".modalTableSubDiv").css("height","348px"); 
+                $(".modalTableSubDiv").css("height","386px"); 
 				$("#modalPolicyFlowOutProtocolVerDiv").hide();
 			}
 		}
@@ -600,7 +600,7 @@ function modalRegistBtn(){
 		name = $("#modalPolicyName").val(),
         flow_in = (Number($("#modalPolicyFlowIn option:selected").val()) > 2) ? $("#modalPolicyFlowInProtocolVer option:selected").val() : $("#modalPolicyFlowIn option:selected").val(),
 		flow_out = (Number($("#modalPolicyFlowOut option:selected").val()) > 2) ? $("#modalPolicyFlowOutProtocolVer option:selected").val() : $("#modalPolicyFlowOut option:selected").val(),
-		b_ip = "any",
+		b_ip = $("#modalPolicyBindIp").val(),
 		b_port = $("#modalPolicyBindPort").val(),
 		//d_ip = "dst",
 		//d_port = "dst",
@@ -691,6 +691,7 @@ function modalRegistBtn(){
 		{ key : "ENG", value : process, min:1, max:32, text:"프로세스" },
 		{ key : "NUM", value : flow_in, min:1, max:32, text:"반입" },
 		{ key : "NUM", value : flow_out, min:1, max:32, text:"반출" },
+		{ key : "DESTIPSPCVIP_PATTERN", value : b_ip, min:1, max:256, text:"Bind IP" },
 		{ key : "PORT_PATTERN", value : b_port, min:1, max:32, text:"Bind PORT" },
 		{ key : "DESTIPSPCVIP_PATTERN", value : d_ip, min:1, max:256, text:"목적지 IP" },
 		{ key : "DESTPORT_PATTERN", value : d_port, min:1, max:32, text:"목적지 PORT" },
@@ -978,7 +979,7 @@ function modalClear(){
 	$("#modalPolicyFlowOutProtocolVerDiv").hide();
 	$('#modalPolicyFlowOutProtocolVer').val("");
 	$(".modalSourceIpTable > tbody").html("");
-	$(".modalTableSubDiv").css("height","310px");
+	$(".modalTableSubDiv").css("height","350px");
 	
 	$('#modalPolicyBindIp').val("");
 	$('#modalPolicyBindPort').val("");

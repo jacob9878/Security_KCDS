@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.HttpMapper">
+	<select id="selectHttpMime" parameterType="HttpListVO" resultType="HttpMimeVO">
+		SELECT 
+			*
+		FROM filter_http_mime
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectHttpMimeCnt" parameterType="HttpListVO" resultType="int">
+		SELECT 
+			count(*) 
+		FROM filter_http_mime
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectHttpUri" parameterType="HttpListVO" resultType="HttpUriVO">
+		SELECT 
+			* 
+		FROM filter_http_uri
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectHttpUriCnt" parameterType="HttpListVO" resultType="int">
+		SELECT 
+			count(*) 
+		FROM filter_http_uri
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectHttpConfig" parameterType="HttpListVO" resultType="HttpConfigVO">
+		SELECT 
+			* 
+		FROM http_config
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectHttpConfigCnt" parameterType="HttpListVO" resultType="int">
+		SELECT 
+			count(*) 
+		FROM http_config
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectHttpConfigModifyViewer" parameterType="HttpConfigVO" resultType="HttpConfigVO">
+		SELECT 
+			* 
+		FROM http_config
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="selectHttpUriModifyViewer" parameterType="HttpUriVO" resultType="HttpUriVO">
+		SELECT 
+			* 
+		FROM filter_http_uri
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="insHttpConfig" parameterType="HttpConfigVO">
+		INSERT INTO http_config
+		(version_idx, conf_key, conf_value, use_yn, note, ins_date, upd_date) 
+		VALUES 
+		(#{version_idx}, #{conf_key}, #{conf_value}, #{use_yn}, #{note}, now(), now())
+	</select>
+	
+	<select id="uptHttpConfig" parameterType="HttpConfigVO">
+		UPDATE http_config set
+			conf_value =  #{conf_value}, use_yn = #{use_yn}, note = #{note}, upd_date=now()
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="delHttpConfig" parameterType="HttpConfigVO">
+		DELETE FROM http_config 
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="selectMimeType" parameterType="HttpMimeVO" resultType="HttpMimeVO">
+		SELECT 
+			c.key_code as filter_extension, 
+			c.msg_code as filter_value 
+		FROM code c 
+		LEFT JOIN 
+		(
+		SELECT filter_extension as key_code
+		FROM filter_http_mime
+		WHERE version_idx = #{version_idx}
+		) m
+		ON c.key_code collate utf8_general_ci = m.key_code 
+		WHERE c.grp='httpMime' 
+		AND c.grp_name='TYPE'
+		AND m.key_code is null
+	</select>
+	
+	<select id="delHttpMime" parameterType="HttpMimeVO">
+		DELETE FROM filter_http_mime 
+		WHERE version_idx = #{version_idx}
+		<if test="idx != '' and idx != null">AND idx = #{idx}</if>
+	</select>
+	
+	<select id="insHttpMime" parameterType="HttpMimeVO">
+		INSERT INTO filter_http_mime
+		(version_idx, filter_type, filter_extension, filter_value, note, ins_date, upd_date) 
+		VALUES 
+		(#{version_idx}, #{filter_type}, #{filter_extension}, #{filter_value}, #{note}, now(), now())
+	</select>
+	
+	<select id="insHttpUri" parameterType="HttpUriVO">
+		INSERT INTO filter_http_uri
+		(version_idx, filter_type, filter_value, note, ins_date, upd_date) 
+		VALUES 
+		(#{version_idx}, #{filter_type}, #{filter_value}, #{note}, now(), now())
+	</select>
+	
+	<select id="uptHttpUri" parameterType="HttpUriVO">
+		UPDATE filter_http_uri set
+			filter_type =  #{filter_type}, filter_value = #{filter_value}, note = #{note}, upd_date=now()
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="delHttpUri" parameterType="HttpUriVO">
+		DELETE FROM filter_http_uri 
+		WHERE idx = #{idx}
+	</select>
+</mapper>
