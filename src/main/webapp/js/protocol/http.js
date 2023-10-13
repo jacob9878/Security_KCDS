@@ -348,8 +348,8 @@ function modalConfRegistBtn(){
 	
 	//필수 값 체크
 	var objArr = [
-		{ key : "TEXT_PATTERN", value : conf_key, min:1, max:10, text:"KEY" },
-		{ key : "TEXT_PATTERN", value : conf_value, min:1, max:10, text:"Value" },
+		{ key : "TEXT_PATTERN", value : conf_key, min:1, max:32, text:"KEY" },
+		{ key : "TEXT_PATTERN", value : conf_value, min:1, max:32, text:"Value" },
 		{ key : "TEXT_PATTERN", value : note, required:false, min:0, max:256, text:"비고" }
 	 ];
 	
@@ -447,7 +447,7 @@ function modalHttpMimeRegistBtn(){
 				note : tr.eq(4).children().val()
 			}
 			msg += "[ 정책 : "+ tr.eq(1).children().children("option:selected").text()
-			      +", 확장자 : "+dataObj.filter_extention+", Value : "+dataObj.filter_value
+			      +", 확장자 : "+dataObj.filter_extension+", Value : "+dataObj.filter_value
 			      +", 비고 : "+ dataObj.note+"]";
 			      
 			//필수 값 체크
@@ -535,7 +535,7 @@ function modalUrRegistBtn(){
 	//필수 값 체크
 	var objArr = [
 		{ key : "NUM", value : filter_type, min:1, max:10, text:"정책" },
-		{ key : "TEXT_PATTERN", value : filter_value, min:1, max: 256, text:"URI" },
+		{ key : "URI_PATTERN", value : filter_value, min:1, max: 256, text:"URI" },
 		{ key : "TEXT_PATTERN", value : note, required:false, min:0, max:256, text:"비고" }
 	 ];
 	

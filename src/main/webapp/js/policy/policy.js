@@ -691,7 +691,7 @@ function modalRegistBtn(){
 		{ key : "ENG", value : process, min:1, max:32, text:"프로세스" },
 		{ key : "NUM", value : flow_in, min:1, max:32, text:"반입" },
 		{ key : "NUM", value : flow_out, min:1, max:32, text:"반출" },
-		{ key : "DESTIPSPCVIP_PATTERN", value : b_ip, min:1, max:256, text:"Bind IP" },
+		{ key : "BINDIPSP_PATTERN", value : b_ip, min:1, max:256, text:"Bind IP" },
 		{ key : "PORT_PATTERN", value : b_port, min:1, max:32, text:"Bind PORT" },
 		{ key : "DESTIPSPCVIP_PATTERN", value : d_ip, min:1, max:256, text:"목적지 IP" },
 		{ key : "DESTPORT_PATTERN", value : d_port, min:1, max:32, text:"목적지 PORT" },

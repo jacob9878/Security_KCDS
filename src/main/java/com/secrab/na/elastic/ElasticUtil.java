@@ -1219,6 +1219,7 @@ public class ElasticUtil {
 	    return hitsData;
 	}
 	
+	@SuppressWarnings("unchecked")
 	public int securityLogTotal( String index, int pageStart, int listCount, SecurityLogListVO vo, int server) {
 		String connUrl="";
         JSONParser jsonParse = new JSONParser();
@@ -1239,14 +1240,13 @@ public class ElasticUtil {
 		else {
 			connUrl = "https://"+NA_HOST+":"+PORT+"/"+index+"/_search?pretty";
 		}
-		
 		//sort
 		JSONArray sortArr = new JSONArray();
 		JSONObject sortObj = new JSONObject();
 		sortObj.put("timestamp", "desc");
 		sortArr.add(sortObj);
 		
-		//logger.info("sort ok");
+//logger.info("sort ok");
 		
 		//query
 		JSONObject searchData = new JSONObject();
@@ -1272,7 +1272,7 @@ public class ElasticUtil {
 			mustArr.add(matchObj);
 		}
 		
-		//logger.info("location ok"+mustArr.toJSONString());
+//logger.info("location ok"+mustArr.toJSONString());
 		
 		//TYPE 검색
 		if (vo.getSelectSecurityLogType().equals("0") == false && vo.getSelectSecurityLogType() != "") {
@@ -1288,7 +1288,7 @@ public class ElasticUtil {
 			mustArr.add(termsObj);
 		}
 		
-		//logger.info("type ok"+mustArr.toJSONString());
+//logger.info("type ok"+mustArr.toJSONString());
 		
 		//SRC IP 검색
 		if (!vo.getSelectSecurityLogSrcIp().equals("")) {
@@ -1299,7 +1299,7 @@ public class ElasticUtil {
 			mustArr.add(matchObj);
 		}
 		
-		//logger.info("src ip ok"+mustArr.toJSONString());
+//logger.info("src ip ok"+mustArr.toJSONString());
 		
 		//bind PORT 검색
 		if (!vo.getSelectSecurityLogSrcPort().equals("")) {
@@ -1310,7 +1310,7 @@ public class ElasticUtil {
 			mustArr.add(matchObj);
 		}
 		
-		//logger.info("bind ip ok"+mustArr.toJSONString());
+//logger.info("bind port ok"+mustArr.toJSONString());
 		
 		//DST IP 검색
 		if (!vo.getSelectSecurityLogDstIp().equals("")) {
@@ -1321,7 +1321,7 @@ public class ElasticUtil {
 			mustArr.add(matchObj);
 		}
 		
-		//logger.info("dst ip ok"+mustArr.toJSONString());
+//logger.info("dst ip ok"+mustArr.toJSONString());
 		
 		//DST PORT 검색
 		if (!vo.getSelectSecurityLogDstPort().equals("")) {
@@ -1332,15 +1332,15 @@ public class ElasticUtil {
 			mustArr.add(matchObj);
 		}
 		
-		//logger.info("dst port ok"+mustArr.toJSONString());
+//logger.info("dst port ok"+mustArr.toJSONString());
 		
 		//등록일시
 		Date to = null, from = null;
+		dataObj = new JSONObject();
 		try {
 			if(vo.getSelectSecurityLogDate() != "") {
 				to = transFormat.parse(vo.getFilterStartDate());
 				from = transFormat.parse(vo.getFilterEndDate());
-				dataObj = new JSONObject();
 				dataObj.put("gte", transFormat.format(to));
 				dataObj.put("lte", transFormat.format(from));
 				rdataObj.put("timestamp", dataObj);
@@ -1373,7 +1373,7 @@ public class ElasticUtil {
 		searchData.put("sort", sortArr);
 		searchData.put("size", listCount);
 		searchData.put("from", pageStart);
-		
+//logger.info("search query:"+searchData.toJSONString());
 		
 	    try {
 	    	TrustManager[] trustAllCerts = new TrustManager[] { new X509TrustManager() {

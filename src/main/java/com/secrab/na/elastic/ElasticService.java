@@ -1,8 +1,6 @@
 package com.secrab.na.elastic;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -11,8 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
-
-import jakarta.annotation.Resource;
 
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -32,6 +28,7 @@ import com.secrab.na.vo.SystemLogListVO;
 import com.secrab.na.vo.SystemLogVO;
 
 import co.elastic.clients.elasticsearch.core.search.Hit;
+import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -430,10 +427,12 @@ public class ElasticService {
     }
 	
 	public Map<String, Object> sessionCountSearch(int server, int location) throws IOException, ParseException {
-		Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "date +'%Y-%m-%dT%H:%M:%S.%Z'"});
-		BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
-		String svrDate = input.readLine();
-		//String svrDate = "2023-04-27T09:51:05.KST";
+		
+		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.z");
+		Date date = new Date(System.currentTimeMillis());
+		//Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "date +'%Y-%m-%dT%H:%M:%S.%Z'"});
+		//BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
+		String svrDate = dateFormat.format(date);
 		
 		int zIndex = svrDate.indexOf(".");
 		String zStr = svrDate.substring(zIndex, svrDate.length());

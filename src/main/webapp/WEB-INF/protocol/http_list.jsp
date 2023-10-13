@@ -294,7 +294,7 @@
 																	</c:choose>
 																	<td><c:out value="${httpUriList.filter_value}" /></td>
 																	<td><c:out value="${httpUriList.note}" /></td>
-																	<td><c:out value="${httpUriList.ins_date}" /></td>
+																	<td><c                                                                                                                                                                                                                                                                                                                                                                                                                                                        :out value="${httpUriList.ins_date}" /></td>
 																	<td><c:out value="${httpUriList.upd_date}" /></td>
 																</tr>
 															</c:forEach>
