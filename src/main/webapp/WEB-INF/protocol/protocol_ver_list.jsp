@@ -132,7 +132,7 @@
 																<td><c:out value="${protocol.count}" /></td>
 																<%-- <td><c:out value="${protocolVerList.protocol}" /></td> --%>
 																<c:forEach var="protocolCodeList" items="${protocolVerListInfo.protocolCodeList}" varStatus="protocolCode" >
-																	<c:if test="${protocolVerList.protocol eq protocolCodeList.key_code}">
+																	<c:if test="${protocolVerList.protocol eq protocolCodeList.grp_name}">
 																		<td><c:out value="${protocolCodeList.msg_code}" /></td>
 																	</c:if>
 																</c:forEach>

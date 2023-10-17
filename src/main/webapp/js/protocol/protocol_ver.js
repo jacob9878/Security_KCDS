@@ -93,6 +93,7 @@ $(function() {
 		}
 	});
 	
+	//프로토콜 리스트
 	$.ajax({
 		url: "/protocolSelectList",
 		contentType: "application/json",
@@ -111,14 +112,14 @@ $(function() {
 			var selectVer = $("#selectProtocolVerValue").val();
 			
 			$.each(protocolData, function(i){
-				if(selectVer == protocolData[i].key_code){
-					$("#selectProtocol").append("<option value='"+protocolData[i].key_code+"'selected='selected'>"+protocolData[i].msg_code+"</option>")
+				if(selectVer == protocolData[i].grp_name){
+					$("#selectProtocol").append("<option value='"+protocolData[i].grp_name+"'selected='selected'>"+protocolData[i].msg_code+"</option>")
 				} else {
-					$("#selectProtocol").append("<option value='"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>")
+					$("#selectProtocol").append("<option value='"+protocolData[i].grp_name+"'>"+protocolData[i].msg_code+"</option>")
 				}
 			}); 
 			$.each(protocolData, function(i){
-				$("#modalProtocol").append("<option value='"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>")
+				$("#modalProtocol").append("<option value='"+protocolData[i].grp_name+"'>"+protocolData[i].msg_code+"</option>")
 			}); 
 		}
 	});

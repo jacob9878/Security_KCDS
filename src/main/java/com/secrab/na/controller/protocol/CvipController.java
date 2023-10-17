@@ -42,6 +42,7 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.secrab.na.elastic.ElasticUtil;
+import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.mapper.na.CvipMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
@@ -59,6 +60,7 @@ import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
+import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.CvipFrameMembVO;
 import com.secrab.na.vo.CvipFrameVO;
 import com.secrab.na.vo.CvipListVO;
@@ -95,8 +97,34 @@ public class CvipController {
 	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
 	
+	@Resource(name="com.secrab.na.mapper.na.CodeMapper")
+	CodeMapper codeMapper;
+	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
+	
+	
+	//프로토콜 선택 Select Box
+	@RequestMapping(value={"/protocolCvipSelectList"}, method= {RequestMethod.POST})
+	public @ResponseBody Map<String, Object> selectAjaxView (HttpServletRequest req, HttpServletResponse res) throws Exception {
+		List<CodeVO> protocolSelectList = new ArrayList<CodeVO>();
+		Map<String, Object> map = new HashMap<>();
+		
+		try {
+			logger.info("protocolCvipSelectList Start");
+			
+			protocolSelectList = codeMapper.selectCvipCode();
+			
+			map.put("protocolCvipSelectList", protocolSelectList);
+
+		} catch (Exception e) {
+			logger.error("protocolCvipSelectList Err " + e);
+		}
+		
+		logger.info("protocolCvipSelectList End");
+		
+		return map;
+	}
 	
 	@RequestMapping(value={"/cvip"}, method= {RequestMethod.GET})
 	public @ResponseBody ModelAndView cvipListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("cvipListInfo") CvipListVO vo, HttpSession httpSession) throws Exception {

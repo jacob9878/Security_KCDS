@@ -14,7 +14,7 @@ window.onload = function(){
 	
 	//프로토콜 SelectBox
 	$.ajax({
-		url: "/protocolSelectList",
+		url: "/protocolCvipSelectList",
 		contentType: "application/json",
 		type: "POST",
 		dataType: "json",

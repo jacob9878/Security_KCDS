@@ -50,8 +50,15 @@
 		DELETE FROM code WHERE key_code = #{key_code}
 	</select>
 	
-	<select id="selectPolicyCode" resultType="CodeVO">
+	<select id="selectCvipCode" resultType="CodeVO">
 		SELECT key_code, msg_code FROM code
+		WHERE grp = 'protocol'
+		AND grp_name in ('cvip', 'tudp')
+		AND use_yn = 1
+	</select>
+	
+	<select id="selectPolicyCode" resultType="CodeVO">
+		SELECT grp_name, key_code, msg_code FROM code
 		WHERE grp = 'protocol'
 		AND use_yn = 1
 	</select>

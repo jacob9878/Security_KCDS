@@ -20,6 +20,7 @@ public interface CodeMapper {
 	public void delCode(Map<String, Object> code) throws Exception;
 	
 	public List<CodeVO> selectPolicyCode() throws Exception;
+	public List<CodeVO> selectCvipCode() throws Exception;
 	public List<CodeVO> selectLogDistCode() throws Exception;
 	public List<CodeVO> selectPolicyCodeKey(CodeVO vo) throws Exception;
 	public List<CodeVO> selectPolicyCodeList(String grp_name) throws Exception;

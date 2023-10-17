@@ -72,7 +72,7 @@ $(function() {
 			var protocolData = result.policyProtocolList;
 			
 			$.each(protocolData, function(i){
-				$("#modalPolicyFlowProtocol").append("<option value='"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>")
+				$("#modalPolicyFlowProtocol").append("<option value='"+protocolData[i].grp_name+"_"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>")
 			});   
 		}
 	});
@@ -165,7 +165,7 @@ $(function() {
 					});
 					
 					$.each(protocolData, function(i){
-						$("#modalPolicyFlowProtocol").append("<option value='"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>")
+						$("#modalPolicyFlowProtocol").append("<option value='"+protocolData[i].grp_name+"_"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>")
 						//$("#modalPolicyFlowOutProtocol").append("<option value='"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>")
 					});
 				
@@ -201,7 +201,7 @@ $(function() {
 							}
 							
 							$('#modalPolicyName').val(policyData[0].name);
-							$('#modalPolicyFlowProtocol').val(policyData[0].process).prop("selected", true);
+							$('#modalPolicyFlowProtocol').val(policyData[0].protocol+"_"+policyData[0].process).prop("selected", true);
 							
 							if(policyData[0].flow_in > 2){
 								$('#modalPolicyFlowIn').val(3).prop("selected", true);
@@ -435,7 +435,10 @@ $(function() {
 	});
 	
 	$("#modalPolicyFlowProtocol").change(function(){
-		var protocol = $(this).val();
+		var process = $("#modalPolicyFlowProtocol option:selected").val(),
+			protocol = (process!="" ?process.substr(0, process.indexOf("_")).toLowerCase():process);
+console.log(process);
+console.log(protocol);
 		
 		var dataObj = {
 				protocol: protocol
@@ -613,13 +616,17 @@ function modalRegistBtn(){
 		mode_text = (mode < 1) ? "등록" : "수정",
 		direct_text = (direct == 2) ? "연동->체계" : "체계->연동",
 		useyn_text = (use_yn == 2) ? "미사용" : "사용";
+		
 	var process = $("#modalPolicyFlowProtocol option:selected").val(),
-		protocol = $("#modalPolicyFlowProtocol option:selected").text();
-		protocol = (process!=""?protocol.substr(protocol.indexOf("-")+1).toLowerCase():process);
+		protocol = '';
+	if ( process !='' ){
+		protocol = process.substr(0, process.indexOf("_")).toLowerCase();
+		process = process.substr(process.indexOf("_")+1);
+	}
 
 	var policyIpTable = $(".modalSourceIpTable > tbody > tr"),
 		sourceIpList = [];
-	
+		
 	if (policyIpTable.length > 0) {
         for (var i=0; i < policyIpTable.length; i++ ) {
         	var tr = policyIpTable.eq(i).children();
