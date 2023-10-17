@@ -90,7 +90,7 @@ public class ServerStateController {
 	@RequestMapping(value={"/getSessionCount"}, method= {RequestMethod.POST})
 	public @ResponseBody Map<String, Object> getSessionCount (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data) throws Exception {
 		Map<String, Object> map = new HashMap<>();
-		String naPairmode = (String) data.get("naPairmode");
+		//String naPairmode = (String) data.get("naPairmode");
 
 		//cds ip
 		String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
@@ -285,6 +285,7 @@ public class ServerStateController {
 		return result;
 	}
 	
+	//H CDS 서비스 상태
 	public static Map<String, Object> getInSocketData(String ip) throws UnknownHostException {
 		String inInfo = "";
 		Map<String, Object> map = new HashMap<>();
@@ -335,6 +336,7 @@ public class ServerStateController {
 		return map;
 	}
 	
+	//N CDS 서비스 상태
 	public static Map<String, Object> getOutSocketData(String ip) throws UnknownHostException {
 		String outInfo = "";
 		Map<String, Object> map = new HashMap<>();
@@ -410,6 +412,7 @@ public class ServerStateController {
 		return ElasticUtil.getElasticDisk("");
 	}
 	
+	//내부 세션 접속 현황
 	public static void getInSessionData(String ip) throws UnknownHostException {
 		String inInfo = "", cdsInInfo = "";
 		
@@ -469,6 +472,7 @@ public class ServerStateController {
 		}
 	}
 	
+	//외부 세션 접속 현황
 	public static void getOutSessionData(String ip, String naPairmode) throws UnknownHostException {
 		String outInfo = "", naOutInfo = "";
 		
@@ -520,6 +524,8 @@ public class ServerStateController {
 		}
 	}
 	
+	//서비스 재기동 버튼 클릭
+	@SuppressWarnings("unchecked")
 	@RequestMapping(value={"/serverRestart"}, method= {RequestMethod.POST})
 	public ModelAndView serverRestartProgress (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);

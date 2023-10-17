@@ -151,7 +151,7 @@
 											            <th width="6%">요청<br/>상태</th>
 											            <th width="2%">기동<br/>상태</th>
 											            <th width="2%">사용<br/>여부</th>
-											            <th width="5%">프로세스</th>
+											            <th width="5%">프로토콜</th>
 											            <th width="12%">정책명</th>
 											            <th width="8%">반입</th>
 											            <th width="8%">반출</th>
@@ -200,7 +200,7 @@
 																<c:if test="${policyList.use_yn eq '1'}">
 																	<td>사용</td>
 																</c:if>
-																<td><c:out value="${policyList.process}" /></td>
+																<td><c:out value="${policyList.protocol}" /></td>
 																<%-- <c:set var="i" value="0" />
 																<c:set var="length" value="${fn:length(policyListInfo.protocolCodeList)}"/>
 																<c:forEach var="protocolCodeList" items="${policyListInfo.protocolCodeList}" varStatus="protocolCode" >
@@ -433,7 +433,7 @@
 			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyName" name="modalPolicyName" />
 			        	</li>
 			        	<li id="modalPolicyProtocolDiv">
-			        		<span class="madalSub">* 프로세스</span>
+			        		<span class="madalSub">* 프로토콜</span>
 							<select class="form-control modalInput modalInput7" id="modalPolicyFlowProtocol" name="modalPolicyFlowProtocol"></select>
 			        	</li>
 			        	<li>

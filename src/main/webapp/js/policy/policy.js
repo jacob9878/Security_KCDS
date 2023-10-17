@@ -55,7 +55,27 @@ $(function() {
 	$(".colorTdH").parent().css("background-color", "#f1f0e8");
 	$(".colorTdN").parent().css("background-color", "#e9eff1");
 	
+	//프로토콜 리스트 불러오기
 	var i = 0;
+	$.ajax({
+		url: "/policyProtocolList",
+		contentType: "application/json",
+		type: "POST",
+		dataType: "json",
+		error: function(e){
+			console.log("search err : "+e.responseText);
+		},
+		success: function(result){
+			//select box 초기화
+			$("#modalPolicyFlowProtocol").find("option").remove().end().append("<option value=''>전체</option>");
+			
+			var protocolData = result.policyProtocolList;
+			
+			$.each(protocolData, function(i){
+				$("#modalPolicyFlowProtocol").append("<option value='"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>")
+			});   
+		}
+	});
 	//checkbox 전체 선택
 	$("#checkAll").click(function(){ 
 		if($(this).is(":checked") == true){
@@ -96,26 +116,6 @@ $(function() {
 		});
 		$("input[name=checkIpMacIdx]:checkbox").prop("checked", false);
 		$("input[name=checkAll]:checkbox").prop("checked", false);
-	});
-	
-	$.ajax({
-		url: "/policyProtocolList",
-		contentType: "application/json",
-		type: "POST",
-		dataType: "json",
-		error: function(e){
-			console.log("search err : "+e.responseText);
-		},
-		success: function(result){
-			//select box 초기화
-			$("#modalPolicyFlowProtocol").find("option").remove().end().append("<option value=''>전체</option>");
-			
-			var protocolData = result.policyProtocolList;
-			
-			$.each(protocolData, function(i){
-				$("#modalPolicyFlowProtocol").append("<option value='"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>")
-			});   
-		}
 	});
 	
 	//등록 버튼
@@ -589,7 +589,7 @@ function doExcel() {
 	return false;
 }
 
-//등록/수정 모달
+//정책 등록/수정 모달
 function modalRegistBtn(){
 	event.stopPropagation();
     event.preventDefault();
@@ -608,13 +608,14 @@ function modalRegistBtn(){
 		d_port = ($("#modalPolicyDport").val() != "") ? $("#modalPolicyDport").val() : "dst",
 		//log_mode = $("#modalPolicyLogMod option:selected").val(),
 		log_mode = $("#modalPolicyLogMode").val(),
-		version_idx = $("#modalPolicyProtocolVer").val(),
 		demand = $("#modalPolicyDemand").val(),
 		status = $("#modalPolicyState").val(),
 		mode_text = (mode < 1) ? "등록" : "수정",
 		direct_text = (direct == 2) ? "연동->체계" : "체계->연동",
 		useyn_text = (use_yn == 2) ? "미사용" : "사용";
-	var process = $("#modalPolicyFlowProtocol option:selected").val();
+	var process = $("#modalPolicyFlowProtocol option:selected").val(),
+		protocol = $("#modalPolicyFlowProtocol option:selected").text();
+		protocol = (process!=""?protocol.substr(protocol.indexOf("-")+1).toLowerCase():process);
 
 	var policyIpTable = $(".modalSourceIpTable > tbody > tr"),
 		sourceIpList = [];
@@ -658,6 +659,7 @@ function modalRegistBtn(){
 			use_yn: Number(use_yn),
 			name: name,
 			process: process,
+			protocol: protocol,
 			flow_in: Number(flow_in),
 			flow_out: Number(flow_out),
 			b_ip: b_ip,
@@ -675,9 +677,10 @@ function modalRegistBtn(){
 	var objArr = [
 		{ key : "NUM", value : direct, min:1, max:32, text:"방향" },
 		{ key : "TEXT02_PATTERN", value : name, min:1, max:32, text:"정책명" },
-		{ key : "ENG", value : process, min:1, max:32, text:"프로세스" },
+		{ key : "ENGNUM", value : process, min:1, max:32, text:"프로세스" },
 		{ key : "NUM", value : flow_in, min:1, max:32, text:"반입" },
 		{ key : "NUM", value : flow_out, min:1, max:32, text:"반출" },
+		{ key : "BINDIPSP_PATTERN", value : b_ip, min:1, max:256, text:"Bind IP" },
 		{ key : "PORT_PATTERN", value : b_port, min:1, max:32, text:"Bind PORT" },
 		{ key : "DESTIPSP_PATTERN", value : d_ip, min:1, max:32, text:"목적지 IP" },
 		{ key : "DESTPORT_PATTERN", value : d_port, min:1, max:32, text:"목적지 PORT" },
@@ -709,7 +712,7 @@ function modalRegistBtn(){
 		return;
 	}
 	
-	if(process == 'cvip' || process == 'udp'){
+	if(process == 'cvip' || process == 'tudp'){
 		//유효성 검사
 		retObj = validChk(objArr2);
 		if (!retObj.ret){

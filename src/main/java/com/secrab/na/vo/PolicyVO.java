@@ -26,8 +26,8 @@ public class PolicyVO {
 	private String upd_date;
 	private int flow_in;
 	private int flow_out;
-	//private String protocol; TODO: 22.11.03부터 process 컬럼으로 대체 됨
 	private String process;
+	private String protocol; //add
 	
 	private String flow_in_ver;
 	private String flow_out_ver;
