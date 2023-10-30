@@ -101,6 +101,17 @@
 		('filter_nat', 1, 0, 'policy demand', now(), now())
 	</insert>
 	
+	<insert id="insTableSync">
+		INSERT INTO table_event_sync
+		(event, demand, status, note, ins_date, upd_date) 
+		VALUES 
+		(#{event}, 0, 1, #{event}, now(), now())
+		ON DUPLICATE KEY UPDATE
+		event = #{event},
+		status = 1,
+		upd_date = now()
+	</insert>
+	
 	<select id="selectPolicyConfigProtocol" resultType="PolicyVO" parameterType="PolicyVO">
 		SELECT process
 		FROM policy

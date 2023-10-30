@@ -1,7 +1,5 @@
 package com.secrab.na.controller.protocol;
 
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
@@ -41,6 +39,7 @@ import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.mapper.na.HttpMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
+import com.secrab.na.mapper.na.PolicyMapper;
 import com.secrab.na.mapper.na.ProtocolValidGrpMapper;
 import com.secrab.na.mapper.na.ProtocolVerMapper;
 import com.secrab.na.mapper.na.UserMapper;
@@ -50,13 +49,11 @@ import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
-import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.CodeListVO;
 import com.secrab.na.vo.CodeVO;
-import com.secrab.na.vo.CvipFrameVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.HttpConfigVO;
 import com.secrab.na.vo.HttpListVO;
@@ -82,6 +79,9 @@ public class HttpController {
 	
 	@Resource(name="com.secrab.na.mapper.na.HttpMapper")
 	HttpMapper httpMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.PolicyMapper")
+	PolicyMapper policyMapper;
 	
 	@Resource(name="com.secrab.na.mapper.na.MenuMapper")
 	MenuMapper menuMapper;
@@ -618,35 +618,37 @@ public class HttpController {
 	// http 동기화
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value={"/httpSync"}, method=RequestMethod.POST)
-	public ModelAndView cvipSyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip, HttpSession httpSession) throws Exception {
+	public ModelAndView httpSyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> http, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String msg = (String) cvip.get("msg");
-		String strResult = "fail";
-		
-		try {
-			logger.info("Http Sync Start");
-			
-			String frameResult = SocketUtil.syncRequest(1031, "filter_http_mime\n", 3, "");
-			
-			if(frameResult.indexOf("ok") == -1) {
-				strResult = "확장자(Mime) : "+frameResult;
-			} else {
-				String frameMemResult = SocketUtil.syncRequest(1031, "filter_http_url\n", 3, "");
-				
-				if(frameMemResult.indexOf("ok") == -1) {
-					strResult = "URI : "+frameMemResult;
-				} else {
-					String typeResult = SocketUtil.syncRequest(1031, "http_config\n", 3, "");
-					
-					if(typeResult.indexOf("ok") == -1) {
-						strResult = "Http Config : "+typeResult;
-					} else {
-						strResult = "success";
-					}
-				}
-			}
-			
+		String msg = (String) http.get("msg");
+		String strResult = "success";
+		//TODO : na-proxy에서 연결 방식 추가시 변경 예정.
+//		
+//		try {
+//			logger.info("Http Sync Start");
+//			
+//			strResult = SocketUtil.syncRequest(1031, "filter_http_mime\n", 3, "");
+//			
+//			if(strResult.indexOf("ok") == -1) {
+//				strResult = "확장자(Mime) : "+strResult;
+//			} else {
+//				strResult = SocketUtil.syncRequest(1031, "filter_http_url\n", 3, "");
+//				
+//				if(strResult.indexOf("ok") == -1) {
+//					strResult = "URI : "+strResult;
+//				} else {
+//					strResult = SocketUtil.syncRequest(1031, "http_config\n", 3, "");
+//					if(strResult.indexOf("ok") == -1) {
+//						strResult = "Http Config : "+strResult;
+//					} else {
+//						strResult = "success";
+//					}
+//				}
+//			}
+			Map<String, Object> parameter = new HashMap<>();
+			parameter.put("event", "na_proxy2");
+			policyMapper.insTableSync(parameter);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
 			
 			JSONObject jsonObj = new JSONObject();
@@ -657,10 +659,10 @@ public class HttpController {
 			out.flush();
 			out.close();
 			
-		} catch (Exception e) {
-			logger.error("Http Sync Err " + e);
-		}
-		
+//		} catch (Exception e) {
+//			logger.error("Http Sync Err " + e);
+//		}
+//		
 		logger.info("Http Sync End");
 		
 		return new ModelAndView("protocol/http_list");

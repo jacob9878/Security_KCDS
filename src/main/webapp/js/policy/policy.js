@@ -437,9 +437,7 @@ $(function() {
 	$("#modalPolicyFlowProtocol").change(function(){
 		var process = $("#modalPolicyFlowProtocol option:selected").val(),
 			protocol = (process!="" ?process.substr(0, process.indexOf("_")).toLowerCase():process);
-console.log(process);
-console.log(protocol);
-		
+
 		var dataObj = {
 				protocol: protocol
 		}
@@ -684,7 +682,7 @@ function modalRegistBtn(){
 	var objArr = [
 		{ key : "NUM", value : direct, min:1, max:32, text:"방향" },
 		{ key : "TEXT02_PATTERN", value : name, min:1, max:32, text:"정책명" },
-		{ key : "ENGNUM", value : process, min:1, max:32, text:"프로세스" },
+		{ key : "ID_PATTERN", value : process, min:1, max:32, text:"프로세스" },
 		{ key : "NUM", value : flow_in, min:1, max:32, text:"반입" },
 		{ key : "NUM", value : flow_out, min:1, max:32, text:"반출" },
 		{ key : "BINDIPSP_PATTERN", value : b_ip, min:1, max:256, text:"Bind IP" },
@@ -698,7 +696,7 @@ function modalRegistBtn(){
 	var objArr2 = [
 		{ key : "NUM", value : direct, min:1, max:32, text:"방향" },
 		{ key : "TEXT02_PATTERN", value : name, min:1, max:32, text:"정책명" },
-		{ key : "ENG", value : process, min:1, max:32, text:"프로세스" },
+		{ key : "ID_PATTERN", value : process, min:1, max:32, text:"프로세스" },
 		{ key : "NUM", value : flow_in, min:1, max:32, text:"반입" },
 		{ key : "NUM", value : flow_out, min:1, max:32, text:"반출" },
 		{ key : "BINDIPSP_PATTERN", value : b_ip, min:1, max:256, text:"Bind IP" },

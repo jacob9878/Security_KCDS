@@ -26,4 +26,5 @@ public interface PolicyMapper {
 	public int selectPolicyNo() throws Exception;
 	
 	public List<PolicyVO> selectPolicyConfigProtocol(Map<String, Object> policy) throws Exception;
+	public void insTableSync(Map<String, Object> syncVO);
 }

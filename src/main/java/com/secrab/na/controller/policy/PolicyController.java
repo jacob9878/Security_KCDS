@@ -603,6 +603,9 @@ public class PolicyController {
 //			policyMapper.syncPolicy();
 //			policyMapper.syncPolicyConfig();
 //			policyMapper.syncFilterNat();
+			Map<String, Object> parameter = new HashMap<>();
+			parameter.put("event", "na_proxy2");
+			policyMapper.insTableSync(parameter);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
 			
 			JSONObject jsonObj = new JSONObject();
