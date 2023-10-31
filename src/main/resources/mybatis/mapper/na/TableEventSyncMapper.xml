@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.TableEventSyncMapper">
+	<select id="selectTableEventSync" resultType="TableEventSyncVO">
+		SELECT idx, event, demand, status, note, 
+				SUBSTRING(DATE_FORMAT(ins_date,'%Y-%m-%d %H:%i:%s.%f'),1,23) as ins_date2, 
+				SUBSTRING(DATE_FORMAT(upd_date,'%Y-%m-%d %H:%i:%s.%f'),1,23) as upd_date2
+		FROM table_event_sync
+		WHERE 1=1
+		<if test="selectTableEvent != '' and selectTableEvent != null">AND event like CONCAT('%',#{selectTableEvent},'%')</if>
+		<if test="selectTableEventSyncDate != '' and selectTableEventSyncDate != null">AND date_format(ins_date, '%Y-%m-%d %H:%i:%s.%f') between #{filterStartDate} and #{filterEndDate}</if>
+		ORDER BY ins_date DESC
+		LIMIT #{pageIndex}, #{listCount}
+	</select>
+	
+	<select id="selectTableEventSyncCnt" resultType="int">
+		SELECT count(*) FROM table_event_sync
+		WHERE 1=1
+		<if test="selectTableEvent != '' and selectTableEvent != null">AND event like CONCAT('%',#{selectTableEvent},'%')</if>
+		<if test="selectTableEventSyncDate != '' and selectTableEventSyncDate != null">AND date_format(ins_date, '%Y-%m-%d %H:%i:%s.%f') between #{filterStartDate} and #{filterEndDate}</if>
+	</select>
+	
+	<select id="selectTableEventSyncExcel" resultType="TableEventSyncVO">
+		SELECT * FROM table_event_sync
+		WHERE 1=1
+		<if test="selectTableEvent != '' and selectTableEvent != null">AND event like CONCAT('%',#{selectTableEvent},'%')</if>
+		<if test="selectTableEventSyncDate != '' and selectTableEventSyncDate != null">AND date_format(ins_date, '%Y-%m-%d %H:%i:%s.%f') between #{filterStartDate} and #{filterEndDate}</if>
+		ORDER BY ins_date DESC
+	</select>
+</mapper>
