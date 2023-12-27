@@ -25,7 +25,7 @@ window.onload = function(){
 			//select box 초기화
 			$("#selectProtocol").find("option").remove().end().append("<option value=''>선택</option>");
 			
-			var protocolData = result.protocolSelectList;
+			var protocolData = result.protocolCvipSelectList;
 			
 			var selectVer = $("#protocol").val();
 			
