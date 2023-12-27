@@ -35,9 +35,15 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
     	//접근 IP
     	String clientIpAddress = CommonUtil.getIp(request);
+    	String requestURI = request.getRequestURI();
+    	
+    	if(requestURI.startsWith("/health_check")) {
+    		response.sendRedirect("/health_check");
+    		return true;
+    	}
     	
     	if(!ipAddressMatcherManager.isAccessible(clientIpAddress)) { //웹페이지 접근 IP 제어.
-    		String requestURI = request.getRequestURI();
+    		requestURI = request.getRequestURI();
     		logger.info("Forbidden access. request uri={}, client ip={}", requestURI, clientIpAddress);
     		response.sendRedirect("/error/error_access");
     		return false;
@@ -124,7 +130,7 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
     }
     
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
-    	//System.out.println("request >> "+request+", response >> "+response+", handler >> "+handler+", modelAndView >> "+modelAndView);
+    	logger.info("request >> "+request+", response >> "+response+", handler >> "+handler+", modelAndView >> "+modelAndView);
     }
 }
  
