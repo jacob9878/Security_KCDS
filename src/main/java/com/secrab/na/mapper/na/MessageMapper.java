@@ -20,4 +20,5 @@ public interface MessageMapper {
 	public void uptMsg(Map<String, Object> msg) throws Exception;
 	public void delMsg(Map<String, Object> msg) throws Exception;
 	public int chkMsgCode(Map<String, Object> msg) throws Exception;
+	public List<MessagesVO> selectMessageCodeList(MsgListVO vo) throws Exception;
 }

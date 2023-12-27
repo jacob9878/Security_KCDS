@@ -72,12 +72,12 @@ a:link { text-decoration: none; }
 a:visited { text-decoration: none;}
 span:hover { text-decoration: none;}
 .table-bordered > thead > tr > th, .table-bordered > tbody > tr > td, .modalSourceIpTable > thead > tr > th, .modalSourceIpTable > tbody > tr > td, .modalPolicyIpTable > thead > tr > th, .modalPolicyIpTable > tbody > tr > td,
-.modalSvrKeyTable > thead > tr > th, .modalSvrKeyTable > tbody > tr > td, .modalAdmIpTable > thead > tr > th, .modalAdmIpTable > tbody > tr > td,
-.modalIpmacTable > thead > tr > th, .modalIpmacTable > tbody > tr > td {
+.modalSvrKeyTable > thead > tr > th, .modalSvrKeyTable > tbody > tr > td, .modalAdmIpTable > thead > tr > th, .modalAdmIpTable > tbody > tr > td, .modalMenuTopTable > thead > tr > th, .modalMenuTopTable > tbody > tr > td,
+.modalMessageCodeTable > thead > tr > th, .modalMessageCodeTable > tbody > tr > td, .modalIpmacTable > thead > tr > th, .modalIpmacTable > tbody > tr > td {
 	border: none;
 	text-align: center;
 }
-table, .table-bordered, .modalSourceIpTable, .modalPolicyIpTable, .modalSvrKeyTable, .modalAdmIpTable {
+table, .table-bordered, .modalSourceIpTable, .modalPolicyIpTable, .modalSvrKeyTable, .modalAdmIpTable, .modalMenuTopTable, .modalMessageCodeTable {
 	border: none;
 }
 p { margin: 0; }
@@ -450,13 +450,13 @@ li.treeview.focus > a > .tree_drop {
 .listBox {
 	padding-top: 2px;
 }
-.table, .table-bordered, .modalSourceIpTable, .modalPolicyIpTable, .modalSvrKeyTable, .modalAdmIpTable {
+.table, .table-bordered, .modalSourceIpTable, .modalPolicyIpTable, .modalSvrKeyTable, .modalAdmIpTable, .modalMenuTopTable, .modalMessageCodeTable {
 	border-top: 1px solid;
 	border-bottom: 1px solid #c4c4c4;
 	width: 100%;
 	background-color: #fff;
 }
-.modalSourceIpTable, .modalPolicyIpTable, .modalSvrKeyTable, .modalAdmIpTable, .modalIpmacTable {
+.modalSourceIpTable, .modalPolicyIpTable, .modalSvrKeyTable, .modalAdmIpTable, .modalIpmacTable, .modalMenuTopTable, .modalMessageCodeTable {
 	width: 100%;
 }
 .tableList {
@@ -468,7 +468,8 @@ li.treeview.focus > a > .tree_drop {
     margin-bottom: 0px;
 }
 .table-bordered > thead > tr, .table-bordered > tbody > tr, .modalSourceIpTable > thead > tr, .modalSourceIpTable > tbody > tr, .modalPolicyIpTable > thead > tr, .modalPolicyIpTable > tbody > tr,
-.modalSvrKeyTable > thead > tr, .modalSvrKeyTable > tbody > tr, .modalAdmIpTable > thead > tr, .modalAdmIpTable > tbody > tr, .modalIpmacTable > thead > tr, .modalIpmacTable > tbody > tr {
+.modalSvrKeyTable > thead > tr, .modalSvrKeyTable > tbody > tr, .modalAdmIpTable > thead > tr, .modalAdmIpTable > tbody > tr, .modalIpmacTable > thead > tr, .modalIpmacTable > tbody > tr, 
+.modalMenuTopTable > thead > tr, .modalMenuTopTable > tbody > tr, .modalMessageCodeTable > thead > tr, .modalMessageCodeTable > tbody > tr {
 	height: 39px;
 	vertical-align: middle;
 }
@@ -900,6 +901,14 @@ li.treeview.focus > a > .tree_drop {
     margin-top: 42px;
     border-bottom: 1px solid #c3c3c3;
 }
+.modalMenuTopTableSubDiv, .modalMessageCodeTableSubDiv {
+	overflow-y: scroll;
+	width: 110%;
+    height: 155px;
+    max-height: 225px; 
+    margin-top: 42px;
+    border-bottom: 1px solid #c3c3c3;
+}
 .modalSvrKeyTableSubDiv, .modalIpmacNetListTableSubDiv {
 	height: 112px;
 }
@@ -910,7 +919,7 @@ li.treeview.focus > a > .tree_drop {
 	height: 317px;
 	margin-left: -20px;
 }
-.modalAdmIpTableSubDiv {
+.modalAdmIpTableSubDiv, .modalMenuTopTableSubDiv, .modalMessageCodeTableSubDiv {
 	height: 301px;
 }
 tr.title {
@@ -989,7 +998,17 @@ tr.modalSubTitle {
 	border-bottom: 1px solid #c3c3c3;
 	border-top: 1px solid;
 }
-tr.modalSvrKeySubTitle, tr.modalAdmIpSubTitle {
+
+tr.modalSubTitle3 {
+	margin: -24px 0px 0px 15px;
+    width: 220px;
+    display: table;
+    position: absolute;
+    background: #eaeaea;
+	border-bottom: 1px solid #c3c3c3;
+	border-top: 1px solid;
+}
+tr.modalSvrKeySubTitle, tr.modalAdmIpSubTitle, tr.modalMenuTopSubTitle, tr.modalMessageCodeSubTitle {
 	margin: -39px 0px 0px 0px;
 }
 tr.modalSvrKeySubTitle2 {
@@ -2043,6 +2062,9 @@ p.top_na {
 .modalInput11 {
 	width: 90px;
 }
+.modalInput12 {
+	width: 220px;
+}
 .modal-header {
 	border: none;
 }
@@ -2138,7 +2160,7 @@ p.top_na {
 	width: 200px;
     margin-left: 119px;	
 }
-.modal-policy-body > ul, .modal-svrPolicy-body > ul, .modal-adm-body > ul {
+.modal-policy-body > ul, .modal-svrPolicy-body > ul, .modal-adm-body > ul, .modal-menu-body > ul {
 	padding: 0;
 	display: inline-block;
 }
@@ -2158,7 +2180,7 @@ p.top_na {
 	vertical-align: top;
 	float: right;
 }
-.modalSvrKeyDiv, .modalAdmIpDiv, .modalIpmacDiv {
+.modalSvrKeyDiv, .modalAdmIpDiv, .modalIpmacDiv, .modalMenuTopDiv, .modalMessageCodeDiv {
 	margin-left: 40px;
 	vertical-align: top;
 }
@@ -2210,7 +2232,11 @@ p.top_na {
 	margin-top: 10px;
     width: 100%;
 }
-#modalSvrKeySelectBtn:hover, #modalAdmIpSelectBtn:hover {
+#modalMenuTopSelectBtn, #modalMessageCodeSelectBtn {
+	margin-top: 10px;
+    width: 110%;
+}
+#modalSvrKeySelectBtn:hover, #modalAdmIpSelectBtn:hover, #modalMenuTopSelectBtn:hover, #modalMessageCodeSelectBtn:hover {
 	color: #333;	
 }
 .modalLocalIp {
@@ -2434,7 +2460,7 @@ tr.modalSubTitle2{
 	padding-right:11px;
 }
 
-/*checkbox ���� */
+/*checkbox      */
 input[type="checkbox"] {
   color:#ffffff;
   border:1px solid #898989;

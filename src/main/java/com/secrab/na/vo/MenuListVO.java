@@ -20,6 +20,8 @@ public class MenuListVO {
 	private String selectMenuName;
 	private int selectMenuUse;
 	private int selectMenuLevel;
+	private String selectMenuTop;
+	private String selectMessageCode;
 	
 	private List<MenuVO> mainMenu;
 	private List<MenuVO> subMenu;

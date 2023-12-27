@@ -52,7 +52,7 @@
 											    <td>
 													<select id="selectMenuDiv" name="selectMenuDiv" class="form-control" value="${menuListInfo.selectMenuDiv}">
 														<option value="0">선택</option>
-														<option value="1" <c:if test="${menuListInfo.selectMenuDiv eq 1}">selected</c:if>>카테고리</option>
+														<option value="1" <c:if test="${menuListInfo.selectMenuDiv eq 1}">selected</c:if>>상위 메뉴</option>
 														<option value="2" <c:if test="${menuListInfo.selectMenuDiv eq 2}">selected</c:if>>메뉴</option>
 													</select>
 											    </td>
@@ -118,6 +118,7 @@
 												<col width="10%" />
 												<col width="10%" />
 												<col width="10%" />
+												<col width="10%" />
 												<col width="20%" />
 												<col width="4%"/>
 												<col />
@@ -130,6 +131,7 @@
 										            <th width="4%">No</th>
 										            <th width="4%">정렬</th>
 										            <th width="10%">메뉴구분</th>
+										            <th width="10%">상위 메뉴</th>
 										            <th width="10%">메뉴 코드</th>
 										            <th width="10%">메시지 코드</th>
 										            <th width="20%">메뉴 명</th>
@@ -154,11 +156,12 @@
 															<td><c:out value="${index}" /></td>
 															<td><c:out value="${menuList.sort}" /></td>
 															<c:if test="${menuList.menu_div eq 1}">
-																<td>카테고리</td>
+																<td>상위 메뉴</td>
 															</c:if>
 															<c:if test="${menuList.menu_div eq 2}">
 																<td>메뉴</td>
 															</c:if>
+															<td><c:out value="${menuList.menu_name}" /></td>  
 															<td><c:out value="${menuList.menu_code}" /></td>
 															<td><c:out value="${menuList.msg_code}" /></td>
 															<td><c:out value="${menuList.menu_name}" /></td>
@@ -209,33 +212,40 @@
 			
 			<!-- 등록/수정 Modal -->
 			<div class="modal fade" id="menuModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog">
+			  <div class="modal-dialog">	
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
 			        <h4 class="modal-title">메뉴 등록</h4>
 			        <hr class="modal-hr"/>
 			      </div>
-			      <div class="modal-body">
+			      <div class="modal-body modal-menu-body">	
 			        <ul>
 			        	<li>
-			        		<span class="madalSub">* 메뉴구분</span>
+			        		<span class="madalSub">* 메뉴구분</span>	
 			        		<select class="form-control modalInput" id="modalMenuDiv" name="modalMenuDiv">
 								<option value="">선택</option>
-							  	<option value="1">카테고리</option>
+							  	<option value="1">상위 메뉴</option>
 							  	<option value="2">메뉴</option>
 							</select>
 			        	</li>
+			        	<!-- 상위 메뉴 추가 -->
+			        	<li class="liMenuTop" style="display:none;"> <!-- 어차피 메뉴구분 값을 '메뉴'로 선택했어도 menu_div 값을 '1'로 하드코딩 해주니까 해당 영역 안 보이게 처리 -->
+			        		<span class="madalSub">* 상위 메뉴</span>
+			        		<input class="form-control modalInput modalInput2" type="text" id="modalMenuTop" name="modalMenuTop" disabled="disabled" />
+			        		<button type="button" class="btn modalChkBtn" id="modalMenuTopSearchBtn">검색</button>
+			        	</li>
 			        	<li>
 			        		<span class="madalSub">* 메뉴 코드</span>
-			        		<input class="form-control modalInput modalInput2" type="text" id="modalMenuCode" name="modalMenuCode" />
-			        		<button type="button" class="btn modalChkBtn" id="modalMenuSearchBtn">검색</button>
+			        		<input class="form-control modalInput" type="text" id="modalMenuCode" name="modalMenuCode" />
+			        		<!-- <button type="button" class="btn modalChkBtn" id="modalMenuSearchBtn">검색</button> -->
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* 메시지 코드</span>
-			        		<input class="form-control modalInput modalInput2" type="text" id="modalMenuMsgCode" name="modalMenuMsgCode" />
+			        		<input class="form-control modalInput modalInput2" type="text" id="modalMenuMsgCode" name="modalMenuMsgCode" disabled="disabled" />
 			        		<button type="button" class="btn modalChkBtn" id="modalMsgSearchBtn">검색</button>
 			        	</li>
+			        	
 			        	<li class="modalMenuNameDiv" style="display: none;">
 			        		<span class="madalSub">메뉴 명</span>
 			        		<p class="modalPText modalMenuName"></p>
@@ -270,8 +280,60 @@
 			        		<input class="form-control modalInput" type="text" id="modalMenuNote" name="modalMenuNote" />
 			        	</li>
 			        	
+			        	<!-- '메뉴 구분' 선택하지 않고, '상위 메뉴' 검색 시 경고 문구 -->
+			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        	
 			        	<input class="form-control modalInput" type="hidden" id="modalMenuIdx" name="modalMenuIdx" />
 			        </ul>
+			        
+			        <!-- 상위 메뉴 추가 --> 
+			        <ul class="modalMenuTopDiv" style="display: none;"> 
+			        	<li>
+			        		<input class="form-control modalInput modalInput12" type="text" id="menuTopModalSvrKeySearch" name="menuTopModalSvrKeySearch" onkeyup="enterKeyEvent('menuTop')" /> 
+			        	</li>
+			        	
+			        	<li class="modalKeyLiDiv">
+			        		<div class="modalMenuTopTableSubDiv">	
+								<table class="modalMenuTopTable tableList" id="selectTable"> 
+									<thead>
+								    	<tr class="modalSubTitle3 modalMenuTopSubTitle"> 
+								        	<th>&nbsp;</th>
+								            <th>상위 메뉴</th>
+								        </tr>
+								     </thead>
+								     <tbody></tbody>
+								</table>
+			        		</div>
+			        		
+			        		<button type="button" class="btn modalChkBtn2" id="modalMenuTopSelectBtn" onclick="modalMenuTopSelectBtn()">선택</button> 
+			        		<input class="form-control modalInput" type="hidden" id="modalMenuTopSelect" name="modalMenuTopSelect" />
+			        	</li>
+			        </ul>
+			        
+			        <!-- 메시지 코드 추가 --> 
+			       <ul class="modalMessageCodeDiv" style="display: none;"> 
+			        	<li>
+			        		<input class="form-control modalInput modalInput12" type="text" id="msgCodeModalSvrKeySearch" name="msgCodeModalSvrKeySearch" onkeyup="enterKeyEvent('messageCode')" /> 
+			        	</li>
+			        	
+			        	<li class="modalKeyLiDiv">
+			        		<div class="modalMessageCodeTableSubDiv">	
+								<table class="modalMessageCodeTable tableList" id="selectTable"> 
+									<thead>
+								    	<tr class="modalSubTitle3 modalMessageCodeSubTitle"> 
+								        	<th>&nbsp;</th>
+								            <th>메시지 코드</th>
+								        </tr>
+								     </thead>
+								     <tbody></tbody>
+								</table>
+			        		</div>
+			        		
+			        		<button type="button" class="btn modalChkBtn2" id="modalMessageCodeSelectBtn" onclick="modalMessageCodeSelectBtn()">선택</button> 
+			        		<input class="form-control modalInput" type="hidden" id="modalMenuTopSelect" name="modalMenuTopSelect" />
+			        	</li>
+			        </ul>
+			        
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>

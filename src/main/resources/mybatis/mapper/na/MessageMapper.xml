@@ -52,4 +52,11 @@
 		SELECT count(*) FROM messages
 		WHERE code = #{code}
 	</select>
+	
+	<!-- 메시지 코드 리스트 추가--> 
+	<select id="selectMessageCodeList" resultType="MessagesVO">
+    	SELECT DISTINCT code
+    	FROM messages
+    	WHERE code like 'MN%'
+	</select>
 </mapper>

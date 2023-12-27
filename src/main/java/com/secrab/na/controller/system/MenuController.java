@@ -3,6 +3,7 @@ package com.secrab.na.controller.system;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -28,6 +29,7 @@ import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.UserMapper;
+import com.secrab.na.mapper.na.MessageMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.ConstUtil;
@@ -40,6 +42,8 @@ import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuListVO;
 import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.ReturnVO;
+import com.secrab.na.vo.MessagesVO;
+import com.secrab.na.vo.MsgListVO;
 
 
 @Controller
@@ -57,6 +61,9 @@ public class MenuController {
 	
 	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.MessageMapper")
+	MessageMapper msgMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
@@ -125,6 +132,8 @@ public class MenuController {
 						vo.setCount(nTotalCount);
 						vo.setPages(nTotalPages);
 						
+						logger.info("menuList in GET : "+menuList);
+						
 						mav.addObject("menuInfo", vo);
 						
 						logger.info("menuList End");
@@ -147,6 +156,7 @@ public class MenuController {
 						mav.setViewName(sessionChk);
 					}
 				}
+				
 			}
 		} else {
 			mav.setViewName("error/405");
@@ -159,8 +169,8 @@ public class MenuController {
 	public String menuListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("menuListInfo") MenuListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
 		logger.info("menuList Redirect Start");
 		
-		if(null != params) {
-			vo = (MenuListVO) params.get("menuListInfo");
+		if(null != params) {	
+			vo = (MenuListVO) params.get("menuListInfo");	
 		}
 		
 		redirectAttributes.addFlashAttribute("menuListInfo", vo);
@@ -283,4 +293,59 @@ public class MenuController {
 		
 		return new ModelAndView("system/menu_list");
 	}
+	
+	@RequestMapping(value={"/menuTopList"}, method= {RequestMethod.POST})
+	public @ResponseBody Map<String, Object> menuTopListAjax (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> menu) throws Exception {
+		List<MenuVO> menuTopList = new ArrayList<MenuVO>();
+		Map<String, Object> map = new HashMap<>();
+		
+		try {
+			logger.info("menuTopList Start");
+			
+			MenuListVO vo = new MenuListVO();
+			vo.setSelectMenuDiv(Integer.parseInt(menu.get("menu_div").toString()) );
+			vo.setSelectMenuName((String)menu.get("menu_name"));		
+			
+			logger.info("menu : "+menu);
+			
+			menuTopList = menuMapper.selectMenu(vo); //String menu_top_name = (menu.get("menu_top_name") == null) ? "" : menu.get("menu_top_name").toString();
+			logger.info("(menuMapper) vo : "+vo);
+			logger.info("(menuMapper) menuTopList : "+menuTopList);
+			
+			map.put("menuTopList", menuTopList);
+			logger.info("(put) menuTopList : "+menuTopList);
+			
+		} catch (Exception e) {
+			logger.error("menuTopList Err " + e);
+		}
+		
+		logger.info("menuTopList End");
+		
+		return map;
+	}
+	
+	@RequestMapping(value={"/messageCodeList"}, method= {RequestMethod.POST})
+	public @ResponseBody Map<String, Object> messageCodeListAjax (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> menu) throws Exception {
+		List<MessagesVO> messageCodeList = new ArrayList<MessagesVO>();
+		Map<String, Object> map = new HashMap<>();
+		
+		try {
+			logger.info("messageCodeList Start");
+			
+			MsgListVO msgListVO = new MsgListVO();
+			
+			msgListVO.setSelectMsgCode("2"); 		// 상위메뉴 : 1, 메뉴 : 2 
+			
+			messageCodeList = msgMapper.selectMessageCodeList(msgListVO);
+			map.put("messageCodeList", messageCodeList); 	 
+			
+		} catch (Exception e) {
+			logger.error("messageCodeList Err " + e);
+		}
+		
+		logger.info("messageCodeList End");
+		
+		return map;
+	}
+	
 }

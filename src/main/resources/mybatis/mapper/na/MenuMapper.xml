@@ -2,18 +2,24 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.secrab.na.mapper.na.MenuMapper">
 	<select id="selectMenu" resultType="MenuVO">
-		SELECT m.menu_idx, m.sort, m.menu_div, m.menu_code, m.msg_code, m.use_yn, m.url, m.level, m.note, m.ins_date, m.upd_date, ms.kor as menu_name
-		FROM menu m
-		JOIN messages ms
-		ON m.msg_code = ms.code
+		SELECT m_sub.*, ms_sub.kor as menu_name <!-- menu_top_name : 상위메뉴명, menu_name : 코드값에 대한 한글명 -->
+		FROM menu m_sub
+		JOIN messages ms_sub
+		ON m_sub.msg_code = ms_sub.code
+		LEFT JOIN menu m_top 
+		ON m_top.menu_code = m_sub.menu_top 
+		LEFT JOIN messages ms_top
+		ON ms_top.code = m_top.msg_code
 		WHERE 1=1
-		<if test="selectMenuDiv > 0">AND m.menu_div = #{selectMenuDiv}</if>
-		<if test="selectMenuCode != '' and selectMenuCode != null">AND menu_code like CONCAT('%',#{selectMenuCode},'%')</if>
-		<if test="selectMenuName != '' and selectMenuName != null">AND ms.kor like CONCAT('%',#{selectMenuName},'%')</if>
-		<if test="selectMenuUse > 0">AND m.use_yn = #{selectMenuUse}</if>
-		<if test="selectMenuLevel > 0">AND m.level = #{selectMenuLevel}</if>
-		ORDER BY m.sort
-		LIMIT #{pageIndex}, #{listCount}
+		AND m_sub.use_yn in (1, 2) <!-- 사용여부(use_yn)가 미사용(2), 사용(1)만 나타나게 수정 -->
+		<if test="selectMenuDiv > 0">AND m_sub.menu_div = #{selectMenuDiv}</if>
+		<if test="selectMenuTop != '' and selectMenuTop != null">AND m_sub.menu_top like CONCAT('%',#{selectMenuTop},'%')</if>
+		<if test="selectMenuCode != '' and selectMenuCode != null">AND m_sub.menu_code like CONCAT('%',#{selectMenuCode},'%')</if>
+		<if test="selectMenuName != '' and selectMenuName != null">AND ms_sub.kor like CONCAT('%',#{selectMenuName},'%')</if>
+		<if test="selectMenuUse > 0">AND m_sub.use_yn = #{selectMenuUse}</if>
+		<if test="selectMenuLevel > 0">AND m_sub.level = #{selectMenuLevel}</if>
+		ORDER BY m_sub.sort
+		LIMIT #{pageIndex}, #{listCount} 
 	</select>
 	
 	<select id="selectMenuCnt" resultType="int">
@@ -22,6 +28,7 @@
 		JOIN messages ms
 		ON m.msg_code = ms.code
 		WHERE 1=1
+		AND m.use_yn in ('1', '2') <!-- 사용여부(use_yn)가 미사용(2), 사용(1)만 나타나게 수정 -->
 		<if test="selectMenuDiv > 0">AND m.menu_div = #{selectMenuDiv}</if>
 		<if test="selectMenuCode != '' and selectMenuCode != null">AND menu_code like CONCAT('%',#{selectMenuCode},'%')</if>
 		<if test="selectMenuName != '' and selectMenuName != null">AND ms.kor like CONCAT('%',#{selectMenuName},'%')</if>
@@ -31,13 +38,13 @@
 	
 	<select id="insMenu" parameterType="MenuVO">
 		INSERT INTO menu
-		(menu_div, menu_code, msg_code, use_yn, url, level, sort, note, ins_date, upd_date) 
+		(menu_div, menu_top, menu_code, msg_code, use_yn, url, level, sort, note, ins_date, upd_date) 
 		VALUES 
-		(#{menu_div}, #{menu_code}, #{msg_code}, #{use_yn}, #{url}, #{level}, #{sort}, #{note}, now(), now())
+		(#{menu_div}, #{menu_top}, #{menu_code}, #{msg_code}, #{use_yn}, #{url}, #{level}, #{sort}, #{note}, now(), now())
 	</select>
 	
 	<select id="selectMenuModifyView" resultType="MenuVO" parameterType="MenuVO">
-		SELECT m.menu_idx, m.sort, m.menu_div, m.menu_code, m.msg_code, m.use_yn, m.url, m.level, m.note, m.ins_date, m.upd_date, ms.kor as menu_name
+		SELECT m.menu_idx, m.sort, m.menu_div, m.menu_top, m.menu_code, m.msg_code, m.use_yn, m.url, m.level, m.note, m.ins_date, m.upd_date, ms.kor as menu_name
 		FROM menu m
 		JOIN messages ms
 		ON m.msg_code = ms.code
@@ -46,7 +53,7 @@
 	
 	<select id="uptMenu" parameterType="MenuVO">
 		UPDATE menu SET
-		sort = #{sort}, menu_div = #{menu_div}, menu_code = #{menu_code}, msg_code = #{msg_code}, use_yn = #{use_yn}, url = #{url}, level = #{level}, note = #{note}, upd_date =now()
+		sort = #{sort}, menu_div = #{menu_div}, menu_top = #{menu_top}, menu_code = #{menu_code}, msg_code = #{msg_code}, use_yn = #{use_yn}, url = #{url}, level = #{level}, note = #{note}, upd_date =now()
 		WHERE menu_idx = #{menu_idx}
 	</select>
 	
