@@ -260,7 +260,7 @@
 																			<td>Bit</td>
 																		</c:when>
 																		<c:when test="${cvipFrameMemList.col_type eq 11 }">
-																			<td>Unsigned Integer</td>
+																			<td>Unsigned<br>Integer</td>
 																		</c:when>
 																		<c:otherwise>
 																			<td><c:out value="${cvipFrameMemList.col_type}" /></td>
@@ -521,8 +521,14 @@
 																		<c:when test="${cvipTypeMemberList.col_type eq 6 }">
 																			<td>Bit</td>
 																		</c:when>
+																		<c:when test="${cvipTypeMemberList.col_type eq 7 }">
+																			<td>Variable Data<br>Integer</td>
+																		</c:when>
+																		<c:when test="${cvipTypeMemberList.col_type eq 8 }">
+																			<td>Variable Data<br>Text</td>
+																		</c:when>
 																		<c:when test="${cvipTypeMemberList.col_type eq 11 }">
-																			<td>Unsigned Integer</td>
+																			<td>Unsigned<br>Integer</td>
 																		</c:when>
 																		<c:otherwise>
 																			<td><c:out value="${cvipTypeMemberList.col_type}" /></td>
@@ -850,6 +856,8 @@
 							  	<option value="5">Hexa</option>
 							  	<option value="11">Unsigned Integer</option>
 							  	<option value="6">Bit</option>
+							  	<option value="7">Variable Data Integer</option>
+							  	<option value="8">Variable Data Text</option>
 							</select>
 			        	</li>
 			        	<li>

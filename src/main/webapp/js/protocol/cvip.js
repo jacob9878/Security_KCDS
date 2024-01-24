@@ -488,10 +488,10 @@ $(function() {
 						$('#modalCvipTypeMemberColNo').val(data[0].col_no);
 						$('#modalCvipTypeMemberColName').val(data[0].col_name);
 
-						$('#modalCvipTypeMemberColType').val(data[0].col_type).prop("selected", true);
+						$('#modalCvipTypeMemberColType').val(data[0].col_type).prop("selected", true).change();
 						
 						switch (data[0].col_type) {
-							case 1: case "1": case 2: case "2": case 3: case "3": case 11: case "11":
+							case 1: case "1": case 2: case "2": case 3: case "3": case 7: case "7": case 11: case "11":
 								$(".modalCvipTypeMemberEndianGrp").show();
 								$('#modalCvipTypeMemberEndian').show();
 								
@@ -501,7 +501,7 @@ $(function() {
 								$('#modalCvipTypeMemberColLenInput').val("");
 								$('#modalCvipTypeMemberColLenInput').hide();
 								break;
-							case 4: case "4": case 5: case "5": case 6: case "6":
+							case 4: case "4": case 5: case "5": case 6: case "6":case 8: case "8":
 								$(".modalCvipTypeMemberEndianGrp").hide();
 								$('#modalCvipTypeMemberEndian').hide();
 								
@@ -761,7 +761,7 @@ $(function() {
 				$(".modalCvipFrameMemberEndianGrp").show();
 				$('#modalCvipFrameMemberEndian').show();
 				break;
-			case 4: case "4":
+			case 4: case "4": case 7: case "7":
 				typeArray = ["None", "List", "Regx"];
 				
 				$("#modalCvipFrameMemberColLen").val("");
@@ -835,13 +835,14 @@ $(function() {
 		}
 	});
 
+	// Type Member Modal > Type change event
 	$("#modalCvipTypeMemberColType").change(function(){
 		var CvipTypeMemberColType = $("#modalCvipTypeMemberColType option:selected").val();
 		var lenArray = [];
 		var typeArray = [];
 		
 		switch (CvipTypeMemberColType) {
-			case 1: case "1":
+			case 1: case "1": case 7: case "7":
 				lenArray = [1,2,4,8];
 				typeArray = ["None", "List"];
 				
@@ -916,7 +917,7 @@ $(function() {
 				$(".modalCvipTypeMemberEndianGrp").hide();
 				$('#modalCvipTypeMemberEndian').hide();
 				break;
-			case 5: case "5":
+			case 5: case "5":case 8: case "8":
 				typeArray = ["None", "List"];
 				
 				$("#modalCvipTypeMemberColLen").val("");
