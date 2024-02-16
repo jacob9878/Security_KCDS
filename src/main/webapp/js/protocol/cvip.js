@@ -448,6 +448,7 @@ $(function() {
 	
 	//Type Member 수정 버튼
 	$("#typeMemModifyBtn").click(function(){
+		modalClear();
 		//필수 값 체크
 		var type_idx = $(":input:radio[name=selectCvipTypeIdx]:checked").val(),
 			member_idx = $(":input:radio[name=selectCvipTypeMemberIdx]:checked").val();
@@ -487,88 +488,28 @@ $(function() {
 						
 						$('#modalCvipTypeMemberColNo').val(data[0].col_no);
 						$('#modalCvipTypeMemberColName').val(data[0].col_name);
-
-						$('#modalCvipTypeMemberColType').val(data[0].col_type).prop("selected", true).change();
 						
-						switch (data[0].col_type) {
-							case 1: case "1": case 2: case "2": case 3: case "3": case 7: case "7": case 11: case "11":
-								$(".modalCvipTypeMemberEndianGrp").show();
-								$('#modalCvipTypeMemberEndian').show();
-								
-								$('#modalCvipTypeMemberColLen').show();
-								$('#modalCvipTypeMemberColLen').val(data[0].col_len).prop("selected", true);
-								
-								$('#modalCvipTypeMemberColLenInput').val("");
-								$('#modalCvipTypeMemberColLenInput').hide();
-								break;
-							case 4: case "4": case 5: case "5": case 6: case "6":case 8: case "8":
-								$(".modalCvipTypeMemberEndianGrp").hide();
-								$('#modalCvipTypeMemberEndian').hide();
-								
-								$('#modalCvipTypeMemberColLenInput').show();
-								$('#modalCvipTypeMemberColLenInput').val(data[0].col_len);
-								
-								$('#modalCvipTypeMemberColLen').val("").prop("selected", true);
-								$('#modalCvipTypeMemberColLen').hide();
-								break;
-						}					
-						
-						$('#modalCvipTypeMemberColLen').val(data[0].col_len);
-
-						$('#modalCvipTypeMemberVaildType').val(data[0].valid_type).prop("selected", true);
-						
-						switch (data[0].valid_type) {
-							case 0: case "0":
-								$(".modalCvipTypeMemberGrp").hide();
-								$('#modalCvipTypeMemberVaildValue').hide();
-								$('#modalCvipTypeMemberRegxGrpKey').hide();
-								break;
-							case 1: case "1": case 2: case "2":
-								$(".modalCvipTypeMemberGrp").show();
-								$('#modalCvipTypeMemberVaildValue').show();
-								$('#modalCvipTypeMemberRegxGrpKey').hide();
-								break;
-//								$(".modalCvipTypeMemberGrp").show();
-//								$('#modalCvipTypeMemberRegxGrpKey').show();
-//								$('#modalCvipTypeMemberVaildValue').hide();
-//								
-//								$.ajax({
-//									url: "/protocolFilterSelectList",
-//									contentType: "application/json",
-//									type: "POST",
-//									dataType: "json",
-//									error: function(e){
-//										console.log("search err : "+e.responseText);
-//									},
-//									success: function(result){
-//										//select box 초기화
-//										$("#modalCvipTypeMemberRegxGrpKey").find("option").remove().end().append("<option value=''>선택</option>");
-//										
-//										var filterData = result.protocolFilterSelectList;
-//	
-//										var selectVer = data[0].regx_grp_key;
-//										
-//										$.each(filterData, function(i){
-//											if(selectVer == filterData[i].grp_key){
-//												$("#modalCvipTypeMemberRegxGrpKey").append("<option value='"+filterData[i].grp_key+"'selected='selected'>"+filterData[i].grp_name+"</option>");
-//											} else {
-//												$("#modalCvipTypeMemberRegxGrpKey").append("<option value='"+filterData[i].grp_key+"'>"+filterData[i].grp_name+"</option>");
-//											}
-//										});
-//									}
-//								});
-//								break;
-	
-							default:
-								$(".modalCvipTypeMemberGrp").hide();
-								$('#modalCvipTypeMemberVaildValue').hide();
-								$('#modalCvipTypeMemberRegxGrpKey').hide();
-								break;
+						//Variable인 경우처리
+						if(data[0].col_type > 20){
+							$('#modalCvipTypeMemberColTypeFixed').val(2).prop("selected", true).change();
+							data[0].col_type = data[0].col_type-20;
+							$(".modalCvipTypeMemberColType").hide();
+							$('#modalCvipTypeMemberColType2').show();
+							$('#modalCvipTypeMemberColType2').val(data[0].col_type).prop("selected", true).change();
+						}
+						else{//fixed인경우 처리
+							$('#modalCvipTypeMemberColType').val(data[0].col_type).prop("selected", true).change();
 						}
 						
-						$('#modalCvipTypeMemberVaildValue').val(data[0].valid_value);
-						//$('#modalCvipTypeMemberRegxGrpKey').val(data[0].regx_grp_key);
+						//len 값 설정이 select box인경우
+						if( $('#modalCvipTypeMemberColLen').css('display') == "none"){
+							$('#modalCvipTypeMemberColLenInput').val(data[0].col_len);
+						}else{
+							$('#modalCvipTypeMemberColLen').val(data[0].col_len).prop("selected", true);
+						}
+						$('#modalCvipTypeMemberVaildType').val(data[0].valid_type).prop("selected", true).change();
 						
+						$('#modalCvipTypeMemberVaildValue').val(data[0].valid_value);
 						$('#modalCvipTypeMemberAllow').val(data[0].allow).prop("selected", true);
 						$('#modalCvipTypeMemberEndian').val(data[0].endian).prop("selected", true);
 						
@@ -835,187 +776,121 @@ $(function() {
 		}
 	});
 
-	// Type Member Modal > Type change event
-	$("#modalCvipTypeMemberColType").change(function(){
-		var CvipTypeMemberColType = $("#modalCvipTypeMemberColType option:selected").val();
-		var lenArray = [];
-		var typeArray = [];
-		
-		switch (CvipTypeMemberColType) {
-			case 1: case "1": case 7: case "7":
-				lenArray = [1,2,4,8];
-				typeArray = ["None", "List"];
-				
-				$("#modalCvipTypeMemberColLen").show();
-				$("#modalCvipTypeMemberColLenInput").hide();
-				$("#modalCvipTypeMemberColLen").find("option").remove().end().append("<option value=''>선택</option>");
-				$("#modalCvipTypeMemberVaildType").find("option").remove().end().append("<option value=''>선택</option>");
-				
-				for (var i = 0; i < lenArray.length; i++) {
-					$("#modalCvipTypeMemberColLen").append("<option value='"+lenArray[i]+"'>"+lenArray[i]+"</option>");
-				}
-				
-				for (var j = 0; j < typeArray.length; j++) {
-					$("#modalCvipTypeMemberVaildType").append("<option value='"+j+"'>"+typeArray[j]+"</option>");
-				}
-				
-				$(".modalCvipTypeMemberEndianGrp").show();
-				$('#modalCvipTypeMemberEndian').show();
+	// Type Member Modal > Type Fixable change event // add
+	$("#modalCvipTypeMemberColTypeFixed").change(function(){
+		console.log("modalCvipTypeMemberColTypeFixed change");
+		switch ($(this).val()) {
+			case 2 : case "2": //Variable 인 경우 type2 호출
+				$(".modalCvipTypeMemberColType").hide();
+				$("#modalCvipTypeMemberColType").hide();
+				$(".modalCvipTypeMemberColType2").show();
+				$("#modalCvipTypeMemberColType2").show();
 				break;
-			case 2: case "2":
-				lenArray = [4];
-				typeArray = ["None", "List"];
-				
-				$("#modalCvipTypeMemberColLen").show();
-				$("#modalCvipTypeMemberColLenInput").hide();
-				$("#modalCvipTypeMemberColLen").find("option").remove().end().append("<option value=''>선택</option>");
-				$("#modalCvipTypeMemberVaildType").find("option").remove().end().append("<option value=''>선택</option>");
-				
-				for (var i = 0; i < lenArray.length; i++) {
-					$("#modalCvipTypeMemberColLen").append("<option value='"+lenArray[i]+"'>"+lenArray[i]+"</option>");
-				}
-				
-				for (var j = 0; j < typeArray.length; j++) {
-					$("#modalCvipTypeMemberVaildType").append("<option value='"+j+"'>"+typeArray[j]+"</option>");
-				}
-				
-				$(".modalCvipTypeMemberEndianGrp").show();
-				$('#modalCvipTypeMemberEndian').show();
-				break;
-			case 3: case "3":
-				lenArray = [8];
-				typeArray = ["None", "List"];
-				
-				$("#modalCvipTypeMemberColLen").show();
-				$("#modalCvipTypeMemberColLenInput").hide();
-				$("#modalCvipTypeMemberColLen").find("option").remove().end().append("<option value=''>선택</option>");
-				$("#modalCvipTypeMemberVaildType").find("option").remove().end().append("<option value=''>선택</option>");
-				
-				for (var i = 0; i < lenArray.length; i++) {
-					$("#modalCvipTypeMemberColLen").append("<option value='"+lenArray[i]+"'>"+lenArray[i]+"</option>");
-				}
-				
-				for (var j = 0; j < typeArray.length; j++) {
-					$("#modalCvipTypeMemberVaildType").append("<option value='"+j+"'>"+typeArray[j]+"</option>");
-				}
-				
-				$(".modalCvipTypeMemberEndianGrp").show();
-				$('#modalCvipTypeMemberEndian').show();
-				break;
-			case 4: case "4":
-				typeArray = ["None", "List", "Regx"];
-				
-				$("#modalCvipTypeMemberColLen").val("");
-				$("#modalCvipTypeMemberColLen").hide();
-				$("#modalCvipTypeMemberColLenInput").show();
-				$("#modalCvipTypeMemberVaildType").find("option").remove().end().append("<option value=''>선택</option>");
-				
-				for (var j = 0; j < typeArray.length; j++) {
-					$("#modalCvipTypeMemberVaildType").append("<option value='"+j+"'>"+typeArray[j]+"</option>");
-				}
-				
-				$(".modalCvipTypeMemberEndianGrp").hide();
-				$('#modalCvipTypeMemberEndian').hide();
-				break;
-			case 5: case "5":case 8: case "8":
-				typeArray = ["None", "List"];
-				
-				$("#modalCvipTypeMemberColLen").val("");
-				$("#modalCvipTypeMemberColLen").hide();
-				$("#modalCvipTypeMemberColLenInput").show();
-				$("#modalCvipTypeMemberVaildType").find("option").remove().end().append("<option value=''>선택</option>");
-				
-				for (var j = 0; j < typeArray.length; j++) {
-					$("#modalCvipTypeMemberVaildType").append("<option value='"+j+"'>"+typeArray[j]+"</option>");
-				}
-				
-				$(".modalCvipTypeMemberEndianGrp").hide();
-				$('#modalCvipTypeMemberEndian').hide();
-				break;
-			case 6: case "6":
-				typeArray = ["None", "List"];
-				
-				$("#modalCvipTypeMemberColLen").val("");
-				$("#modalCvipTypeMemberColLen").hide();
-				$("#modalCvipTypeMemberColLenInput").show();
-				$("#modalCvipTypeMemberVaildType").find("option").remove().end().append("<option value=''>선택</option>");
-				
-				for (var j = 0; j < typeArray.length; j++) {
-					$("#modalCvipTypeMemberVaildType").append("<option value='"+j+"'>"+typeArray[j]+"</option>");
-				}
-				
-				$(".modalCvipTypeMemberEndianGrp").hide();
-				$('#modalCvipTypeMemberEndian').hide();
-				break;
-			case 11: case "11":
-				lenArray = [1,2,4,8];
-				typeArray = ["None", "List"];
-				
-				$("#modalCvipTypeMemberColLen").show();
-				$("#modalCvipTypeMemberColLenInput").hide();
-				$("#modalCvipTypeMemberColLen").find("option").remove().end().append("<option value=''>선택</option>");
-				$("#modalCvipTypeMemberVaildType").find("option").remove().end().append("<option value=''>선택</option>");
-				
-				for (var i = 0; i < lenArray.length; i++) {
-					$("#modalCvipTypeMemberColLen").append("<option value='"+lenArray[i]+"'>"+lenArray[i]+"</option>");
-				}
-				
-				for (var j = 0; j < typeArray.length; j++) {
-					$("#modalCvipTypeMemberVaildType").append("<option value='"+j+"'>"+typeArray[j]+"</option>");
-				}
-				
-				$(".modalCvipTypeMemberEndianGrp").show();
-				$('#modalCvipTypeMemberEndian').show();
+			default: //fixed 혹은 기본적으로는 type 호출
+				$(".modalCvipTypeMemberColType").show();
+				$("#modalCvipTypeMemberColType").show();
+				$(".modalCvipTypeMemberColType2").hide();
+				$("#modalCvipTypeMemberColType2").hide();
 				break;
 		}
 	});
 	
+	// Type Member Modal > Type2 change event // add
+	$("#modalCvipTypeMemberColType2").change(function(){
+		console.log("modalCvipTypeMemberColType2 change");
+		switch ($(this).val()) {
+			case 1 : case "1":case 2 : case "2": //Size Integer 인 경우 len select, endian설정
+				$("#modalCvipTypeMemberColLenInput").hide();
+				$("#modalCvipTypeMemberColLen").show();
+				$(".modalCvipTypeMemberEndianGrp").show();
+				$("#modalCvipTypeMemberEndian").show();
+				break;
+			default: //기본적으로는 input len 입력 받음.
+				$("#modalCvipTypeMemberColLenInput").show();
+				$("#modalCvipTypeMemberColLen").hide();
+				$(".modalCvipTypeMemberEndianGrp").hide();
+				$("#modalCvipTypeMemberEndian").hide();
+				break;
+		}
+	});
+	
+	// Type Member Modal > Type change event
+	$("#modalCvipTypeMemberColType").change(function(){
+		
+		console.log("modalCvipTypeMemberColType change");
+		$("#modalCvipTypeMemberColLen").children("option").show();
+		$("#modalCvipTypeMemberVaildType").children("option").show();	
+		$("#modalCvipTypeMemberColLen").val("");
+		
+		switch ($(this).val()) {
+			case 1: case "1": case 11: case "11": //int,unint
+				$("#modalCvipTypeMemberColLen").show();
+				$("#modalCvipTypeMemberColLenInput").hide();
+				$("#modalCvipTypeMemberVaildType").children("option[value='2']").hide();
+				$(".modalCvipTypeMemberEndianGrp").show();
+				$('#modalCvipTypeMemberEndian').show();
+				break;
+			case 2: case "2": //float
+				$("#modalCvipTypeMemberColLen").show();
+				$("#modalCvipTypeMemberColLenInput").hide();
+				$("#modalCvipTypeMemberColLen").children("option[value='1']").hide();
+				$("#modalCvipTypeMemberColLen").children("option[value='2']").hide();
+				$("#modalCvipTypeMemberColLen").children("option[value='8']").hide();
+				$("#modalCvipTypeMemberVaildType").children("option[value='2']").hide();
+				
+				$(".modalCvipTypeMemberEndianGrp").show();
+				$('#modalCvipTypeMemberEndian').show();
+				break;
+			case 3: case "3": //double
+				$("#modalCvipTypeMemberColLen").show();
+				$("#modalCvipTypeMemberColLenInput").hide();
+				$("#modalCvipTypeMemberColLen").children("option[value='1']").hide();
+				$("#modalCvipTypeMemberColLen").children("option[value='2']").hide();
+				$("#modalCvipTypeMemberColLen").children("option[value='4']").hide();
+				$("#modalCvipTypeMemberVaildType").children("option[value='2']").hide();
+				
+				$(".modalCvipTypeMemberEndianGrp").show();
+				$('#modalCvipTypeMemberEndian').show();
+				break;
+			case 4: case "4": //text
+				$("#modalCvipTypeMemberColLen").hide();
+				$("#modalCvipTypeMemberColLenInput").show();
+				$(".modalCvipTypeMemberEndianGrp").hide();
+				$('#modalCvipTypeMemberEndian').hide();
+				break;
+			case 5: case "5":case 6: case "6": //hexa, bit
+				$("#modalCvipTypeMemberColLen").hide();
+				$("#modalCvipTypeMemberColLenInput").show();
+				$("#modalCvipTypeMemberVaildType").children("option[value='2']").hide();
+				$(".modalCvipTypeMemberEndianGrp").hide();
+				$('#modalCvipTypeMemberEndian').hide();
+				break;
+			default:
+				break;
+		}
+	});
+	
+	//Type Member Modal > Filter Type change event
 	$("#modalCvipTypeMemberVaildType").change(function(){
 		var CvipTypeMember = $("#modalCvipTypeMemberVaildType option:selected").val();
+		$("#modalCvipTypeMemberAllow").children("option").show();
+		$("#modalCvipTypeMemberAllow").val("");
 		
 		switch (CvipTypeMember) {
-		case 0: case "0":
+		case 0: case "0": //none인경우 미사용처리
 			$(".modalCvipTypeMemberGrp").hide();
 			$('#modalCvipTypeMemberVaildValue').hide();
 			$('#modalCvipTypeMemberRegxGrpKey').hide();
+			$("#modalCvipTypeMemberAllow").val("0").prop("selected", true);
+			$("#modalCvipTypeMemberAllow").children("option[value='1']").hide();
+			$("#modalCvipTypeMemberAllow").children("option[value='2']").hide();
 			break;
-		case 1: case "1": case 2: case "2":
+		case 1: case "1": case 2: case "2": //list,regx인 인경우 허용/차단 설정
 			$(".modalCvipTypeMemberGrp").show();
 			$('#modalCvipTypeMemberVaildValue').show();
 			$('#modalCvipTypeMemberRegxGrpKey').hide();
+			$("#modalCvipTypeMemberAllow").children("option[value='0']").hide();
 			break;
-//		case 2: case "2":
-//			$(".modalCvipTypeMemberGrp").show();
-//			$('#modalCvipTypeMemberRegxGrpKey').show();
-//			$('#modalCvipTypeMemberVaildValue').hide();
-//			
-//			$.ajax({
-//				url: "/protocolFilterSelectList",
-//				contentType: "application/json",
-//				type: "POST",
-//				dataType: "json",
-//				error: function(e){
-//					console.log("search err : "+e.responseText);
-//				},
-//				success: function(result){
-//					//select box 초기화
-//					$("#modalCvipTypeMemberRegxGrpKey").find("option").remove().end().append("<option value=''>선택</option>");
-//					
-//					var filterData = result.protocolFilterSelectList;
-//					
-//					var selectVer = $("#modalCvipTypeMemberRegxGrpKey").val();
-//					
-//					$.each(filterData, function(i){
-//						if(selectVer == filterData[i].grp_key){
-//							$("#modalCvipTypeMemberRegxGrpKey").append("<option value='"+filterData[i].grp_key+"'selected='selected'>"+filterData[i].grp_name+"</option>");
-//						} else {
-//							$("#modalCvipTypeMemberRegxGrpKey").append("<option value='"+filterData[i].grp_key+"'>"+filterData[i].grp_name+"</option>");
-//						}
-//					});
-//				}
-//			});
-//			break;
-			
 		default:
 			$(".modalCvipTypeMemberGrp").hide();
 			$('#modalCvipTypeMemberVaildValue').hide();
@@ -1453,7 +1328,8 @@ function modalTypeMemRegistBtn(){
 		col_kind = $("#modalCvipTypeMemberColKind option:selected").val(),
 		col_no = $("#modalCvipTypeMemberColNo").val(),
 		col_name = $("#modalCvipTypeMemberColName").val(),
-		col_type = $("#modalCvipTypeMemberColType option:selected").val(),
+		col_fixed = $("#modalCvipTypeMemberColTypeFixed option:selected").val(),
+		col_type = ($("#modalCvipTypeMemberColType").val() == "" || $("#modalCvipTypeMemberColType").val() == null) ? $("#modalCvipTypeMemberColType2 option:selected").val() : $("#modalCvipTypeMemberColType option:selected").val(),
 		col_len = ($("#modalCvipTypeMemberColLen").val() == "" || $("#modalCvipTypeMemberColLen").val() == null) ? $("#modalCvipTypeMemberColLenInput").val() : $("#modalCvipTypeMemberColLen option:selected").val(),
 		valid_type = $("#modalCvipTypeMemberVaildType option:selected").val(),
 		valid_value = ($("#modalCvipTypeMemberVaildType option:selected").val() == 0) ? "" : $("#modalCvipTypeMemberVaildValue").val(),
@@ -1464,9 +1340,22 @@ function modalTypeMemRegistBtn(){
 		kind_text = (col_kind < 1) ? "body" : "header",
 		mode_text = (mode < 1) ? "등록" : "수정";
 	
-	if(allow == 0){ allow_text = "미사용"; } else if (allow == 1){ allow_text = "허용"; } else { allow_text = "차단"; }
+	col_type = Number(col_fixed)*10+Number(col_type);
+	if(allow == 0){ allow_text = "미사용"; } 
+	else if (allow == 1){ allow_text = "허용"; } 
+	else { allow_text = "차단"; }
 	
-	var	msg = "CVIP Type Member "+mode_text+" : 구분 = "+kind_text+", No = "+col_no+", Name = "+col_name+", Type = "+col_type+", 길이 = "+col_len+", 필터 타입 = "+valid_type+", 필터 값 = "+valid_value+", 허용여부 = "+allow_text+", Endian = "+endian+", 비고 = "+note;
+	var	msg = "CVIP Type Member "+mode_text+
+			  " : 구분 = "+kind_text+
+			  ", No = "+col_no+
+			  ", Name = "+col_name+
+			  ", Type = "+col_type+
+			  ", 길이 = "+col_len+
+			  ", 필터 타입 = "+valid_type+
+			  ", 필터 값 = "+valid_value+
+			  ", 허용여부 = "+allow_text+
+			  ", Endian = "+endian+
+			  ", 비고 = "+note;
 	
 	var dataObj = {
 			member_idx: Number(member_idx),
@@ -1484,7 +1373,7 @@ function modalTypeMemRegistBtn(){
 			note: note,
 			msg: msg
 	}
-	
+	console.log(dataObj);
 	//필수 값 체크
 	var objArr = [
 		{ key : "NUM", value : col_kind, min:1, max:32, text:"구분" },
@@ -1907,6 +1796,18 @@ function modalClear(){
 	$('#modalCvipTypeMemberColName').val("");
 	$('#modalCvipTypeMemberColType').val("");
 	$('#modalCvipTypeMemberColLen').val("");
+	
+	$('#modalCvipTypeMemberColTypeFixed').val("0").prop("selected", true); //ADD.LJH
+	$('#modalCvipTypeMemberColType').show();
+	$('.modalCvipTypeMemberColType').show();
+	$('#modalCvipTypeMemberColType2').hide();
+	$('.modalCvipTypeMemberColType2').hide();
+	$('#modalCvipTypeMemberColType2').val("");
+	
+	$("#modalCvipTypeMemberColLen").show();
+	$("#modalCvipTypeMemberColLen").children("option").show(); 
+	$("#modalCvipTypeMemberVaildType").children("option").show();
+	
 	$('#modalCvipTypeMemberVaildType').val("");
 	$('#modalCvipTypeMemberVaildValue').val("");
 	$('#modalCvipTypeMemberRegxGrpKey').val("");
@@ -1933,5 +1834,6 @@ function modalClear(){
 	$('#modalCvipFrameMemberEndian').hide();
 	
 	$("#modalCvipFrameMemberColLenInput").hide();
+	$("#modalCvipTypeMemberColLenInput").val("");
 	$("#modalCvipTypeMemberColLenInput").hide();
 }

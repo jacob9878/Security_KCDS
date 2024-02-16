@@ -521,14 +521,20 @@
 																		<c:when test="${cvipTypeMemberList.col_type eq 6 }">
 																			<td>Bit</td>
 																		</c:when>
-																		<c:when test="${cvipTypeMemberList.col_type eq 7 }">
-																			<td>Variable Data<br>Integer</td>
-																		</c:when>
-																		<c:when test="${cvipTypeMemberList.col_type eq 8 }">
-																			<td>Variable Data<br>Text</td>
-																		</c:when>
 																		<c:when test="${cvipTypeMemberList.col_type eq 11 }">
 																			<td>Unsigned<br>Integer</td>
+																		</c:when>
+																		<c:when test="${cvipTypeMemberList.col_type eq 21 }">
+																			<td>Integer<br>-Hexa</td>
+																		</c:when>
+																		<c:when test="${cvipTypeMemberList.col_type eq 22 }">
+																			<td>Integer<br>-Text</td>
+																		</c:when>
+																		<c:when test="${cvipTypeMemberList.col_type eq 23 }">
+																			<td>Text<br>-Hexa</td>
+																		</c:when>
+																		<c:when test="${cvipTypeMemberList.col_type eq 24 }">
+																			<td>Text<br>-Text</td>
 																		</c:when>
 																		<c:otherwise>
 																			<td><c:out value="${cvipTypeMemberList.col_type}" /></td>
@@ -846,7 +852,14 @@
 			        		<input class="form-control modalInput" type="text" id="modalCvipTypeMemberColName" name="modalCvipTypeMemberColName" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Type</span>
+			        		<span class="madalSub">* Fixed</span>
+			        		<select class="form-control modalInput" id="modalCvipTypeMemberColTypeFixed" name="modalCvipTypeMemberColTypeFixed">
+							  	<option value="0" selected="selected">Fixed</option>
+							  	<option value="2">Variable</option>
+							</select>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub modalCvipTypeMemberColType">* Type</span>
 			        		<select class="form-control modalInput" id="modalCvipTypeMemberColType" name="modalCvipTypeMemberColType">
 								<option value="">선택</option>
 							  	<option value="1">Integer</option>
@@ -856,8 +869,16 @@
 							  	<option value="5">Hexa</option>
 							  	<option value="11">Unsigned Integer</option>
 							  	<option value="6">Bit</option>
-							  	<option value="7">Variable Data Integer</option>
-							  	<option value="8">Variable Data Text</option>
+							</select>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub modalCvipTypeMemberColType2">* Type(Size-Data)</span>
+			        		<select class="form-control modalInput" id="modalCvipTypeMemberColType2" name="modalCvipTypeMemberColType2">
+								<option value="">선택</option>
+							  	<option value="1">Integer-Hexa</option>
+							  	<option value="2">Integer-Text</option>
+							  	<option value="3">Text-Hexa</option>
+							  	<option value="4">Text-Text</option>
 							</select>
 			        	</li>
 			        	<li>
