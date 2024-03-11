@@ -551,14 +551,19 @@ li.treeview.focus > a > .tree_drop {
 .form-control6 {
 	width: 234px;	
 }
-.selectSystemLogTypeDiv, .selectSecurityLogTypeDiv, .selectSelfTestLogTypeDiv {
+
+/*  시스템 로그 페이지 > Level 조건 css 깨짐 현상으로 인해 추가 */
+.form-control7 {
+	width: 355px;
+}
+.selectSystemLogTypeDiv, .selectSecurityLogTypeDiv, .selectSelfTestLogTypeDiv, .selectSystemLogLevelDiv{
 	display: inline-block;
 	margin-right: 5px;
 }
-.selectSystemLogTypeDiv:nth-last-child(1), .selectSecurityLogTypeDiv:nth-last-child(1), .selectSelfTestLogTypeDiv:nth-last-child(1){
+.selectSystemLogTypeDiv:nth-last-child(1), .selectSecurityLogTypeDiv:nth-last-child(1), .selectSelfTestLogTypeDiv:nth-last-child(1), .selectSystemLogLevelDiv:nth-last-child(1){
 	margin-right: 0;
 }
-.selectSystemLogTypeDiv > input, .selectSecurityLogTypeDiv > input, .selectSelfTestLogTypeDiv > input {
+.selectSystemLogTypeDiv > input, .selectSecurityLogTypeDiv > input, .selectSelfTestLogTypeDiv > input, .selectSystemLogLevelDiv > input {
 	vertical-align: sub;
 	margin-right: 3px;
 }

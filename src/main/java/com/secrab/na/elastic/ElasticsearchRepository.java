@@ -3,6 +3,7 @@ package com.secrab.na.elastic;
 import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -13,18 +14,24 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.secrab.na.vo.SelfTestLogListVO;
-import com.secrab.na.vo.SnapshotVO;
 import com.secrab.na.vo.IntegrityLogListVO;
 import com.secrab.na.vo.SecurityLogListVO;
+import com.secrab.na.vo.SelfTestLogListVO;
+import com.secrab.na.vo.SnapshotVO;
 import com.secrab.na.vo.SystemLogListVO;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.elasticsearch._types.FieldSort;
+import co.elastic.clients.elasticsearch._types.FieldValue;
 import co.elastic.clients.elasticsearch._types.SortOrder;
+import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery;
+import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery.Builder;
 import co.elastic.clients.elasticsearch._types.query_dsl.MatchQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch._types.query_dsl.RangeQuery;
+import co.elastic.clients.elasticsearch._types.query_dsl.TermsQuery;
+import co.elastic.clients.elasticsearch._types.query_dsl.TermsQueryField;
+import co.elastic.clients.elasticsearch._types.query_dsl.WildcardQuery;
 import co.elastic.clients.elasticsearch.core.CountRequest;
 import co.elastic.clients.elasticsearch.core.CountResponse;
 import co.elastic.clients.elasticsearch.core.SearchRequest;
@@ -43,6 +50,7 @@ import lombok.RequiredArgsConstructor;
 public class ElasticsearchRepository {
 	private static Logger logger = LoggerFactory.getLogger(ElasticsearchRepository.class);
 	
+	
 	@Autowired
 	@Qualifier("naESConn")
 	private ElasticsearchClient client;
@@ -51,334 +59,111 @@ public class ElasticsearchRepository {
 	@Qualifier("cdsESConn")
 	private final ElasticsearchClient cdsClient;
 	/* server > 1:cds, 2:na */
-	
-	public List<Hit<Object>> systemLogSearch(String index, int pageStart, int listCount, SystemLogListVO vo, int server) throws IOException, ParseException {
-		SearchRequest req = null;
+	public Object systemLogSearch(String index, int pageStart, int listCount, SystemLogListVO vo, int server) throws IOException, ParseException{	// 코드 리팩토링 시작 : 2024-01-29 
+		SearchRequest req;
 		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
+		Builder totalQuery = new BoolQuery.Builder();
 		
-        //기간 검색 조건
-        if(vo.getSelectSystemLogDate() != "") {
+		// 등록일시 검색 조건 검색 여부 체크
+        if(vo.getSelectSystemLogDate() != "") {	
 			Date to = transFormat.parse(vo.getFilterStartDate());
 			Date from = transFormat.parse(vo.getFilterEndDate());
 			
-			Query dateQuery = RangeQuery.of(r -> r
+			// 등륙일시 검색 조건 관련 쿼리를 생성시켜준다.(범위를 나타내는 쿼리를 사용)
+			totalQuery.must(RangeQuery.of(r -> r	
 					.field("timestamp")
 					.gte(JsonData.of(to))
 					.lte(JsonData.of(from))
-			)._toQuery();
-			
-			if ((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "")) {
-				String[] typeArr = vo.getSelectSystemLogType().split(",");
-					
-				switch (typeArr.length) {
-					case 1:
-						req = SearchRequest.of(sr -> sr
-								.trackTotalHits(h -> h.enabled(Boolean.FALSE))
-								.size(listCount) 
-				                .from(pageStart) //시작점
-				                .index(index)
-				                .query(q -> q
-				                	.bool(b -> b
-					                	.must(dateQuery)
-			        						.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-					                	)
-				                )
-					        	.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						break;
-					case 2:
-						req = SearchRequest.of(sr -> sr
-					      	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					       	    .size(listCount) 
-					            .from(pageStart) //시작점
-					            .index(index)
-					            .query(q -> q
-					            	.bool(b -> b
-					                	.must(dateQuery)
-											.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-					                	)
-					            )
-					        	.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						break;
-				}
-			} else if ((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") && !(vo.getSelectSystemLogModule().equals(""))) {
-				String[] typeArr = vo.getSelectSystemLogType().split(",");
-				
-				switch (typeArr.length) {
-					case 1:
-						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-				        	    .size(listCount) 
-				                .from(pageStart) //시작점
-				                .index(index)
-				                .query(q -> q
-				                		.bool(b -> b
-		        								.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-		        								.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-				                		)
-				                )
-				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						break;
-					case 2:
-						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-				        	    .size(listCount) 
-				                .from(pageStart) //시작점
-				                .index(index)
-				                .query(q -> q
-				                		.bool(b -> b
-												.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-												.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-				                		)
-				                )
-				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						break;
-				}
-			} else {
-				 req = SearchRequest.of(sr -> sr
-			        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-			        	    .size(listCount) 
-			                .from(pageStart) //시작점
-			                .index(index)
-			                .query(q -> q
-			                		.bool(b -> b
-			                				.must(dateQuery)
-			                				.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-			                		)
-			                )
-			        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			 }
-		} else if ((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "")) {
-			String[] typeArr = vo.getSelectSystemLogType().split(",");
-			
-			switch (typeArr.length) {
-				case 1:
-					req = SearchRequest.of(sr -> sr
-			        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-			        	    .size(listCount) 
-			                .from(pageStart) //시작점
-			                .index(index)
-			                .query(q -> q.bool(b -> b.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))))
-			        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					break;
-				case 2:
-					req = SearchRequest.of(sr -> sr
-			        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-			        	    .size(listCount) 
-			                .from(pageStart) //시작점
-			                .index(index)
-			                .query(q -> q
-			                		.bool(b -> b
-											.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-			                		)
-			                )
-			        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					break;
-				}
-		} else if ((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") && !(vo.getSelectSystemLogModule().equals(""))) {
-			String[] typeArr = vo.getSelectSystemLogType().split(",");
-			
-			switch (typeArr.length) {
-				case 1:
-					req = SearchRequest.of(sr -> sr
-			        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-			        	    .size(listCount) 
-			                .from(pageStart) //시작점
-			                .index(index)
-			                .query(q -> q
-			                		.bool(b -> b
-	        								.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-	        								.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-			                		)
-			                )
-			        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					break;
-				case 2:
-					req = SearchRequest.of(sr -> sr
-			        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-			        	    .size(listCount) 
-			                .from(pageStart) //시작점
-			                .index(index)
-			                .query(q -> q
-			                		.bool(b -> b
-											.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-											.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-			                		)
-			                )
-			        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					break;
-			}
-		} else {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q.bool(b -> b.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))))
-	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+			)._toQuery());
 		}
         
-        SearchResponse<Object> response;
-    	
-    	if(server < 2) {
-    		response = cdsClient.search(req, Object.class);
-    	} else {
-    		response = client.search(req, Object.class);
-    	}
+        // 도메인(H,N) 검색조건 2024-03-06 추가  
+        if(vo.getSelectSystemLogLocation() != -1) {
+        	totalQuery.must(MatchQuery.of(m -> m
+        					.field("location")
+        					.query(vo.getSelectSystemLogLocation())
+        					)._toQuery());
+        }
         
-        return response.hits().hits();
+        // 로그 타입 검색조건 검색 여부 체크
+        if((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "")) {	
+        		//terms 쿼리 안에 getSelectSystemLogType로 검색 조건을 넣어줘야함.
+        		String[] typeArr = vo.getSelectSystemLogType().split(",");
+        		
+        		// FieldValue를 List에 넣어서 쿼리로 조회해야함.
+        		List<FieldValue> typeList = new ArrayList<FieldValue>();
+        		for (String type : typeArr) {
+            		typeList.add(FieldValue.of(type));
+				}
+        		
+        		TermsQueryField termsQueryField = new TermsQueryField.Builder()
+							.value(typeList)
+							.build();
+                totalQuery.must(TermsQuery.of(t -> t
+						.terms(termsQueryField)
+						.field("type")
+					)._toQuery());
+        	
+		}
+        
+        // log level 검색조건 2024-03-06 추가 
+        if((vo.getSelectSystemLogLevel().equals("0") == false && vo.getSelectSystemLogLevel() != "" )) {
+        	String[] levelArr = vo.getSelectSystemLogLevel().split(",");
+        	// FieldValue를 List에 넣어서 쿼리로 조회해야함.
+    		List<FieldValue> levelList = new ArrayList<FieldValue>();
+    		for(String level : levelArr) {
+    			levelList.add(FieldValue.of(level));
+    		}
+    		
+    		// level의 경우 체크박스를 사용하여 여러개의 체크박스를 선택하기 때문에  terms쿼리로 사용
+    		TermsQueryField termsQueryField = new TermsQueryField.Builder()
+					.value(levelList)
+					.build();
+    		
+    		totalQuery.must(TermsQuery.of(t -> t
+					.terms(termsQueryField)
+					.field("level")
+					)._toQuery());
+    		
+        }
+        
+        
+        // module검색조건 검색 여부 체크
+        if (!vo.getSelectSystemLogModule().equals("")) {			
+        	 totalQuery.must(WildcardQuery.of(w -> w
+					.field("module")
+					.wildcard(vo.getSelectSystemLogModule()+"*"))
+					._toQuery());
+		}      
+        
+        SearchResponse<Object> response = null;
+		
+       
+		BoolQuery totals = totalQuery.build();
+		
+		// 검색 조건이 없는 경우 모든 elasticsearch데이터를 출력
+        if(totals.must().size() == 0) {
+        	req = SearchRequest.of(sr -> sr 
+		 			.trackTotalHits(h ->h.enabled(Boolean.TRUE)) // 이 값이 false면 hits내에 존재하는 값들을 로그로 보여줄 수 없음.
+		  			.size(listCount) 
+		  			.from(pageStart) 
+		  			.index(index)
+		  			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+        }else {
+        	req = SearchRequest.of(sr -> sr 
+        			.trackTotalHits(h ->h.enabled(Boolean.TRUE)) 
+        			.size(listCount) 
+        			.from(pageStart) 
+        			.index(index)
+        			.query(totals._toQuery())
+        			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+        
+        }
+        // 검색 요청 후 응답해주는 response 
+		response = (server < 2) ? cdsClient.search(req, Object.class) : client.search(req, Object.class);
+	
+        return response;
     }
-	
-	public int systemLogTotal(String index, int pageStart, int listCount, SystemLogListVO vo, int server) throws IOException, ParseException {
-		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
-		CountRequest cntReq = null;
-		int total = 0;
-		
-        //기간 검색 조건
-        if(vo.getSelectSystemLogDate() != "") {
-			Date to = transFormat.parse(vo.getFilterStartDate());
-			Date from = transFormat.parse(vo.getFilterEndDate());
-			
-			Query dateQuery = RangeQuery.of(r -> r
-					.field("timestamp")
-					.gte(JsonData.of(to))
-					.lte(JsonData.of(from))
-			)._toQuery();
-			
-			if ((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "")) {
-				String[] typeArr = vo.getSelectSystemLogType().split(",");
-				
-				switch (typeArr.length) {
-					case 1:
-						cntReq = CountRequest.of(cr -> cr
-									.index(index)
-					                .query(q -> q.bool(b -> b.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))))))
-				                ));
-						break;
-					case 2:
-						cntReq = CountRequest.of(cr -> cr
-									.index(index)
-					                .query(q -> q
-					                		.bool(b -> b
-													.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-					                		)
-					                )
-								);
-						break;
-					}
-			} else if ((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") && !(vo.getSelectSystemLogModule().equals(""))) {
-				String[] typeArr = vo.getSelectSystemLogType().split(",");
-				
-				switch (typeArr.length) {
-					case 1:
-						cntReq = CountRequest.of(cr -> cr
-									.index(index)
-					                .query(q -> q
-					                		.bool(b -> b
-			        								.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-			        								.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-					                		)
-				                ));
-						break;
-					case 2:
-						cntReq = CountRequest.of(cr -> cr
-									.index(index)
-					                .query(q -> q
-					                		.bool(b -> b
-													.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-													.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-					                		)
-					                )
-								);
-						break;
-					}
-			} else {
-				 cntReq = CountRequest.of(cr -> cr
-							 .index(index)
-				             .query(q -> q
-				            		 .bool(b -> b
-				            				 .must(dateQuery)
-				            				 .must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-				            		 )
-				             )
-				 );
-			}
-		} 
-        else if ((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "")) {
-			String[] typeArr = vo.getSelectSystemLogType().split(",");
-			
-			switch (typeArr.length) {
-				case 1:
-					cntReq = CountRequest.of(cr -> cr
-								.index(index)
-				                .query(q -> q.bool(b -> b.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))))))
-			                ));
-					break;
-				case 2:
-					cntReq = CountRequest.of(cr -> cr
-								.index(index)
-				                .query(q -> q
-				                		.bool(b -> b
-												.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-				                		)
-				                )
-							);
-					break;
-				}
-		} else if (vo.getSelectSystemLogLocation() > -1 && (vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "") && !(vo.getSelectSystemLogModule().equals(""))) {
-			String[] typeArr = vo.getSelectSystemLogType().split(",");
-			
-			switch (typeArr.length) {
-				case 1:
-					cntReq = CountRequest.of(cr -> cr
-								.index(index)
-				                .query(q -> q
-				                		.bool(b -> b
-		        								.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0])))))
-		        								.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-				                		)
-			                ));
-					break;
-				case 2:
-					cntReq = CountRequest.of(cr -> cr
-								.index(index)
-				                .query(q -> q
-				                		.bool(b -> b
-												.must(m -> m.bool(bt -> bt.should(s -> s.term( t -> t.field("type").value(typeArr[0]))).should(s -> s.term( t -> t.field("type").value(typeArr[1])))))
-												.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))
-				                		)
-				                )
-							);
-					break;
-				}
-		} else {
-			cntReq = CountRequest.of(cr -> cr
-						.index(index)
-						.query(q -> q.bool(b -> b.must(m -> m.wildcard(w -> w.field("module").value("*"+vo.getSelectSystemLogModule()+"*")))))
-					);
-		}
-		
-        try {
-        	CountResponse cntRes;
-        	
-        	if(server < 2) {
-        		cntRes = cdsClient.count(cntReq);
-        	} else {
-        		cntRes = client.count(cntReq);
-        	}
-        	
-        	total = (int) cntRes.count();
-		} catch (Exception e) {
-			if(e.getMessage().contains("index_not_found_exception")) { //인덱스 없음
-				total = -2;
-			} else { //연결 실패
-				total = -1;
-			}
-			
-			logger.error(e.getMessage());
-		}
-
-		return total;
-	}
 	
 	public List<Hit<Object>> integrityLogSearch(String index, int pageStart, int listCount, IntegrityLogListVO vo, int server) throws IOException, ParseException {
 		SearchRequest req = null;

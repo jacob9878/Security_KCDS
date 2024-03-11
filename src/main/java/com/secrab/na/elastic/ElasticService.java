@@ -27,6 +27,7 @@ import com.secrab.na.vo.SnapshotVO;
 import com.secrab.na.vo.SystemLogListVO;
 import com.secrab.na.vo.SystemLogVO;
 
+import co.elastic.clients.elasticsearch.core.SearchResponse;
 import co.elastic.clients.elasticsearch.core.search.Hit;
 import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
@@ -34,424 +35,437 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class ElasticService {
-	private static Logger logger = LoggerFactory.getLogger(ElasticService.class);
-	private final ElasticsearchRepository repository;
+   private static Logger logger = LoggerFactory.getLogger(ElasticService.class);
+   private final ElasticsearchRepository repository;
 
-	@Resource(name="com.secrab.na.elastic.ElasticUtil")
-	ElasticUtil elasticUtils = new ElasticUtil();
-	
-	public Map<String, Object> systemLogSearch(String index, int pageStart, int listCount, SystemLogListVO vo, int server) throws IOException, ParseException {
-		Map<String, Object> map = new HashMap<>();
-		List<SystemLogVO> logList = new ArrayList<>();
-		List<SystemLogVO> productList = new ArrayList<>(); 
-		
-		int total = repository.systemLogTotal(index, pageStart, listCount, vo, server);
-		if (total < listCount) {
-			pageStart = 0;
-		} 
-		
-		if (total > -1) {
-			List<Hit<Object>> hits = repository.systemLogSearch(index, pageStart, listCount, vo, server);
-			
-	        for (Hit<Object> hit: hits) {
-	        	Object product = hit.source();
+   @Resource(name="com.secrab.na.elastic.ElasticUtil")
+   ElasticUtil elasticUtils = new ElasticUtil();
+   
+   public Map<String, Object> systemLogSearch(String index, int pageStart, int listCount, SystemLogListVO vo, int server) throws IOException, ParseException {
+      Map<String, Object> map = new HashMap<>();
+      List<SystemLogVO> logList = new ArrayList<>();
+      List<SystemLogVO> productList = new ArrayList<>(); 
+      int total = 0;
+      
+      try {
+          // 시스템 로그 검색 시 totalCount(검색한 총 목록수)와 목록을 둘다 가져오기 위해 Object 타입을 사용함.
+          Object hitsObject = repository.systemLogSearch(index, pageStart, listCount, vo, server);
+    	  if(hitsObject instanceof SearchResponse) {
+	         SearchResponse<Object> searchLogList = (SearchResponse<Object>) hitsObject;
+	         List<Hit<Object>>hits = searchLogList.hits().hits();
+	         
+	         // 시스템 로그 목록에대한 총 목록수를 구한다.
+	         total = (int)searchLogList.hits().total().value();
+	         if (total < listCount) {
+	         pageStart = 0;
+	         } 
+	      
+	         if (total > -1) {
+	            for (Hit<Object> hit: hits) {
+	               Object product = hit.source();
+	               
+	               ObjectMapper objectMapper = new ObjectMapper();
+	               Map<String, Object> result = objectMapper.convertValue(product, Map.class);
+	               
+	               String timestampOriData = result.get("timestamp").toString();
+	               String timestampNewData2;
+	               
+	               switch (timestampOriData.length()) {
+	                  case 30:
+	                     timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-7)+"Z";
+	                     break;
+	                  case 29:
+	                     timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-6)+"Z";
+	                     break;
+	                  case 28:
+	                     timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-5)+"Z";
+	                     break;
+	                  case 27:
+	                     timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-4)+"Z";
+	                     break;
+	                  case 26:
+	                     timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-3)+"Z";
+	                     break;
+	                  case 25:
+	                     timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-2)+"Z";
+	                     break;
+	                  case 24:
+	                     timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-1)+"Z";
+	                     break;
+	                  default:
+	                     timestampNewData2 = timestampOriData;
+	                     break;
 	            
-	            ObjectMapper objectMapper = new ObjectMapper();
-	            Map<String, Object> result = objectMapper.convertValue(product, Map.class);
+	               }
 	            
-	            String timestampOriData = result.get("timestamp").toString();
-	            String timestampNewData2;
+	               SimpleDateFormat original_format2 = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
 	            
-	            switch (timestampOriData.length()) {
-					case 30:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-7)+"Z";
-						break;
-					case 29:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-6)+"Z";
-						break;
-					case 28:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-5)+"Z";
-						break;
-					case 27:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-4)+"Z";
-						break;
-					case 26:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-3)+"Z";
-						break;
-					case 25:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-2)+"Z";
-						break;
-					case 24:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-1)+"Z";
-						break;
-					default:
-						timestampNewData2 = timestampOriData;
-						break;
-				
-				}
-				
-				SimpleDateFormat original_format2 = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
-				
-				original_format2.setTimeZone(TimeZone.getTimeZone("UTC"));
-				SimpleDateFormat new_format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
-				String timestampNewData = null;
-		        
-		        try {
-		            // 날짜 형식을 원하는 타입으로 변경한다. 
-		        	Date original_date = original_format2.parse(timestampNewData2);
-	                timestampNewData = new_format.format(original_date);
-		        } catch (Exception e) {
-		              e.printStackTrace();
-		        }
-	            
-	            productList.add(SystemLogVO.builder()
-	            		.server(server)
-						.level(result.containsKey("level") ? Integer.valueOf(result.get("level").toString()) : -1)
-						.node(result.containsKey("node") ? Integer.valueOf(result.get("node").toString()) : -1)
-						.location(result.containsKey("location") ? Integer.valueOf(result.get("location").toString()) : -1)
-						.type(result.containsKey("type") ? Integer.valueOf(result.get("type").toString()) : -1)
-						.code(result.containsKey("code") ? Integer.valueOf(result.get("code").toString()) : -1)
-						.message(result.containsKey("message") ? String.valueOf(result.get("message")) : "")
-						.module(result.containsKey("module") ? String.valueOf(result.get("module")) : "")
-						.timestamp(timestampNewData).build());
-	        }
-	        
-	        logList.addAll(productList);
-		}
-        
-        map.put("total", total);
-        map.put("logList", logList);
-        
-        return map;
-    }
-	
-	public Map<String, Object> integrityLogSearch(String index, int pageStart, int listCount, IntegrityLogListVO vo, int server) throws IOException, ParseException {
-		Map<String, Object> map = new HashMap<>();
-		List<IntegrityLogVO> logList = new ArrayList<>();
-		List<IntegrityLogVO> productList = new ArrayList<>();
-		
-		int total = repository.integrityLogTotal(index, pageStart, listCount, vo, server);
-		if (total < listCount) {
-			pageStart = 0;
-		} 
-		
-		if (total > -1) {
-			List<Hit<Object>> hits = repository.integrityLogSearch(index, pageStart, listCount, vo, server);
-			
-	        for (Hit<Object> hit: hits) {
-	        	Object product = hit.source();
-	            
-	            ObjectMapper objectMapper = new ObjectMapper();
-	            Map<String, Object> result = objectMapper.convertValue(product, Map.class);
-	            
-	            String timestampOriData = result.get("timestamp").toString();
-	            String timestampNewData2;
-	            
-	            switch (timestampOriData.length()) {
-					case 30:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-7)+"Z";
-						break;
-					case 29:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-6)+"Z";
-						break;
-					case 28:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-5)+"Z";
-						break;
-					case 27:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-4)+"Z";
-						break;
-					case 26:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-3)+"Z";
-						break;
-					case 25:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-2)+"Z";
-						break;
-					case 24:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-1)+"Z";
-						break;
-					default:
-						timestampNewData2 = timestampOriData;
-						break;
-				
-				}
-				
-				SimpleDateFormat original_format2 = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
-				
-				original_format2.setTimeZone(TimeZone.getTimeZone("UTC"));
-				SimpleDateFormat new_format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
-				String timestampNewData = null;
-		        
-		        try {
-		            // 날짜 형식을 원하는 타입으로 변경한다. 
-		        	Date original_date = original_format2.parse(timestampNewData2);
-	                timestampNewData = new_format.format(original_date);
-		        } catch (Exception e) {
-		              e.printStackTrace();
-		        }
-	            
-	            productList.add(IntegrityLogVO.builder()
-	            		.server(server)
-	            		.level(result.containsKey("level") ? Integer.valueOf(result.get("level").toString()) : -1)
-						.node(result.containsKey("node") ? Integer.valueOf(result.get("node").toString()) : -1)
-						.location(result.containsKey("location") ? Integer.valueOf(result.get("location").toString()) : -1)
-						.type(result.containsKey("type") ? Integer.valueOf(result.get("type").toString()) : -1)
-						.code(result.containsKey("code") ? Integer.valueOf(result.get("code").toString()) : -1)
-						.filename(result.containsKey("filename") ? String.valueOf(result.get("filename")) : "")
-						.message(result.containsKey("message") ? String.valueOf(result.get("message")) : "")
-						.timestamp(timestampNewData).build());
-	        }
-	        
-	        logList.addAll(productList);
-		}
-        
-        map.put("total", total);
-        map.put("logList", logList);
-        
-        return map;
-    }
-	
-	public Map<String, Object> securityLogSearch(String index, int pageStart, int listCount, SecurityLogListVO vo, int server) throws IOException, ParseException {
-		Map<String, Object> map = new HashMap<>();
-		List<SecurityLogVO> logList = new ArrayList<>();
-		List<SecurityLogVO> productList = new ArrayList<>();
-		
-		//int total = repository.securityLogTotal(index, pageStart, listCount, vo, server);
-		int total = elasticUtils.securityLogTotal(index, pageStart, listCount, vo, server);
-		if (total < pageStart) {
-			pageStart = 0;
-		} 
-		
-		if (total > -1) {
-			//List<Hit<Object>> hits = repository.securityLogSearch(index, pageStart, listCount, vo, server);
-			JSONArray hitsArr = elasticUtils.securityLogSearch(index, pageStart, listCount, vo, server);
-			for (Object hitObj : hitsArr) {
-				JSONObject obj = (JSONObject) hitObj;
-				Object product = obj.get("_source");
-//			}
-//			
-//			
-//			for (Hit<Object> hit: hits) {
-//	        	Object product = hit.source();
-	            
-	            ObjectMapper objectMapper = new ObjectMapper();
-	            Map<String, Object> result = objectMapper.convertValue(product, Map.class);
-	            
-	            String timestampOriData = result.get("timestamp").toString();
-	            String timestampNewData2;
-	            
-	            switch (timestampOriData.length()) {
-					case 30:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-7)+"Z";
-						break;
-					case 29:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-6)+"Z";
-						break;
-					case 28:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-5)+"Z";
-						break;
-					case 27:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-4)+"Z";
-						break;
-					case 26:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-3)+"Z";
-						break;
-					case 25:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-2)+"Z";
-						break;
-					case 24:
-						timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-1)+"Z";
-						break;
-					default:
-						timestampNewData2 = timestampOriData;
-						break;
-				
-				}
-				
-				SimpleDateFormat original_format2 = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
-				
-				original_format2.setTimeZone(TimeZone.getTimeZone("UTC"));
-				SimpleDateFormat new_format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
-				String timestampNewData = null;
-		        
-		        try {
-		            // 날짜 형식을 원하는 타입으로 변경한다. 
-		        	Date original_date = original_format2.parse(timestampNewData2);
-	                timestampNewData = new_format.format(original_date);
-		        } catch (Exception e) {
-		              e.printStackTrace();
-		        }
-	            
-	            productList.add(SecurityLogVO.builder()
-	            		.server(server)
-	            		.level(result.containsKey("level") ? Integer.valueOf(result.get("level").toString()) : -1)
-						.node(result.containsKey("node") ? Integer.valueOf(result.get("node").toString()) : -1)
-						.location(result.containsKey("location") ? Integer.valueOf(result.get("location").toString()) : -1)
-						.type(result.containsKey("type") ? Integer.valueOf(result.get("type").toString()) : -1)
-						.code(result.containsKey("code") ? Integer.valueOf(result.get("code").toString()) : -1)
-						.message(result.containsKey("message") ? String.valueOf(result.get("message")) : "")
-						.permission(result.containsKey("permission") ? Integer.valueOf(result.get("permission").toString()) : -1)
-						.src_protocol(result.containsKey("src_protocol") ? Integer.valueOf(result.get("src_protocol").toString()) : -1)
-						.src_ip(result.containsKey("src_ip") ? String.valueOf(result.get("src_ip")) : "")
-						.proxy_port(result.containsKey("proxy_port") ? Integer.valueOf(result.get("proxy_port").toString()) : -1)
-						.dst_protocol(result.containsKey("dst_protocol") ? Integer.valueOf(result.get("dst_protocol").toString()) : -1)
-						.dst_ip(result.containsKey("dst_ip") ? String.valueOf(result.get("dst_ip")) : "")
-						.dst_port(result.containsKey("dst_port") ? Integer.valueOf(result.get("dst_port").toString()) : -1)
-						.tx_bytes(result.containsKey("tx_bytes") ? Integer.valueOf(result.get("tx_bytes").toString()) : -1)
-						.rx_bytes(result.containsKey("rx_bytes") ? Integer.valueOf(result.get("rx_bytes").toString()) : -1)
-						.timestamp(timestampNewData).build());
-	        }
-	        
-	        logList.addAll(productList);
-		}
-        
-        map.put("total", total);
-        map.put("logList", logList);
-        
-        return map;
-    }
-	
-	public Map<String, Object> selfTestLogSearch(String index, int pageStart, int listCount, SelfTestLogListVO vo, int server) throws IOException, ParseException {
-		Map<String, Object> map = new HashMap<>();
-		List<SelfTestLogVO> logList = new ArrayList<>();
-		List<SelfTestLogVO> productList = new ArrayList<>(); 
-		
-		int total = repository.selfTestLogTotal(index, pageStart, listCount, vo, server);
-		if (total < listCount) {
-			pageStart = 0;
-		} 
-		
-		if (total > -1) {
-			List<Hit<Object>> hits = repository.selfTestLogSearch(index, pageStart, listCount, vo, server);
-			
-	        for (Hit<Object> hit: hits) {
-	        	Object product = hit.source();
-	            
-	            ObjectMapper objectMapper = new ObjectMapper();
-	            Map<String, Object> result = objectMapper.convertValue(product, Map.class);
-	            
-	            String timestampOriData = result.get("timestamp").toString();
-	            String timestampNewData2;
-	            
-	            switch (timestampOriData.length()) {
-				case 30:
-					timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-7)+"Z";
-					break;
-				case 29:
-					timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-6)+"Z";
-					break;
-				case 28:
-					timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-5)+"Z";
-					break;
-				case 27:
-					timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-4)+"Z";
-					break;
-				case 26:
-					timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-3)+"Z";
-					break;
-				case 25:
-					timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-2)+"Z";
-					break;
-				case 24:
-					timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-1)+"Z";
-					break;
-				default:
-					timestampNewData2 = timestampOriData;
-					break;
-				
-				}
-
-	            SimpleDateFormat original_format2 = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
-				
-				original_format2.setTimeZone(TimeZone.getTimeZone("UTC"));
-				SimpleDateFormat new_format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
-				String timestampNewData = null;
-		        
-		        try {
-		            // 날짜 형식을 원하는 타입으로 변경한다. 
-		        	Date original_date = original_format2.parse(timestampNewData2);
-	                timestampNewData = new_format.format(original_date);
-		        } catch (Exception e) {
-		              e.printStackTrace();
-		        }
-	            
-	            productList.add(SelfTestLogVO.builder()
-	            		.server(server)
-						.level(result.containsKey("level") ? Integer.valueOf(result.get("level").toString()) : -1)
-						.node(result.containsKey("node") ? Integer.valueOf(result.get("node").toString()) : -1)
-						.location(result.containsKey("location") ? Integer.valueOf(result.get("location").toString()) : -1)
-						.type(result.containsKey("type") ? Integer.valueOf(result.get("type").toString()) : -1)
-						.code(result.containsKey("code") ? Integer.valueOf(result.get("code").toString()) : -1)
-						.message(result.containsKey("message") ? String.valueOf(result.get("message")) : "")
-						.module(result.containsKey("module") ? String.valueOf(result.get("module")) : "")
-						.timestamp(timestampNewData).build());
-	        }
-	        
-	        logList.addAll(productList);
-		}
-        
-        map.put("total", total);
-        map.put("logList", logList);
-        
-        return map;
-    }
-	
-	public int searchIntegrityDashboard(String index, int location, int server) throws IOException, ParseException {
-		List<IntegrityLogVO> productList = new ArrayList<>();
-		int code = -1;
-		
-		try {
-			int elaChk = repository.integrityChk(index, server);
-			
-			if(elaChk > 0) {
-				List<Hit<Object>> hits = repository.searchIntegrityDashboard(index, location, server);
-				
-		        for (Hit<Object> hit: hits) {
-		        	Object product = hit.source();
-		            
-		            ObjectMapper objectMapper = new ObjectMapper();
-		            
-		            Map<String, Object> result = objectMapper.convertValue(product, Map.class);
-
-		            productList.add(IntegrityLogVO.builder().code(Integer.valueOf(result.get("code").toString())).build());
-		            
-		            IntegrityLogVO tempVO = productList.get(0);
-		            
-		            code = tempVO.getCode();
-		        }
-			}
+	               original_format2.setTimeZone(TimeZone.getTimeZone("UTC"));
+	               SimpleDateFormat new_format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
+	               String timestampNewData = null;
+	              
+	               try {
+	                  // 날짜 형식을 원하는 타입으로 변경한다. 
+	                  Date original_date = original_format2.parse(timestampNewData2);
+	                  timestampNewData = new_format.format(original_date);
+	               } catch (Exception e) {
+	                  e.printStackTrace();
+	               }
+	               
+	               productList.add(SystemLogVO.builder()
+	                     .server(server)
+	                     .level(result.containsKey("level") ? Integer.valueOf(result.get("level").toString()) : -1)
+	                     .node(result.containsKey("node") ? Integer.valueOf(result.get("node").toString()) : -1)
+	                     .location(result.containsKey("location") ? Integer.valueOf(result.get("location").toString()) : -1)
+	                     .type(result.containsKey("type") ? Integer.valueOf(result.get("type").toString()) : -1)
+	                     .code(result.containsKey("code") ? Integer.valueOf(result.get("code").toString()) : -1)
+	                     .message(result.containsKey("message") ? String.valueOf(result.get("message")) : "")
+	                     .module(result.containsKey("module") ? String.valueOf(result.get("module")) : "")
+	                     .timestamp(timestampNewData).build());
+	            }
+	           
+	            logList.addAll(productList);
+	         }
+	          map.put("logList", logList);
+	      }
 		} catch (Exception e) {
-			logger.error(e.getMessage());
+			if(e.getMessage().contains("index_not_found_exception")) { //인덱스 없음
+				total = -2;
+			} else { //연결 실패
+				total = -1;
+			}
 		}
-		
+      	map.put("total", total);
+      	return map;
+   }
+   
+   public Map<String, Object> integrityLogSearch(String index, int pageStart, int listCount, IntegrityLogListVO vo, int server) throws IOException, ParseException {
+      Map<String, Object> map = new HashMap<>();
+      List<IntegrityLogVO> logList = new ArrayList<>();
+      List<IntegrityLogVO> productList = new ArrayList<>();
+      
+      int total = repository.integrityLogTotal(index, pageStart, listCount, vo, server);
+      if (total < listCount) {
+         pageStart = 0;
+      } 
+      
+      if (total > -1) {
+         List<Hit<Object>> hits = repository.integrityLogSearch(index, pageStart, listCount, vo, server);
+         
+           for (Hit<Object> hit: hits) {
+              Object product = hit.source();
+               
+               ObjectMapper objectMapper = new ObjectMapper();
+               Map<String, Object> result = objectMapper.convertValue(product, Map.class);
+               
+               String timestampOriData = result.get("timestamp").toString();
+               String timestampNewData2;
+               
+               switch (timestampOriData.length()) {
+               case 30:
+                  timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-7)+"Z";
+                  break;
+               case 29:
+                  timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-6)+"Z";
+                  break;
+               case 28:
+                  timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-5)+"Z";
+                  break;
+               case 27:
+                  timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-4)+"Z";
+                  break;
+               case 26:
+                  timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-3)+"Z";
+                  break;
+               case 25:
+                  timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-2)+"Z";
+                  break;
+               case 24:
+                  timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-1)+"Z";
+                  break;
+               default:
+                  timestampNewData2 = timestampOriData;
+                  break;
+            
+            }
+            
+            SimpleDateFormat original_format2 = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
+            
+            original_format2.setTimeZone(TimeZone.getTimeZone("UTC"));
+            SimpleDateFormat new_format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
+            String timestampNewData = null;
+              
+              try {
+                  // 날짜 형식을 원하는 타입으로 변경한다. 
+                 Date original_date = original_format2.parse(timestampNewData2);
+                   timestampNewData = new_format.format(original_date);
+              } catch (Exception e) {
+                    e.printStackTrace();
+              }
+               
+               productList.add(IntegrityLogVO.builder()
+                     .server(server)
+                     .level(result.containsKey("level") ? Integer.valueOf(result.get("level").toString()) : -1)
+                  .node(result.containsKey("node") ? Integer.valueOf(result.get("node").toString()) : -1)
+                  .location(result.containsKey("location") ? Integer.valueOf(result.get("location").toString()) : -1)
+                  .type(result.containsKey("type") ? Integer.valueOf(result.get("type").toString()) : -1)
+                  .code(result.containsKey("code") ? Integer.valueOf(result.get("code").toString()) : -1)
+                  .filename(result.containsKey("filename") ? String.valueOf(result.get("filename")) : "")
+                  .message(result.containsKey("message") ? String.valueOf(result.get("message")) : "")
+                  .timestamp(timestampNewData).build());
+           }
+           
+           logList.addAll(productList);
+      }
+        
+        map.put("total", total);
+        map.put("logList", logList);
+        
+        return map;
+    }
+   
+   public Map<String, Object> securityLogSearch(String index, int pageStart, int listCount, SecurityLogListVO vo, int server) throws IOException, ParseException {
+      Map<String, Object> map = new HashMap<>();
+      List<SecurityLogVO> logList = new ArrayList<>();
+      List<SecurityLogVO> productList = new ArrayList<>();
+      
+      //int total = repository.securityLogTotal(index, pageStart, listCount, vo, server);
+      int total = elasticUtils.securityLogTotal(index, pageStart, listCount, vo, server);
+      if (total < pageStart) {
+         pageStart = 0;
+      } 
+      
+      if (total > -1) {
+         //List<Hit<Object>> hits = repository.securityLogSearch(index, pageStart, listCount, vo, server);
+         JSONArray hitsArr = elasticUtils.securityLogSearch(index, pageStart, listCount, vo, server);
+         for (Object hitObj : hitsArr) {
+            JSONObject obj = (JSONObject) hitObj;
+            Object product = obj.get("_source");
+//         }
+//         
+//         
+//         for (Hit<Object> hit: hits) {
+//              Object product = hit.source();
+               
+               ObjectMapper objectMapper = new ObjectMapper();
+               Map<String, Object> result = objectMapper.convertValue(product, Map.class);
+               
+               String timestampOriData = result.get("timestamp").toString();
+               String timestampNewData2;
+               
+               switch (timestampOriData.length()) {
+               case 30:
+                  timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-7)+"Z";
+                  break;
+               case 29:
+                  timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-6)+"Z";
+                  break;
+               case 28:
+                  timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-5)+"Z";
+                  break;
+               case 27:
+                  timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-4)+"Z";
+                  break;
+               case 26:
+                  timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-3)+"Z";
+                  break;
+               case 25:
+                  timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-2)+"Z";
+                  break;
+               case 24:
+                  timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-1)+"Z";
+                  break;
+               default:
+                  timestampNewData2 = timestampOriData;
+                  break;
+            
+            }
+            
+            SimpleDateFormat original_format2 = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
+            
+            original_format2.setTimeZone(TimeZone.getTimeZone("UTC"));
+            SimpleDateFormat new_format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
+            String timestampNewData = null;
+              
+              try {
+                  // 날짜 형식을 원하는 타입으로 변경한다. 
+                 Date original_date = original_format2.parse(timestampNewData2);
+                   timestampNewData = new_format.format(original_date);
+              } catch (Exception e) {
+                    e.printStackTrace();
+              }
+               
+               productList.add(SecurityLogVO.builder()
+                     .server(server)
+                     .level(result.containsKey("level") ? Integer.valueOf(result.get("level").toString()) : -1)
+                  .node(result.containsKey("node") ? Integer.valueOf(result.get("node").toString()) : -1)
+                  .location(result.containsKey("location") ? Integer.valueOf(result.get("location").toString()) : -1)
+                  .type(result.containsKey("type") ? Integer.valueOf(result.get("type").toString()) : -1)
+                  .code(result.containsKey("code") ? Integer.valueOf(result.get("code").toString()) : -1)
+                  .message(result.containsKey("message") ? String.valueOf(result.get("message")) : "")
+                  .permission(result.containsKey("permission") ? Integer.valueOf(result.get("permission").toString()) : -1)
+                  .src_protocol(result.containsKey("src_protocol") ? Integer.valueOf(result.get("src_protocol").toString()) : -1)
+                  .src_ip(result.containsKey("src_ip") ? String.valueOf(result.get("src_ip")) : "")
+                  .proxy_port(result.containsKey("proxy_port") ? Integer.valueOf(result.get("proxy_port").toString()) : -1)
+                  .dst_protocol(result.containsKey("dst_protocol") ? Integer.valueOf(result.get("dst_protocol").toString()) : -1)
+                  .dst_ip(result.containsKey("dst_ip") ? String.valueOf(result.get("dst_ip")) : "")
+                  .dst_port(result.containsKey("dst_port") ? Integer.valueOf(result.get("dst_port").toString()) : -1)
+                  .tx_bytes(result.containsKey("tx_bytes") ? Integer.valueOf(result.get("tx_bytes").toString()) : -1)
+                  .rx_bytes(result.containsKey("rx_bytes") ? Integer.valueOf(result.get("rx_bytes").toString()) : -1)
+                  .timestamp(timestampNewData).build());
+           }
+           
+           logList.addAll(productList);
+      }
+        
+        map.put("total", total);
+        map.put("logList", logList);
+        
+        return map;
+    }
+   
+   public Map<String, Object> selfTestLogSearch(String index, int pageStart, int listCount, SelfTestLogListVO vo, int server) throws IOException, ParseException {
+      Map<String, Object> map = new HashMap<>();
+      List<SelfTestLogVO> logList = new ArrayList<>();
+      List<SelfTestLogVO> productList = new ArrayList<>(); 
+      
+      int total = repository.selfTestLogTotal(index, pageStart, listCount, vo, server);
+      if (total < listCount) {
+         pageStart = 0;
+      } 
+      
+      if (total > -1) {
+         List<Hit<Object>> hits = repository.selfTestLogSearch(index, pageStart, listCount, vo, server);
+         
+           for (Hit<Object> hit: hits) {
+              Object product = hit.source();
+               
+               ObjectMapper objectMapper = new ObjectMapper();
+               Map<String, Object> result = objectMapper.convertValue(product, Map.class);
+               
+               String timestampOriData = result.get("timestamp").toString();
+               String timestampNewData2;
+               
+               switch (timestampOriData.length()) {
+            case 30:
+               timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-7)+"Z";
+               break;
+            case 29:
+               timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-6)+"Z";
+               break;
+            case 28:
+               timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-5)+"Z";
+               break;
+            case 27:
+               timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-4)+"Z";
+               break;
+            case 26:
+               timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-3)+"Z";
+               break;
+            case 25:
+               timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-2)+"Z";
+               break;
+            case 24:
+               timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-1)+"Z";
+               break;
+            default:
+               timestampNewData2 = timestampOriData;
+               break;
+            
+            }
+
+               SimpleDateFormat original_format2 = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
+            
+            original_format2.setTimeZone(TimeZone.getTimeZone("UTC"));
+            SimpleDateFormat new_format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
+            String timestampNewData = null;
+              
+              try {
+                  // 날짜 형식을 원하는 타입으로 변경한다. 
+                 Date original_date = original_format2.parse(timestampNewData2);
+                   timestampNewData = new_format.format(original_date);
+              } catch (Exception e) {
+                    e.printStackTrace();
+              }
+               
+               productList.add(SelfTestLogVO.builder()
+                     .server(server)
+                  .level(result.containsKey("level") ? Integer.valueOf(result.get("level").toString()) : -1)
+                  .node(result.containsKey("node") ? Integer.valueOf(result.get("node").toString()) : -1)
+                  .location(result.containsKey("location") ? Integer.valueOf(result.get("location").toString()) : -1)
+                  .type(result.containsKey("type") ? Integer.valueOf(result.get("type").toString()) : -1)
+                  .code(result.containsKey("code") ? Integer.valueOf(result.get("code").toString()) : -1)
+                  .message(result.containsKey("message") ? String.valueOf(result.get("message")) : "")
+                  .module(result.containsKey("module") ? String.valueOf(result.get("module")) : "")
+                  .timestamp(timestampNewData).build());
+           }
+           
+           logList.addAll(productList);
+      }
+        
+        map.put("total", total);
+        map.put("logList", logList);
+        
+        return map;
+    }
+   
+   public int searchIntegrityDashboard(String index, int location, int server) throws IOException, ParseException {
+      List<IntegrityLogVO> productList = new ArrayList<>();
+      int code = -1;
+      
+      try {
+         int elaChk = repository.integrityChk(index, server);
+         
+         if(elaChk > 0) {
+            List<Hit<Object>> hits = repository.searchIntegrityDashboard(index, location, server);
+            
+              for (Hit<Object> hit: hits) {
+                 Object product = hit.source();
+                  
+                  ObjectMapper objectMapper = new ObjectMapper();
+                  
+                  Map<String, Object> result = objectMapper.convertValue(product, Map.class);
+
+                  productList.add(IntegrityLogVO.builder().code(Integer.valueOf(result.get("code").toString())).build());
+                  
+                  IntegrityLogVO tempVO = productList.get(0);
+                  
+                  code = tempVO.getCode();
+              }
+         }
+      } catch (Exception e) {
+         logger.error(e.getMessage());
+      }
+      
         return code;
     }
-	
-	public Map<String, Object> sessionCountSearch(int server, int location) throws IOException, ParseException {
-		
-		SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.z");
-		Date date = new Date(System.currentTimeMillis());
-		//Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "date +'%Y-%m-%dT%H:%M:%S.%Z'"});
-		//BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
-		String svrDate = dateFormat.format(date);
-		
-		int zIndex = svrDate.indexOf(".");
-		String zStr = svrDate.substring(zIndex, svrDate.length());
-		String zStrTemp = zStr.substring(1, zStr.length());
-		
-		int zIndex2 = svrDate.indexOf("T");
-		String zStr2 = svrDate.substring(zIndex2, svrDate.length());
-		svrDate = svrDate.replaceAll(zStr2, "");
-		
-		SecurityLogListVO vo = new SecurityLogListVO();
-		Map<String, Object> map = new HashMap<>();
-		
-		//vo.setFilterStartDate(startDate+".000"+zStrTemp);
-		vo.setFilterStartDate(svrDate+"T00:00:00.000"+zStrTemp);
-		vo.setFilterEndDate(svrDate+"T23:59:59.999"+zStrTemp);
-		vo.setSelectSecurityLogLocation(location);
-		
-		vo.setSelectSecurityLogCode("0");
-		int connTotal = repository.sessionCount("secrab-connection", vo, server);
+   
+   public Map<String, Object> sessionCountSearch(int server, int location) throws IOException, ParseException {
+      
+      SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.z");
+      Date date = new Date(System.currentTimeMillis());
+      //Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "date +'%Y-%m-%dT%H:%M:%S.%Z'"});
+      //BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
+      String svrDate = dateFormat.format(date);
+      
+      int zIndex = svrDate.indexOf(".");
+      String zStr = svrDate.substring(zIndex, svrDate.length());
+      String zStrTemp = zStr.substring(1, zStr.length());
+      
+      int zIndex2 = svrDate.indexOf("T");
+      String zStr2 = svrDate.substring(zIndex2, svrDate.length());
+      svrDate = svrDate.replaceAll(zStr2, "");
+      
+      SecurityLogListVO vo = new SecurityLogListVO();
+      Map<String, Object> map = new HashMap<>();
+      
+      //vo.setFilterStartDate(startDate+".000"+zStrTemp);
+      vo.setFilterStartDate(svrDate+"T00:00:00.000"+zStrTemp);
+      vo.setFilterEndDate(svrDate+"T23:59:59.999"+zStrTemp);
+      vo.setSelectSecurityLogLocation(location);
+      
+      vo.setSelectSecurityLogCode("0");
+      int connTotal = repository.sessionCount("secrab-connection", vo, server);
         map.put("connTotal", connTotal);
         
         vo.setSelectSecurityLogType("2");
@@ -490,13 +504,13 @@ public class ElasticService {
         
         return map;
     }
-	
-	public SnapshotVO snapshot(String server) throws IOException {
-		SnapshotVO snapVO = repository.snapshot(server);
-		return snapVO;
+   
+   public SnapshotVO snapshot(String server) throws IOException {
+      SnapshotVO snapVO = repository.snapshot(server);
+      return snapVO;
     }
-	
-	public void snapshotDel(String snapName, String server) throws IOException {
-		repository.snapshotDel(snapName, server);
-	}
+   
+   public void snapshotDel(String snapName, String server) throws IOException {
+      repository.snapshotDel(snapName, server);
+   }
 }
