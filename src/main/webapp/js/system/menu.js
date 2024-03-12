@@ -92,14 +92,13 @@ $(function() {
 	
 	//메시지 코드 검색 버튼
 	$("#modalMsgSearchBtn").click(function(){
-		debugger; 
 		
 		var menu_div = $("#modalMenuDiv option:selected").val(); 
 		//var msg_code = $("#modalMenuMsgCode").val();	// 메시지 코드 값 input은 어차피 안 넣으니 생략
 		
 		var dataObj = {
 			menu_div: menu_div
-		}
+		} 
 		
 		if(!menu_div){ 				// '상위메뉴' : '1', '메뉴' : '2'
 			$(".modalWarnText").show();
