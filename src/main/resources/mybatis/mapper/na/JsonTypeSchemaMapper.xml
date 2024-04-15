@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.JsonTypeSchemaMapper">
+	<select id="selectJsonSchemaParameterVersionIdx" resultType="JsonTypeSchemaVO">
+		SELECT sch.*, uri.uri FROM json_type_schema sch left join json_type_uri uri on sch.uri_key = uri.uri_key 
+		WHERE sch.version_idx = #{schema_version_idx}
+		ORDER BY sch.idx
+		LIMIT #{schemaPageIndex}, #{listCount}
+	</select>
+	
+	<select id="selectJsonSchemaCnt" parameterType="int" resultType="int">
+		SELECT count(*) FROM json_type_schema
+		<if test="version_idx != null">
+			WHERE version_idx = #{schema_version_idx}
+		</if>
+	</select>
+	
+	<select id="insertJsonTypeSchema" parameterType="JsonTypeSchemaVO">
+		INSERT INTO json_type_schema
+		(version_idx,  json_path, match_value, `schema`, uri_key, use_yn, upd_date, ins_date) 
+		VALUES(#{schema_version_idx}, #{json_path}, #{match_value}, #{schema}, #{uri_key},#{use_yn}, now(), now())
+	</select>
+	
+	<select id="selectJsonSchemaModifyViewer" parameterType="JsonTypeSchemaVO" resultType="JsonTypeSchemaVO">
+		SELECT sch.*, uri.uri FROM json_type_schema sch left join json_type_uri uri on sch.uri_key = uri.uri_key 
+		<if test="version_idx != null">
+			WHERE sch.version_idx = #{schema_version_idx} and sch.idx = #{idx}
+		</if>
+	</select>
+	
+	<select id="selectJsonSchemaListByVersionIdx" parameterType="JsonTypeSchemaVO" resultType="JsonTypeSchemaVO">
+		SELECT * FROM json_type_schema 
+		WHERE version_idx = #{schema_version_idx} 
+	</select>
+	<select id="selectJsonSchemaAllList" resultType="JsonTypeSchemaVO">
+		SELECT * FROM json_type_schema
+	</select>
+	<select id="uptJsonSchemaData" parameterType="JsonTypeSchemaVO">
+		UPDATE json_type_schema set
+			uri_key =  #{uri_key}, match_value = #{match_value},  json_path =#{json_path}, `schema` = #{schema}, upd_date=now(), use_yn=#{use_yn}
+		WHERE idx = #{idx} and uri_key = #{uri_key} and version_idx = #{schema_version_idx}
+	</select>
+	
+	<select id="delJsonSchema" parameterType="JsonTypeSchemaVO">
+		DELETE FROM json_type_schema 
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="getJsonSchema" parameterType="String" resultType="String">
+		SELECT `schema` FROM json_type_schema WHERE idx = #{idx}
+	</select>
+	
+	<select id="selectJsonTypeUri_key" parameterType="String" resultType="String">
+		SELECT uri.uri_key FROM json_type_uri uri left join json_type_schema sch on uri.uri_key = sch.uri_key 
+		where uri = #{uri_path}
+	</select>
+</mapper>

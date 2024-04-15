@@ -61,6 +61,11 @@
 		AND protocol = #{protocol}
 	</select>
 	
+	<select id="selectJsonProtocolVer" resultType="ProtocolVersionVO">
+		SELECT * FROM protocol_version
+		WHERE version_idx > 2
+		AND protocol = #{protocol}
+	</select>
 	<select id="selectRaswsProtocolVer" resultType="ProtocolVersionVO">
 		SELECT version_idx, version FROM protocol_version
 		WHERE version_idx > 2
@@ -72,9 +77,14 @@
 		WHERE version_idx = #{version_idx}
 	</select>
 	
-	<select id="selectCvipProtocolVerName" parameterType="CvipListVO" resultType="String">
+	<select id="selectCvipProtocolVerName" parameterType="CvipListVO" resultType="CvipListVO">
 		SELECT version FROM protocol_version
 		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectJsonProtocolVerName" parameterType="JsonTypeUriListVO" resultType="JsonTypeUriListVO">
+		SELECT version FROM protocol_version
+		WHERE version_idx > 2
 	</select>
 	
 	<select id="selectProtocolVerExcel" resultType="ProtocolVersionVO">

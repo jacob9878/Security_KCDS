@@ -122,6 +122,20 @@
 	 background-position-x: center;
 	 background-position-y: 10px;
 }
+
+.content > .mt-10 > .listBox > .tableSubDiv10 > .table-bordered > tbody {
+	 background-image: url(/img/img-watermark.png);
+	 background-repeat: no-repeat;
+	 background-position-x: center;
+	 background-position-y: 10px;
+}
+
+.content > .mt-10 > .listBox > .tableSubDiv11 > .table-bordered > tbody {
+	 background-image: url(/img/img-watermark.png);
+	 background-repeat: no-repeat;
+	 background-position-x: center;
+	 background-position-y: 10px;
+}
 .nav.menu-tab {
 	margin-top: 0;
 	border-bottom: 1px solid #413425;
