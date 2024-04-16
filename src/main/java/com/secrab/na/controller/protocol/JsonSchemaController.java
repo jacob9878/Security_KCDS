@@ -411,14 +411,20 @@ public class JsonSchemaController {
 				
 				HashMap<String, String> config = ConfigUtil.getConfigData("web", "rpcServer");
 				
+				HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
+				
 				String serverAddress = config.get("address");
 				
 				String serverPort = config.get("port");
 				
+				String trustStore = jksconfig.get("trustStore");
+				
+				String storePasswd = jksconfig.get("password");
+				
 				TSSLTransportParameters params = new TSSLTransportParameters();
 				
 				// rpc ssl 인증서 설정(상황에 따라 변경해줘야함, 서버 인증서 경로 or 로컬 인증서 경로)
-				params.setTrustStore("D:/worspace/kcds_change/mytruststore.jks", "Tlzmfoq5$");
+				params.setTrustStore(trustStore, storePasswd);
 				
 				// rpc 통신으로 서버와 연결시켜준다.
 				transport = TSSLTransportFactory.getClientSocket(serverAddress, Integer.parseInt(serverPort), 0, params);

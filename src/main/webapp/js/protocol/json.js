@@ -324,15 +324,10 @@ $(function() {
 			}
 		}
 	});
-	
-	
-// ========================================================== 1. URI 관리 탭 끝 ==========================================================  	
-	
-
-// ========================================================== 1. json 관리 탭 시작 ==========================================================  		
+	 	
 	//프로토콜 버전 변경시 이벤트
 	$("#selectJsonUriProtocolVer").change(function(){
-		setJsonUriProtocolVerBox();
+		//setJsonUriProtocolVerBox();
 		search();
 	});
 	
@@ -340,19 +335,6 @@ $(function() {
 	$("#jsonUriRegistBtn").click(function(){
 		//필수 값 체크
 		var selectChk = $("#selectJsonUriProtocolVer option:selected").val();
-		
-		/*
-		if(!selectChk || selectChk < 0){
-			$(".modalWarnMsg").text("* 프로토콜 버전을 선택하세요.");
-			$(".modalWarnSubMsg").text("* JSON URI 등록 시 프로토콜 버전이 선택되어야 합니다.");
-			$('#jsonUriWarnModal').modal('show');
-		} else {
-			modalClear();
-			$("#jsonUriModal .modal-title").text("JSON URI 등록");
-			$('#jsonUriModal').modal('show');
-		}
-		*/
-		
 		// 테스트용
 		modalClear();
 		$("#jsonUriModal .modal-title").text("JSON URI 등록");
@@ -407,13 +389,6 @@ $(function() {
 			}
 		}
 		
-		// 테스트용 
-		//$("#jsonUriModal .modal-title").text("JSON URI 수정");
-		//$("#modalJsonUriRegistBtn").text("수정");
-		//$('#modalJsonUri').val(data[0].uri);
-		//$('#modalJsonUriNote').val(data[0].note);
-		//$("#jsonUriModal").modal('show');
-		
 	});
 	
 	// 1. URI 관리 탭 내에서 삭제 버튼 클릭 시 
@@ -440,61 +415,6 @@ $(function() {
 			}
 		}
 		
-		// 테스트 
-		//modalMode = 0;
-		//$(".modalDelSubMsg").text("* 삭제한 JSON URI(은/는) 복구하실 수 없습니다.");
-		//$('#jsonUriDelModal').modal('show');
-		
-		
-	});
-	
-	// Schema 생성 버튼 클릭 시 
-	$("#modalJsonSchemaCreateBtn").click(function(){
-		//var url_path = $("#modalJsonSchemaURLPath").val(),
-		//   key_path = $("#modalJsonSchemaKeyPath").val(),
-		//	value = $("#modalJsonSchemaValue").val();
-		
-		/*$(".modal-jsonSchema-dialog").css({"width" : "820px"});
-		$(".modalJsonSchemaDiv").show();*/
-
-			// Json Schema 영역 ajax 는 나중에 ^.^ 
-			/*
-			$.ajax({
-				url: "/menuTopList",
-				contentType: "application/json; charset=utf-8",
-				type: "POST",
-				cache: false,
-				dataType: "json",
-				data: JSON.stringify(dataObj),
-				error: function(e){
-					console.log("menuTopList err : "+e.responseText);
-				},
-				success: function(data){
-					var menuTopListData = data.menuTopList;
-					//console.log(menuTopListData);
-					
-					$(".modalMenuTopTable > tbody").find("tr").remove();
-					
-					$.each(menuTopListData, function(i){ 
-						$(".modalMenuTopTable > tbody").append("<tr><td><input type=radio name='selectMenuTop' value='"+menuTopListData[i].menu_code+"'/></td><td>"+menuTopListData[i].menu_name+"</td></tr>");
-					});
-				},
-				complete: function(response, textStatus) {
-					$(".modal-dialog").css({"width": "720px"});
-					$(".modalMessageCodeDiv").hide();
-					$(".modalMenuTopDiv").show();
-					
-					$(".modalWarnText").hide();
-					$(".modalWarnText > span").text("");
-				}
-			});
-			*/
-	});
-	
-	// 3. Json 테스트 : 불러오기 버튼 클릭 시 
-	$("#jsonLoadBtn").click(function(){
-		$(".modal-jsonTest-dialog").css({"width" : "820px"});
-		$("#jsonTestModal").modal('show');
 	});
 	
 });
@@ -536,8 +456,17 @@ function setJsonProtocolVerBox(){
 
 function search(){
 	var version_idx = $("#selectJsonUriProtocolVer option:selected").val();	// 프로토콜 버전 selectbox 
+	
 	var form = document.getElementById("jsonUriSettingForm");				
+	
+	var uriFlag = $("#uriFlag").val();
+		
+	uriFlag++;
+		
+	$("#uriFlag").val(uriFlag);
+	
 	document.getElementById("version_idx").value = version_idx;				// 현재 프로토콜 버전을 저장
+	
 	document.getElementById("selected_version_idx").value = version_idx;			// 내가 선택한 프로토콜 버전을 유지해주기 위한 selectedVersion
 		
 	form.submit();
@@ -549,17 +478,6 @@ function modalClear(){	// 모달 초기화 : URI 관리, JSON 관리, JSON 테�
 	$(".modalJsonUriInputDiv").hide();
 	$("#modalJsonUriInput").val("");
 	$("#modalJsonUriNote").val("");
-	
-	// 2. JSON 관리
-/*	$("#modalJsonSchemaURLPath").val("");
-	$("#modalJsonSchemaKeyPath").val("");
-	$("#modalJsonSchemaValue").val("");
-	$("#modalJsonSchemaData").val("");
-	$("#modalJsonSchemaTextarea").css({"width": "285px", "height": "250px"});
-	
-	// 3. JSON 테스트
-	$("#modal-jsonTest-dialog").css({"width": "820px"});*/
-	
 }	
 
 function modalJsonUriDeleteBtn(){	// 1. URI 목록에서 '(-) 삭제' 버튼 클릭 시 호출되는 모달에서 '확인' 버튼 클릭 시 발생하는 이벤트 

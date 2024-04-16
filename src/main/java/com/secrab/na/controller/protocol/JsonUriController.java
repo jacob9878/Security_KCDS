@@ -160,11 +160,13 @@ public class JsonUriController {
 						int nUrlTotalCount = jsonTypeUriMapper.selectJsonTypeUriCnt(jsonTypeUriListVO);
 						int nUrlTotalPages = (nUrlTotalCount%jsonTypeUriListVO.getListCount()) > 0 ? (nUrlTotalCount/jsonTypeUriListVO.getListCount()) + 1 : (nUrlTotalCount/jsonTypeUriListVO.getListCount());
 						
-						// 현재 페이지 시작점 => (현재 페이지 -1) * 한페이지당 보여줄 목록 개수
-						if (jsonTypeUriListVO.getCount() > nUrlTotalCount) {
-							jsonTypeUriListVO.setPageIndex(0);	
-						}else {
-							jsonTypeUriListVO.setPageIndex((jsonTypeUriListVO.getPage() - 1) * 10);
+						if (jsonTypeUriListVO.getUriFlag() == 0) {
+							logger.info("getUriFlag : {}", jsonTypeUriListVO.getUriFlag());
+							jsonTypeUriListVO.setPageIndex((jsonTypeUriListVO.getPage() - 1) * jsonTypeUriListVO.getListCount());
+						}
+						else {
+							logger.info("getUriFlag : {}", jsonTypeUriListVO.getUriFlag());
+							jsonTypeUriListVO.setPageIndex(0);
 						}
 						
 						// json_uri 목록 쿼리
@@ -183,11 +185,20 @@ public class JsonUriController {
 						int nTotalCount = jsonTypeSchemaMapper.selectJsonSchemaCnt(jsonTypeSchemaListVO.getSchema_version_idx());
 						int nTotalPages = (nTotalCount%jsonTypeSchemaListVO.getListCount()) > 0 ? (nTotalCount/jsonTypeSchemaListVO.getListCount()) + 1 : (nTotalCount/jsonTypeSchemaListVO.getListCount());
 						
+				
 						// 현재 페이지 시작점 => (현재 페이지 -1) * 한페이지당 보여줄 목록 개수
-						if (jsonTypeSchemaListVO.getCount() > nTotalCount) {
-							jsonTypeSchemaListVO.setSchemaPageIndex(0);	
-						}else {
+						if (jsonTypeSchemaListVO.getFlag() == 0) {
+							logger.info("flag : {}", jsonTypeSchemaListVO.getFlag());
 							jsonTypeSchemaListVO.setSchemaPageIndex((jsonTypeSchemaListVO.getSchemaPage() - 1) * jsonTypeSchemaListVO.getListCount());
+						}
+						else {
+							logger.info("flag : {}", jsonTypeSchemaListVO.getFlag());
+							jsonTypeSchemaListVO.setSchemaPageIndex(0);
+						}
+						
+						
+						if ( nTotalPages < jsonTypeSchemaListVO.getSchemaPage() ) {
+							jsonTypeSchemaListVO.setSchemaPage(1);
 						}
 						
 						List<JsonTypeSchemaVO> schemaList = jsonTypeSchemaMapper.selectJsonSchemaParameterVersionIdx(jsonTypeSchemaListVO);

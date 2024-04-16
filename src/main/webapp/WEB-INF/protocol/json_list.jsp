@@ -59,6 +59,7 @@
 							<input type="hidden" id="page" name="page" value="${jsonTypeUriListInfo.page}"/>	
 							<input type="hidden" id="version_idx" name="version_idx" value="${jsonTypeUriListInfo.version_idx}"/>								<!-- 현재 프로토콜 버전 -->
 							<input type="hidden" id="selected_version_idx" name="selected_version_idx" value="${jsonTypeUriListInfo.selected_version_idx}"/>	<!-- 기존 선택한 프로토콜 버전 유지하기 위함 -->
+							<input type="hidden" id="uriFlag" name="uriFlag" value="0"/>
 					
 							<!-- (URI 관리) start of div class="content" -->    
 	                       	<div class="content">
@@ -173,7 +174,9 @@
 							<input type="hidden" id="schema_version_idx" name="schema_version_idx" value="${jsonTypeSchemaListInfo.schema_version_idx}"/>	
 							<input type="hidden" id="jsonSchemaTab" name="jsonSchemaTab" value="${jsonTypeSchemaListInfo.jsonSchemaTab}"/>
 							<input type="hidden" id="selectedVersion" name="selectedVersion" value="${jsonTypeSchemaListInfo.selectedVersion}"/>
-							<input type="hidden" id="count" name="count" value="${jsonTypeSchemaListInfo.count}"/>
+							<input type="hidden" id="flag" name="flag" value="0"/>
+							<%-- <input type="hidden" id="count" name="count" value="${jsonTypeSchemaListInfo.count}"/> --%>
+							
 
 	                       	<div class="content">
 	                       	
@@ -409,7 +412,7 @@
 											
 											<!-- start of tableSubDiv -->
 											<div class="tableSubDiv15">
-												<table class="table-bordered tableList"> <!-- 2024-03-19 : tableList2 클래스는 common.css에 추가 -->
+												<table class="table-bordered tableList" style="height: 506px;"> <!-- 2024-03-19 : tableList2 클래스는 common.css에 추가 -->
 													<thead>
 														<tr id="tableTopTitle" class="title">
 												          	<th>검증 결과</th>
@@ -418,7 +421,8 @@
 												    <tbody>
 												     	<tr>
 												     		<td>
-												     			<textarea class="form-control9 tabJsonVerifTextarea" id="jsonDataValidTextarea" readonly="readonly"></textarea>
+												     			<!-- <textarea class="form-control9 tabJsonVerifTextarea" id="jsonDataValidTextarea" readonly="readonly"></textarea> -->
+												     			<div class="form-control9 tabJsonVerifTextarea" id ="jsonDataValidTextarea"></div>
 												     		</td>
 												     	</tr>
 													</tbody>
@@ -785,7 +789,7 @@
 			      </div>
 			      
 			      <div class="modal-footer">
-			       <button type="button" class="btn modalChkBtn4" id="modalJsonSchemaSelectBtn" style="margin-top: 7px;" onclick="modalJsonFmtSchema()">확인</button>
+			       <button type="button" class="btn modalChkBtn4" id="modalJsonSchemaSelectBtn" data-dismiss="modal" style="margin-top: 7px;" onclick="modalJsonFmtSchema()">확인</button>
 			      </div>
 			      
 			    </div>

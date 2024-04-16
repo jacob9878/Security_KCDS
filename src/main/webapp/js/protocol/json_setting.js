@@ -212,8 +212,16 @@ $(function(){
 	
 	$("#selectJsonSettingProtocolVer").change(function(){
 		var form = document.getElementById("jsonSettingForm");
+		
 		var version_idx = $("#selectJsonSettingProtocolVer option:selected").val();
+		
 		var selectTab = $('#tabId').val();
+
+		var flag = $("#flag").val();
+		
+		flag++;
+		
+		$("#flag").val(flag);
 
 		//search();
 		document.getElementById("schema_version_idx").value = version_idx;
@@ -427,6 +435,13 @@ $(function(){
 			});
 		
 		}
+	});
+	
+	//페이징처리
+	$(".form-control").change(function(){
+		var flag = $("#flag").val();
+		flag++;
+		$("#flag").val(flag);
 	});
 	
 	$("#modal-x-close").click(function(){
