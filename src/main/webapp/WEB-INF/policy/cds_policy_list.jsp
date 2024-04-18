@@ -159,7 +159,7 @@
 													<c:otherwise>
 														<c:set var="index" value="${1 + ((cdsPolicyListInfo.page - 1) * cdsPolicyListInfo.listCount)}"/>
 														<c:forEach var="cdsPolicyList" items="${cdsPolicyListInfo.cdsPolicyList}" varStatus="policy" >
-															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListEventHN(this, "selectCdsPolicyIdx")'>	
+															<tr id="row-${index}" onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListEventHN(this, "selectCdsPolicyIdx")'>	
 																<td class="hiddenRadio"><input type=radio id="selectCdsPolicyIdx" class="hiddenRadio" name="selectCdsPolicyIdx" value="${cdsPolicyList.idx}"></td>
 																<td><c:out value="${index}" /></td>
 																<c:if test="${cdsPolicyList.connection_dir eq '1'}">
@@ -249,7 +249,8 @@
 																		}
 																	}
 																	
-																	$("#selectTable > tbody > tr:nth-child("+${index}+")").eq(0).children().eq(8).html(srcOptionText);
+																	//$("#selectTable > tbody > tr:nth-child("+${index}+")").eq(0).children().eq(8).html(srcOptionText);
+																	$("#selectTable > tbody > #row-" + ${index}).children().eq(8).html(srcOptionText);
 																	
 																	var dstOptionsData = ${cdsPolicyList.dst_options};
 																	var dstOptionsResult = dstOptionsData.toString(2).padStart(9, '0');
@@ -286,10 +287,11 @@
 																		}
 																	}
 																	
-																	$("#selectTable > tbody > tr:nth-child("+${index}+")").eq(0).children().eq(14).html(dstOptionText);
+																	//$("#selectTable > tbody > tr:nth-child("+${index}+")").eq(0).children().eq(14).html(dstOptionText);
+																	$("#selectTable > tbody > #row-" + ${index}).children().eq(14).html(dstOptionText);
 																</script>
 															</tr>
-															<c:set var="index" value="${index+1  }"/>
+															<c:set var="index" value="${index+1}"/>
 														</c:forEach>
 													</c:otherwise>
 												</c:choose>
