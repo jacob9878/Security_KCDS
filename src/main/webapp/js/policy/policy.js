@@ -378,6 +378,8 @@ $(function() {
 	
 	//상세정책 버튼
 	$("#policyDetailsBtn").click(function(){
+		
+		modalClear();
 		//필수 값 체크
 		var selectChk = $(":input:radio[name=selectPolicyNo]:checked").val(),
 			process = $(":input:radio[name=selectPolicyNo]:checked").parent().parent().children().eq(7).text();
@@ -928,7 +930,18 @@ function policyDetailsModalRegistBtn() {
 			jsonObj.conf_key = tdArr[i];
 			jsonObj.conf_value = valueArr[i];
 			jsonObj.conf_name = tdArr[i];
-		
+			//필수 값 체크
+        	var objArr = [
+        		{ key : "TEXT_PATTERN", value : jsonObj.conf_value, required:false, min:1, max:32, text:jsonObj.conf_key+" : Value" }
+        	 ];
+        	
+        	//유효성 검사
+        	var retObj = validChk(objArr);
+        	if (!retObj.ret){
+        		$("#policyDetailsModal .modalWarnText").show();
+        		$("#policyDetailsModal .modalWarnText > span").text(retObj.msg);
+        		return;
+            }
 			jsonObj = JSON.stringify(jsonObj);
 			jsonArray.push(JSON.parse(jsonObj));
 		}
@@ -937,28 +950,33 @@ function policyDetailsModalRegistBtn() {
 	var dataObj = {
 			jsonArray: jsonArray
 	}
-    
-    $.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/svrPolicyInsert",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("svrPolicyInsert err : "+e.responseText);
-			alert("상세 정책 등록에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-			var result = myJObject.result;
-			
-			if(result == "success"){
-				alert("상세 정책 등록에 성공하였습니다.");
-				window.location.reload();
+    if(jsonArray.length > 0){
+	    $.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/svrPolicyInsert",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("svrPolicyInsert err : "+e.responseText);
+				alert("상세 정책 등록에 실패하였습니다.");
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+				var result = myJObject.result;
+				
+				if(result == "success"){
+					alert("상세 정책 등록에 성공하였습니다.");
+					window.location.reload();
+				}
 			}
-		}
-	});
+		});
+	}
+	else{
+		alert("상세정책 변경사항이 없습니다.");
+		window.location.reload();
+	}
 }
 
 //모달 초기화
@@ -1007,6 +1025,7 @@ function modalClear(){
 	
 	$('.modalWarnText').hide();
 	$('.modalWarnText').val("");
+	$('.modalWarnText > span').text("");
 	
 	$('#modalSvrPolicyIdx').val("");
 	

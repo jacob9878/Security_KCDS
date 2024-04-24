@@ -659,13 +659,13 @@
 								</table>
 			        		</div>
 			        	</li>
-			        	
+			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
 			        	<input class="form-control modalInput" type="hidden" id="modalSvrPolicyNo" name="modalSvrPolicyNo" />
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="policyDetailsModalRegistBtn()">등록</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="policyDetailsModalRegistBtn()">등록</button>
 			      </div>
 			    </div>
 			  </div>
