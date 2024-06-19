@@ -73,15 +73,18 @@ $(document).ready(function (){
 }); /////////////////// 1. document.ready 끝 ///////////////////
 
 $(function() {
-	$("#pageNumList").change(function(){
-	var page = $("#page").val(),
-	listCount = $("#pageNumList option:selected").val();
+	$("#uriPageNumList").change(function(){
+	var page = $("#page").val()
+	//listCount = $("#pageNumList option:selected").val();
+	var version_idx = $("#selectJsonUriProtocolVer option:selected").val();
 		
 	var form = document.getElementById("jsonUriSettingForm");
 		
 	document.getElementById("page").value = page;
 		
 	form.submit();
+	
+	//search();
 });
 	
 	$(".colorTdH").parent().css("background-color", "#f1f0e8");
@@ -331,16 +334,6 @@ $(function() {
 		search();
 	});
 	
-	//1. URI 관리 탭 내에서 등록 버튼 클릭시 팝업 호출
-	$("#jsonUriRegistBtn").click(function(){
-		//필수 값 체크
-		var selectChk = $("#selectJsonUriProtocolVer option:selected").val();
-		// 테스트용
-		modalClear();
-		$("#jsonUriModal .modal-title").text("JSON URI 등록");
-		$('#jsonUriModal').modal('show');
-	});
-	
 	// 1. URI 관리 탭 내에서 수정 버튼 클릭시 팝업 호출
 	$("#jsonUriModifyBtn").click(function(){
 		
@@ -391,6 +384,11 @@ $(function() {
 		
 	});
 	
+	//동기화 버튼
+	$("#jsonPolicySynctBtn").click(function(){
+		$('#jsonPolicySyncModal').modal('show');
+	});
+	
 	// 1. URI 관리 탭 내에서 삭제 버튼 클릭 시 
 	$("#jsonUriDeleteBtn").click(function(){
 		//필수 값 체크
@@ -415,6 +413,13 @@ $(function() {
 			}
 		}
 		
+	});
+	
+	$("#msgInfoBtn").click(function(){	
+		 const link = document.createElement('a');
+         link.href = '/css/download/KCDS-GUARD JSON관리 운용 메뉴얼.docx';
+         link.download = 'KCDS-GUARD JSON관리 운용 메뉴얼.docx';
+         link.click();
 	});
 	
 });
@@ -518,6 +523,40 @@ function modalJsonUriDeleteBtn(){	// 1. URI 목록에서 '(-) 삭제' 버튼 클
 				
 				search();
 		   	}
+		}
+	});
+}
+
+
+//동기화 모달
+function modalSyncBtn(){
+	var msg = "JSON 정책 동기화 요청";
+	
+	var dataObj = {
+			msg: msg
+	}
+	
+	$.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: "/jsonPolicySync",
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("jsonPolicySync err : "+e.responseText);
+			alert("동기화 요청에 실패하였습니다.");
+		},
+		success: function(responseData) {
+			var myJObject = eval(responseData);
+			var result = myJObject.result;
+			
+			if(result == "success"){
+				alert("동기화 요청에 성공하였습니다.");
+				window.location.reload();
+			} else {
+				alert("동기화 요청에 실패하였습니다. Result >> "+result);
+			}
 		}
 	});
 }

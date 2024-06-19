@@ -99,10 +99,8 @@ public class ServerStateController {
 		int logPercent = admPolicyMapper.selectLogDiskPercent("log_disk_percent");
 		int logMaxPercent = admPolicyMapper.selectLogDiskPercent("log_disk_max_percent");
 		
-		/*getInSessionData(ip);
-		getOutSessionData(ip, naPairmode);*/
-		
-		dataParsing(MultiThreadUtil.atomicCdsHData.toString(), MultiThreadUtil.atomicNaHData.toString(), MultiThreadUtil.atomicCdsNData.toString(), MultiThreadUtil.atomicNaNData.toString());
+		dataParsing(MultiThreadUtil.atomicCdsHData.toString(), MultiThreadUtil.atomicNaHData.get(), MultiThreadUtil.atomicCdsNData.toString(), MultiThreadUtil.atomicNaNData.toString());
+		//dataParsing(MultiThreadUtil.atomicCdsHData.toString(), naHinfo, MultiThreadUtil.atomicCdsNData.toString(), MultiThreadUtil.atomicNaNData.toString());
 		
 		map.put("inTcp", inTcp);
 		map.put("inUdp", inUdp);
@@ -137,7 +135,7 @@ public class ServerStateController {
 	@RequestMapping(value={"/getServerState"}, method= {RequestMethod.POST})
 	public @ResponseBody Map<String, Object> serverState (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data) throws Exception {
 		Map<String, Object> map = new HashMap<>();
-		
+			
 		int code = elasticService.searchIntegrityDashboard("secrab-integrity", 1, 1);
 		int naCode = elasticService.searchIntegrityDashboard("secrab-integrity", 1, 2);
 		
@@ -208,10 +206,11 @@ public class ServerStateController {
 			elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.START).code(outCode)
 					.message("프로세스 수동검사 요청").module("CHECK_WEB").build(), ip);
 		} else {
+			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 			//pair_mode 적용
 			String naPairmode = (String) param.get("naPairmode");
 			
-			inResult = SocketUtil.handleRequest(1022, "");
+			inResult = SocketUtil.nahandleRequest(1022, na_ip);
 			int inCode = (inResult.equals("success")) ? 1 : 2;
 			map.put("inResult", inResult);
 			
@@ -336,6 +335,57 @@ public class ServerStateController {
 		return map;
 	}
 	
+	//H Na 서비스 상태
+	public static Map<String, Object> getNaInSocketData(String ip) throws UnknownHostException {
+		logger.info("ip : {}", ip);		String inInfo = "";
+		Map<String, Object> map = new HashMap<>();
+		
+		logger.info("getInSocketData Start");
+		
+		if (os.contains("win")) { 
+			inInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
+		} else {
+			inInfo = SocketUtil.nasyncRequest(1022, "si hwstat\n", ip);
+		}
+			
+		if(inInfo == "error") {
+			inInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
+		}
+		
+		try {
+			JSONParser jsonParser = new JSONParser();
+			JSONObject inJsonObject = (JSONObject) jsonParser.parse(inInfo);
+			JSONObject cpuObject = (JSONObject) jsonParser.parse(inJsonObject.get("cpu").toString());
+			JSONObject memObject = (JSONObject) jsonParser.parse(inJsonObject.get("memory").toString());
+			JSONObject diskObject = (JSONObject) jsonParser.parse(inJsonObject.get("storage").toString());
+			JSONObject sudObject = (JSONObject) jsonParser.parse(inJsonObject.get("sud").toString());
+			
+			double diskTotal = Double.parseDouble(diskObject.get("total").toString());
+			double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
+			
+			inResult = inJsonObject.get("result").toString();
+			inCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
+			inDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
+			inMemory = memObject.get("total")+"/"+memObject.get("usage");
+			
+			map.put("model", cpuObject.get("model").toString());
+			map.put("temperature", cpuObject.get("temperature").toString());
+			map.put("memory", memObject.get("total"));
+			map.put("disk", String.format("%.1f", diskTotal/1024));
+			map.put("sud", sudObject.get("mounted").toString());
+			
+			
+		} catch (ParseException e) {
+			e.printStackTrace();
+		} finally {
+			//logger.info("inInfo >> " +inInfo);
+		}
+		
+		logger.info("getInSocketData End");
+		
+		return map;
+	}
+	
 	//N CDS 서비스 상태
 	public static Map<String, Object> getOutSocketData(String ip) throws UnknownHostException {
 		String outInfo = "";
@@ -413,10 +463,10 @@ public class ServerStateController {
 	}
 	
 	//내부 세션 접속 현황
-	public static void getInSessionData(String ip) throws UnknownHostException {
+	public static void getInSessionData(String ip, String na_ip) throws UnknownHostException {
 		String inInfo = "", cdsInInfo = "";
 		
-		inInfo = SocketUtil.syncRequestTest(1022, "");
+		inInfo = SocketUtil.nasyncRequestTest(1022, na_ip);
 		cdsInInfo = SocketUtil.syncRequest(1022, "si hwstat\n", ip);
 		
 		if(inInfo == "error") {
@@ -479,7 +529,7 @@ public class ServerStateController {
 		outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
 		
 		if (naPairmode.equals("1")) {
-			naOutInfo = SocketUtil.syncRequest(1023, "si hwstat\n", "");
+			naOutInfo = SocketUtil.nasyncRequest(1023, "si hwstat\n", "");
 		}
 
 		if(outInfo == "error") {
@@ -530,9 +580,9 @@ public class ServerStateController {
 	public ModelAndView serverRestartProgress (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String serverStr = (String) data.get("server"); // 1: cds_in / 2:na_in / 4: cds_out / 5: na_out
-		int server = Integer.parseInt(serverStr);
+		int server = (Integer)data.get("server"); // 1: cds_in / 2:na_in / 4: cds_out / 5: na_out\
 		String msg = (String) data.get("msg");
+		String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 		String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
 		String info = "";
 		String result = "fail";
@@ -545,14 +595,14 @@ public class ServerStateController {
 				break;
 			case 2:
 				serverName = "체계연동통제서버 H";
-				info = SocketUtil.syncRequest(1022, "restart\n", "");
+				info = SocketUtil.nasyncRequest(1022, "restart\n", na_ip);
 				break;
 			case 3:
 				serverName = "범용보안통제서버 H / 체계연동통제서버 H";
 				info = SocketUtil.syncRequest(1022, "restart\n", ip);
 				result = info;
-				info = SocketUtil.syncRequest(1022, "restart\n", "");
-				info = (result.equals(info)) ? info : "fail";
+				info = SocketUtil.nasyncRequest(1022, "restart\n", na_ip);
+				info = (result.contains("\"ok\"")&&info.contains("\"ok\"")) ? info : "fail";
 				break;
 			case 4:
 				serverName = "범용보안통제서버 N";
@@ -571,13 +621,14 @@ public class ServerStateController {
 				break;
 		}
 		
-		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Data", msg+serverName));
+		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Demand", msg+serverName));
 		
 		if(info == "error") {
 			info = "{ \"result\": \"error\" }";
         } 
 		
 		JSONParser jsonParser = new JSONParser();
+		logger.info("info : " + info);
         JSONObject jsonObject = (JSONObject) jsonParser.parse(info);
         result = jsonObject.get("result").toString();
         
@@ -592,12 +643,13 @@ public class ServerStateController {
 		return new ModelAndView("main/dashboard");
 	}
 	
-	public static void dataParsing(String cdsHInfo, String naHInfo, String cdsNInfo, String naNInfo) throws UnknownHostException {
+	public static void dataParsing(String cdsHInfo, HashMap<String, Object> naHInfo, String cdsNInfo, String naNInfo) throws UnknownHostException {
 		try {
 			JSONParser jsonParser = new JSONParser();
 			
 			//cds H
 			if(!cdsHInfo.equals("null")) {
+				try {
 				JSONObject cdsJsonObject = (JSONObject) jsonParser.parse(cdsHInfo);
 				JSONObject cdsCpuObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("cpu").toString());
 				JSONObject cdsMemObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("memory").toString());
@@ -610,47 +662,64 @@ public class ServerStateController {
 				cdsInCpu = cdsCpuObject.get("usage").toString()+"/"+cdsCpuObject.get("temperature").toString();
 				cdsInDisk = cdsDiskTotal/1024+"/"+String.format("%.1f", cdsDiskUsage/1024);
 				cdsInMemory = cdsMemObject.get("total")+"/"+cdsMemObject.get("usage");
+				}catch(Exception e) {
+					inResult = "fail";
+					logger.debug("cdsHInfo Err : " + e.getMessage());
+				}
 			}
 			
 			//na H
 			if(!naHInfo.equals("null")) {
-				JSONArray naArray = (JSONArray) jsonParser.parse(naHInfo);
-				JSONObject naJsonObj = (JSONObject) naArray.get(0); 
-				JSONObject naJsonObj2 = (JSONObject) naArray.get(1);
+				try {
+				
+				JSONObject naSysObj = (JSONObject) naHInfo.get("sysinfo");
+				JSONObject naConObj = (JSONObject) naHInfo.get("connection");
 				
 				//_int > 내부 정책, _svc > 고객사 정책
-				inTcp = (String) naJsonObj.get("origin_tcp_svc");
-				inUdp = (String) naJsonObj.get("origin_udp_svc");
-				outTcp = (String) naJsonObj.get("opposite_tcp_svc");
-				outUdp = (String) naJsonObj.get("opposite_udp_svc");
+				inTcp = (String) naConObj.get("origin_tcp_svc");
+				inUdp = (String) naConObj.get("origin_udp_svc");
+				outTcp = (String) naConObj.get("opposite_tcp_svc");
+				outUdp = (String) naConObj.get("opposite_udp_svc");
 				
-				JSONObject naCpuObject = (JSONObject) naJsonObj2.get("cpu");
-				JSONObject naMemObject = (JSONObject) naJsonObj2.get("memory");
-				JSONObject naDiskObject = (JSONObject) naJsonObj2.get("storage");
-				
+				JSONObject naCpuObject = (JSONObject)jsonParser.parse(naSysObj.get("cpu").toString());
+				JSONObject naMemObject = (JSONObject) jsonParser.parse(naSysObj.get("memory").toString());
+				JSONObject naDiskObject = (JSONObject) jsonParser.parse(naSysObj.get("storage").toString());
+					
 				double naDiskTotal = Double.parseDouble(naDiskObject.get("total").toString());
 				double naDiskUsage = Double.parseDouble(naDiskObject.get("usage").toString());
-	
+		
 				inResult = "ok";
 				inCpu = naCpuObject.get("usage").toString()+"/"+naCpuObject.get("temperature").toString();
 				inDisk = naDiskTotal/1024+"/"+String.format("%.1f", naDiskUsage/1024);
 				inMemory = naMemObject.get("total")+"/"+naMemObject.get("usage");
+				//}
+				
+				}catch(Exception e) {
+					inResult = "fail";
+					logger.error("naHInfo Err : " + e.getMessage());
+				}
 			}
 			
 			//cds N
+			cdsNInfo = cdsNInfo.trim().replaceAll("(\r\n|\n)", "");
 			if(!cdsNInfo.equals("null")) {
-				JSONObject cdsNJsonObject = (JSONObject) jsonParser.parse(cdsNInfo);
-				JSONObject cdsNCpuObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("cpu").toString());
-				JSONObject cdsNMemObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("memory").toString());
-				JSONObject cdsNDiskObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("storage").toString());
-				
-				double cdsNDiskTotal = Double.parseDouble(cdsNDiskObject.get("total").toString());
-				double cdsNDiskUsage = Double.parseDouble(cdsNDiskObject.get("usage").toString());
-				
-				outResult = "ok";
-				outCpu = cdsNCpuObject.get("usage").toString()+"/"+cdsNCpuObject.get("temperature").toString();
-				outDisk = cdsNDiskTotal/1024+"/"+String.format("%.1f", cdsNDiskUsage/1024);
-				outMemory = cdsNMemObject.get("total")+"/"+cdsNMemObject.get("usage");
+				try {
+					JSONObject cdsNJsonObject = (JSONObject) jsonParser.parse(cdsNInfo);
+					JSONObject cdsNCpuObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("cpu").toString());
+					JSONObject cdsNMemObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("memory").toString());
+					JSONObject cdsNDiskObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("storage").toString());
+					
+					double cdsNDiskTotal = Double.parseDouble(cdsNDiskObject.get("total").toString());
+					double cdsNDiskUsage = Double.parseDouble(cdsNDiskObject.get("usage").toString());
+					
+					outResult = "ok";
+					outCpu = cdsNCpuObject.get("usage").toString()+"/"+cdsNCpuObject.get("temperature").toString();
+					outDisk = cdsNDiskTotal/1024+"/"+String.format("%.1f", cdsNDiskUsage/1024);
+					outMemory = cdsNMemObject.get("total")+"/"+cdsNMemObject.get("usage");
+				}catch (Exception e) {
+					outResult = "fail";
+					logger.debug("cdsNInfo Err : " +e.getMessage());
+				}
 			}
 			
 			//na N

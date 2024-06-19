@@ -53,6 +53,7 @@ import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.PolicyIpMapper;
 import com.secrab.na.mapper.na.PolicyMapper;
 import com.secrab.na.mapper.na.ProtocolVerMapper;
+import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.mapper.na.SvrPolicyMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
@@ -69,6 +70,7 @@ import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.FilterSrcVO;
+import com.secrab.na.vo.IpmacVO;
 import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.PolicyConfigVO;
 import com.secrab.na.vo.PolicyIpVO;
@@ -112,6 +114,9 @@ public class PolicyController {
 	
 	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
+	ProxyConfigMapper proxyConfigMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
@@ -372,29 +377,37 @@ public class PolicyController {
 	@RequestMapping(value = "/getSrcList", method = RequestMethod.POST)
 	public @ResponseBody Map<String, Object> getSrcList(HttpServletRequest req, HttpServletResponse res) throws Exception {
 		Map<String, Object> map = new HashMap<>();
-		Properties prop = new Properties();
-		prop.load(new FileInputStream(new File(req.getServletContext().getRealPath("/WEB-INF/classes/application.properties"))));
-		//prop.load(new FileInputStream(new File("D:\\03.workspace_eclipse\\NA-Guard\\src\\main\\resources\\application.properties")));
-		String arpPath = prop.getProperty("arp.path");
 		ArrayList<FilterSrcVO> srcList = new ArrayList<FilterSrcVO>();
+		String in = "";
 		
 		try {
-			logger.info("Get Src List Start / path : "+arpPath);
-			File arpfile = new File(arpPath);
-			if(arpfile.exists()) {
-				FileReader fr = new FileReader(arpfile);
-				@SuppressWarnings("resource")
-				BufferedReader buffReader = new BufferedReader(fr);
-				String line = "";
-				line = buffReader.readLine();
-				while ((line = buffReader.readLine()) != null) {
-					ArrayList<String> data = CommonUtil.arraySplit(line.split(" "));
-					FilterSrcVO srcVO = new FilterSrcVO();
-					srcVO.setS_ip(data.get(0));
-					srcVO.setS_mac(data.get(3));
-					srcList.add(srcVO);
-				}
+			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+			
+			in = SocketUtil.nasyncRequest(1022, "si netneigh\n", na_ip);
+			
+			logger.info("in : {}", in);
+			
+			JSONParser jsonParser = new JSONParser();
+			JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
+			
+			
+			// 번지수말고 성공 결과와 사유도 객체로 하나 더남아서 해당 객체까지 불러오려고할 때 null이 발생하여 -1 해줌.
+			for(int i=1; i<inJsonObject.size() -1; i++) {
+				//001~999
+				String idx = String.format("%03d%n",i).trim();
+				
+				logger.info("idx : " + idx);
+				
+				JSONObject temp = (JSONObject) jsonParser.parse(inJsonObject.get(idx).toString());
+				
+				logger.info("temp  : {}", temp.toJSONString());
+				
+				FilterSrcVO vo = new FilterSrcVO();
+				vo.setS_ip(temp.get("ip").toString());
+				vo.setS_mac(temp.get("mac").toString());
+				srcList.add(vo);
 			}
+
 		} catch (Exception e) {
 			logger.error("Get Src List Err " + e);
 		}
@@ -590,8 +603,20 @@ public class PolicyController {
 								confResult = inJsonObject.get("result").toString();
 								
 								if(!confResult.equals("ok")) {
+									logger.info("policy_config Start");
 									strResult = "policy config : "+confResult;
 								} else {
+									logger.info("ReloadPolicy Start");
+									String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+									msg = "ReloadPolicy\n";
+									String reloadPolicy = SocketUtil.nasyncRequest(1022, msg, na_ip);
+									inJsonObject = (JSONObject) jsonParser.parse(reloadPolicy);
+									confResult = inJsonObject.get("result").toString();
+									
+									if(!confResult.equalsIgnoreCase("ok")) {
+										strResult = "ReloadPolicy config : "+ confResult;
+									}
+									
 									strResult = "success";
 								}
 							}

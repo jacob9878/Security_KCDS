@@ -48,7 +48,7 @@
 			
 					<div class="excelDiv tabDiv">
 						<span id="msgInfoBtn" class="iconBtn infoBtn" data-toggle="tooltip" data-placement="top" title="" data-original-title="도움말"></span>
-						<span id="policySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="top" title="동기화"></span>
+						<span id="jsonPolicySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="top" title="동기화"></span>
 						<input type="hidden" id="tabId" name="tabId"/>
 					</div>
 					
@@ -90,6 +90,13 @@
 		                            <div class="listBox">	<!-- 1. URI 관리 : div class="listBox" -->
 		                            	<div class="page_count2">
 											 <div class="total_box2">Total <c:out value="${jsonTypeUriListInfo.count}" /></div>
+											 <select class="page_box" id="uriPageNumList" name="listCount">
+													<option value="10" <c:out value="${jsonTypeUriListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
+													<option value="20" <c:out value="${jsonTypeUriListInfo.listCount eq '20'?'selected':''}"/>>20개씩</option>
+													<option value="30" <c:out value="${jsonTypeUriListInfo.listCount eq '30'?'selected':''}"/>>30개씩</option>
+													<option value="40" <c:out value="${jsonTypeUriListInfo.listCount eq '40'?'selected':''}"/>>40개씩</option>
+													<option value="50" <c:out value="${jsonTypeUriListInfo.listCount eq '50'?'selected':''}"/>>50개씩</option>												
+											</select>
 										</div>
 		                            
 		                            	<!-- 1. URI 관리 : div class="tableSubDiv10" -->
@@ -370,8 +377,7 @@
 	                          		<div class="mt-10 div_left3">
 		                            	<div class="btnDiv">
 		                            		<span id="jsonTestBtn" class="iconBtn chkBtn" data-toggle="tooltip" data-placement="top" title="테스트"></span>
-				                            <span id="jsonLoadBtn" class="iconBtn exportBtn" data-toggle="tooltip" data-placement="top" title="" data-original-title="불러오기"></span>
-		                            	</div>
+				                        </div>
 								 		<!-- start of div_left_top -->
 	                          			<div class="div_left_top2">  
 		                            	
@@ -379,7 +385,7 @@
 		                          			<div class="rightToplistBox">
 											
 												<!-- start of tableSubDiv -->
-												<div class="tableSubDiv">
+												<div class="tableSubDiv19">
 													<table class="table-bordered tableList"> <!-- 2024-03-19 : tableList2 클래스는 common.css에 추가 -->
 														<thead>
 															<tr id="tableTopTitle" class="title">
@@ -412,7 +418,7 @@
 											
 											<!-- start of tableSubDiv -->
 											<div class="tableSubDiv15">
-												<table class="table-bordered tableList" style="height: 506px;"> <!-- 2024-03-19 : tableList2 클래스는 common.css에 추가 -->
+												<table class="table-bordered tableList" style="height: 550px;"> <!-- 2024-03-19 : tableList2 클래스는 common.css에 추가 -->
 													<thead>
 														<tr id="tableTopTitle" class="title">
 												          	<th>검증 결과</th>
@@ -796,6 +802,32 @@
 			  </div>
 			</div>
 			<!-- 3. Json 테스트 : Json Schema Test 끝 -->
+			
+			
+			<!-- 정책 동기화 Modal -->
+			<div class="modal fade" id="jsonPolicySyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog2">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title3">알림</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body">
+			      	<img class="modalImg" src="/img/img-notice_help.png" />
+			      	<p class="modalSyncMsg">동기화하시겠습니까?</p>
+			      	<ul class="modalSyncSubMsgDiv">
+			      		<li class="modalSyncSubMsg">* 동기화 전에는 정책이 반영되지 않습니다.</li>
+			      	</ul>
+			      	<hr class="modal-hr2"/>
+			      </div>
+			      <div class="modal-footer2">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">확인</button>
+			      </div>
+			    </div>
+			  </div>
+			</div>
 			
  <!-------------------------------------------------------- Modal 팝업 창 영역 ----------------------------------------------------------------------------------------------->			
 	

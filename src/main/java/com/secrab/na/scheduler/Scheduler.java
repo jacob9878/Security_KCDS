@@ -34,6 +34,7 @@ import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
+import com.secrab.na.util.MultiThreadUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmPolicyVO;
 import com.secrab.na.vo.AdmUserVO;
@@ -170,6 +171,22 @@ public class Scheduler {
 	            int dbBackupDays = CommonUtil.getStringtoIntDefault(pswdPolicy.get("db_backup_days"), 30);
 	            dbCheck(dbBackupDays, ip);
 	            logger.debug("========> db backup days : "+dbBackupDays);
+	           	            
+	            String naIp = "";
+	            int pairMode = 0;
+	            try {
+	            	//naIp = CommonUtil.getHostAddr("localhost");
+	            	naIp = proxyConfigMapper.selectProxyConfigValue("na_ip");
+	            	logger.info("naIp : " +naIp);
+	            	
+	            	//na pair mode 0 : single, 1: pair
+		            pairMode = userMapper.selNaPairMode();
+	            	
+	            }catch(Exception e2) {
+	            	logger.error(e2.getMessage());
+	            }
+				
+				MultiThreadUtil.start(ip, naIp, pairMode);
 	            
 		    	//프로세스 상태체크
 		    	checkProcess();

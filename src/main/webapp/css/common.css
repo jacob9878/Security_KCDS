@@ -955,7 +955,7 @@ li.treeview.focus > a > .tree_drop {
 .tableSubDiv10 {		/* [프로토콜 설정 > JSON 관리] 화면의 'URI 관리' 탭에서 'URI List' 영역  */
 	overflow-y: scroll;
 	width: 100%;
-    min-height: 500px;
+    /* min-height: 500px; */
     max-height: 500px;
     margin-top: 108px;
     border-bottom: 1px solid #c3c3c3;
@@ -964,7 +964,7 @@ li.treeview.focus > a > .tree_drop {
 .tableSubDiv11 {		/* [프로토콜 설정 > JSON 관리] 화면의 'Json 관리' 탭에서 왼쪽 'Schema List' 영역  */
 	overflow-y: scroll;
 	width: 100%;
-    min-height: 460px;
+    /* min-height: 460px; */
     max-height: 460px;
     margin-top: 108px;
     border-bottom: 1px solid #c3c3c3;
@@ -1027,6 +1027,11 @@ li.treeview.focus > a > .tree_drop {
     margin-top: 67px;
     border-bottom: 1px solid #c3c3c3;
     background: #fff;
+}
+.tableSubDiv19 {
+	overflow-y: scroll;
+    margin-top: 68px;
+    border-bottom: 1px solid #c3c3c3;
 }
 .modalTableSubDiv {
 	overflow-y: scroll;
@@ -2317,11 +2322,9 @@ p.top_na {
 .tabJsonVerifTextarea {			/* [프로토콜 설정 > JSON 관리] 화면의 'Json 테스트' 탭에서 오른쪽 '검증 결과' 영역 */
 	display: inline-block;
 	vertical-align: middle;
-	margin-top: 5px;
-	margin-bottom: 2px;
-	width: 1225px; 
+	width: 100%;
 	background-color: #FFFFFF;
-	height: 481px;
+	height: 550px;
 	resize: none;
 }
 .tabJsonSchemaTextarea::-webkit-input-placeholder, .tabJsonSchemaTextarea::-ms-input-placeholder { 	

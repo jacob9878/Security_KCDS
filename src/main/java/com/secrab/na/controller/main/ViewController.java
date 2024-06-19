@@ -154,17 +154,17 @@ public class ViewController {
 		
 		if(sessionChk.equals("OK") == false) {
 			return sessionChk;
-		} else {
-			//ip setting
-			String cdsIp = proxyConfigMapper.selectProxyConfigValue("cds_ip");
-			String naIp = CommonUtil.getHostAddr("localhost");
-			
-			//na pair mode 0 : single, 1: pair
-            int pairMode = userMapper.selNaPairMode();
-			
-			MultiThreadUtil.start(cdsIp, naIp, pairMode);
 		}
-    	
+//		else {
+//			//ip setting
+//			String cdsIp = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+//			String naIp = CommonUtil.getHostAddr("localhost");
+//			
+//			//na pair mode 0 : single, 1: pair
+//            int pairMode = userMapper.selNaPairMode();
+//			
+//			MultiThreadUtil.start(cdsIp, naIp, pairMode);
+//		}
         return "main/dashboard";
     }
 	

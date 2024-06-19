@@ -124,6 +124,7 @@ public class ServiceDataMgmtController {
 						int serverDomain = vo.getSelectServiceDataMgmtDomain();
 						
 						String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+						String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 						String svrStrArr[] = {"범용보안통제서버", "체계연동통제서버"};
 						String domainStrArr[] = {"H", "N"};
 						String cdsNameStrArr[] = {"백신 버전 정보", "백신 업데이트 정보", "SCM 버전 정보", "CPU 모델 정보", "CPU 온도 정보", "Memory Total 정보", "Disk Total 정보", "SUD Mount 정보"};
@@ -162,8 +163,8 @@ public class ServiceDataMgmtController {
 						}
 						
 						if(serverType == 0 | serverType > 1) {//na
-							AdmUserVO naInfo = CommonService.getInProxyVersion("", 2);
-							Map<String, Object> naInSysMap = ServerStateController.getInSocketData("");
+							AdmUserVO naInfo = CommonService.getInProxyVersion(na_ip, 2);
+							Map<String, Object> naInSysMap = ServerStateController.getNaInSocketData(na_ip);
 							
 							String naInfoStrArr[] = {naInfo.getVaccine(), naInfo.getVaccine_db(), naInSysMap.get("model").toString(), naInSysMap.get("temperature").toString()+"℃", naInSysMap.get("memory").toString()+"MB", naInSysMap.get("disk").toString()+"GB", naInSysMap.get("sud").toString()};
 							
@@ -180,8 +181,8 @@ public class ServiceDataMgmtController {
 							
 							if(userVO.getNa_pairmode() > 0) { 
 								if(serverDomain == 0 | serverDomain == 2) {
-									AdmUserVO naOutInfo = CommonService.getOutProxyVersion("", 2);
-									Map<String, Object> naOutSysMap = ServerStateController.getInSocketData("");
+									AdmUserVO naOutInfo = CommonService.getNaOutProxyVersion(na_ip, 2);
+									Map<String, Object> naOutSysMap = ServerStateController.getNaInSocketData(na_ip);
 									
 									String naOutInfoStrArr[] = {naOutInfo.getVaccine(), naOutInfo.getVaccine_db(), naOutSysMap.get("model").toString(), naOutSysMap.get("temperature").toString()+"℃", naOutSysMap.get("memory").toString()+"MB", naOutSysMap.get("disk").toString()+"GB", naOutSysMap.get("sud").toString()};
 									

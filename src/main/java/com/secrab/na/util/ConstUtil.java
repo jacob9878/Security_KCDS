@@ -38,4 +38,10 @@ public class ConstUtil {
 	public static final String ES_INTEGRITY =  "secrab-integrity";
 	public static final String ES_DBBACKUP =  "secrab-dbbackup";
 	//자체시험로그 템플릿 추가
+	
+	// 페어모드 구분
+	public static final int SINGLE_MODE = 0;
+	public static final int PAIR_MODE = 1;
+	
+	
 }

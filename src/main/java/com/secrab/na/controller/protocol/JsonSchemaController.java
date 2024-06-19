@@ -46,6 +46,7 @@ import com.secrab.na.mapper.na.JsonTypeUriMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.ProtocolVerMapper;
+import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
@@ -54,6 +55,7 @@ import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
+import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
@@ -103,6 +105,10 @@ public class JsonSchemaController {
 	
 	@Resource(name="com.secrab.na.mapper.na.JsonTypeUriMapper")
 	JsonTypeUriMapper jsonTypeUriMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
+	ProxyConfigMapper proxyConfigMapper;
+	
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
@@ -405,47 +411,20 @@ public class JsonSchemaController {
 		@RequestMapping(value = {"/jsonFmtSchemaCheck"}, method=RequestMethod.POST)
 		public @ResponseBody Map<String, Object> jsonDataValidate(@RequestBody Map<String, Object> jsonSchemaData){
 			Map<String, Object> map = new HashMap<>();
-			// na-guard 서버에 rpc통신을 통해 검증을 진행한다.
-			TTransport transport = null;
 			try {
 				
-				HashMap<String, String> config = ConfigUtil.getConfigData("web", "rpcServer");
+				String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 				
-				HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
-				
-				String serverAddress = config.get("address");
-				
-				String serverPort = config.get("port");
-				
-				String trustStore = jksconfig.get("trustStore");
-				
-				String storePasswd = jksconfig.get("password");
-				
-				TSSLTransportParameters params = new TSSLTransportParameters();
-				
-				// rpc ssl 인증서 설정(상황에 따라 변경해줘야함, 서버 인증서 경로 or 로컬 인증서 경로)
-				params.setTrustStore(trustStore, storePasswd);
-				
-				// rpc 통신으로 서버와 연결시켜준다.
-				transport = TSSLTransportFactory.getClientSocket(serverAddress, Integer.parseInt(serverPort), 0, params);
-				
-				// 연결된 서버로 protocol 생성 시켜준다.
-				TProtocol protocol = new  TBinaryProtocol(transport);
-				
-				// 사용할 기능을 프로토콜에 넣어준다.
-				protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
-				
-				// 사용할 기능 객체 생성
-				Proxy2Comm.Client prox2Comm = new Proxy2Comm.Client(protocol);
-				
+				String msg = "";
 				
 				logger.info(jsonSchemaData.toString());
 				// 사용할 기능 객체의 메서드 호출(스키마 검증 결과 값)
 				if(!jsonSchemaData.get("json_schema_data").toString().equals("") || jsonSchemaData.get("json_schema_data").toString() != null){	
-					String validateSchemaResult = prox2Comm.JsonFmtSchemaCheck(jsonSchemaData.get("json_data").toString(), jsonSchemaData.get("json_schema_data").toString());
+					msg = "JsonFmtSchemaCheck\n";
+					String validateSchemaResult = SocketUtil.naJsonFmtChk(1022, msg, na_ip, jsonSchemaData.get("json_data").toString(), jsonSchemaData.get("json_schema_data").toString(), "");
 					logger.info("validateSchemaResult : {}", validateSchemaResult);
 					
-					if(validateSchemaResult.contains("Pass")) {
+					if(validateSchemaResult.contains("ok")) {
 						map.put("result", "success");
 					}else {
 						map.put("result", "fail");
@@ -453,21 +432,22 @@ public class JsonSchemaController {
 					}
 		
 				}else {
-					String validateResult =  prox2Comm.JsonFmtProtocolVersionCheck(jsonSchemaData.get("json_data").toString(), jsonSchemaData.get("version_idx").toString());
+					msg = "JsonFmtProtocolVersionCheck\n";
+					String validateResult =  SocketUtil.naJsonFmtChk(1022, msg, na_ip, jsonSchemaData.get("json_data").toString(),"", jsonSchemaData.get("version_idx").toString());
 					logger.info("validateResult : {}", validateResult);
-					if(validateResult.contains("Pass")) {
+					if(validateResult.contains("ok")) {
 						map.put("result", "success");
 					}else {
 						map.put("result", "fail");
 						map.put("failReson", validateResult);
 					}
 				}
-			}catch (TException x) {
-				x.printStackTrace();
-		    }catch(NumberFormatException e){
+			}catch(NumberFormatException e){
 		    	e.printStackTrace();
-		    }finally {
-			    transport.close();
+		    } catch (Exception e) {
+				// TODO Auto-generated catch block
+		    	logger.info("error : " + e.getMessage());
+				e.printStackTrace();
 			}
 			return map;
 		}

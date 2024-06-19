@@ -4,9 +4,14 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.InetSocketAddress;
+import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
+import java.security.KeyManagementException;
+import java.security.NoSuchAlgorithmException;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
+import java.util.HashMap;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocket;
@@ -14,9 +19,18 @@ import javax.net.ssl.SSLSocketFactory;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
+import org.apache.thrift.transport.TSSLTransportFactory.TSSLTransportParameters;
+import org.apache.thrift.transport.TTransport;
+import org.apache.thrift.TException;
+import org.apache.thrift.protocol.TBinaryProtocol;
+import org.apache.thrift.protocol.TMultiplexedProtocol;
+import org.apache.thrift.protocol.TProtocol;
+import org.apache.thrift.transport.TSSLTransportFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
+
+import na_proxy2.Proxy2Comm;
 
 
 
@@ -69,6 +83,59 @@ public class SocketUtil {
 		return sockResult;
 	}
 	
+	public static String nahandleRequest (int port, String addr) throws UnknownHostException{
+		//addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
+		String rpcResult = "fail";
+		
+		TTransport transport = null;
+		try {
+			
+			HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
+			
+			//SSLTransportParameters 설정
+			TSSLTransportParameters params = new TSSLTransportParameters();
+			
+			params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"));
+			
+			// Thrift Transport 설정
+            transport = TSSLTransportFactory.getClientSocket(addr, port, 0, params);
+            
+            TProtocol protocol = new TBinaryProtocol(transport);
+            
+            protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
+
+            Proxy2Comm.Client prox2Comm = new Proxy2Comm.Client(protocol);
+            
+			rpcResult = prox2Comm.HeartBeat();
+			
+			if(rpcResult.contains("ok")) {
+				rpcResult = "success";
+			}
+			
+			logger.info("rpcResult : {}", rpcResult);
+            
+		}  catch (TException x) {
+			logger.error("TException Err : "+x);
+			rpcResult = "error";
+        } catch (NumberFormatException e) {
+        	logger.error("NumberFormatException Err : "+e);
+        	rpcResult = "error";
+        } catch (Exception e) {
+			logger.error("Exception Err : "+e);
+			rpcResult = "error";
+		}	
+		  finally {
+            if (transport != null) {
+                transport.close();
+            }
+        }
+		
+		logger.info("socketTest End");
+		
+		return rpcResult;
+	}
+	
+	
 	/**
      * Socket 동기화
 	 * @throws UnknownHostException 
@@ -77,13 +144,21 @@ public class SocketUtil {
 		return syncRequest(port, msg, 1, addr);
 	}
 	
+	/**
+     * Socket 동기화
+	 * @throws UnknownHostException 
+     */
+	public static String nasyncRequest(int port, String msg, String addr) throws UnknownHostException {
+		return nasyncRequest(port, msg, 1, addr);
+	}
+	
 	public static String syncRequest(int port, String msg, int connTimeout, String addr) throws UnknownHostException {
 		addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
 		String sockResult = "fail";
 		connTimeout = connTimeout*1000;
 		
 		try {
-			logger.debug("INFO :: Connect IP : "+addr+"/ Port : "+port);
+			logger.info("INFO :: Connect IP : "+addr+"/ Port : "+port);
 			
 			TrustManager[] tm = new TrustManager[] {new X509TrustManager() {
 				@Override
@@ -98,12 +173,25 @@ public class SocketUtil {
 				public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
 			}};
 			
+			 InetSocketAddress socketAddress;
+	         try{
+	            socketAddress = new InetSocketAddress(addr, port);
+	            if(socketAddress.isUnresolved()) {
+	                 throw new UnknownHostException("Unable to resolve host: " + addr);
+	              }
+	        }catch(UnknownHostException e) {
+	             System.err.println("socketTest Err : Unknown host " + addr);
+	              return "error";
+	        }
+			
 			SSLContext sc = SSLContext.getInstance("SSL");
 			sc.init(null, tm, new java.security.SecureRandom());
 			
 			SSLSocketFactory sslSocketFactory = sc.getSocketFactory();
 			
-			SSLSocket sslSocket = (SSLSocket ) sslSocketFactory.createSocket(addr, port);
+			//SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
+			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket();
+			sslSocket.connect(socketAddress, connTimeout);
 			sslSocket.setSoTimeout(connTimeout);
 			sslSocket.startHandshake();
 			
@@ -121,10 +209,13 @@ public class SocketUtil {
 			sockResult = sb.toString().trim();
 			
 			sslSocket.close();
-		} catch (IOException e) {
+		}catch (SocketTimeoutException e) {
+            System.err.println("socketTest Err : Connect timed out after " + connTimeout + "ms");
+            sockResult = "error";
+        }catch (IOException e) {
 			logger.error("socketTest Err : "+e);
 			sockResult = "error";
-		} catch (Exception e) {
+		}catch (Exception e) {
 			logger.error("socketTest Err : "+e);
 			sockResult = "error";
 		}
@@ -132,6 +223,118 @@ public class SocketUtil {
 		//logger.info("socketTest End");
 		
 		return sockResult;
+	}
+	
+	public static String naJsonFmtChk(int port, String msg, String addr, String json, String jsonSchema, String version_idx) {
+		String rpcResult = "fail";
+		
+		TTransport transport = null;
+		
+		try {
+			HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
+	        
+			//SSLTransportParameters 설정
+			TSSLTransportParameters params = new TSSLTransportParameters();
+			
+			params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"));
+			
+			// Thrift Transport 설정
+            transport = TSSLTransportFactory.getClientSocket(addr, port, 1000, params);
+            
+            TProtocol protocol = new TBinaryProtocol(transport);
+            
+            protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
+
+            Proxy2Comm.Client prox2Comm = new Proxy2Comm.Client(protocol);
+            
+            switch(msg) {
+            	case "JsonFmtSchemaCheck\n" : rpcResult = prox2Comm.JsonFmtSchemaCheck(json, jsonSchema);
+            	break;
+            	case "JsonFmtProtocolVersionCheck\n" : rpcResult = prox2Comm.JsonFmtProtocolVersionCheck(json, version_idx);
+            	break;
+            }
+            
+            
+        
+			
+		}catch (TException x) {
+			logger.error("TException Err : "+x);
+			rpcResult = "error";
+        } catch (NumberFormatException e) {
+        	logger.error("NumberFormatException Err : "+e);
+        	rpcResult = "error";
+        } catch (Exception e) {
+			logger.error("Exception Err : "+e);
+			rpcResult = "error";
+		}	
+		  finally {
+            if (transport != null) {
+                transport.close();
+            }
+        }
+		
+		return rpcResult;
+	}
+	
+	public static String nasyncRequest(int port, String msg, int connTimeout, String addr){
+		//addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
+		String rpcResult = "fail";
+		connTimeout = connTimeout*1000;
+		
+		TTransport transport = null;
+		try {
+
+			HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
+        
+			//SSLTransportParameters 설정
+			TSSLTransportParameters params = new TSSLTransportParameters();
+			
+			params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"));
+			
+			// Thrift Transport 설정
+            transport = TSSLTransportFactory.getClientSocket(addr, port, 1000, params);
+            
+            TProtocol protocol = new TBinaryProtocol(transport);
+            
+            protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
+
+            Proxy2Comm.Client prox2Comm = new Proxy2Comm.Client(protocol);
+            
+            switch (msg) {
+            	case "ver\n" : rpcResult = prox2Comm.Version();
+            		//rpcResult = "error";
+            	break;
+            	case "restart\n" : rpcResult = prox2Comm.ReStart();
+            	break;
+            	case "integrity check\n" : rpcResult = prox2Comm.Integrity("0");
+            	break;
+            	case "si netneigh\n" : rpcResult = prox2Comm.SysinfoNetNeigh();
+            	break;
+            	case "si hwstat\n" : rpcResult = prox2Comm.SysinfoHwstat();
+            	break;
+            	default: rpcResult = prox2Comm.ReloadPolicy();
+            	break;
+            }
+         
+            logger.info("rpcResult : {}", rpcResult);
+            
+		} catch (TException x) {
+			logger.error("TException Err : "+x);
+			rpcResult = "error";
+        } catch (NumberFormatException e) {
+        	logger.error("NumberFormatException Err : "+e);
+        	rpcResult = "error";
+        } catch (Exception e) {
+			logger.error("Exception Err : "+e);
+			rpcResult = "error";
+		}	
+		  finally {
+            if (transport != null) {
+                transport.close();
+            }
+        }
+		
+		return rpcResult;
 	}
 	
 	public static String syncRequestTest(int port, String addr) throws UnknownHostException {
@@ -198,4 +401,58 @@ public class SocketUtil {
 		
 		return sockResult;
 	}
+	
+	public static String nasyncRequestTest(int port, String addr) throws UnknownHostException {
+		//HashMap<String, String> config = ConfigUtil.getConfigData("web", "rpcServer");
+		String rpcResult = "fail";
+		TTransport transport = null;
+		try {
+		
+		HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
+        
+		//SSLTransportParameters 설정
+		TSSLTransportParameters params = new TSSLTransportParameters();
+		
+		params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"));
+		
+		// Thrift Transport 설정
+        transport = TSSLTransportFactory.getClientSocket(addr, port, 1000, params);
+        
+        TProtocol protocol = new TBinaryProtocol(transport);
+        
+        protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
+
+        Proxy2Comm.Client prox2Comm = new Proxy2Comm.Client(protocol);
+        
+        String connCount = prox2Comm.Connection();
+        String sysStat = prox2Comm.SysinfoHwstat();
+        
+        logger.info("conncount : {}, sysStat : {}", connCount, sysStat);
+       
+        if(connCount.contains("error") || sysStat.contains("error")) {
+        	rpcResult = "fail";
+        }
+        
+        logger.info("rpcResult : " + rpcResult);
+        
+        rpcResult = sysStat;
+		} catch (TException x) {
+			logger.error("TException Err : "+x);
+			rpcResult = "error";
+        } catch (NumberFormatException e) {
+        	logger.error("NumberFormatException Err : "+e);
+        	rpcResult = "error";
+        } catch (Exception e) {
+			logger.error("Exception Err : "+e);
+			rpcResult = "error";
+		}	
+		  finally {
+            if (transport != null) {
+                transport.close();
+            }
+        }
+		return rpcResult;
+	}
+	
+	
 }

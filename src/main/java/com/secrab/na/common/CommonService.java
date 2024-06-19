@@ -1,10 +1,12 @@
 package com.secrab.na.common;
 
 import java.io.IOException;
+import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -89,9 +91,8 @@ public class CommonService {
 		return chkValue;
 	}
 	
-	public static AdmUserVO getInProxyVersion(String ip, int type) throws Exception {
+	public static AdmUserVO getInProxyVersion(String ip, int type) throws UnknownHostException {
 		//type > 1 : cds, 2 : na
-		ip = (ip.equals("")) ? CommonUtil.getHostAddr("localhost") : ip;
 		String verInfo = "";
 		String failStr = "{ \"result\": \"fail\", \"proxy\":{ \"version\":\"unknown\", \"date\":\"0\" }, \"scm\":{ \"version\":\"unknown\" }, \"vaccine\":{ \"product\":\"unknown\", \"version\":\"unknown\", \"database\":\"unknown\"} }";
 		
@@ -99,7 +100,12 @@ public class CommonService {
 		
 		logger.info("getInProxyVersion Start");
 		
-		verInfo = SocketUtil.syncRequest(1022, "ver\n", 5, ip);
+		if(type > 1) {
+			verInfo = SocketUtil.nasyncRequest(1022, "ver\n", 5, ip);
+		}else {
+			verInfo = SocketUtil.syncRequest(1022, "ver\n", 5, ip);
+		}
+		
 		
 		if( verInfo == "error") { 
 			verInfo = failStr;
@@ -141,6 +147,47 @@ public class CommonService {
 		logger.info("getOutProxyVersion Start");
 		
 		verInfo = SocketUtil.syncRequest(1023, "ver\n", ip);
+			
+		if(verInfo.equals("error")) {
+			verInfo = failStr;
+		}
+		
+		try {
+			JSONParser jsonParser = new JSONParser();
+			JSONObject jsonObject = (JSONObject) jsonParser.parse(verInfo);
+			if(jsonObject.get("result").toString().equals("error")) {
+				jsonObject = (JSONObject) jsonParser.parse(failStr);
+			}
+			
+			JSONObject proxyObject = (JSONObject) jsonParser.parse(jsonObject.get("proxy").toString());
+			JSONObject vaccineObject = (JSONObject) jsonParser.parse(jsonObject.get("vaccine").toString());
+			
+			vo.setProxy_n_ver(proxyObject.get("version").toString());
+			vo.setVaccine(vaccineObject.get("product").toString()+" "+vaccineObject.get("version").toString());
+			vo.setVaccine_db(vaccineObject.get("database").toString());
+			
+			if(type < 2) {
+				JSONObject scmObject = (JSONObject) jsonParser.parse(jsonObject.get("scm").toString());
+				vo.setScm_n_ver(scmObject.get("version").toString());
+			}
+		} catch (ParseException e) {
+			e.printStackTrace();
+		} 
+		
+		logger.info("getOutProxyVersion End");
+		
+		return vo;
+	}
+	
+	
+	public static AdmUserVO getNaOutProxyVersion(String ip, int type) throws Exception {
+		String verInfo = "";
+		String failStr = "{ \"result\": \"fail\", \"proxy\":{ \"version\":\"unknown\", \"date\":\"0\" }, \"scm\":{ \"version\":\"unknown\" }, \"vaccine\":{ \"product\":\"unknown\", \"version\":\"unknown\", \"database\":\"unknown\"} }";
+		AdmUserVO vo = new AdmUserVO();
+		
+		logger.info("getOutProxyVersion Start");
+		
+		verInfo = SocketUtil.nasyncRequest(1022, "ver\n", ip);
 			
 		if(verInfo.equals("error")) {
 			verInfo = failStr;

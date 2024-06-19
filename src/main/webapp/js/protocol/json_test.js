@@ -231,7 +231,7 @@ function modalJsonFmtSchema(){
 	var schema_version_idx = $("#selectJsonTestProtocolVer").val();
 	var json_data = $("#jsonDataTextarea").val();
 	var json_schema_data = $("#modalJsonSchemaTestTextarea1").val();
-	console.log("version_idx : " + version_idx);
+	//console.log("version_idx : " + version_idx);
 	
 	
 	var dataObj ={
@@ -251,16 +251,17 @@ function modalJsonFmtSchema(){
 			 console.log("result : "+ result);
 			 if(result == "success"){
 				 alert("검증 성공했습니다!!");
-				 $("#jsonDataValidTextarea").val("검증결과 : 성공");
+				 $("#jsonDataValidTextarea").text("검증결과 : 성공");
 				 
 			 }else {
 				alert("검증 실패하였습니다!!");
-				$("#jsonDataValidTextarea").val("검증결과 : 실패\n이유: "+responseData.failReson);
+				$("#jsonDataValidTextarea").text("검증결과 : 실패\n이유: "+responseData.failReson);
 				 
 			 } 
 		},error:function(e){
 			   alert("검증 실패하였습니다!!");
-			   console.log("error content : " + e.responseText); 
+			   console.log("error content : " + e.responseText);
+			   $("#jsonDataValidTextarea").text("검증결과 : 서버 에러");
 		   },
 	});
 }

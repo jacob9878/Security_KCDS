@@ -484,7 +484,7 @@
 			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyDport" name="modalPolicyDport" placeholder="dst" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">로그 모드</span>
+			        		<span class="madalSub">* 로그 모드</span>
 			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyLogMode" name="modalPolicyLogMode" placeholder="7" />
 			        	</li>
 			        	 <p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>

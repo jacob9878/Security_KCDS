@@ -7,6 +7,7 @@ import java.io.OutputStream;
 import java.net.UnknownHostException;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
+import java.util.HashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -16,48 +17,69 @@ import javax.net.ssl.SSLSocketFactory;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
+import org.apache.thrift.TException;
+import org.apache.thrift.transport.TSSLTransportFactory;
+import org.apache.thrift.transport.TSSLTransportFactory.TSSLTransportParameters;
+import org.apache.thrift.transport.TTransport;
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
+import org.json.simple.parser.ParseException;
+import org.apache.thrift.protocol.TBinaryProtocol;
+import org.apache.thrift.protocol.TMultiplexedProtocol;
+import org.apache.thrift.protocol.TProtocol;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import com.secrab.na.scheduler.Scheduler;
+
+import na_proxy2.Proxy2Comm;
+
+//import ch.qos.logback.classic.Logger;
+
 
 public class MultiThreadUtil {
 	
-	public static AtomicReference<String> atomicCdsHData = new AtomicReference<>();
-	public static AtomicReference<String> atomicNaHData = new AtomicReference<>();
-	public static AtomicReference<String> atomicCdsNData = new AtomicReference<>();
-	public static AtomicReference<String> atomicNaNData = new AtomicReference<>();
+	public static AtomicReference<Object> atomicCdsHData = new AtomicReference<>();
+	public static AtomicReference<HashMap<String, Object>> atomicNaHData = new AtomicReference<>();
+	public static AtomicReference<Object> atomicCdsNData = new AtomicReference<>();
+	public static AtomicReference<Object> atomicNaNData = new AtomicReference<>();
 	public static Thread cdsHThread;
 	public static Thread naHThread;
 	public static Thread cdsNThread;
 	public static Thread naNThread;
 	
+	private static Logger logger = LoggerFactory.getLogger(MultiThreadUtil.class);
+	
 	public static void start(String cdsIp, String naIp, int pairMode) {
 		cdsHThread = new Thread(() -> {
-			createThread(1022, "si hwstat\n", cdsIp, 1);
+			createThread(1022, cdsIp, 1);
 		});
 		cdsHThread.start();
 		
-		naHThread = new Thread(() -> {
-			String[] msgArr = {"conn count\n", "si hwstat\n"};
-			
-			createThreadMultiCommand(1022, msgArr, naIp);
-		});
+		
+		naHThread = new Thread(() -> { 
+			//String[] msgArr = {"conn count\n","si hwstat\n"};
+			createThreadMultiCommand(1022, naIp); 
+		}); 
 		naHThread.start();
 		
 		cdsNThread = new Thread(() -> {
-			createThread(1023, "si hwstat\n", cdsIp, 3);
+			createThread(1023, cdsIp, 3);
 		});
 		cdsNThread.start();
 		
 		//na pair mode 0 : single, 1: pair
 		if(pairMode > 0) {
 			naNThread = new Thread(() -> {
-				createThread(1023, "si hwstat\n", naIp, 4);
+				napaircreateThread(1023, naIp, 4);
 			});
 			naNThread.start();
 		}
 	}
 	
-	public static void createThread(int port, String msg, String addr, int mode) {
+	public static void createThread(int port,String addr, int mode) {
 		int connTimeout = 2000;
 		StringBuilder sb = new StringBuilder();
+		String [] msgs = {"si hwstat\n"};
 		
 		try {
 			TrustManager[] tm = new TrustManager[] {new X509TrustManager() {
@@ -83,30 +105,30 @@ public class MultiThreadUtil {
 			sslSocket.startHandshake();
 			
 			while(!sslSocket.isClosed()) {
-				OutputStream os = sslSocket.getOutputStream();
-				os.write(msg.getBytes());
-				
-				BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
-				int line;
-				
-				while ((line = br.read()) > 0) {
-					sb.append((char)line);
-				}
-				
-				switch (mode) {
-				case 1: //cds H 
-					atomicCdsHData.getAndSet(sb.toString().trim()); //data update
-					break;
-				case 3: //cds N 
-					atomicCdsNData.getAndSet(sb.toString().trim()); //data update
-					break;
-				case 4: //na N 
-					atomicNaNData.getAndSet(sb.toString().trim()); //data update
-					break;
-				}
-				
-				sb.setLength(0); //sb init
-				sleep(1, sslSocket);
+				for (String msg : msgs) {
+					OutputStream os = sslSocket.getOutputStream();
+					os.write(msg.getBytes());
+					
+					BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
+					int line;
+					
+					while ((line = br.read()) > 0) {
+						sb.append((char)line);
+					}
+					
+					switch (mode) {
+					case 1: //cds H 
+						atomicCdsHData.getAndSet(sb.toString().trim()); //data update
+						break;
+					case 3: //cds N 
+						atomicCdsNData.getAndSet(sb.toString().trim()); //data update
+						break;
+					}
+					
+					sb.setLength(0); //sb init
+					sleep(1, sslSocket);
+				} 
+			
 			}
 		} catch (IOException e) {
 			e.printStackTrace();
@@ -115,58 +137,115 @@ public class MultiThreadUtil {
 		}
 	}
 	
-	public static void createThreadMultiCommand(int port, String[] msgArr, String addr) {
-		int connTimeout = 2000;
-		StringBuilder sb = new StringBuilder();
+	public static void napaircreateThread(int port,String addr, int mode) {
 		
-		try {
-			TrustManager[] tm = new TrustManager[] {new X509TrustManager() {
-				@Override
-				public X509Certificate[] getAcceptedIssuers() {
-					return null;
-				}
-				
-				@Override
-				public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-				
-				@Override
-				public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-			}};
-			
-			SSLContext sc = SSLContext.getInstance("SSL");
-			sc.init(null, tm, new java.security.SecureRandom());
-			
-			SSLSocketFactory sslSocketFactory = sc.getSocketFactory();
-			
-			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
-			sslSocket.setSoTimeout(connTimeout);
-			sslSocket.startHandshake();
-			
-			while(!sslSocket.isClosed()) {
-				OutputStream os = sslSocket.getOutputStream();
-				BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
-				int line;
-				
-				sb.append("[");
-				for(int i = 0; i < msgArr.length; i++) {
-					os.write(msgArr[i].getBytes());
-					while ((line = br.read()) > 0) {
-						sb.append((char)line);
-					}
-				}
-				sb.append("]");
-				
-				atomicNaHData.getAndSet(sb.toString().trim()); //data update
-				
-				sb.setLength(0); //sb init
-				sleep(1, sslSocket);
-			}
-		} catch (IOException e) {
+		 TTransport transport = null;
+		 try {
+         	
+             HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
+             
+             String trustStore = jksconfig.get("trustStore");
+             
+             String storePasswd = jksconfig.get("password");
+             
+             TSSLTransportParameters params = new TSSLTransportParameters();
+             
+             params.setTrustStore(trustStore, storePasswd);
+
+             transport = TSSLTransportFactory.getClientSocket(addr, port, 1000, params);
+             
+             TProtocol protocol = new TBinaryProtocol(transport);
+             
+             protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
+             
+             Proxy2Comm.Client prox2Comm = new Proxy2Comm.Client(protocol);
+             
+             String result = "";
+             
+             while(transport.isOpen()) {
+                 JSONParser jsonParser = new JSONParser();
+                 HashMap<String, Object> hashMap = new HashMap<String, Object>();
+                 
+                 result = prox2Comm.SysinfoHwstat();
+                 hashMap.put("sysinfo", jsonParser.parse(result.trim()));
+                 atomicNaNData.getAndSet(hashMap);
+                 logger.info("RPC : "+hashMap.toString());
+             }
+             
+		 }catch (TException x) {
+             x.printStackTrace();
+         } catch (NumberFormatException e) {
+             e.printStackTrace();
+         } catch (ParseException e) {
+			// TODO Auto-generated catch block
 			e.printStackTrace();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		} finally {
+             if (transport != null) {
+                 transport.close();
+             }
+         }
 	}
+	
+	 public static void createThreadMultiCommand(int port, String addr) {
+	            new Thread(() -> {
+	                TTransport transport = null;
+	                try {
+	                	
+	                    HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
+	                    
+	                    String trustStore = jksconfig.get("trustStore");
+	                    
+	                    String storePasswd = jksconfig.get("password");
+	                    
+	                    TSSLTransportParameters params = new TSSLTransportParameters();
+	                    
+	                    params.setTrustStore(trustStore, storePasswd);
+
+	                    transport = TSSLTransportFactory.getClientSocket(addr, port, 1000, params);
+	                    
+	                    TProtocol protocol = new TBinaryProtocol(transport);
+	                    
+	                    protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
+
+	                    Proxy2Comm.Client prox2Comm = new Proxy2Comm.Client(protocol);
+	                    
+	                    String result = "";
+	                    
+	                    while(transport.isOpen()) {
+		                    result = prox2Comm.Connection();
+		 
+		                    JSONParser jsonParser = new JSONParser();
+		                    HashMap<String, Object> hashMap = new HashMap<String, Object>();
+		                    hashMap.put("connection", jsonParser.parse(result.trim()));
+		                    
+		                    atomicNaHData.getAndSet(hashMap);
+		                    
+		                    result = prox2Comm.SysinfoHwstat();
+		                    hashMap.put("sysinfo", jsonParser.parse(result.trim()));
+		                    
+		                    atomicNaHData.getAndSet(hashMap);
+		                    
+		                    Thread.sleep(1000);
+		                    
+	                    }
+	                } catch (TException x) {
+	                    x.printStackTrace();
+	                } catch (NumberFormatException e) {
+	                    e.printStackTrace();
+	                } catch (ParseException e) {
+						// TODO Auto-generated catch block
+						e.printStackTrace();
+					} catch (InterruptedException e) {
+						// TODO Auto-generated catch block
+						e.printStackTrace();
+					} finally {
+	                    if (transport != null) {
+	                        transport.close();
+	                    }
+	                }
+	            }).start();
+	        
+	    }
 	
 	public static Thread getCdsHThread() {
 		return cdsHThread;

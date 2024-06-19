@@ -18,6 +18,7 @@ import org.apache.thrift.transport.TSSLTransportFactory;
 import org.apache.thrift.transport.TSSLTransportFactory.TSSLTransportParameters;
 import org.apache.thrift.transport.TTransport;
 import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,6 +47,7 @@ import com.secrab.na.mapper.na.JsonTypeUriMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.ProtocolVerMapper;
+import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
@@ -53,6 +55,7 @@ import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
+import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
@@ -75,14 +78,6 @@ import na_proxy2.Proxy2Comm;
 @Controller
 public class JsonUriController {
 	private static Logger logger = LoggerFactory.getLogger(JsonUriController.class);
-
-	@Value("${naserver.address}")
-	private String serverAddress;
-	    
-	@Value("${naserver.port}")
-	private int serverPort;
-	
-	//@Resource(name="na_proxy2.Proxy2Comm")
 	
 	@Autowired
 	UserSessionChk userSessionChk;
@@ -107,6 +102,9 @@ public class JsonUriController {
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
+	
+	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
+	ProxyConfigMapper proxyConfigMapper;
 	
 	//페이지 호출 시 리스트
 	@RequestMapping(value={"/json"}, method= {RequestMethod.GET})
@@ -438,4 +436,40 @@ public class JsonUriController {
 			
 
 		}
+		@RequestMapping(value={"/jsonPolicySync"}, method=RequestMethod.POST)
+		public ModelAndView jsonPolicySyncProcess(HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
+			AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+			String msg = (String) policy.get("msg");
+			String strResult = "fail";
+			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+			try {
+				String reloadPolicy = SocketUtil.nasyncRequest(1022, msg, na_ip);
+				JSONParser jsonParser = new JSONParser();
+				JSONObject inJsonObject;
+				logger.info("json Sync Start");
+			
+				inJsonObject = (JSONObject) jsonParser.parse(reloadPolicy);
+				
+				reloadPolicy = inJsonObject.get("result").toString();
+				
+				if(!reloadPolicy.equals("ok")) {
+					strResult = "json : "+reloadPolicy;
+				}else {
+					strResult = "success";
+				}
+				
+				logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), na_ip, "Sync", msg));
+				JSONObject jsonObj = new JSONObject();
+				jsonObj.put("result", strResult);
+				
+				PrintWriter out = res.getWriter(); 
+				out.print(jsonObj.toJSONString());
+				out.flush();
+				out.close();
+				
+			}catch (Exception e) {
+				logger.error("json Sync Err " + e);
+			}
+			return new ModelAndView("protocol/json_list");
+		}		
 }

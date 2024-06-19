@@ -25,6 +25,7 @@ var ID_PATTERN = /^[a-zA-Z0-9\_]+$/;
 var NAME_PATTERN = /^[A-Za-z가-힣]+$/;	
 var MAIL_PATTERN = /^[0-9a-zA-Z]([-_.]?[0-9a-zA-Z])*@[0-9a-zA-Z]([-_.]?[0-9a-zA-Z])*.[a-zA-Z]{2,3}$/;
 var IP_PATTERN = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
+var NA_IP_PATTERN = /^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/;
 var IPSP_PATTERN = /^([1-9]?[0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])(\.([1-9]?[0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5]|[*])){3}$/;
 var TEXT_PATTERN = /^[A-Za-z0-9ㄱ-ㅎ|ㅏ-ㅣ|가-힣@#\$\%\&\*\(\)\-\_\+\[\:\,\.\]\!\s]+$/;
 var IPTEXT_PATTERN = /^[A-Za-z0-9ㄱ-ㅎ|ㅏ-ㅣ|가-힣@#\$\%\&\*\(\)\-\_\+\[\:\,\.\]\!\s]+$/;
@@ -389,6 +390,22 @@ function regxChk( key, value, required){
 				retObj.msg="[0]의 입력값이 유효하지 않습니다.";
 			}
 			break;
+		case "NA_IP_PATTERN":
+			var pattern = eval(key);
+			var valueArr = value.split(",");
+			
+			if(valueArr.length > 2) {
+				retObj.ret = false;
+				retObj.msg="[0]은 최대 2개만 입력 가능합니다.";
+			} else {
+				for(var i=0; i<valueArr.length; i++){
+					if (!pattern.test(valueArr[i]) || valueArr[i] == "0.0.0.0" || value == "::"){
+						retObj.ret = false;
+						retObj.msg="[0]의 입력값이 유효하지 않습니다.";
+					}
+				}
+			}
+			break;	
 		default:
 			var pattern = eval(key);
 		
