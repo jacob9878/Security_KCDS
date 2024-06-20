@@ -636,7 +636,7 @@ function modalRegistBtn(){
         	
         	//필수 값 체크
         	var objArr = [
-        		{ key : "IP_PATTERN", value : sourceIpObj.sip, min:1, max:32, text:"정책 IP("+(i+1)+") " },
+        		{ key : "IPTEXT_PATTERN", value : sourceIpObj.sip, min:1, max:32, text:"정책 IP("+(i+1)+") " },
         		{ key : "MAC_PATTERN", value : sourceIpObj.smac, min:1, max:32, text:"정책 MAC("+(i+1)+") " }
         	 ];
 
