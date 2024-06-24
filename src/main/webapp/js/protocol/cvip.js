@@ -28,6 +28,7 @@ window.onload = function(){
 			var protocolData = result.protocolCvipSelectList;
 			
 			var selectVer = $("#protocol").val();
+			console.log('selectVer : '+selectVer);
 			
 			$.each(protocolData, function(i){
 				if(selectVer == protocolData[i].key_code){
@@ -39,8 +40,10 @@ window.onload = function(){
 		}
 	});
 	
-	var selectChk = document.getElementById("protocol").value;
-	setProtocolVerBox(selectChk);
+	var selectChk = $("#protocol").val();
+	if(selectChk != ""){
+		setProtocolVerBox(selectChk);
+	}
 };
 
 $(function() {
@@ -55,10 +58,10 @@ $(function() {
 		setProtocolVerBox(selectChk);
 	});
 	
-	$("#selectProtocolVer").click(function(){
+	/*$("#selectProtocolVer").click(function(){
 		var selectChk = $("#selectProtocol option:selected").val();
 		setProtocolVerBox(selectChk);
-	});
+	});*/
 	
 	//Cvip frame List
 	$("#selectProtocolVer").change(function(){
@@ -1717,10 +1720,10 @@ function setProtocolVerBox(selectChk) {
 			
 			var protocolData = result.protocolVerSelectList;
 			
-			var selectVer = $("#selectProtocolVerValue").val();
+			var selectVer = $("#version_idx").val();
 			
 			$.each(protocolData, function(i){
-				if(selectVer == protocolData[i].version){
+				if(selectVer == protocolData[i].version_idx){
 					$("#selectProtocolVer").append("<option value='"+protocolData[i].version_idx+"'selected='selected'>"+protocolData[i].version+"</option>");
 				} else {
 					$("#selectProtocolVer").append("<option value='"+protocolData[i].version_idx+"'>"+protocolData[i].version+"</option>");
