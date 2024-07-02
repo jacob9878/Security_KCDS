@@ -194,10 +194,11 @@ public class LoginChkController {
 	            admUserVO.setNa_pairmode(pairMode);
 	            
 	            //na 프록시 버전
-	            AdmUserVO naInVerVO = CommonService.getInProxyVersion("", 2);
+	            String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+	            AdmUserVO naInVerVO = CommonService.getInProxyVersion(na_ip, 2);
 	            
 	            if(pairMode > 0) {
-	            	AdmUserVO naOutVerVO = CommonService.getOutProxyVersion("", 2);
+	            	AdmUserVO naOutVerVO = CommonService.getOutProxyVersion(na_ip, 2);
 	            	
 	            	String naProxyVerN = naOutVerVO.getProxy_n_ver();
 	            	naProxyVerN = (naProxyVerN.equals("unknown")) ? naProxyVerN : "v"+naProxyVerN;

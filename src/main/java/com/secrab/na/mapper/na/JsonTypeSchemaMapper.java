@@ -14,6 +14,7 @@ import com.secrab.na.vo.JsonTypeUriVO;
 @Repository("com.secrab.na.mapper.na.JsonTypeSchemaMapper")
 public interface JsonTypeSchemaMapper {
 	public List<JsonTypeSchemaVO> selectJsonSchemaParameterVersionIdx(JsonTypeSchemaListVO version_idx) throws Exception;
+	public List<JsonTypeUriVO> selectVersionIdxJsonUri(String version_idx)throws Exception;
 	public int selectJsonSchemaCnt(int version_idx) throws Exception;
 	public List<JsonTypeUriVO> selectUriFromJsonTypeSchema(int url_key) throws Exception;
 	public void insertJsonTypeSchema(Map<String, Object> jsonSchema_info);
@@ -24,4 +25,5 @@ public interface JsonTypeSchemaMapper {
 	public void uptJsonSchemaData(Map<String, Object> jsonSchemaData);
 	public void delJsonSchema(Map<String, Object> jsonSchemaData);
 	public String selectJsonTypeUri_key(String urlPath) throws Exception;
+	public int getJsonUriKey(int idx);
 }

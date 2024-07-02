@@ -409,6 +409,10 @@ li.treeview.focus > a > .tree_drop {
 	position: absolute;
 	top: 0;
 }
+.btnDiv2 {
+	margin-bottom:-30;
+	top: 0;
+}
 .div_left, .div_right {
 	display: inline-block;
 	width: 49%;

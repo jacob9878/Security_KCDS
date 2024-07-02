@@ -182,10 +182,20 @@ $(function(){
 		$(".modalJsonUriDiv").show();
 		$(".modalJsonSchemaDiv").hide();
 		
+		var version_idx = $("#selectJsonSettingProtocolVer option:selected").val();
+		
+		console.log("version_idx : " + version_idx);
+		
+		const foward_data = {
+			version_idx : version_idx
+		}
+		
+				
 		$.ajax({
 			url: "/jsonTypeUriList",
 			contentType: "application/json; charset=utf-8",
 			type: "POST",
+			data: JSON.stringify(foward_data),
 			cache: false,
 			dataType: "json",
 			error: function(e){
@@ -196,13 +206,13 @@ $(function(){
 				
 				$(".modalJsonUriListTable > tbody").find("tr").remove();
 				$.each(jsonUrlListData, function(i){
-			 		i++;
-					$(".modalJsonUriListTable > tbody").append("<tr class='getJsonUriKeyData'><td><input type=hidden class='selectJsonUriKey' name='selectJsonUriKey' value='" + jsonUrlListData[i].uri_key + "'/><input type=radio class='selectJsonUri' name='selectJsonUri' value='" + jsonUrlListData[i].uri + "'/></td><td>" + i + "</td><td>" + jsonUrlListData[i].uri + "</td></tr>");
+					$(".modalJsonUriListTable > tbody").append("<tr class='getJsonUriKeyData'><td><input type=hidden class='selectJsonUriKey' name='selectJsonUriKey' value='" + jsonUrlListData[i].uri_key + "'/><input type=radio class='selectJsonUri' name='selectJsonUri' value='" + jsonUrlListData[i].uri + "'/></td><td>" + (i + 1) + "</td><td>" + jsonUrlListData[i].uri + "</td></tr>");
 					$(".modalJsonUriListTable").on("click", ".getJsonUriKeyData", function() {
     						var uri = $(this).find('.selectJsonUri').val(); // uri를 가져옴
     						console.log("uri_key : "+ uri);
     						getJsonUrlKey(this,uri,'selectJsonUri');
 					});
+				i++;
 				});
 			}
 				
@@ -334,6 +344,7 @@ $(function(){
 	
 	$('#modalJsonSettingRegistBtn').click(function(event){
 		var uri_key = $('#uriInsertKey').val();
+		console.log("uri_key : " + uri_key);
 		var url_path = $('#modalJsonURLPath').val();
 		var json_path = $("#modalJsonSchemaKeyPath").val();
 		var match_value = $("#modalJsonSchemaValue").val();
@@ -361,6 +372,21 @@ $(function(){
 			event.preventDefault();
         	return false; // 이벤트 전파를 중단
 		}
+	
+		/*var objArr = [];
+		objArr = [{key : "JSON_PATH_PATTERN", value : json_path, min:1, max:32, text:"KeyPath" }];
+		
+		var retObj = validChk(objArr);
+		
+		if (!retObj.ret){
+			event.stopPropagation();
+	        event.preventDefault();
+	        
+			$(".modalWarnText").show();
+			$(".modalWarnText > span").text(retObj.msg);
+			
+			return;
+	    }*/
 		
 		//let version_idx = "1";
 		console.log("urlPath,keyPath, value, jsonSchemaData, version_idx, idx");
@@ -425,7 +451,7 @@ $(function(){
 			    	console.log(responseData);
 			   		if(result == "success"){
 			   			alert("수정에 성공하였습니다.");
-			   			location.reload();
+			   			schemaSearch();
 			   		} else {
     				 	$("#validate_result").text(responseData.message);
     				 	
@@ -455,7 +481,7 @@ $(function(){
 });
 function modalJsonUriSelectBtn(){
 	let uri = $(":input:radio[name=selectJsonUri]:checked").val();
-	let uri_key = document.querySelector('.selectJsonUriKey').value;
+	let uri_key = $(":input:radio[name=selectJsonUri]:checked").closest('td').find('input[type="hidden"]').val();
 	console.log(uri_key);
 	$("#modalJsonURLPath").val(uri);
 	$("#uriInsertKey").val(uri_key);
@@ -496,6 +522,32 @@ function modalDeleteBtn(){
 	});
 	
 }
+
+function schemaSearch(){
+	var form = document.getElementById("jsonSettingForm");
+		
+	var version_idx = $("#selectJsonSettingProtocolVer option:selected").val();
+		
+	var selectTab = $('#tabId').val();
+
+	var flag = $("#flag").val();
+		
+	flag++;
+		
+	$("#flag").val(flag);
+
+	document.getElementById("schema_version_idx").value = version_idx;
+		
+	document.getElementById("jsonSchemaTab").value = selectTab;
+		
+	document.getElementById("selectedVersion").value = version_idx;
+		
+	console.log("selectTab : "+ selectTab);
+		
+	form.submit();
+}
+
+
 function getjsonSchema(obj, id){
 	var idx = obj.firstChild.nextSibling.firstChild.value;
 	for (var i = 0; i < obj.parentNode.children.length; i++) {

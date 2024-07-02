@@ -165,20 +165,26 @@ public class JsonSchemaController {
 	
 	
 	@RequestMapping(value={"/jsonTypeUriList"}, method= {RequestMethod.POST})
-	public @ResponseBody Map<String, Object> modalUriListView (HttpServletRequest req, HttpServletResponse res, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, Object> modalUriListView (HttpServletRequest req, HttpServletResponse res, HttpSession httpSession,@RequestBody Map<String, Object> foward_data) throws Exception {
 		List<JsonTypeUriVO> uriList = new ArrayList<JsonTypeUriVO>();
 		Map<String, Object> map = new HashMap<>();
 		
 		try {
 			logger.info("jsonUriList start");
 			
-			uriList = jsonTypeUriMapper.selectJsonUri();
+			//uriList = jsonTypeUriMapper.selectJsonUri(foward_data);
+			
+			logger.info("version_idx : " + foward_data.get("version_idx").toString());
+			
+			uriList = jsonTypeSchemaMapper.selectVersionIdxJsonUri(foward_data.get("version_idx").toString()); 
+			
+			logger.info("urllist count : " + uriList.size());
 			
 			map.put("uriList", uriList);
 			
 			
 		} catch (Exception e) {
-			logger.error("jsonUriList Err " + e.getMessage());
+			logger.error("jsonUriList Err " + e);
 		}
 		return map;
 	}
@@ -344,6 +350,9 @@ public class JsonSchemaController {
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) jsonSchemaData.get("msg");
 		try {
+			
+			
+			logger.info("idx : {}, uri_key : {}", jsonSchemaData.get("idx").toString(), jsonSchemaData.get("uri_key").toString());
 			// json schema를 불러오도록 도와주는 공장역할
 			JsonSchemaFactory factory = JsonSchemaFactory.byDefault(); 
 					

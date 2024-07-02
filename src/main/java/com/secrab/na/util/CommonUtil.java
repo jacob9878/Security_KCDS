@@ -9,6 +9,9 @@ import java.util.ArrayList;
 import javax.crypto.Cipher;
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
+import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -230,4 +233,28 @@ public class CommonUtil {
 		}
 		return value;
 	}
+	
+	public boolean isRequestSuccessful(String response) {
+        try {
+        	JSONParser jsonParser = new JSONParser();
+            JSONObject inJsonObject = (JSONObject) jsonParser.parse(response);
+            String result = inJsonObject.get("result").toString();
+            return "ok".equalsIgnoreCase(result);
+        } catch (ParseException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+	public String getResult(String response) {
+        try {
+        	JSONParser jsonParser = new JSONParser();
+            JSONObject inJsonObject = (JSONObject) jsonParser.parse(response);
+            return inJsonObject.get("result").toString();
+        } catch (ParseException e) {
+            e.printStackTrace();
+            return "error";
+        }
+	}
+    
 }

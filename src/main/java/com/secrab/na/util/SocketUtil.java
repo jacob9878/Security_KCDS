@@ -20,6 +20,9 @@ import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
 import org.apache.thrift.transport.TSSLTransportFactory.TSSLTransportParameters;
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
+import org.json.simple.parser.ParseException;
 import org.apache.thrift.transport.TTransport;
 import org.apache.thrift.TException;
 import org.apache.thrift.protocol.TBinaryProtocol;
@@ -95,7 +98,7 @@ public class SocketUtil {
 			//SSLTransportParameters 설정
 			TSSLTransportParameters params = new TSSLTransportParameters();
 			
-			params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"));
+			params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"), null, "PKCS12");
 			
 			// Thrift Transport 설정
             transport = TSSLTransportFactory.getClientSocket(addr, port, 0, params);
@@ -151,6 +154,91 @@ public class SocketUtil {
 	public static String nasyncRequest(int port, String msg, String addr) throws UnknownHostException {
 		return nasyncRequest(port, msg, 1, addr);
 	}
+	
+	public static String policySyncRequest(int port, String[] msg, int connTimeout, String addr) throws UnknownHostException {
+		addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
+		String sockResult = "fail";
+		connTimeout = connTimeout*1000;
+		
+		try {
+			logger.info("INFO :: Connect IP : "+addr+"/ Port : "+port);
+			
+			TrustManager[] tm = new TrustManager[] {new X509TrustManager() {
+				@Override
+				public X509Certificate[] getAcceptedIssuers() {
+					return null;
+				}
+				
+				@Override
+				public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
+				
+				@Override
+				public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
+			}};
+			
+			 InetSocketAddress socketAddress;
+	         try{
+	            socketAddress = new InetSocketAddress(addr, port);
+	            if(socketAddress.isUnresolved()) {
+	                 throw new UnknownHostException("Unable to resolve host: " + addr);
+	              }
+	        }catch(UnknownHostException e) {
+	             System.err.println("socketTest Err : Unknown host " + addr);
+	              return "error";
+	        }
+			
+			SSLContext sc = SSLContext.getInstance("SSL");
+			sc.init(null, tm, new java.security.SecureRandom());
+			
+			SSLSocketFactory sslSocketFactory = sc.getSocketFactory();
+			
+			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket();
+			sslSocket.connect(socketAddress, connTimeout);
+			sslSocket.setSoTimeout(connTimeout);
+			sslSocket.startHandshake();
+			
+			OutputStream os = sslSocket.getOutputStream();
+			
+			for (String msgCommand : msg) {
+				os.write(msgCommand.getBytes());
+				StringBuilder sb = new StringBuilder();
+				BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
+				int line;
+				
+				while ((line = br.read()) > 0) {
+					sb.append((char)line);
+				}
+				
+				JSONParser jsonParser = new JSONParser();
+	            JSONObject inJsonObject = (JSONObject) jsonParser.parse(sb.toString().trim());
+	            sockResult = inJsonObject.get("result").toString();
+				
+	            if(!sockResult.equals("ok")) {
+	            	sockResult = msg + ": fail";
+	            }else {
+	            	sockResult = "success";
+	            }
+	    		logger.info("final sockResult : " + sockResult);  
+			
+			}
+			
+			sslSocket.close();
+		}catch (SocketTimeoutException e) {
+            System.err.println("socketTest Err : Connect timed out after " + connTimeout + "ms");
+            sockResult = "error";
+        }catch (IOException e) {
+			logger.error("socketTest Err : "+e);
+			sockResult = "error";
+		}catch (Exception e) {
+			logger.error("socketTest Err : "+e);
+			sockResult = "error";
+		}
+		
+		//logger.info("socketTest End");
+		
+		return sockResult;
+	}
+	
 	
 	public static String syncRequest(int port, String msg, int connTimeout, String addr) throws UnknownHostException {
 		addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
@@ -236,8 +324,8 @@ public class SocketUtil {
 			//SSLTransportParameters 설정
 			TSSLTransportParameters params = new TSSLTransportParameters();
 			
-			params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"));
-			
+			params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"), null, "PKCS#12");
+
 			// Thrift Transport 설정
             transport = TSSLTransportFactory.getClientSocket(addr, port, 1000, params);
             
@@ -277,19 +365,15 @@ public class SocketUtil {
 	}
 	
 	public static String nasyncRequest(int port, String msg, int connTimeout, String addr){
-		//addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
 		String rpcResult = "fail";
-		connTimeout = connTimeout*1000;
 		
 		TTransport transport = null;
 		try {
 
 			HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
-        
 			//SSLTransportParameters 설정
 			TSSLTransportParameters params = new TSSLTransportParameters();
-			
-			params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"));
+			params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"), null, "PKCS12");
 			
 			// Thrift Transport 설정
             transport = TSSLTransportFactory.getClientSocket(addr, port, 1000, params);
@@ -312,11 +396,11 @@ public class SocketUtil {
             	break;
             	case "si hwstat\n" : rpcResult = prox2Comm.SysinfoHwstat();
             	break;
-            	default: rpcResult = prox2Comm.ReloadPolicy();
+            	case "ReloadPolicy_config\n" : rpcResult = prox2Comm.ReloadPolicy();
             	break;
             }
          
-            logger.info("rpcResult : {}", rpcResult);
+            logger.info("rpcResult :" + rpcResult);
             
 		} catch (TException x) {
 			logger.error("TException Err : "+x);
@@ -413,7 +497,7 @@ public class SocketUtil {
 		//SSLTransportParameters 설정
 		TSSLTransportParameters params = new TSSLTransportParameters();
 		
-		params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"));
+		params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"), null, "PKCS12");
 		
 		// Thrift Transport 설정
         transport = TSSLTransportFactory.getClientSocket(addr, port, 1000, params);
@@ -453,6 +537,5 @@ public class SocketUtil {
         }
 		return rpcResult;
 	}
-	
-	
+
 }

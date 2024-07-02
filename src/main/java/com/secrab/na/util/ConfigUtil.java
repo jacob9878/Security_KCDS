@@ -28,11 +28,11 @@ public class ConfigUtil {
 	private static String NAPROXY_FILE_NAME = "/opt/secrab/ssfs/config/na-proxy.conf";
 	private static String NASUD_FILE_NAME = "/opt/secrab/ssfs/config/na-sud.conf";
 	private static String WEB_FILE_NAME = "/opt/secrab/ssfs/config/web.conf";
-//	private static String DB_FILE_NAME = "D:\\SOYEONBAEK\\mysql.conf";
-//	private static String ELA_FILE_NAME = "D:\\SOYEONBAEK\\elastic.conf";
-//	private static String NAPROXY_FILE_NAME = "D:\\SOYEONBAEK\\na-proxy.conf";
-//	private static String NASUD_FILE_NAME = "D:\\SOYEONBAEK\\na-sud.conf";
-//	private static String WEB_FILE_NAME = "D:\\SOYEONBAEK\\web.conf";
+//	private static String DB_FILE_NAME = "D:\\worspace\\kcds_naproxy2_work2\\mysql.conf";
+//	private static String ELA_FILE_NAME = "D:\\worspace\\kcds_naproxy2_work2\\elastic.conf";
+//	private static String NAPROXY_FILE_NAME = "D:\\worspace\\kcds_naproxy2_work2\\na-proxy.conf";
+//	private static String NASUD_FILE_NAME = "D:\\worspace\\kcds_naproxy2_work2\\na-sud.conf";
+//	private static String WEB_FILE_NAME = "D:\\worspace\\kcds_naproxy2_work2\\web.conf";
 	
 	private static String CHARSET ="utf-8";
 	private static byte[] KEY ="secrab$korea212$".getBytes(Charset.forName(CHARSET));

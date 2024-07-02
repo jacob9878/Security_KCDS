@@ -33,6 +33,7 @@ import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
+import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -559,75 +560,22 @@ public class PolicyController {
 		String strResult = "fail";
 		
 		try {
+			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+			String[] na_cmd = {"log_mode\n","policy\n","policy_status\n", "filter_nat\n", "filter_src\n", "policy_config\n"};
 			logger.info("Policy Sync Start");
-			JSONParser jsonParser = new JSONParser();
-			JSONObject inJsonObject;
 			
-			String logResult = SocketUtil.syncRequest(1031, "log_mode\n", 3, "");
-			inJsonObject = (JSONObject) jsonParser.parse(logResult);
-			logResult = inJsonObject.get("result").toString();
+			strResult = SocketUtil.policySyncRequest(1031, na_cmd, 3, "");
 			
-			if(!logResult.equals("ok")) {
-				strResult = "log made : "+logResult;
-			} else {
-				String policyResult = SocketUtil.syncRequest(1031, "policy\n", 3, "");
-				inJsonObject = (JSONObject) jsonParser.parse(policyResult);
-				policyResult = inJsonObject.get("result").toString();
+			if(strResult.equals("success")) {
+				String reloadPolicy = SocketUtil.nasyncRequest(1022, "ReloadPolicy_config\n", na_ip);
 				
-				if(!policyResult.equals("ok")) {
-					strResult = "policy : "+policyResult;
-				} else {
-					String statusResult = SocketUtil.syncRequest(1031, "policy_status\n", 3, "");
-					inJsonObject = (JSONObject) jsonParser.parse(statusResult);
-					statusResult = inJsonObject.get("result").toString();
-					
-					if(!statusResult.equals("ok")) {
-						strResult = "policy status : "+statusResult;
-					} else {
-						String filterNatResult = SocketUtil.syncRequest(1031, "filter_nat\n", 3, "");
-						inJsonObject = (JSONObject) jsonParser.parse(filterNatResult);
-						filterNatResult = inJsonObject.get("result").toString();
-						
-						if(!filterNatResult.equals("ok")) {
-							strResult = "filter nat : "+filterNatResult;
-						} else {
-							String filterSrcResult = SocketUtil.syncRequest(1031, "filter_src\n", 3, "");
-							inJsonObject = (JSONObject) jsonParser.parse(filterSrcResult);
-							filterSrcResult = inJsonObject.get("result").toString();
-							
-							if(!filterSrcResult.equals("ok")) {
-								strResult = "filter src : "+filterSrcResult;
-							} else {
-								String confResult = SocketUtil.syncRequest(1031, "policy_config\n", 3, "");
-								inJsonObject = (JSONObject) jsonParser.parse(confResult);
-								confResult = inJsonObject.get("result").toString();
-								
-								if(!confResult.equals("ok")) {
-									logger.info("policy_config Start");
-									strResult = "policy config : "+confResult;
-								} else {
-									logger.info("ReloadPolicy Start");
-									String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
-									msg = "ReloadPolicy\n";
-									String reloadPolicy = SocketUtil.nasyncRequest(1022, msg, na_ip);
-									inJsonObject = (JSONObject) jsonParser.parse(reloadPolicy);
-									confResult = inJsonObject.get("result").toString();
-									
-									if(!confResult.equalsIgnoreCase("ok")) {
-										strResult = "ReloadPolicy config : "+ confResult;
-									}
-									
-									strResult = "success";
-								}
-							}
-						}
-					}
-				}
+				if(!isRequestSuccessful(reloadPolicy)) {
+					 strResult = "ReloadPolicy config : fail";
+				}else {
+	                strResult = "success";
+	            }
 			}
-			
-//			policyMapper.syncPolicy();
-//			policyMapper.syncPolicyConfig();
-//			policyMapper.syncFilterNat();
+
 			Map<String, Object> parameter = new HashMap<>();
 			parameter.put("event", "na_proxy2");
 			policyMapper.insTableSync(parameter);
@@ -857,4 +805,27 @@ public class PolicyController {
 			ex.printStackTrace();
 		}
 	}
+	
+	public boolean isRequestSuccessful(String response) {
+        try {
+        	JSONParser jsonParser = new JSONParser();
+            JSONObject inJsonObject = (JSONObject) jsonParser.parse(response);
+            String result = inJsonObject.get("result").toString();
+            return "ok".equalsIgnoreCase(result);
+        } catch (ParseException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+	
+	public String getResult(String response) {
+        try {
+        	JSONParser jsonParser = new JSONParser();
+            JSONObject inJsonObject = (JSONObject) jsonParser.parse(response);
+            return inJsonObject.get("result").toString();
+        } catch (ParseException e) {
+            e.printStackTrace();
+            return "error";
+        }
+    }
 }

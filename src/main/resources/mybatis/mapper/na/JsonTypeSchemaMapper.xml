@@ -9,11 +9,21 @@
 		LIMIT #{schemaPageIndex}, #{listCount}
 	</select>
 	
+	<select id="selectVersionIdxJsonUri" parameterType="String" resultType="JsonTypeUriVO">
+		SELECT * FROM json_type_uri WHERE version_idx = #{version_idx}
+	</select>
+	
+	
 	<select id="selectJsonSchemaCnt" parameterType="int" resultType="int">
 		SELECT count(*) FROM json_type_schema
 		<if test="version_idx != null">
 			WHERE version_idx = #{schema_version_idx}
 		</if>
+	</select>
+	
+	<select id="getJsonUriKey" parameterType="int" resultType="int">
+		SELECT uri_key FROM json_type_schema
+		WHERE idx =#{idx}
 	</select>
 	
 	<select id="insertJsonTypeSchema" parameterType="JsonTypeSchemaVO">
@@ -37,9 +47,9 @@
 		SELECT * FROM json_type_schema
 	</select>
 	<select id="uptJsonSchemaData" parameterType="JsonTypeSchemaVO">
-		UPDATE json_type_schema set
-			uri_key =  #{uri_key}, match_value = #{match_value},  json_path =#{json_path}, `schema` = #{schema}, upd_date=now(), use_yn=#{use_yn}
-		WHERE idx = #{idx} and uri_key = #{uri_key} and version_idx = #{schema_version_idx}
+		UPDATE json_type_schema 
+		SET uri_key = #{uri_key}, match_value = #{match_value},  json_path =#{json_path}, `schema` = #{schema}, upd_date=now(), use_yn=#{use_yn}
+		WHERE idx = #{idx} and version_idx = #{schema_version_idx}
 	</select>
 	
 	<select id="delJsonSchema" parameterType="JsonTypeSchemaVO">

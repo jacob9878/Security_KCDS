@@ -11,6 +11,7 @@ import java.util.HashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
+import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
@@ -150,7 +151,7 @@ public class MultiThreadUtil {
              
              TSSLTransportParameters params = new TSSLTransportParameters();
              
-             params.setTrustStore(trustStore, storePasswd);
+             params.setTrustStore(trustStore, storePasswd, null, "PKCS12");
 
              transport = TSSLTransportFactory.getClientSocket(addr, port, 1000, params);
              
@@ -198,8 +199,8 @@ public class MultiThreadUtil {
 	                    String storePasswd = jksconfig.get("password");
 	                    
 	                    TSSLTransportParameters params = new TSSLTransportParameters();
-	                    
-	                    params.setTrustStore(trustStore, storePasswd);
+	                    params.setTrustStore(trustStore, storePasswd, null, "PKCS12");
+	                    //params.setTrustStore(trustStore, storePasswd);
 
 	                    transport = TSSLTransportFactory.getClientSocket(addr, port, 1000, params);
 	                    
