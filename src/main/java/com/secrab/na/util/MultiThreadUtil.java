@@ -47,6 +47,7 @@ public class MultiThreadUtil {
 	public static Thread naHThread;
 	public static Thread cdsNThread;
 	public static Thread naNThread;
+	public static int connTimeout = 1000;
 	
 	private static Logger logger = LoggerFactory.getLogger(MultiThreadUtil.class);
 	
@@ -189,8 +190,7 @@ public class MultiThreadUtil {
 	
 	 public static void createThreadMultiCommand(int port, String addr) {
 	            new Thread(() -> {
-	                TTransport transport = null;
-	                try {
+	                	TTransport transport = null;
 	                	
 	                    HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
 	                    
@@ -200,52 +200,54 @@ public class MultiThreadUtil {
 	                    
 	                    TSSLTransportParameters params = new TSSLTransportParameters();
 	                    params.setTrustStore(trustStore, storePasswd, null, "PKCS12");
-	                    //params.setTrustStore(trustStore, storePasswd);
-
-	                    transport = TSSLTransportFactory.getClientSocket(addr, port, 1000, params);
+	                  
 	                    
-	                    TProtocol protocol = new TBinaryProtocol(transport);
-	                    
-	                    protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
-
-	                    Proxy2Comm.Client prox2Comm = new Proxy2Comm.Client(protocol);
-	                    
-	                    String result = "";
-	                    
-	                    while(transport.isOpen()) {
-		                    result = prox2Comm.Connection();
-		 
-		                    JSONParser jsonParser = new JSONParser();
-		                    HashMap<String, Object> hashMap = new HashMap<String, Object>();
-		                    hashMap.put("connection", jsonParser.parse(result.trim()));
+	                    while(true) {
+	                    	try {
+		                    	logger.debug("transport process start!!");
+		                   
+		                    	if(transport == null || !transport.isOpen()) {
+		                    		transport = TSSLTransportFactory.getClientSocket(addr, port, connTimeout, params);
+		                    	}else {
+		                    		TProtocol protocol = new TBinaryProtocol(transport);
+				                    
+			                    	protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
+		
+			                    	Proxy2Comm.Client prox2Comm = new Proxy2Comm.Client(protocol);
+			                    
+			                    	String result = "";
+			                    
+				                    result = prox2Comm.Connection();
+				 
+				                    JSONParser jsonParser = new JSONParser();
+				                    HashMap<String, Object> hashMap = new HashMap<String, Object>();
+				                    hashMap.put("connection", jsonParser.parse(result.trim()));
+		
+				                    atomicNaHData.getAndSet(hashMap);
+				                    
+				                    result = prox2Comm.SysinfoHwstat();
+				                    hashMap.put("sysinfo", jsonParser.parse(result.trim()));
+				                    
+				                    atomicNaHData.getAndSet(hashMap);
+				                    
+				                    Thread.sleep(1000);
+		                    	}
 		                    
-		                    atomicNaHData.getAndSet(hashMap);
-		                    
-		                    result = prox2Comm.SysinfoHwstat();
-		                    hashMap.put("sysinfo", jsonParser.parse(result.trim()));
-		                    
-		                    atomicNaHData.getAndSet(hashMap);
-		                    
-		                    Thread.sleep(1000);
-		                    
-	                    }
-	                } catch (TException x) {
-	                    x.printStackTrace();
-	                } catch (NumberFormatException e) {
-	                    e.printStackTrace();
-	                } catch (ParseException e) {
-						// TODO Auto-generated catch block
-						e.printStackTrace();
-					} catch (InterruptedException e) {
-						// TODO Auto-generated catch block
-						e.printStackTrace();
-					} finally {
-	                    if (transport != null) {
-	                        transport.close();
-	                    }
-	                }
+	                    	} catch (TException x) {
+	                    		logger.error("TException : " + x.getMessage()+", cause : " + x.getCause());
+	                    		transport.close();
+			                } catch (NumberFormatException e) {
+			                	logger.error("NumberFormatException : "+ e.getMessage()+", cause : " + e.getCause());
+			                    transport.close();
+			                } catch (ParseException e) {
+			                	logger.error("ParseException : " + e.getMessage()+", cause : " + e.getCause());
+								transport.close();
+							} catch (InterruptedException e) {
+								logger.error("InterruptedException : " + e.getMessage() +", cause : " + e.getCause());
+								transport.close();
+							}
+	                  } 
 	            }).start();
-	        
 	    }
 	
 	public static Thread getCdsHThread() {

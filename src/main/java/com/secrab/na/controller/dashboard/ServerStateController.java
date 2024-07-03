@@ -100,7 +100,6 @@ public class ServerStateController {
 		int logMaxPercent = admPolicyMapper.selectLogDiskPercent("log_disk_max_percent");
 		
 		dataParsing(MultiThreadUtil.atomicCdsHData.toString(), MultiThreadUtil.atomicNaHData.get(), MultiThreadUtil.atomicCdsNData.toString(), MultiThreadUtil.atomicNaNData.toString());
-		//dataParsing(MultiThreadUtil.atomicCdsHData.toString(), naHinfo, MultiThreadUtil.atomicCdsNData.toString(), MultiThreadUtil.atomicNaNData.toString());
 		
 		map.put("inTcp", inTcp);
 		map.put("inUdp", inUdp);

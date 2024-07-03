@@ -1,17 +1,13 @@
 package com.secrab.na.controller.policy;
 
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Properties;
 
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -71,7 +67,6 @@ import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.FilterSrcVO;
-import com.secrab.na.vo.IpmacVO;
 import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.PolicyConfigVO;
 import com.secrab.na.vo.PolicyIpVO;
