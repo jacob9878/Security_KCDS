@@ -610,6 +610,7 @@ function modalClear(){
 	$("#modalJsonSchemaTextarea1").val("");
 	$(".modalJsonUriDiv").hide();
 	$("#validate_result").val("");
+	$(".modalWarnText").hide();
 	//$(".modal-content").css({"width": "498px", "height": "577px"});
 	
 }
