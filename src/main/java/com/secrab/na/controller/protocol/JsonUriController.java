@@ -439,7 +439,7 @@ public class JsonUriController {
 		@RequestMapping(value={"/jsonPolicySync"}, method=RequestMethod.POST)
 		public ModelAndView jsonPolicySyncProcess(HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
 			AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-			String msg = (String) policy.get("msg");
+			String msg = "ReloadPolicy_config\n";
 			String strResult = "fail";
 			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 			try {
