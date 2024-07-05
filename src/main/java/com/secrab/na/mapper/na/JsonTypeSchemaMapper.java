@@ -20,10 +20,12 @@ public interface JsonTypeSchemaMapper {
 	public void insertJsonTypeSchema(Map<String, Object> jsonSchema_info);
 	List<JsonTypeSchemaVO> selectJsonSchemaModifyViewer(Map<String, Object> schema_list) throws Exception;
 	List<JsonTypeSchemaVO> selectJsonSchemaListByVersionIdx(Map<String, Object> schema_list) throws Exception;
+	List<JsonTypeSchemaVO> selectJsonSchemaListByVersionIdx2(String schema_version_idx) throws Exception;
 	List<JsonTypeSchemaVO> selectJsonSchemaAllList() throws Exception;
 	public String getJsonSchema(String idx) throws Exception;
 	public void uptJsonSchemaData(Map<String, Object> jsonSchemaData);
 	public void delJsonSchema(Map<String, Object> jsonSchemaData);
 	public String selectJsonTypeUri_key(String urlPath) throws Exception;
+	public String selectIdxJsonTypeUri_key(String idx) throws Exception;
 	public int getJsonUriKey(int idx);
 }

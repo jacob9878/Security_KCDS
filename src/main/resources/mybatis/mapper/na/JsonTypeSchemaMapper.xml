@@ -32,14 +32,16 @@
 		VALUES(#{schema_version_idx}, #{json_path}, #{match_value}, #{schema}, #{uri_key},#{use_yn}, now(), now())
 	</select>
 	
-	<select id="selectJsonSchemaModifyViewer" parameterType="JsonTypeSchemaVO" resultType="JsonTypeSchemaVO">
+	<select id="selectJsonSchemaModifyViewer" resultType="JsonTypeSchemaVO">
 		SELECT sch.*, uri.uri FROM json_type_schema sch left join json_type_uri uri on sch.uri_key = uri.uri_key 
-		<if test="version_idx != null">
-			WHERE sch.version_idx = #{schema_version_idx} and sch.idx = #{idx}
-		</if>
+		WHERE sch.version_idx = #{schema_version_idx} and sch.idx = #{idx}
 	</select>
 	
 	<select id="selectJsonSchemaListByVersionIdx" parameterType="JsonTypeSchemaVO" resultType="JsonTypeSchemaVO">
+		SELECT * FROM json_type_schema 
+		WHERE version_idx = #{schema_version_idx} 
+	</select>
+	<select id="selectJsonSchemaListByVersionIdx2" parameterType="String" resultType="JsonTypeSchemaVO">
 		SELECT * FROM json_type_schema 
 		WHERE version_idx = #{schema_version_idx} 
 	</select>
@@ -64,5 +66,9 @@
 	<select id="selectJsonTypeUri_key" parameterType="String" resultType="String">
 		SELECT uri.uri_key FROM json_type_uri uri left join json_type_schema sch on uri.uri_key = sch.uri_key 
 		where uri = #{uri_path}
+	</select>
+	<select id="selectIdxJsonTypeUri_key" parameterType="String" resultType="String">
+		SELECT uri.uri FROM json_type_uri uri left join json_type_schema sch on uri.uri_key = sch.uri_key 
+		where sch.idx = #{idx}
 	</select>
 </mapper>

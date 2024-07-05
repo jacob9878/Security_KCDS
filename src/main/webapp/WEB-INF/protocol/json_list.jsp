@@ -48,7 +48,7 @@
 			
 					<div class="excelDiv tabDiv">
 						<span id="msgInfoBtn" class="iconBtn infoBtn" data-toggle="tooltip" data-placement="top" title="" data-original-title="도움말"></span>
-						<span id="policySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="top" title="동기화"></span>
+						<span id="jsonPolicySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="top" title="동기화"></span>
 						<input type="hidden" id="tabId" name="tabId"/>
 					</div>
 					
@@ -370,7 +370,7 @@
 	                          		<div class="mt-10 div_left3">
 		                            	<div class="btnDiv">
 		                            		<span id="jsonTestBtn" class="iconBtn chkBtn" data-toggle="tooltip" data-placement="top" title="테스트"></span>
-				                            <span id="jsonLoadBtn" class="iconBtn exportBtn" data-toggle="tooltip" data-placement="top" title="" data-original-title="불러오기"></span>
+				                           <!--  <span id="jsonLoadBtn" class="iconBtn exportBtn" data-toggle="tooltip" data-placement="top" title="" data-original-title="불러오기"></span> -->
 		                            	</div>
 								 		<!-- start of div_left_top -->
 	                          			<div class="div_left_top2">  
@@ -571,7 +571,6 @@
 			        	<li>
 			        		<span class="madalSub">Json Data</span>
 			        		<textarea class="form-control modalJsonSchemaTextarea" id="modalJsonSchemaTextarea"></textarea>
-			        		<!-- <input class="form-control modalInput14" type="text" id="modalJsonSchemaData" name="modalJsonSchemaData" />  -->
 			        	</li>
 			        	<li>
 			        		<button type="button" class="btn modalChkBtn3" id="modalJsonSchemaCreateBtn">Schema 생성</button>
@@ -796,6 +795,31 @@
 			  </div>
 			</div>
 			<!-- 3. Json 테스트 : Json Schema Test 끝 -->
+			
+			<!-- 정책 동기화 Modal -->
+			<div class="modal fade" id="jsonPolicySyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog2">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title3">알림</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body">
+			      	<img class="modalImg" src="/img/img-notice_help.png" />
+			      	<p class="modalSyncMsg">동기화하시겠습니까?</p>
+			      	<ul class="modalSyncSubMsgDiv">
+			      		<li class="modalSyncSubMsg">* 동기화 전에는 정책이 반영되지 않습니다.</li>
+			      	</ul>
+			      	<hr class="modal-hr2"/>
+			      </div>
+			      <div class="modal-footer2">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">확인</button>
+			      </div>
+			    </div>
+			  </div>
+			</div>
 			
  <!-------------------------------------------------------- Modal 팝업 창 영역 ----------------------------------------------------------------------------------------------->			
 	

@@ -131,15 +131,17 @@ $(function(){
 					console.log("jsonTypeSchemaModifyView err : "+e.responseText);
 				},
 				success: function(data){
+					console.log("idx : " + data.schemaList[0].idx);
 					mode = 1;
 					$(".modal-title").text("JSON Schema 수정");
 					$("#modalJsonSettingRegistBtn").text("수정");
 					$('#modalJsonSettingIdx').val(data.schemaList[0].idx);
-					$('#modalJsonURLPath').val(data.schemaList[0].uri);
+					$('#modalJsonURLPath').val(data.uri);
 					$('#modalJsonSchemaKeyPath').val(data.schemaList[0].json_path);
 					$('#modalJsonSchemaValue').val(data.schemaList[0].match_value);
 					$('#modalJsonSchemaTextarea1').val(data.schema);
 					$('#modalJsonSchemaUse').val(data.schemaList[0].use_yn);
+					$('#uriInsertKey').val(data.schemaList[0].uri_key)
 				},
 				complete: function(response, textStatus) {
 					$(".modalWarnText").hide();
@@ -154,14 +156,6 @@ $(function(){
 	$("#jsonSettingDeleteBtn").click(function(){
 		//필수 값 체크
 		var schema_idx = $(":input:radio[name=selectjsonSchemaIdx]:checked").val();
-		//var version_idx = $("#version_idx").val();
-		
-		/*if(!version_idx || version_idx < 0){
-			$(".modalWarnMsg").text("프로토콜 버전을 선택하세요.");
-			$(".modalWarnSubMsg").text("* JSON Schema 삭제 시 프로토콜 버전이 선택되어야 합니다.");
-			
-			$('#jsonSettingWarnModal').modal('show');
-		} else {*/
 		if(!schema_idx) {
 			$(".modalWarnMsg").text("JSON Schema를 선택하세요.");
 			$(".modalWarnSubMsg").text("* JSON Schema 삭제 시 JSON Schema가 선택되어야 합니다.");
@@ -373,7 +367,7 @@ $(function(){
         	return false; // 이벤트 전파를 중단
 		}
 	
-		/*var objArr = [];
+		var objArr = [];
 		objArr = [{key : "JSON_PATH_PATTERN", value : json_path, min:1, max:32, text:"KeyPath" }];
 		
 		var retObj = validChk(objArr);
@@ -386,7 +380,7 @@ $(function(){
 			$(".modalWarnText > span").text(retObj.msg);
 			
 			return;
-	    }*/
+	    }
 		
 		//let version_idx = "1";
 		console.log("urlPath,keyPath, value, jsonSchemaData, version_idx, idx");

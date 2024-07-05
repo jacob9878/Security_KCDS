@@ -211,6 +211,28 @@ public class JsonSchemaController {
 		return map;
 	}
 	
+	@RequestMapping(value= {"/jsonTypeSchemaList2"}, method = {RequestMethod.POST})
+	public @ResponseBody Map<String, Object> modalSchemaListView2(HttpServletRequest req,@RequestBody Map<String, Object> foward_data) throws Exception {
+		List<JsonTypeSchemaVO> schemaList = new ArrayList<JsonTypeSchemaVO>();
+		Map<String, Object> map = new HashMap<>();
+		
+		try {
+			logger.info("jsonSchemaList start");
+			logger.info("foward_data :{}", foward_data.toString());
+			schemaList = jsonTypeSchemaMapper.selectJsonSchemaListByVersionIdx2(foward_data.get("schema_version_idx").toString());
+			logger.info(schemaList.toString());
+			
+			map.put("schemaList", schemaList);
+			
+		}catch(ClassCastException e) {
+			logger.error("jsonSchemaList Err : " + e.toString());
+		}catch(Exception e) {
+			logger.error("jsonSchemaList Err : " + e.toString());
+		}
+		
+		return map;
+	}
+	
 	@RequestMapping(value={"/createJsonSchema"}, method= {RequestMethod.POST})
 	public @ResponseBody Map<String, Object> createJsonSchema(HttpServletRequest req, HttpServletResponse res,@RequestBody Map<String, Object> foward_json_data, HttpSession httpSession)throws Exception{
 		Map<String, Object> map = new HashMap<>();
@@ -329,10 +351,14 @@ public class JsonSchemaController {
 			logger.info("jsonTypeSchemaModifyView Start!!");
 			logger.info(jsonData.toString());
 			schemaList = jsonTypeSchemaMapper.selectJsonSchemaModifyViewer(jsonData);
+			String uri = jsonTypeSchemaMapper.selectIdxJsonTypeUri_key(jsonData.get("idx").toString());
+			
+			logger.info("uri : " + uri);
 							
 			// 사용자가 입력한 json 데이터를 json 객체로 변환시켜준다.(Json node의 역할) ObjectMapper는 보통 jsp에서 넘어온 String 데이터를 json이나 다를 객체로 읽어와 필요한 객체로 type을 반환시켜주는 역할을 한다.
 			JsonNode convert_json_data = mapper.readTree(schemaList.get(0).getSchema());
 			map.put("schemaList", schemaList);
+			map.put("uri", uri);
 			
 			map.put("schema", convert_json_data.toPrettyString());
 		}catch(Exception e) {
@@ -351,8 +377,6 @@ public class JsonSchemaController {
 		String msg = (String) jsonSchemaData.get("msg");
 		try {
 			
-			
-			logger.info("idx : {}, uri_key : {}", jsonSchemaData.get("idx").toString(), jsonSchemaData.get("uri_key").toString());
 			// json schema를 불러오도록 도와주는 공장역할
 			JsonSchemaFactory factory = JsonSchemaFactory.byDefault(); 
 					

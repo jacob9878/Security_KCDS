@@ -126,13 +126,13 @@ $(function(){
 				if(verificataion == 1){
 					$("#modalJsonSchemaListTable > tbody").find("tr").remove();
 					$.each(jsonSchemaListData, function(i){
-			 			i++;
-						$("#modalJsonSchemaListTable > tbody").append("<tr class='getJsonSchemaDataContent'><td><input type=radio class='selectJsonSchemaKey' name='selectJsonSchemaKey' value='" + jsonSchemaListData[i].idx + "'/></td><td>"+ i + "</td><td>" + jsonSchemaListData[i].json_path + "</td><td>" + jsonSchemaListData[i].match_value + "</td></tr>");
+						$("#modalJsonSchemaListTable > tbody").append("<tr class='getJsonSchemaDataContent'><td><input type=radio class='selectJsonSchemaKey' name='selectJsonSchemaKey' value='" + jsonSchemaListData[i].idx + "'/></td><td>"+ (i + 1) + "</td><td>" + jsonSchemaListData[i].json_path + "</td><td>" + jsonSchemaListData[i].match_value + "</td></tr>");
 						$("#modalJsonSchemaListTable").on("click", ".getJsonSchemaDataContent", function() {
     						var idx = $(this).find('.selectJsonSchemaKey').val(); // idx를 가져옴
     						console.log("idx : "+ idx);
     						getjsonSchema1(this,idx,'selectJsonSchemaKey');
-						});					
+						});
+						i++;					
 					});
 				}else{
 					$("#modalJsonSchemaListTable > tbody").append("<tr><td colspan='4' class='nosearch_row' style='text-align: center' class='nosearch_row'>" +"전체 스키마 검증을 진행합니다."+ "</td></tr>");
@@ -153,7 +153,7 @@ $(function(){
 					  };
 		console.log("version_idx : " + version_idx);
 		$.ajax({
-			url: "/jsonTypeSchemaList",
+			url: "/jsonTypeSchemaList2",
 			contentType: "application/json; charset=utf-8",
 			type: "POST",
 			data: JSON.stringify(dataObj),
@@ -167,13 +167,13 @@ $(function(){
 				$("#modalJsonSchemaTestTextarea1").text("");
 				if(verificataion == 1){
 					$.each(jsonSchemaListData, function(i){
-			 			i++;
-			 			$("#modalJsonSchemaListTable > tbody").append("<tr class='getJsonSchemaDataContent'><td><input type=radio class='selectJsonSchemaKey' name='selectJsonSchemaKey' value='" + jsonSchemaListData[i].idx + "'/></td><td>"+ i + "</td><td>" + jsonSchemaListData[i].json_path + "</td><td>" + jsonSchemaListData[i].match_value + "</td></tr>");
+			 			$("#modalJsonSchemaListTable > tbody").append("<tr class='getJsonSchemaDataContent'><td><input type=radio class='selectJsonSchemaKey' name='selectJsonSchemaKey' value='" + jsonSchemaListData[i].idx + "'/></td><td>"+ (i + 1) + "</td><td>" + jsonSchemaListData[i].json_path + "</td><td>" + jsonSchemaListData[i].match_value + "</td></tr>");
 						$("#modalJsonSchemaListTable").on("click", ".getJsonSchemaDataContent", function() {
     						var idx = $(this).find('.selectJsonSchemaKey').val(); // idx를 가져옴
     						console.log("idx : "+ idx);
     						getjsonSchema1(this,idx,'selectJsonSchemaKey');
 						});
+						i++;
 					});
 				}else{
 					$("#modalJsonSchemaListTable > tbody").append("<tr><td colspan='4' class='nosearch_row' style='text-align: center' class='nosearch_row'>" +"전체 스키마 검증을 진행합니다."+ "</td></tr>");

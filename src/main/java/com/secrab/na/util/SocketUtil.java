@@ -41,6 +41,8 @@ import na_proxy2.Proxy2Comm;
 public class SocketUtil {
 	private static Logger logger = LoggerFactory.getLogger(SocketUtil.class);
 	
+	public static int connTimeout = 1000;
+	
 	public static String handleRequest (int port, String addr) throws UnknownHostException{
 		addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
 		String sockResult = "fail";
@@ -152,7 +154,7 @@ public class SocketUtil {
 	 * @throws UnknownHostException 
      */
 	public static String nasyncRequest(int port, String msg, String addr) throws UnknownHostException {
-		return nasyncRequest(port, msg, 1, addr);
+		return nasyncRequest(port, msg, connTimeout, addr);
 	}
 	
 	public static String policySyncRequest(int port, String[] msg, int connTimeout, String addr) throws UnknownHostException {
@@ -233,9 +235,7 @@ public class SocketUtil {
 			logger.error("socketTest Err : "+e);
 			sockResult = "error";
 		}
-		
-		//logger.info("socketTest End");
-		
+
 		return sockResult;
 	}
 	
@@ -342,9 +342,6 @@ public class SocketUtil {
             	break;
             }
             
-            
-        
-			
 		}catch (TException x) {
 			logger.error("TException Err : "+x);
 			rpcResult = "error";
@@ -376,7 +373,7 @@ public class SocketUtil {
 			params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"), null, "PKCS12");
 			
 			// Thrift Transport 설정
-            transport = TSSLTransportFactory.getClientSocket(addr, port, 1000, params);
+            transport = TSSLTransportFactory.getClientSocket(addr, port, connTimeout, params);
             
             TProtocol protocol = new TBinaryProtocol(transport);
             
@@ -386,7 +383,6 @@ public class SocketUtil {
             
             switch (msg) {
             	case "ver\n" : rpcResult = prox2Comm.Version();
-            		//rpcResult = "error";
             	break;
             	case "restart\n" : rpcResult = prox2Comm.ReStart();
             	break;
