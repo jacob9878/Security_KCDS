@@ -414,7 +414,7 @@ $(function(){
 			 		// 서버로부터 반환된 JSON 스키마를 화면에 표시
             		if(response.result === "success") {
 						alert("등록되었습니다!!");
-						location.reload();
+						schemaSearch();
 					}else if(response.result === "fail") {
 						alert("등록 실패 : " + response.report);
 						$("#validate_result").text(response.report);
@@ -508,7 +508,7 @@ function modalDeleteBtn(){
 		    
 		   	if(result == "success"){
 		   		alert("삭제에 성공하였습니다.");
-		   		location.reload();
+		   		schemaSearch();
 		   	} else {
 		   		alert("삭제에 실패하였습니다.");
 		   	}
