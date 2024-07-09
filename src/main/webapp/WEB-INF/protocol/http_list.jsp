@@ -134,6 +134,7 @@
 																		<td><c:out value="${httpConfigList.ins_date}" /></td>
 																		<td><c:out value="${httpConfigList.upd_date}" /></td>
 																	</tr>
+																	<c:set var="index" value="${index+1}"/>
 																</c:forEach>
 															</c:otherwise>
 														</c:choose>
@@ -186,7 +187,7 @@
 												      </thead>
 												      <tbody>
 													 <c:choose>
-														<c:when test="${httpConfigList.mimeCount eq 0 }">
+														<c:when test="${httpListInfo.mimeCount eq 0 }">
 															<tr>
 																<td colspan="9" class="nosearch_row">검색 결과가 없습니다.</td>
 															</tr>
@@ -215,6 +216,7 @@
 																	<td><c:out value="${httpMimeList.ins_date}" /></td>
 																	<td><c:out value="${httpMimeList.upd_date}" /></td>
 																</tr>
+																<c:set var="index2" value="${index2+1}"/>
 															</c:forEach>
 														</c:otherwise>
 													</c:choose>
@@ -297,6 +299,7 @@
 																	<td><c                                                                                                                                                                                                                                                                                                                                                                                                                                                        :out value="${httpUriList.ins_date}" /></td>
 																	<td><c:out value="${httpUriList.upd_date}" /></td>
 																</tr>
+																<c:set var="index3" value="${index3+1}"/>
 															</c:forEach>
 														</c:otherwise>
 													</c:choose>
