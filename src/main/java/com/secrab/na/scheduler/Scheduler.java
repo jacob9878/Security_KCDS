@@ -170,23 +170,7 @@ public class Scheduler {
 		    	//DB 백업 주기
 	            int dbBackupDays = CommonUtil.getStringtoIntDefault(pswdPolicy.get("db_backup_days"), 30);
 	            dbCheck(dbBackupDays, ip);
-	            logger.debug("========> db backup days : "+dbBackupDays);
-	           	            
-	            String naIp = "";
-	            int pairMode = 0;
-	            try {
-	            	//naIp = CommonUtil.getHostAddr("localhost");
-	            	naIp = proxyConfigMapper.selectProxyConfigValue("na_ip");
-	            	logger.info("naIp : " +naIp);
-	            	
-	            	//na pair mode 0 : single, 1: pair
-		            pairMode = userMapper.selNaPairMode();
-	            	
-	            }catch(Exception e2) {
-	            	logger.error(e2.getMessage());
-	            }
-				
-				MultiThreadUtil.start(ip, naIp, pairMode);
+	            logger.debug("========> db backup days : "+dbBackupDays);   	         
 	            
 		    	//프로세스 상태체크
 		    	checkProcess();
@@ -515,14 +499,16 @@ public class Scheduler {
 			} else {
 				//NA Pairmode default : 0, N 존재 시 : 1
 				int pairMode = userMapper.selNaPairMode();
+				String cds_ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+				String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 				
-				inInfo = SocketUtil.syncRequest(1022, "si hwstat\n", "");
+				inInfo = SocketUtil.nasyncRequest(1022, "si hwstat\n", na_ip);
 				if(inInfo != "error") {
 					inResult = 1;
 				}
 				
 				if(pairMode > 0) {
-					outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", "");
+					outInfo = SocketUtil.nasyncRequest(1033, "si hwstat\n", cds_ip);
 					if(outInfo != "error") {
 						outResult = 1;
 					}

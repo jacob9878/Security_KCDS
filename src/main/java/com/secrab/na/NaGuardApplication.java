@@ -8,6 +8,8 @@ import javax.sql.DataSource;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpSessionListener;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
@@ -16,7 +18,12 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.secrab.na.util.MultiThreadUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
+import com.secrab.na.mapper.na.LogMapper;
+import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.UserMapper;
+import com.secrab.na.scheduler.Scheduler;
 import com.secrab.na.scheduler.SchedulerRunner;
 import com.secrab.na.session.SessionConfig;
 
@@ -30,6 +37,17 @@ public class NaGuardApplication implements CommandLineRunner{
 	
 	@Autowired
 	SchedulerRunner schedulerRunner;
+	
+	private static Logger logger = LoggerFactory.getLogger(Scheduler.class);
+	 
+	@Resource(name="com.secrab.na.mapper.na.UserMapper")
+	UserMapper userMapper;
+	 
+	@Resource(name="com.secrab.na.mapper.na.LogMapper")
+	LogMapper logMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
+	ProxyConfigMapper proxyConfigMapper;
 	
 	@Autowired
     @Resource(name = "datasource")
@@ -68,6 +86,23 @@ public class NaGuardApplication implements CommandLineRunner{
 				 e.printStackTrace();
 			}
 		}
+		
+		  String naIp = "";
+		  String ip = "";
+          int pairMode = 0;
+          try {
+        	  
+        	ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+          	//naIp = CommonUtil.getHostAddr("localhost");
+          	naIp = proxyConfigMapper.selectProxyConfigValue("na_ip");
+
+          	//na pair mode 0 : single, 1: pair
+	            pairMode = userMapper.selNaPairMode();
+          	
+	            MultiThreadUtil.start(ip, naIp, pairMode);
+          }catch(Exception e2) {
+          	logger.error(e2.getMessage());
+          }
 		
 		schedulerRunner.runScheduler();
 	}

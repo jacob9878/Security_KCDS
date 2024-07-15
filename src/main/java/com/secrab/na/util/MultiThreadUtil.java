@@ -79,64 +79,79 @@ public class MultiThreadUtil {
 	}
 	
 	public static void createThread(int port,String addr, int mode) {
-		int connTimeout = 2000;
-		StringBuilder sb = new StringBuilder();
-		String [] msgs = {"si hwstat\n"};
-		
-		try {
-			TrustManager[] tm = new TrustManager[] {new X509TrustManager() {
-				@Override
-				public X509Certificate[] getAcceptedIssuers() {
-					return null;
+		new Thread(() -> {
+			//int connTimeout = 2000;
+			int failCnt=0; // 재접속 요청 시간 통제 최대 10초 대기
+			StringBuilder sb = new StringBuilder();
+			String [] msgs = {"si hwstat\n"};
+			
+			try {
+				TrustManager[] tm = new TrustManager[] {new X509TrustManager() {
+					@Override
+					public X509Certificate[] getAcceptedIssuers() {
+						return null;
+					}
+					
+					@Override
+					public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
+					
+					@Override
+					public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
+				}};
+				
+				SSLContext sc = SSLContext.getInstance("SSL");
+				sc.init(null, tm, new java.security.SecureRandom());
+				
+				SSLSocketFactory sslSocketFactory = sc.getSocketFactory();
+				
+				SSLSocket sslSocket = null;
+			
+				while(true) {
+					
+					if(sslSocket == null || sslSocket.isClosed()) {
+						if ( failCnt > 0 ) {
+                            failCnt = ( failCnt > 10 ? 10 : failCnt);
+                            Thread.sleep(1000 * failCnt);
+                         }
+						sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
+						sslSocket.setSoTimeout(connTimeout);
+						sslSocket.startHandshake();
+					}else {
+						
+						for (String msg : msgs) {
+							OutputStream os = sslSocket.getOutputStream();
+							os.write(msg.getBytes());
+							
+							BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
+							int line;
+							
+							while ((line = br.read()) > 0) {
+								sb.append((char)line);
+							}
+							
+							switch (mode) {
+							case 1: //cds H 
+								atomicCdsHData.getAndSet(sb.toString().trim()); //data update
+								break;
+							case 3: //cds N 
+								atomicCdsNData.getAndSet(sb.toString().trim()); //data update
+								break;
+							case 4: //na N 
+								atomicNaNData.getAndSet(sb.toString().trim()); //data update
+								break;
+							}
+							
+							sb.setLength(0); //sb init
+							sleep(1, sslSocket);
+						} 
+					}
 				}
-				
-				@Override
-				public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-				
-				@Override
-				public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-			}};
-			
-			SSLContext sc = SSLContext.getInstance("SSL");
-			sc.init(null, tm, new java.security.SecureRandom());
-			
-			SSLSocketFactory sslSocketFactory = sc.getSocketFactory();
-			
-			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
-			sslSocket.setSoTimeout(connTimeout);
-			sslSocket.startHandshake();
-			
-			while(!sslSocket.isClosed()) {
-				for (String msg : msgs) {
-					OutputStream os = sslSocket.getOutputStream();
-					os.write(msg.getBytes());
-					
-					BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
-					int line;
-					
-					while ((line = br.read()) > 0) {
-						sb.append((char)line);
-					}
-					
-					switch (mode) {
-					case 1: //cds H 
-						atomicCdsHData.getAndSet(sb.toString().trim()); //data update
-						break;
-					case 3: //cds N 
-						atomicCdsNData.getAndSet(sb.toString().trim()); //data update
-						break;
-					}
-					
-					sb.setLength(0); //sb init
-					sleep(1, sslSocket);
-				} 
-			
+			} catch (IOException e) {
+				e.printStackTrace();
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
-		} catch (IOException e) {
-			e.printStackTrace();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		}).start();
 	}
 	
 	public static void napaircreateThread(int port,String addr, int mode) {
@@ -189,7 +204,7 @@ public class MultiThreadUtil {
 	}
 	public static void createThreadMultiCommand(int port, String addr) {
         new Thread(() -> {
-           
+        		
               int failCnt=0; // 재접속 요청 시간 통제 최대 10초 대기
             
               TTransport transport = null;
