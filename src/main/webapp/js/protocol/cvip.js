@@ -4,7 +4,7 @@ var mode = 0;
 var modalMode = 0;
 
 
-window.onload = function(){
+$(document).ready(function() {
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
 		if (options['type'].toLowerCase() === "post") {
@@ -44,7 +44,7 @@ window.onload = function(){
 	if(selectChk != ""){
 		setProtocolVerBox(selectChk);
 	}
-};
+});
 
 $(function() {
 	var frame_idx = document.getElementById("frame_idx").value,
@@ -178,7 +178,7 @@ $(function() {
 	//Frame 수정 버튼
 	$("#frameModifyBtn").click(function(){
 		//필수 값 체크
-		var selectChk = $("#selectProtocolVer option:selected").val(),
+		var selectChk = $("# option:selected").val(),
 			frame_idx = $(":input:radio[name=selectCvipFrameIdx]:checked").val();
 		
 		var dataObj = {
@@ -1737,6 +1737,12 @@ function searchType(formName, type, frame_idx, type_idx){
 	var version_idx = $("#selectProtocolVer option:selected").val();
 	
 	var form = document.getElementById(formName);
+	
+	var protocol = $("#selectProtocol option:selected").val();
+	
+	console.log("protocol : "+ protocol);
+	
+	document.getElementById("protocol").value = protocol;
 	document.getElementById("version_idx").value = version_idx;
 	document.getElementById("type").value = type;
 	if ( frame_idx != null){
