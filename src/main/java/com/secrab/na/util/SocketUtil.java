@@ -41,7 +41,7 @@ import na_proxy2.Proxy2Comm;
 public class SocketUtil {
 	private static Logger logger = LoggerFactory.getLogger(SocketUtil.class);
 	
-	public static int connTimeout = 1000;
+	public static int connTimeout = 5000;
 	
 	public static String handleRequest (int port, String addr) throws UnknownHostException{
 		addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
@@ -399,14 +399,14 @@ public class SocketUtil {
             logger.info("rpcResult :" + rpcResult);
             
 		} catch (TException x) {
-			logger.error("TException Err : "+x);
-			rpcResult = "error";
+			logger.error("TException Err : " + x + "cause : "+ x.getCause() + "getMessage : " + x.getMessage());
+			rpcResult = "error : " +  x.getCause();
         } catch (NumberFormatException e) {
         	logger.error("NumberFormatException Err : "+e);
-        	rpcResult = "error";
+        	rpcResult = "error : " + e.getCause();
         } catch (Exception e) {
 			logger.error("Exception Err : "+e);
-			rpcResult = "error";
+			rpcResult = "error : " + e.getCause();
 		}	
 		  finally {
             if (transport != null) {
@@ -476,8 +476,6 @@ public class SocketUtil {
 			logger.error("socketTest Err : "+e);
 			sockResult = "error";
 		}
-		
-		//logger.info("socketTest End");
 		
 		return sockResult;
 	}

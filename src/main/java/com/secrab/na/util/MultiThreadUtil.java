@@ -85,7 +85,6 @@ public class MultiThreadUtil {
 			StringBuilder sb = new StringBuilder();
 			String [] msgs = {"si hwstat\n"};
 			
-			try {
 				TrustManager[] tm = new TrustManager[] {new X509TrustManager() {
 					@Override
 					public X509Certificate[] getAcceptedIssuers() {
@@ -98,59 +97,59 @@ public class MultiThreadUtil {
 					@Override
 					public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
 				}};
-				
-				SSLContext sc = SSLContext.getInstance("SSL");
-				sc.init(null, tm, new java.security.SecureRandom());
-				
-				SSLSocketFactory sslSocketFactory = sc.getSocketFactory();
-				
-				SSLSocket sslSocket = null;
-			
-				while(true) {
+				try {	
+					SSLContext sc = SSLContext.getInstance("SSL");
+					sc.init(null, tm, new java.security.SecureRandom());
 					
-					if(sslSocket == null || sslSocket.isClosed()) {
-						if ( failCnt > 0 ) {
-                            failCnt = ( failCnt > 10 ? 10 : failCnt);
-                            Thread.sleep(1000 * failCnt);
-                         }
-						sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
-						sslSocket.setSoTimeout(connTimeout);
-						sslSocket.startHandshake();
-					}else {
+					SSLSocketFactory sslSocketFactory = sc.getSocketFactory();
+					
+					SSLSocket sslSocket = null;
+				
+					while(true) {
 						
-						for (String msg : msgs) {
-							OutputStream os = sslSocket.getOutputStream();
-							os.write(msg.getBytes());
+						if(sslSocket == null || sslSocket.isClosed()) {
+							if ( failCnt > 0 ) {
+	                            failCnt = ( failCnt > 10 ? 10 : failCnt);
+	                            Thread.sleep(1000 * failCnt);
+	                         }
+							sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
+							sslSocket.setSoTimeout(connTimeout);
+							sslSocket.startHandshake();
+						}else {
 							
-							BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
-							int line;
-							
-							while ((line = br.read()) > 0) {
-								sb.append((char)line);
-							}
-							
-							switch (mode) {
-							case 1: //cds H 
-								atomicCdsHData.getAndSet(sb.toString().trim()); //data update
-								break;
-							case 3: //cds N 
-								atomicCdsNData.getAndSet(sb.toString().trim()); //data update
-								break;
-							case 4: //na N 
-								atomicNaNData.getAndSet(sb.toString().trim()); //data update
-								break;
-							}
-							
-							sb.setLength(0); //sb init
-							sleep(1, sslSocket);
-						} 
+							for (String msg : msgs) {
+								OutputStream os = sslSocket.getOutputStream();
+								os.write(msg.getBytes());
+								
+								BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
+								int line;
+								
+								while ((line = br.read()) > 0) {
+									sb.append((char)line);
+								}
+								
+								switch (mode) {
+								case 1: //cds H 
+									atomicCdsHData.getAndSet(sb.toString().trim()); //data update
+									break;
+								case 3: //cds N 
+									atomicCdsNData.getAndSet(sb.toString().trim()); //data update
+									break;
+								case 4: //na N 
+									atomicNaNData.getAndSet(sb.toString().trim()); //data update
+									break;
+								}
+								
+								sb.setLength(0); //sb init
+								sleep(1, sslSocket);
+							} 
+						}
 					}
+				} catch (IOException e) {
+					e.printStackTrace();
+				} catch (Exception e) {
+					e.printStackTrace();
 				}
-			} catch (IOException e) {
-				e.printStackTrace();
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
 		}).start();
 	}
 	
@@ -209,17 +208,17 @@ public class MultiThreadUtil {
             
               TTransport transport = null;
                
-                HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
+              HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
                 
-                String trustStore = jksconfig.get("trustStore");
+              String trustStore = jksconfig.get("trustStore");
                 
-                String storePasswd = jksconfig.get("password");
+              String storePasswd = jksconfig.get("password");
                 
-                TSSLTransportParameters params = new TSSLTransportParameters();
-                params.setTrustStore(trustStore, storePasswd, null, "PKCS12");
+              TSSLTransportParameters params = new TSSLTransportParameters();
+              params.setTrustStore(trustStore, storePasswd, null, "PKCS12");
                 
-                while(true) {
-                   try {
+              while(true) {
+                 try {
                       logger.debug("transport process start!!");
                   
                       if(transport == null || !transport.isOpen()) {
@@ -255,7 +254,7 @@ public class MultiThreadUtil {
                          Thread.sleep(1000);
                       }
                    
-                   } catch (TException x) {
+                  } catch (TException x) {
                       logger.error("TException : " + x.getMessage()+", cause : " + x.getCause());
                       transport.close();
                       failCnt++;

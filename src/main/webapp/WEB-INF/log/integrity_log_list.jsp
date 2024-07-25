@@ -95,7 +95,7 @@
 		                       	
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
-	                            		<span id="integrityLogChkBtn" class="iconBtn startBtn sendStartBtn" onclick="send()" data-toggle="tooltip" data-placement="right" title="무결성 수동검사"></span>
+	                            		<span id="integrityLogChkBtn" class="iconBtn startBtn sendStartBtn" data-toggle="tooltip" data-placement="right" title="무결성 수동검사"></span>
 	                            		<div class="integrityLodingDiv" style="display: none;"><div class="loader"></div><p>무결성 수동검사가 진행중입니다. 잠시만 기다려주세요.</p></div>
 	                            	</div>
 	                            
@@ -249,6 +249,31 @@
 			      </div>
 			      <div class="modal-footer2">
 			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>
+			      </div>
+			    </div>
+			  </div>
+			</div>
+			
+			<!-- 수동검사 Modal -->
+			<div class="modal fade" id="dashboardProcessChkModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog2">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body">
+			      	<img class="modalImg" src="/img/img-notice.png" />
+			      	<p class="modalInitMsg">무결성 수동 검사를 진행하시겠습니까?</p>
+			      	<ul class="modalInitSubMsgDiv">
+			      		<li class="modalDelSubMsg">* 무결성 수동 검사를 진행합니다.</li>
+			      	</ul>
+			      	<hr class="modal-hr2"/>
+			      </div>
+			      <div class="modal-footer2">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalProcessChkBtn()">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>

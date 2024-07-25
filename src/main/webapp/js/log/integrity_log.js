@@ -28,6 +28,10 @@ $(function() {
 		
 		form.submit();
 	});
+	
+	$("#integrityLogChkBtn").click(function(){
+		$('#dashboardProcessChkModal').modal('show');
+	});
 });
 
 function search() {
@@ -57,7 +61,7 @@ function doExcel() {
 }
 
 
-function send(){
+function modalProcessChkBtn(){
 	$(".integrityLodingDiv").show();
 	$("#integrityLogChkBtn").hide();
 	
