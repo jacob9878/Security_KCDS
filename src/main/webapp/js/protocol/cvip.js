@@ -178,7 +178,7 @@ $(function() {
 	//Frame 수정 버튼
 	$("#frameModifyBtn").click(function(){
 		//필수 값 체크
-		var selectChk = $("# option:selected").val(),
+		var selectChk = $("#selectProtocolVer option:selected").val(),
 			frame_idx = $(":input:radio[name=selectCvipFrameIdx]:checked").val();
 		
 		var dataObj = {
