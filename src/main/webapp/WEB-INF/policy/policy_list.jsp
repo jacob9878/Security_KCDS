@@ -47,7 +47,7 @@
 						<input type="hidden" id="tabId" name="tabId"/>
 					</div>
 					
-					<div class="box-body" tab-pane fade show active in" id="napolicy">
+					<div class="box-body tab-pane fade show active in" id="napolicy">
 						<form id="policyForm" commandName="policyInfo" action="policy" method="POST">
 							<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 							<input type="hidden" id="page" name="page" value="${policyListInfo.page}"/>
