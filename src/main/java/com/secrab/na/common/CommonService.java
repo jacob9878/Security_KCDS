@@ -237,7 +237,7 @@ public class CommonService {
 				}
 			}
 		} catch (IOException e) {
-			e.printStackTrace();
+			logger.error("File Not Found"+e.getMessage());
 		}
 		
 		return ver;

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.AdmZtCdsMapper">
+	<select id="selectZtUser" resultType="AdmZtCdsVO">
+		SELECT
+			idx,
+			user_id,
+			user_name,
+			pswd,
+			machin_id,
+			otp_key,
+			otp_qr,
+			fail_cnt,
+			DATE_FORMAT(ins_date,'%Y-%m-%d %H:%i:%s') as ins_date, 
+			DATE_FORMAT(upd_date,'%Y-%m-%d %H:%i:%s') as upd_date
+		FROM zt_user
+		WHERE 1=1
+		<if test="selectUserId != '' and selectUserId != null">AND user_id LIKE CONCAT('%',#{selectUserId},'%')</if>
+		<if test="selectUserName != '' and selectUserName != null">AND user_name LIKE CONCAT('%',#{selectUserName},'%')</if>
+		ORDER BY user_id 
+		LIMIT #{pageIndex}, #{listCount}
+	</select>
+	
+	<select id="selectZtUserCnt" resultType="int">
+		SELECT count(*) 
+		FROM zt_user
+		WHERE 1=1
+		<if test="selectUserId != '' and selectUserId != null">AND user_id LIKE CONCAT('%',#{selectUserId},'%')</if>
+		<if test="selectUserName != '' and selectUserName != null">AND user_name LIKE CONCAT('%',#{selectUserName},'%')</if>
+	</select>
+	
+	<select id="chkZtUserId" parameterType="AdmZtCdsVO" resultType="int">
+		SELECT count(*) FROM zt_user
+		WHERE user_id = #{user_id}
+	</select>
+	
+	<select id="insZtUser" parameterType="AdmZtCdsVO">
+		INSERT INTO zt_user (user_id, pswd, user_name, machin_id, otp_key, otp_qr, ins_date)
+		VALUES(#{user_id}, #{pswd}, #{user_name}, #{machin_id}, #{otp_key}, #{otp_qr}, now())
+	</select>
+	
+	<select id="selectAdmZtCdsModifyView" resultType="AdmZtCdsVO">
+		SELECT
+			*
+		FROM zt_user
+		WHERE 1=1
+		AND idx = #{idx}
+	</select>
+	
+	<select id="updZtUser" parameterType="AdmZtCdsVO">
+		UPDATE zt_user set 
+			<if test="pswd != '' and pswd != null">pswd = #{pswd},</if>
+			user_name=#{user_name}, 
+			machin_id=#{machin_id}, 
+			otp_key=#{otp_key}, 
+			otp_qr=#{otp_qr}, 
+			upd_date=now()
+		WHERE idx= #{idx}
+	</select>
+	
+	<select id="delZtUser" parameterType="AdmZtCdsVO">
+		DELETE FROM zt_user
+		WHERE idx= #{idx}
+	</select>
+</mapper>

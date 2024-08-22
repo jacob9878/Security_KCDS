@@ -47,8 +47,6 @@ import com.secrab.na.vo.ReturnVO;
 
 @Controller
 public class LoginChkController {
-	
-	@SuppressWarnings("unused")
 	private static Logger logger = LoggerFactory.getLogger(LoginChkController.class);
 	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
