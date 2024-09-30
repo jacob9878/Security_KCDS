@@ -17,12 +17,15 @@ import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.mybatis.spring.annotation.MapperScan;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
+
 
 import com.secrab.na.util.ConfigUtil;
 
@@ -31,6 +34,8 @@ import com.secrab.na.util.ConfigUtil;
 @MapperScan(value="com.secrab.na.mapper.cds", sqlSessionFactoryRef="cdsSqlSessionFactory")
 @EnableTransactionManagement
 public class CdsDBConfig {
+	
+	private static Logger logger = LoggerFactory.getLogger(CdsDBConfig.class);
 	//private final ConfigProperties configProperties;
 	
 	@Autowired
@@ -39,10 +44,11 @@ public class CdsDBConfig {
 	
 	@Bean(name="cdsDatasource")
     public DataSource cdsDatasource() throws UnknownHostException {
+		
     	String database = "cds";
-//    	String database = configProperties.getProperty("cds.database.name");
     	
     	HashMap<String, String> config = ConfigUtil.getConfigData("mysql");
+    	
         String url = null;
         
         String sql = "SELECT value FROM proxy_config WHERE pkey = 'cds_ip'";
@@ -74,13 +80,28 @@ public class CdsDBConfig {
         //ssl set
         Properties dsProperties = new Properties();
         dsProperties.setProperty("sslMode", "trust");
-        dsProperties.setProperty("useSsl", "true");
-        dsProperties.setProperty("trustServerCertificate", "true");
-        dsProperties.setProperty("disableSslHostnameVerification", "true");
-  
+        dsProperties.setProperty("keyStore", config.get("ssl-p12"));
+        dsProperties.setProperty("keyStorePassword", config.get("ssl-password"));
+        
+        logger.info("ssl-p12 : "+ dsProperties.getProperty("keyStore"));
+        logger.info("password : " + dsProperties.getProperty("ssl-password"));
+        dsProperties.setProperty("keyStoreType", "PKCS12");
+        
+        // 클라이언트 인증서와 키 설정 (mTLS)
+        //dsProperties.setProperty("keyStore", "file:D:\\worspace\\kcds_naproxy2_mtls\\secrab-client.p12");
+        
+       
+//        dsProperties.put("clientCertificateKeyStoreUrl", "file:/D:/worspace/kcds_naproxy2_mtls/secrab-client.p12");
+//        dsProperties.put("clientCertificateKeyStorePassword", "");  // 비밀번호가 없으면 빈 문자열 설정
+//        dsProperties.put("clientCertificateKeyStoreType", "PKCS12");
+//        dsProperties.put("trustCertificateKeyStoreUrl", "file:/D:/worspace/kcds_naproxy2_mtls/secrab-ca.jks");
+//        dsProperties.put("trustCertificateKeyStorePassword", "Tlzmfoq5$");
+//        dsProperties.put("trustCertificateKeyStoreType", "JKS"); 
+        
 		com.zaxxer.hikari.HikariDataSource dataSource = new com.zaxxer.hikari.HikariDataSource();
 		dataSource.setDriverClassName("org.mariadb.jdbc.Driver");
 		dataSource.setUsername(config.get("user"));
+		logger.info("mysql pwd : " +config.get("password"));
         dataSource.setPassword(config.get("password"));
         dataSource.setDataSourceProperties(dsProperties);
         dataSource.setJdbcUrl(url);

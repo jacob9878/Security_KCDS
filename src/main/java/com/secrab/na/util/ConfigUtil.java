@@ -28,11 +28,11 @@ public class ConfigUtil {
 	private static String NAPROXY_FILE_NAME = "/opt/secrab/ssfs/config/na-proxy.conf";
 	private static String NASUD_FILE_NAME = "/opt/secrab/ssfs/config/na-sud.conf";
 	private static String WEB_FILE_NAME = "/opt/secrab/ssfs/config/web.conf";
-//	private static String DB_FILE_NAME = "D:\\worspace\\kcds_naproxy2_work2\\mysql.conf";
-//	private static String ELA_FILE_NAME = "D:\\worspace\\kcds_naproxy2_work2\\elastic.conf";
-//	private static String NAPROXY_FILE_NAME = "D:\\worspace\\kcds_naproxy2_work2\\na-proxy.conf";
-//	private static String NASUD_FILE_NAME = "D:\\worspace\\kcds_naproxy2_work2\\na-sud.conf";
-//	private static String WEB_FILE_NAME = "D:\\worspace\\kcds_naproxy2_work2\\web.conf";
+//	private static String DB_FILE_NAME = "D:\\worspace\\kcds_naproxy2_mtlsnew\\mysql.conf";
+//	private static String ELA_FILE_NAME = "D:\\worspace\\kcds_naproxy2_mtlsnew\\elastic.conf";
+//	private static String NAPROXY_FILE_NAME = "D:\\worspace\\kcds_naproxy2_mtlsnew\\na-proxy.conf";
+//	private static String NASUD_FILE_NAME = "D:\\worspace\\kcds_naproxy2_mtlsnew\\na-sud.conf";
+//	private static String WEB_FILE_NAME = "D:\\worspace\\kcds_naproxy2_mtlsnew\\web.conf";
 	
 	private static String CHARSET ="utf-8";
 	private static byte[] KEY ="secrab$korea212$".getBytes(Charset.forName(CHARSET));
@@ -56,7 +56,7 @@ public class ConfigUtil {
 				for (String line : lines) {
 					String org = line;
 					
-                    if ( !org.trim().isEmpty() && !org.trim().equals("[client]") ) {
+                    if ( !org.trim().isEmpty() && !org.trim().startsWith("[") ) {
 						sb.append(org);
 						String[] split = org.split("=");
 						retMap.put(split[0], split[1]);

@@ -7,8 +7,7 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
-import java.security.KeyManagementException;
-import java.security.NoSuchAlgorithmException;
+
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.HashMap;
@@ -22,7 +21,7 @@ import javax.net.ssl.X509TrustManager;
 import org.apache.thrift.transport.TSSLTransportFactory.TSSLTransportParameters;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
-import org.json.simple.parser.ParseException;
+
 import org.apache.thrift.transport.TTransport;
 import org.apache.thrift.TException;
 import org.apache.thrift.protocol.TBinaryProtocol;
@@ -399,14 +398,14 @@ public class SocketUtil {
             logger.info("rpcResult :" + rpcResult);
             
 		} catch (TException x) {
-			logger.error("TException Err : " + x + "cause : "+ x.getCause() + "getMessage : " + x.getMessage());
-			rpcResult = "error : " +  x.getCause();
+			logger.error("TException Err : " + x + "cause : "+ x.getCause() + ", getMessage : " + x.getMessage());
+			rpcResult = "error";
         } catch (NumberFormatException e) {
         	logger.error("NumberFormatException Err : "+e);
-        	rpcResult = "error : " + e.getCause();
+        	rpcResult = "error";
         } catch (Exception e) {
 			logger.error("Exception Err : "+e);
-			rpcResult = "error : " + e.getCause();
+			rpcResult = "error";
 		}	
 		  finally {
             if (transport != null) {
