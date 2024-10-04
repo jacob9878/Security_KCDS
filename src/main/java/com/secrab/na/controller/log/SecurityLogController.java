@@ -3,6 +3,7 @@ package com.secrab.na.controller.log;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -38,6 +39,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.secrab.na.elastic.ElasticService;
 import com.secrab.na.elastic.ElasticUtil;
+import com.secrab.na.mapper.cds.CdsCodeMapper;
 import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
@@ -71,7 +73,10 @@ public class SecurityLogController {
 	UserSessionChk userSessionChk;
 	
 	@Resource(name="com.secrab.na.mapper.na.CodeMapper")
-	CodeMapper codeMapper;
+	CodeMapper naCodeMapper;
+	
+	@Resource(name="com.secrab.na.mapper.cds.CdsCodeMapper")
+	CdsCodeMapper cdsCodeMapper;
 	
 	@Resource(name="com.secrab.na.mapper.na.MenuMapper")
 	MenuMapper menuMapper;
@@ -167,8 +172,16 @@ public class SecurityLogController {
 						}
 						
 						if(nTotalCount > -1) {
-							List<CodeVO> srcProtocolList = codeMapper.selectLogProtocolCodeList("SRC_PROTOCOL");
-							List<CodeVO> dstProtocolList = codeMapper.selectLogProtocolCodeList("DST_PROTOCOL");
+							List<CodeVO> srcProtocolList = new ArrayList<>();
+							List<CodeVO> dstProtocolList= new ArrayList<>();
+							if ( securityLogServer == ConstUtil.CDS ) {
+								srcProtocolList= cdsCodeMapper.selectLogProtocolCodeList("SRC_PROTOCOL");
+								dstProtocolList = cdsCodeMapper.selectLogProtocolCodeList("DST_PROTOCOL");
+							}
+							else {
+								srcProtocolList= naCodeMapper.selectLogProtocolCodeList("SRC_PROTOCOL");
+								dstProtocolList = naCodeMapper.selectLogProtocolCodeList("DST_PROTOCOL");
+							}
 							
 							vo.setSecurityLogList((List<SecurityLogVO>) map.get("logList"));
 							vo.setSrcProtocolList(srcProtocolList);
@@ -251,8 +264,8 @@ public class SecurityLogController {
 		List<SecurityLogVO> securityLogList = null;
 		String securityLogDate = (vo.getSelectSecurityLogDate() == null) ? "" : vo.getSelectSecurityLogDate();
 		
-		List<CodeVO> srcProtocolList = codeMapper.selectLogProtocolCodeList("SRC_PROTOCOL");
-		List<CodeVO> dstProtocolList = codeMapper.selectLogProtocolCodeList("DST_PROTOCOL");
+		List<CodeVO> srcProtocolList = naCodeMapper.selectLogProtocolCodeList("SRC_PROTOCOL");
+		List<CodeVO> dstProtocolList = naCodeMapper.selectLogProtocolCodeList("DST_PROTOCOL");
 		
 		if(securityLogDate != null && securityLogDate != "") {
 			String securityLogDateArr[] = securityLogDate.split("-");

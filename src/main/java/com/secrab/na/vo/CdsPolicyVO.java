@@ -17,11 +17,13 @@ public class CdsPolicyVO {
 	private String label;
 	private int permission;
 	private int src_protocol;
+	private String src_protocol_name;
 	private String src_ip;
 	private int src_options;
 	private String proxy_ip;
 	private String proxy_port;
 	private int dst_protocol;
+	private String dst_protocol_name;
 	private String dst_ip;
 	private int dst_port;
 	private int dst_options;

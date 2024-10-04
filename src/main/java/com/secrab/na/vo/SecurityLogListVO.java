@@ -25,6 +25,10 @@ public class SecurityLogListVO {
 	private String selectSecurityLogDstIp = "";
 	private String selectSecurityLogDstPort = "";
 	private String selectSecurityLogDate;
+	
+	//24.10.04
+	private String selectSecurityLogSessionId;
+	
 	private String filterStartDate;
 	private String filterEndDate;
 	

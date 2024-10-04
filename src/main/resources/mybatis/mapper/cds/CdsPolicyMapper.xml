@@ -3,13 +3,40 @@
     
 <mapper namespace="com.secrab.na.mapper.cds.CdsPolicyMapper">
 	<select id="selectPolicy" resultType="CdsPolicyVO">
-		SELECT * FROM policy
+		SELECT
+			p.idx, 
+			p.enabled, 
+			p.connection_dir, 
+			p.label, 
+			p.permission, 
+			p.src_protocol, 
+			src.msg_code as src_protocol_name,
+			p.src_ip, 
+			p.src_options, 
+			p.multicast_ip, 
+			p.proxy_ip, 
+			p.proxy_port, 
+			p.dst_protocol,
+			dst.msg_code as dst_protocol_name,
+			p.dst_ip, 
+			p.dst_port, 
+			p.dst_options, 
+			p.log_mask 
+		FROM policy p
+		LEFT JOIN code src
+		ON p.src_protocol = src.key_code
+		AND src.grp ='policy'
+		AND src.grp_name ='SRC_PROTOCOL'
+		LEFT JOIN code dst
+		ON p.dst_protocol = dst.key_code
+		AND dst.grp ='policy'
+		AND dst.grp_name ='DST_PROTOCOL'
 		WHERE 1=1
-		<if test="selectCdsPolicyName != '' and selectCdsPolicyName != null">AND label like CONCAT('%',#{selectCdsPolicyName},'%')</if>
-		<if test="selectCdsPolicyAllow > 0">AND connection_dir = #{selectCdsPolicyAllow}</if>
-		<if test="selectCdsPolicySrcIp != '' and selectCdsPolicySrcIp != null">AND src_ip like CONCAT('%',#{selectCdsPolicySrcIp},'%')</if>
-		<if test="selectCdsPolicyDestIp != '' and selectCdsPolicyDestIp != null">AND dst_ip like CONCAT('%',#{selectCdsPolicyDestIp},'%')</if>
-		ORDER BY idx
+		<if test="selectCdsPolicyName != '' and selectCdsPolicyName != null">AND p.label like CONCAT('%',#{selectCdsPolicyName},'%')</if>
+		<if test="selectCdsPolicyAllow > 0">AND p.connection_dir = #{selectCdsPolicyAllow}</if>
+		<if test="selectCdsPolicySrcIp != '' and selectCdsPolicySrcIp != null">AND p.src_ip like CONCAT('%',#{selectCdsPolicySrcIp},'%')</if>
+		<if test="selectCdsPolicyDestIp != '' and selectCdsPolicyDestIp != null">AND p.dst_ip like CONCAT('%',#{selectCdsPolicyDestIp},'%')</if>
+		ORDER BY p.idx
 		LIMIT #{pageIndex}, #{listCount}
 	</select>
 	

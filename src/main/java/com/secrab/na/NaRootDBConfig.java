@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
 
 @Configuration
@@ -25,9 +26,9 @@ public class NaRootDBConfig {
         String url = null;
         
         //url = "jdbc:mariadb://localhost/mysql?localSocket=/var/lib/mysql/mysql.sock&user=root&password=system";
-        
+        String[] hostList = CommonUtil.getStringDefault(config.get("host"), "localhost").split(",");
         //서버 ip형식 체크
-        InetAddress[] Adress = InetAddress.getAllByName(config.get("host"));
+        InetAddress[] Adress = InetAddress.getAllByName(hostList[0]);
         for (InetAddress inetAddress : Adress) {
         	if(inetAddress instanceof Inet6Address) {
         		url = "jdbc:mariadb://address=(protocol=tcp)(host="+inetAddress.getHostAddress()+")(port="+config.get("port")+")";

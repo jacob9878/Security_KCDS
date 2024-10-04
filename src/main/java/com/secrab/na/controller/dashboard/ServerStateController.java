@@ -668,7 +668,7 @@ public class ServerStateController {
 			}
 			
 			//na H
-			if(!naHInfo.equals("null")) {
+			if(naHInfo!= null && !naHInfo.equals("null")) {
 				try {
 				
 				JSONObject naSysObj = (JSONObject) naHInfo.get("sysinfo");

@@ -3,7 +3,9 @@ package com.secrab.na.elastic;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.net.Authenticator;
@@ -14,14 +16,13 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.security.KeyManagementException;
+import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.text.SimpleDateFormat;
-import java.time.Instant;
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -34,6 +35,7 @@ import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSession;
 import javax.net.ssl.TrustManager;
@@ -45,9 +47,9 @@ import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.UsernamePasswordCredentials;
 import org.apache.http.client.CredentialsProvider;
 import org.apache.http.conn.ssl.NoopHostnameVerifier;
-import org.apache.http.conn.ssl.SSLContexts;
 import org.apache.http.conn.ssl.TrustStrategy;
 import org.apache.http.impl.client.BasicCredentialsProvider;
+import org.apache.http.ssl.SSLContexts;
 import org.elasticsearch.client.RestClient;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -105,7 +107,7 @@ public class ElasticUtil {
 	private SSLContext sslContext;
 
 	private static int LOC_CDS = 1;
-	private static int LOC_NA = 2;
+	//private static int LOC_NA = 2;
 	
 	ElasticsearchClient client;
 	
@@ -129,9 +131,9 @@ public class ElasticUtil {
 			e.printStackTrace();
 		}
 		
-		PORT = Integer.parseInt(map.get("port"));
-		ID = map.get("user");
-		PW = map.get("password");
+		PORT = CommonUtil.getStringtoIntDefault(map.get("port"), PORT);
+		ID = CommonUtil.getStringDefault(map.get("user"), ID);
+		PW = CommonUtil.getStringDefault(map.get("password"), PW);
 	}
 	
 	/**
@@ -140,6 +142,7 @@ public class ElasticUtil {
 	 * @return
 	 * @throws IOException 
 	 */
+	@SuppressWarnings("unchecked")
 	public Date getLastLogDate( String index ) throws IOException {
 		Date retDate = new Date();
 		SimpleDateFormat dateformat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.S");
@@ -153,20 +156,17 @@ public class ElasticUtil {
 			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
 			
 			try {
-				sslContext = SSLContexts.custom().useProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
+				sslContext = SSLContexts.custom().setProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
 					@Override
 					public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
 						return true;
 					}
 				}).build();
 			} catch (KeyManagementException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			} catch (NoSuchAlgorithmException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			} catch (KeyStoreException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
 			
@@ -200,7 +200,8 @@ public class ElasticUtil {
 	            
 	            ObjectMapper objectMapper = new ObjectMapper();
 	            
-	            Map<String, Object> result = objectMapper.convertValue(product, Map.class);
+	            Map<String, String> result = new HashMap<>();
+	            result = objectMapper.convertValue(product, Map.class);
 
 	            results.put("time", result.get("timestamp").toString());
 	        }
@@ -283,13 +284,10 @@ public class ElasticUtil {
 //					}
 //				}).build();
 //			} catch (KeyManagementException e) {
-//				// TODO Auto-generated catch block
 //				e.printStackTrace();
 //			} catch (NoSuchAlgorithmException e) {
-//				// TODO Auto-generated catch block
 //				e.printStackTrace();
 //			} catch (KeyStoreException e) {
-//				// TODO Auto-generated catch block
 //				e.printStackTrace();
 //			}
 //			
@@ -360,20 +358,17 @@ public class ElasticUtil {
 			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
 			
 			try {
-				sslContext = SSLContexts.custom().useProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
+				sslContext = SSLContexts.custom().setProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
 					@Override
 					public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
 						return true;
 					}
 				}).build();
 			} catch (KeyManagementException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			} catch (NoSuchAlgorithmException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			} catch (KeyStoreException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
 			
@@ -393,7 +388,7 @@ public class ElasticUtil {
 	        
 			String test = "{\"type\": \"1\", \"account\": \""+vo.getAdm_id()+"\", \"src_ip\": \""+vo.getAdm_ip()+"\", \"code\": \""+vo.getCode()+"\", \"message\": \""+vo.getMsg()+"\"}";
 	        
-			IndexRequest request = IndexRequest.of(i -> i
+			IndexRequest<?> request = IndexRequest.of(i -> i
 			    .index(index)
 			    .document(new PreserializedJson(test))
 			);
@@ -438,20 +433,17 @@ public class ElasticUtil {
 			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
 			
 			try {
-				sslContext = SSLContexts.custom().useProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
+				sslContext = SSLContexts.custom().setProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
 					@Override
 					public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
 						return true;
 					}
 				}).build();
 			} catch (KeyManagementException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			} catch (NoSuchAlgorithmException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			} catch (KeyStoreException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
 			
@@ -471,7 +463,7 @@ public class ElasticUtil {
 	        
 			String test = "{\"level\": \""+systemLogVO.getLevel()+"\", \"node\": \""+systemLogVO.getNode()+"\", \"location\": \""+systemLogVO.getLocation()+"\", \"type\": \""+systemLogVO.getType()+"\", \"code\": \""+systemLogVO.getCode()+"\", \"message\": \""+systemLogVO.getMessage()+"\", \"module\": \""+systemLogVO.getModule()+"\"}";
 	        
-			IndexRequest request = IndexRequest.of(i -> i
+			IndexRequest<?> request = IndexRequest.of(i -> i
 			    .index(index)
 			    .document(new PreserializedJson(test))
 			);
@@ -520,20 +512,17 @@ public class ElasticUtil {
 			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
 			
 			try {
-				sslContext = SSLContexts.custom().useProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
+				sslContext = SSLContexts.custom().setProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
 					@Override
 					public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
 						return true;
 					}
 				}).build();
 			} catch (KeyManagementException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			} catch (NoSuchAlgorithmException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			} catch (KeyStoreException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
 			
@@ -603,20 +592,17 @@ public class ElasticUtil {
 			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
 			
 			try {
-				sslContext = SSLContexts.custom().useProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
+				sslContext = SSLContexts.custom().setProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
 					@Override
 					public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
 						return true;
 					}
 				}).build();
 			} catch (KeyManagementException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			} catch (NoSuchAlgorithmException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			} catch (KeyStoreException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
 			
@@ -746,20 +732,17 @@ public class ElasticUtil {
 			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
 			
 			try {
-				sslContext = SSLContexts.custom().useProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
+				sslContext = SSLContexts.custom().setProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
 					@Override
 					public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
 						return true;
 					}
 				}).build();
 			} catch (KeyManagementException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			} catch (NoSuchAlgorithmException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			} catch (KeyStoreException e) {
-				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
 			
@@ -799,7 +782,8 @@ public class ElasticUtil {
 		        	Object product = hit.source();
 		            
 		            ObjectMapper objectMapper = new ObjectMapper();
-		            Map<String, Object> result = objectMapper.convertValue(product, Map.class);
+		            @SuppressWarnings("unchecked")
+					Map<String, Object> result = objectMapper.convertValue(product, Map.class);
 		            
 		            String timestampOriData = result.get("timestamp").toString();
 					String timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-7)+"Z";
@@ -863,20 +847,17 @@ public class ElasticUtil {
 		ElasticsearchTransport transport = null;
 		
 		try {
-			sslContext = SSLContexts.custom().useProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
+			sslContext = SSLContexts.custom().setProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
 				@Override
 				public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
 					return true;
 				}
 			}).build();
 		} catch (KeyManagementException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		} catch (NoSuchAlgorithmException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		} catch (KeyStoreException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
 		
@@ -1031,29 +1012,31 @@ public class ElasticUtil {
 		//logger.info("connUrl>>>>>>>>>>>>>>"+connUrl);
 		
 		//sort
-		JSONArray sortArr = new JSONArray();
-		JSONObject sortObj = new JSONObject();
+		HashMap<String, String> sortObj = new HashMap<>();
+		ArrayList<Object> sortArr = new ArrayList<>();
+		//JSONArray sortArr = new JSONArray();
+		//JSONObject sortObj = new JSONObject();
 		sortObj.put("timestamp", "desc");
 		sortArr.add(sortObj);
 		
 		//logger.info("sort ok");
 		
 		//query
-		JSONObject searchData = new JSONObject();
-		JSONObject qyeryObj = new JSONObject();
-		JSONObject boolObj = new JSONObject();
-		JSONArray mustArr = new JSONArray();
-		JSONObject matchObj = new JSONObject();
-		JSONArray termsArr = new JSONArray();
-		JSONObject termsObj = new JSONObject();
-		JSONObject rangeObj = new JSONObject();
-		JSONObject rdataObj = new JSONObject();
-		JSONObject dataObj = new JSONObject();
+		HashMap<String, Object> searchData = new HashMap<>();
+		HashMap<String, Object> qyeryObj = new HashMap<>();
+		HashMap<String, Object> boolObj = new HashMap<>();
+		ArrayList<Object> mustArr = new ArrayList<>();
+		HashMap<String, Object> matchObj = new HashMap<>();
+		ArrayList<Object> termsArr = new ArrayList<>();
+		HashMap<String, Object> termsObj = new HashMap<>();
+		HashMap<String, Object> rangeObj = new HashMap<>();
+		HashMap<String, Object> rdataObj = new HashMap<>();
+		HashMap<String, Object> dataObj = new HashMap<>();
 		
 		// 접속방향
 		if ( vo.getSelectSecurityLogLocation() > -1 ) {
-			dataObj = new JSONObject();
-			matchObj = new JSONObject();
+			dataObj.clear();
+			matchObj.clear();
 			dataObj.put("location", vo.getSelectSecurityLogLocation());
 			matchObj.put("match", dataObj);
 			mustArr.add(matchObj);
@@ -1063,13 +1046,8 @@ public class ElasticUtil {
 		
 		//TYPE 검색
 		if (vo.getSelectSecurityLogType().equals("0") == false && vo.getSelectSecurityLogType() != "") {
-			dataObj = new JSONObject();
-			String[] test = vo.getSelectSecurityLogType().split(",");
-			try {
-				termsArr = (JSONArray) jsonParse.parse(Arrays.toString(test));
-			} catch (ParseException e) {
-				e.printStackTrace();
-			}
+			dataObj.clear();
+			termsArr = new ArrayList<>(Arrays.asList(vo.getSelectSecurityLogType().split(",")));
 			dataObj.put("type", termsArr);
 			termsObj.put("terms", dataObj);
 			mustArr.add(termsObj);
@@ -1079,8 +1057,8 @@ public class ElasticUtil {
 		
 		//SRC IP 검색
 		if (!vo.getSelectSecurityLogSrcIp().equals("")) {
-			dataObj = new JSONObject();
-			matchObj = new JSONObject();
+			dataObj.clear();
+			matchObj.clear();
 			dataObj.put("src_ip", vo.getSelectSecurityLogSrcIp());
 			matchObj.put("match", dataObj);
 			mustArr.add(matchObj);
@@ -1090,8 +1068,8 @@ public class ElasticUtil {
 		
 		//bind PORT 검색
 		if (!vo.getSelectSecurityLogSrcPort().equals("")) {
-			dataObj = new JSONObject();
-			matchObj = new JSONObject();
+			dataObj.clear();
+			matchObj.clear();
 			dataObj.put("proxy_port", vo.getSelectSecurityLogSrcPort());
 			matchObj.put("match", dataObj);
 			mustArr.add(matchObj);
@@ -1101,8 +1079,8 @@ public class ElasticUtil {
 		
 		//DST IP 검색
 		if (!vo.getSelectSecurityLogDstIp().equals("")) {
-			dataObj = new JSONObject();
-			matchObj = new JSONObject();
+			dataObj.clear();
+			matchObj.clear();
 			dataObj.put("dst_ip", "*"+vo.getSelectSecurityLogDstIp()+"*");
 			matchObj.put("wildcard", dataObj);
 			mustArr.add(matchObj);
@@ -1112,8 +1090,8 @@ public class ElasticUtil {
 		
 		//DST PORT 검색
 		if (!vo.getSelectSecurityLogDstPort().equals("")) {
-			dataObj = new JSONObject();
-			matchObj = new JSONObject();
+			dataObj.clear();
+			matchObj.clear();
 			dataObj.put("dst_port", vo.getSelectSecurityLogDstPort());
 			matchObj.put("match", dataObj);
 			mustArr.add(matchObj);
@@ -1130,7 +1108,7 @@ public class ElasticUtil {
 			} catch (java.text.ParseException e) {
 				e.printStackTrace();
 			}
-			dataObj = new JSONObject();
+			dataObj.clear();
 			dataObj.put("gte", transFormat.format(to));
 			dataObj.put("lte", transFormat.format(from));
 			rdataObj.put("timestamp", dataObj);
@@ -1227,6 +1205,7 @@ public class ElasticUtil {
         SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
 		
         HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
+        HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
 		try {
 			NA_HOST = map.get("host");
 			CDS_HOST = proxyConfigMapper.selectProxyConfigValue("cds_ip");
@@ -1373,26 +1352,29 @@ public class ElasticUtil {
 		searchData.put("sort", sortArr);
 		searchData.put("size", listCount);
 		searchData.put("from", pageStart);
-//logger.info("search query:"+searchData.toJSONString());
 		
 	    try {
-	    	TrustManager[] trustAllCerts = new TrustManager[] { new X509TrustManager() {
+	    	KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
+            InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
+            keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
+            KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
+            kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
+            TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
 
-	    		public X509Certificate[] getAcceptedIssuers() {
-	    			return null;
-	    		}
+ 	    		public X509Certificate[] getAcceptedIssuers() {
+ 	    			return null;
+ 	    		}
 
-	    		public void checkClientTrusted(X509Certificate[] certs, String authType) {}
+ 	    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
+ 	    		}
 
-	    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
-	    	} };
-
-	    	SSLContext sc = SSLContext.getInstance("SSL");
-	    	sc.init(null, trustAllCerts, new SecureRandom());
-	    	HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
+ 	    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
+ 	    	} };
+            sslContext = SSLContext.getInstance("SSL");
+ 			sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
+	    	HttpsURLConnection.setDefaultSSLSocketFactory(sslContext.getSocketFactory());
 	    	HttpsURLConnection conn = (HttpsURLConnection) new URL(connUrl).openConnection();
 	    	conn.setHostnameVerifier(new HostnameVerifier() {
-				
 				@Override
 				public boolean verify(String hostname, SSLSession session) {
 					return true;
@@ -1406,8 +1388,6 @@ public class ElasticUtil {
 		            return new PasswordAuthentication (ID, PW.toCharArray());
 		        }
 		    });
-	    	
-	    	//logger.info("Search Data ::::::::::: "+searchData.toString());
 	    	
 	    	BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(conn.getOutputStream()));
 	    	bw.write(searchData.toString());

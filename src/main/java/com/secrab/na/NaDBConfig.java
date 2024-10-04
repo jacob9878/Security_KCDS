@@ -22,6 +22,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
+import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
 
 
@@ -42,9 +43,10 @@ public class NaDBConfig {
 		
         HashMap<String, String> config = ConfigUtil.getConfigData("mysql");
         String url = null;
+        String[] hostList = CommonUtil.getStringDefault(config.get("host"), "localhost").split(",");
         
         //서버 ip형식 체크
-        InetAddress[] Adress = InetAddress.getAllByName(config.get("host"));
+        InetAddress[] Adress = InetAddress.getAllByName(hostList[0]);
         for (InetAddress inetAddress : Adress) {
         	if(inetAddress instanceof Inet6Address) {
         		url = "jdbc:mariadb://address=(protocol=tcp)(host="+inetAddress.getHostAddress()+")(port="+config.get("port")+")/"+database;
@@ -56,9 +58,10 @@ public class NaDBConfig {
         
         Properties dsProperties = new Properties();
         dsProperties.setProperty("sslMode", "trust");
-        dsProperties.setProperty("useSsl", "true");
-        dsProperties.setProperty("trustServerCertificate", "true");
-        dsProperties.setProperty("disableSslHostnameVerification", "true");
+        // mtls 적용
+        dsProperties.setProperty("keyStore", config.get("ssl-p12"));
+        dsProperties.setProperty("keyStorePassword", config.get("ssl-password"));
+        dsProperties.setProperty("keyStoreType", "PKCS12");
         
 		com.zaxxer.hikari.HikariDataSource dataSource = new com.zaxxer.hikari.HikariDataSource();
 		dataSource.setDriverClassName("org.mariadb.jdbc.Driver");

@@ -43,5 +43,7 @@ public class ConstUtil {
 	public static final int SINGLE_MODE = 0;
 	public static final int PAIR_MODE = 1;
 	
-	
+	//서버 구분자
+	public static final int CDS = 1;	
+	public static final int NA = 2;
 }

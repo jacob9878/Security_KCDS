@@ -50,9 +50,9 @@ public class CdsRootDBConfig {
 		}
         
         //url = "jdbc:mariadb://localhost/mysql?localSocket=/var/lib/mysql/mysql.sock&user=root&password=system";
-        
+        String[] hostList = cdsIp.split(",");
         //서버 ip형식 체크
-        InetAddress[] Adress = InetAddress.getAllByName(cdsIp);
+        InetAddress[] Adress = InetAddress.getAllByName(hostList[0]);
         for (InetAddress inetAddress : Adress) {
         	if(inetAddress instanceof Inet6Address) {
         		url = "jdbc:mariadb://address=(protocol=tcp)(host="+inetAddress.getHostAddress()+")(port="+config.get("port")+")";

@@ -30,5 +30,8 @@ public class SecurityLogVO {
 	private int rx_bytes;
 	private String timestamp;
 	
+	//24.10.04
+	private int session_id;
+	
 	private int server;
 }

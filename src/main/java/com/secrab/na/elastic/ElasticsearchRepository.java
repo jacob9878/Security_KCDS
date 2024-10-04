@@ -4,8 +4,10 @@ import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -165,618 +167,162 @@ public class ElasticsearchRepository {
         return response;
     }
 	
-	public List<Hit<Object>> integrityLogSearch(String index, int pageStart, int listCount, IntegrityLogListVO vo, int server) throws IOException, ParseException {
-		SearchRequest req = null;
+	public Object integrityLogSearch(String index, int pageStart, int listCount, IntegrityLogListVO vo, int server) throws IOException, ParseException {
+		
+		// client(사용자)에서 요청한 검색 객체를 생성한다. 
+		SearchRequest req;
+		// 날짜 포멧 생성
 		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
 		
-		Query locationQuery = MatchQuery.of(m -> m 
-		    .field("location")
-		    .query(vo.getSelectIntegrityLogLocation())
-		)._toQuery();
+		// 검색 조건을 전부 합칠 BoolQuery Builder 생성
+		Builder totalQuery = new BoolQuery.Builder();
 		
-		Query typeQuery = MatchQuery.of(m -> m 
-			.field("type")
-			.query(vo.getSelectIntegrityLogReq())
-		)._toQuery();
-		
-		Query codeQuery = MatchQuery.of(m -> m 
-			.field("code")
-			.query(vo.getSelectIntegrityLogStatus())
-		)._toQuery();
-
-        //기간 검색 조건
-        if(vo.getSelectIntegrityLogDate() != "") {
+		// 등록일시 검색 조건 검색 여부 체크
+		if(vo.getSelectIntegrityLogDate() != "") {
 			Date to = transFormat.parse(vo.getFilterStartDate());
 			Date from = transFormat.parse(vo.getFilterEndDate());
 			
-			Query dateQuery = RangeQuery.of(r -> r
+			// 등륙일시 검색 조건 관련 쿼리를 생성시켜준다.(범위를 나타내는 쿼리를 사용)
+			totalQuery.must(RangeQuery.of(r -> r	
 					.field("timestamp")
 					.gte(JsonData.of(to))
 					.lte(JsonData.of(from))
-			)._toQuery();
-			
-			if (vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery).must(codeQuery)))
-		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(codeQuery)))
-		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1) {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery)))
-		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery).must(codeQuery)))
-		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			} else if (vo.getSelectIntegrityLogReq() > -1) {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery)))
-		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			} else if (vo.getSelectIntegrityLogStatus() > -1) {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery).must(codeQuery)))
-		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			} else if (vo.getSelectIntegrityLogLocation() > -1) {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery)))
-		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			} else {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery)))
-		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			}
-		} 
-        else if (vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q.bool(b -> b.must(typeQuery).must(codeQuery)))
-	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q.bool(b -> b.must(locationQuery).must(codeQuery)))
-	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery)))
-	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery).must(codeQuery)))
-	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else if (vo.getSelectIntegrityLogReq() > -1) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q.bool(b -> b.must(typeQuery)))
-	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else if (vo.getSelectIntegrityLogStatus() > -1) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q.bool(b -> b.must(codeQuery)))
-	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else if (vo.getSelectIntegrityLogLocation() > -1) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q.bool(b -> b.must(locationQuery)))
-	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+					)._toQuery());
 		}
-        
-        SearchResponse<Object> response;
-    	
-    	if(server < 2) {
-    		response = cdsClient.search(req, Object.class);
-    	} else {
-    		response = client.search(req, Object.class);
-    	}
-        
-        return response.hits().hits();
-    }
-	
-	public int integrityLogTotal(String index, int pageStart, int listCount, IntegrityLogListVO vo, int server) throws IOException, ParseException {
-		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
-		CountRequest cntReq = null;
-		int total = 0;
 		
-		Query locationQuery = MatchQuery.of(m -> m 
-		    .field("location")
-		    .query(vo.getSelectIntegrityLogLocation())
-		)._toQuery();
-		
-		Query typeQuery = MatchQuery.of(m -> m 
-			.field("type")
-			.query(vo.getSelectIntegrityLogReq())
-		)._toQuery();
-		
-		Query codeQuery = MatchQuery.of(m -> m 
-			.field("code")
-			.query(vo.getSelectIntegrityLogStatus())
-		)._toQuery();
-
-        //기간 검색 조건
-        if(vo.getSelectIntegrityLogDate() != "") {
-			Date to = transFormat.parse(vo.getFilterStartDate());
-			Date from = transFormat.parse(vo.getFilterEndDate());
-			
-			Query dateQuery = RangeQuery.of(r -> r
-					.field("timestamp")
-					.gte(JsonData.of(to))
-					.lte(JsonData.of(from))
-			)._toQuery();
-			
-			if (vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-						.query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery).must(codeQuery)))
-	            );
-			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(codeQuery)))
-	            );
-			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery)))
-	            );
-			} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery).must(codeQuery)))
-	            );
-			} else if (vo.getSelectIntegrityLogReq() > -1) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-						.query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery)))
-	            );
-			} else if (vo.getSelectIntegrityLogStatus() > -1) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-						.query(q -> q.bool(b -> b.must(dateQuery).must(codeQuery)))
-	            );
-			} else if (vo.getSelectIntegrityLogLocation() > -1) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery)))
-	            );
-			} else {
-				 cntReq = CountRequest.of(cr -> cr
-						 .index(index)
-				         .query(q -> q.bool(b -> b.must(dateQuery)))
-				 );
-			}
-        } 
-        else if (vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-					.query(q -> q.bool(b -> b.must(typeQuery).must(codeQuery)))
-            );
-		} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-					.query(q -> q.bool(b -> b.must(locationQuery).must(codeQuery)))
-            );
-		} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-					.query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery)))
-            );
-		} else if (vo.getSelectIntegrityLogLocation() > -1 && vo.getSelectIntegrityLogReq() > -1 && vo.getSelectIntegrityLogStatus() > -1) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-					.query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery).must(codeQuery)))
-            );
-		} else if (vo.getSelectIntegrityLogReq() > -1) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-					.query(q -> q.bool(b -> b.must(typeQuery)))
-            );
-		} else if (vo.getSelectIntegrityLogStatus() > -1) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-					.query(q -> q.bool(b -> b.must(codeQuery)))
-            );
-		} else if (vo.getSelectIntegrityLogLocation() > -1) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-					.query(q -> q.bool(b -> b.must(locationQuery)))
-            );
-		} else {
-			cntReq = CountRequest.of(cr -> cr.index(index));
+		// 요청자 검색 조건 여부 체크(-1은 전체 검색)
+		if(vo.getSelectIntegrityLogReq()!= -1) {			
+			// 사용자가 선택한 요청자 검색 값과 매칭 시킨다.
+			totalQuery.must(MatchQuery.of(m -> m
+					.field("type")
+					.query(vo.getSelectIntegrityLogReq())
+					)._toQuery());
 		}
-        
-        try {
-        	CountResponse cntRes;
-        	
-        	if(server < 2) {
-        		cntRes = cdsClient.count(cntReq);
-        	} else {
-        		cntRes = client.count(cntReq);
-        	}
-        	
-        	total = (int) cntRes.count();
-		} catch (Exception e) {
-			if(e.getMessage().contains("index_not_found_exception")) { //인덱스 없음
-				total = -2;
-			} else { //연결 실패
-				total = -1;
-			}
-			
-			logger.error(e.getMessage());
+		
+		// 상태 코드 검색 조건 여부 체크(-1은 전체 검색)
+		if(vo.getSelectIntegrityLogStatus() != -1) {
+			// 사용자가 선택한 상태코드 값과 매칭 시킨다.
+			totalQuery.must(MatchQuery.of(m -> m
+					.field("code")
+					.query(vo.getSelectIntegrityLogStatus())
+					)._toQuery());
 		}
-
-		return total;
+		
+		// 도메인 검색 조건 여부 체크 
+		if(vo.getSelectIntegrityLogLocation() != -1) {
+			// 사용자가 선택한 도메인 H,N값을 체크한다.
+			totalQuery.must(MatchQuery.of(m -> m
+					.field("location")
+					.query(vo.getSelectIntegrityLogLocation())
+					)._toQuery());
+		}
+		// 검색 결과를 가져온다.
+		SearchResponse<Object> response = null;
+		
+		// 사용자가 선택한 검색 조건의 total query를 총 취합하여 빌드한다.
+		BoolQuery totals = totalQuery.build();
+		
+		// 검색 조건이 없는 경우 모든 elasticsearch데이터를 출력
+        if(totals.must().size() == 0) {
+        	req = SearchRequest.of(sr -> sr 
+		 			.trackTotalHits(h ->h.enabled(Boolean.TRUE)) // 이 값이 false면 hits내에 존재하는 값들을 로그로 보여줄 수 없음.
+		  			.size(listCount) 
+		  			.from(pageStart) 
+		  			.index(index)
+		  			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+        }else {
+        	logger.info("listCount not bigger pageStart : {}, listCount : {}", pageStart, listCount);
+        	req = SearchRequest.of(sr -> sr 
+        		.trackTotalHits(h ->h.enabled(Boolean.TRUE)) 
+        		.size(listCount) 
+        		.from(pageStart) 
+        		.index(index)
+        		.query(totals._toQuery())
+        		.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));        
+        }
+        
+        // 검색 요청 후 응답해주는 response 
+		response = (server < 2) ? cdsClient.search(req, Object.class) : client.search(req, Object.class);
+		
+		return response;
 	}
 	
-	public List<Hit<Object>> selfTestLogSearch(String index, int pageStart, int listCount, SelfTestLogListVO vo, int server) throws IOException, ParseException {
-		SearchRequest req = null;
+	public Object selfTestLogSearch(String index, int pageStart, int listCount, SelfTestLogListVO vo, int server) throws IOException, ParseException {
+		// client(사용자)에서 요청한 검색 객체를 생성한다. 
+		SearchRequest req;
+				
+		// 날짜 포멧 생성
 		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
-		
-		Query locationQuery = MatchQuery.of(m -> m 
-			.field("location")
-			.query(vo.getSelectSelfTestLogLocation())
-		)._toQuery();
-		
-		Query typeQuery = MatchQuery.of(m -> m 
-			.field("type")
-			.query(vo.getSelectSelfTestLogReq())
-		)._toQuery();
-		
-		Query codeQuery = MatchQuery.of(m -> m 
-			.field("code")
-			.query(vo.getSelectSelfTestLogStatus())
-		)._toQuery();
-
-        //기간 검색 조건
-        if(vo.getSelectSelfTestLogDate() != "") {
+				
+		// 검색 조건을 전부 합칠 BoolQuery Builder 생성
+		Builder totalQuery = new BoolQuery.Builder();
+				
+		// 등록일시 검색 조건 검색 여부 체크
+		if(vo.getSelectSelfTestLogDate() != "") {
 			Date to = transFormat.parse(vo.getFilterStartDate());
 			Date from = transFormat.parse(vo.getFilterEndDate());
-			
-			Query dateQuery = RangeQuery.of(r -> r
+					
+			// 등륙일시 검색 조건 관련 쿼리를 생성시켜준다.(범위를 나타내는 쿼리를 사용)
+			totalQuery.must(RangeQuery.of(r -> r	
 					.field("timestamp")
 					.gte(JsonData.of(to))
 					.lte(JsonData.of(from))
-			)._toQuery();
-			
-			if (vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery).must(codeQuery)))
-		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(codeQuery)))
-		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1) {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery)))
-		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery).must(codeQuery)))
-		                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			} else if (vo.getSelectSelfTestLogReq() > -1) {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery)))
-		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			} else if (vo.getSelectSelfTestLogStatus() > -1) {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery).must(codeQuery)))
-		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			} else if (vo.getSelectSelfTestLogLocation() > -1) {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery)))
-		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			} else {
-				req = SearchRequest.of(sr -> sr
-		        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-		        	    .size(listCount) 
-		                .from(pageStart) //시작점
-		                .index(index)
-		                .query(q -> q.bool(b -> b.must(dateQuery)))
-		        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-			}
-		} 
-        else if (vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q.bool(b -> b.must(typeQuery).must(codeQuery)))
-	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q.bool(b -> b.must(locationQuery).must(codeQuery)))
-	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery)))
-	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery).must(codeQuery)))
-	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else if (vo.getSelectSelfTestLogReq() > -1) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q.bool(b -> b.must(typeQuery)))
-	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else if (vo.getSelectSelfTestLogStatus() > -1) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q.bool(b -> b.must(codeQuery)))
-	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else if (vo.getSelectSelfTestLogLocation() > -1) {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(q -> q.bool(b -> b.must(locationQuery)))
-	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-		} else {
-			req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+					)._toQuery());
 		}
-        
-        SearchResponse<Object> response;
-    	
-    	if(server < 2) {
-    		response = cdsClient.search(req, Object.class);
-    	} else {
-    		response = client.search(req, Object.class);
-    	}
-        
-        return response.hits().hits();
-    }
-	
-	public int selfTestLogTotal(String index, int pageStart, int listCount, SelfTestLogListVO vo, int server) throws IOException, ParseException {
-		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
-		CountRequest cntReq = null;
-		int total = 0;
-		
-		Query locationQuery = MatchQuery.of(m -> m 
-			.field("location")
-			.query(vo.getSelectSelfTestLogLocation())
-		)._toQuery();
-		
-		Query typeQuery = MatchQuery.of(m -> m 
-			.field("type")
-			.query(vo.getSelectSelfTestLogReq())
-		)._toQuery();
-		
-		Query codeQuery = MatchQuery.of(m -> m 
-			.field("code")
-			.query(vo.getSelectSelfTestLogStatus())
-		)._toQuery();
-
-        //기간 검색 조건
-        if(vo.getSelectSelfTestLogDate() != "") {
-			Date to = transFormat.parse(vo.getFilterStartDate());
-			Date from = transFormat.parse(vo.getFilterEndDate());
-			
-			Query dateQuery = RangeQuery.of(r -> r
-					.field("timestamp")
-					.gte(JsonData.of(to))
-					.lte(JsonData.of(from))
-			)._toQuery();
-			
-			if (vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-						.query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery).must(codeQuery)))
-	            );
-			} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(codeQuery)))
-	            );
-			} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery)))
-	            );
-			} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery).must(typeQuery).must(codeQuery)))
-	            );
-			} else if (vo.getSelectSelfTestLogReq() > -1) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-						.query(q -> q.bool(b -> b.must(dateQuery).must(typeQuery)))
-	            );
-			} else if (vo.getSelectSelfTestLogStatus() > -1) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-						.query(q -> q.bool(b -> b.must(dateQuery).must(codeQuery)))
-	            );
-			} else if (vo.getSelectSelfTestLogLocation() > -1) {
-				cntReq = CountRequest.of(cr -> cr
-						.index(index)
-						.query(q -> q.bool(b -> b.must(dateQuery).must(locationQuery)))
-	            );
-			} else {
-				 cntReq = CountRequest.of(cr -> cr
-						  .index(index)
-				          .query(q -> q.bool(b -> b.must(dateQuery)))
-				 );
-			}
-        } 
-        else if (vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-					.query(q -> q.bool(b -> b.must(typeQuery).must(codeQuery)))
-            );
-		} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-					.query(q -> q.bool(b -> b.must(locationQuery).must(codeQuery)))
-            );
-		} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-					.query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery)))
-            );
-		} else if (vo.getSelectSelfTestLogLocation() > -1 && vo.getSelectSelfTestLogReq() > -1 && vo.getSelectSelfTestLogStatus() > -1) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-					.query(q -> q.bool(b -> b.must(locationQuery).must(typeQuery).must(codeQuery)))
-            );
-		} else if (vo.getSelectSelfTestLogReq() > -1) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-					.query(q -> q.bool(b -> b.must(typeQuery)))
-            );
-		} else if (vo.getSelectSelfTestLogStatus() > -1) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-					.query(q -> q.bool(b -> b.must(codeQuery)))
-            );
-		} else if (vo.getSelectSelfTestLogLocation() > -1) {
-			cntReq = CountRequest.of(cr -> cr
-					.index(index)
-					.query(q -> q.bool(b -> b.must(locationQuery)))
-            );
-		} else {
-			cntReq = CountRequest.of(cr -> cr.index(index));
+				
+		// 요청자 검색 조건 여부 체크(-1은 전체 검색)
+		if(vo.getSelectSelfTestLogReq()!= -1) {			
+			// 사용자가 선택한 요청자 검색 값과 매칭 시킨다.
+			totalQuery.must(MatchQuery.of(m -> m
+					.field("type")
+					.query(vo.getSelectSelfTestLogReq())
+					)._toQuery());
 		}
-		
-        try {
-        	CountResponse cntRes;
-        	
-        	if(server < 2) {
-        		cntRes = cdsClient.count(cntReq);
-        	} else {
-        		cntRes = client.count(cntReq);
-        	}
-        	
-        	total = (int) cntRes.count();
-		} catch (Exception e) {
-			if(e.getMessage().contains("index_not_found_exception")) { //인덱스 없음
-				total = -2;
-			} else { //연결 실패
-				total = -1;
-			}
-			
-			logger.error(e.getMessage());
+				
+		// 상태 코드 검색 조건 여부 체크(-1은 전체 검색)
+		if(vo.getSelectSelfTestLogStatus() != -1) {
+			// 사용자가 선택한 상태코드 값과 매칭 시킨다.
+			totalQuery.must(MatchQuery.of(m -> m
+					.field("code")
+					.query(vo.getSelectSelfTestLogStatus())
+					)._toQuery());
 		}
-
-		return total;
+				
+		// 도메인 검색 조건 여부 체크 
+		if(vo.getSelectSelfTestLogLocation() != -1) {
+			// 사용자가 선택한 도메인 H,N값을 체크한다.
+			totalQuery.must(MatchQuery.of(m -> m
+					.field("location")
+					.query(vo.getSelectSelfTestLogLocation())
+					)._toQuery());
+		}
+		// 검색 결과를 가져온다.
+		SearchResponse<Object> response = null;
+				
+		// 사용자가 선택한 검색 조건의 total query를 총 취합하여 빌드한다.
+		BoolQuery totals = totalQuery.build();
+				
+		// 검색 조건이 없는 경우 모든 elasticsearch데이터를 출력
+		if(totals.must().size() == 0) {
+		       req = SearchRequest.of(sr -> sr 
+				 	.trackTotalHits(h ->h.enabled(Boolean.TRUE)) // 이 값이 false면 hits내에 존재하는 값들을 로그로 보여줄 수 없음.
+				  	.size(listCount) 
+				  	.from(pageStart) 
+				  	.index(index)
+				  	.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+		}else {
+		       req = SearchRequest.of(sr -> sr 
+		        	.trackTotalHits(h ->h.enabled(Boolean.TRUE)) 
+		        	.size(listCount) 
+		        	.from(pageStart) 
+		        	.index(index)
+		        	.query(totals._toQuery())
+		        	.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));		        
+	  }
+	  
+	  // 검색 요청 후 응답해주는 response 
+	  response = (server < 2) ? cdsClient.search(req, Object.class) : client.search(req, Object.class);
+	  return response;
 	}
 	
 	public int sessionCount(String index, SecurityLogListVO vo, int server) throws IOException, ParseException {
@@ -889,1477 +435,137 @@ public class ElasticsearchRepository {
 		return total;
 	}
 	
-	public List<Hit<Object>> securityLogSearch(String index, int pageStart, int listCount, SecurityLogListVO vo, int server) throws IOException, ParseException {
+	public Object securityLogSearch(String index, int pageStart, int listCount, SecurityLogListVO vo, int server) throws IOException, ParseException {
 		SearchRequest req = null;
-		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
-		Query qb;
+		Builder totalQuery = new BoolQuery.Builder();
 		
-		Query locationQuery = MatchQuery.of(m -> m 
-			.field("location")
-			.query(vo.getSelectSecurityLogLocation())
-		)._toQuery();
-		
-		Query srcIpQuery = MatchQuery.of(m -> m 
-			.field("src_ip")
-			.query(vo.getSelectSecurityLogSrcIp())		
-		)._toQuery();
-		
-		Query proxyPortQuery = MatchQuery.of(m -> m 
-			.field("proxy_port")
-			.query(vo.getSelectSecurityLogSrcPort())
-		)._toQuery();
-		
-		Query dstPortQuery = MatchQuery.of(m -> m 
-			.field("dst_port")
-			.query(vo.getSelectSecurityLogDstPort())
-		)._toQuery();
-		
-		if(!vo.getSelectSecurityLogSrcIp().equals("")) {
-			if(!vo.getSelectSecurityLogSrcPort().equals("")) {
-				if(!vo.getSelectSecurityLogDstPort().equals("")) {
-					if(vo.getSelectSecurityLogLocation() > -1) {
-						qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-					} else {
-						qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-					}
-				} else if(vo.getSelectSecurityLogLocation() > -1) {
-					qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-				} else {
-					qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-				}
-			} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
-				if(vo.getSelectSecurityLogLocation() > -1) {
-					qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-				} else {
-					qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-				}
-			} else if(vo.getSelectSecurityLogLocation() > -1) {
-				qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-			} else {
-				qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-			}
-		} else if (!vo.getSelectSecurityLogSrcPort().equals("")) {
-			if(!vo.getSelectSecurityLogDstPort().equals("")) {
-				if(vo.getSelectSecurityLogLocation() > -1) {
-					qb = Query.of(q -> q.bool(b -> b.must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-				} else {
-					qb = Query.of(q -> q.bool(b -> b.must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-				}
-			} else if (vo.getSelectSecurityLogLocation() > -1) {
-				qb = Query.of(q -> q.bool(b -> b.must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-			} else {
-				qb = Query.of(q -> q.bool(b -> b.must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-			}
-		} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
-			if (vo.getSelectSecurityLogLocation() > -1) {
-				qb = Query.of(q -> q.bool(b -> b.must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-			} else {
-				qb = Query.of(q -> q.bool(b -> b.must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-			}
-		} else if(vo.getSelectSecurityLogLocation() > -1) {
-			qb = Query.of(q -> q.bool(b -> b.must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-		} else {
-			qb = Query.of(q -> q.bool(b -> b.must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-		}
-
-		Query dateQuery;
-		//기간 검색 조건
+		// 등록일시 검색 조건 검색 여부 체크
         if(vo.getSelectSecurityLogDate() != "") {
-			Date to = transFormat.parse(vo.getFilterStartDate());
+        	SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
+        	Date to = transFormat.parse(vo.getFilterStartDate());
 			Date from = transFormat.parse(vo.getFilterEndDate());
 			
-			dateQuery = RangeQuery.of(r -> r
+			// 등륙일시 검색 조건 관련 쿼리를 생성시켜준다.(범위를 나타내는 쿼리를 사용)
+			totalQuery.must(RangeQuery.of(r -> r	
 					.field("timestamp")
 					.gte(JsonData.of(to))
 					.lte(JsonData.of(from))
-			)._toQuery();
-		} 
-        
-        if (vo.getSelectSecurityLogType().equals("0") == false && vo.getSelectSecurityLogType() != "") {
-			String[] typeArr = vo.getSelectSecurityLogType().split(",");
-			
-			switch (typeArr.length) {
-				case 1: 
-					Query typeQuery1 = MatchQuery.of(m -> m.field("type").query(typeArr[0]))._toQuery();
-					 
-					if(!vo.getSelectSecurityLogSrcIp().equals("")) {
-						if(!vo.getSelectSecurityLogSrcPort().equals("")) {
-							if(!vo.getSelectSecurityLogDstPort().equals("")) {
-								if(vo.getSelectSecurityLogLocation() > -1) {
-									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-							        	    .size(listCount) 
-							                .from(pageStart) //시작점
-							                .index(index)
-							                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-							        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-								} else {
-									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-							        	    .size(listCount) 
-							                .from(pageStart) //시작점
-							                .index(index)
-							                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-							        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-								}
-							} else if(vo.getSelectSecurityLogLocation() > -1) {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							} else {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							}
-						} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							} else {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							}
-						} else if(vo.getSelectSecurityLogLocation() > -1) {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						} else {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						}
-					} else if (!vo.getSelectSecurityLogSrcPort().equals("")) {
-						if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							} else {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							}
-						} else if (vo.getSelectSecurityLogLocation() > -1) {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						} else {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						}
-					} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
-						if (!vo.getSelectSecurityLogDstPort().equals("") && vo.getSelectSecurityLogLocation() > -1) {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						} else {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						}
-					} else if(vo.getSelectSecurityLogLocation() > -1) {
-						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-				        	    .size(listCount) 
-				                .from(pageStart) //시작점
-				                .index(index)
-				                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					} else {
-						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-				        	    .size(listCount) 
-				                .from(pageStart) //시작점
-				                .index(index)
-				                .query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					}
-
-					break;
-				case 2: 
-					Query typeQuery2 = MatchQuery.of(m -> m.field("type").query(typeArr[0]).field("type").query(typeArr[1]))._toQuery();
-					
-					if(!vo.getSelectSecurityLogSrcIp().equals("")) {
-						if(!vo.getSelectSecurityLogSrcPort().equals("")) {
-							if(!vo.getSelectSecurityLogDstPort().equals("")) {
-								if(vo.getSelectSecurityLogLocation() > -1) {
-									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-							        	    .size(listCount) 
-							                .from(pageStart) //시작점
-							                .index(index)
-							                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-							        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-								} else {
-									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-							        	    .size(listCount) 
-							                .from(pageStart) //시작점
-							                .index(index)
-							                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-							        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-								}
-							} else if(vo.getSelectSecurityLogLocation() > -1) {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							} else {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							}
-						} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							} else {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							}
-						} else if(vo.getSelectSecurityLogLocation() > -1) {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						} else {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						}
-					} else if (!vo.getSelectSecurityLogSrcPort().equals("")) {
-						if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							} else {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							}
-						} else if (vo.getSelectSecurityLogLocation() > -1) {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						} else {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						}
-					} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
-						if (!vo.getSelectSecurityLogDstPort().equals("") && vo.getSelectSecurityLogLocation() > -1) {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						} else {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						}
-					} else if(vo.getSelectSecurityLogLocation() > -1) {
-						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-				        	    .size(listCount) 
-				                .from(pageStart) //시작점
-				                .index(index)
-				                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					} else {
-						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-				        	    .size(listCount) 
-				                .from(pageStart) //시작점
-				                .index(index)
-				                .query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					}
-					
-					break;
-				case 3: 
-					Query typeQuery3 = MatchQuery.of(m -> m.field("type").query(typeArr[0]).field("type").query(typeArr[1]).field("type").query(typeArr[2]))._toQuery();
-					
-					if(!vo.getSelectSecurityLogSrcIp().equals("")) {
-						if(!vo.getSelectSecurityLogSrcPort().equals("")) {
-							if(!vo.getSelectSecurityLogDstPort().equals("")) {
-								if(vo.getSelectSecurityLogLocation() > -1) {
-									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-							        	    .size(listCount) 
-							                .from(pageStart) //시작점
-							                .index(index)
-							                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-							        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-								} else {
-									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-							        	    .size(listCount) 
-							                .from(pageStart) //시작점
-							                .index(index)
-							                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-							        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-								}
-							} else if(vo.getSelectSecurityLogLocation() > -1) {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							} else {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							}
-						} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							} else {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							}
-						} else if(vo.getSelectSecurityLogLocation() > -1) {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						} else {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						}
-					} else if (!vo.getSelectSecurityLogSrcPort().equals("")) {
-						if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							} else {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							}
-						} else if (vo.getSelectSecurityLogLocation() > -1) {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						} else {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						}
-					} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
-						if (!vo.getSelectSecurityLogDstPort().equals("") && vo.getSelectSecurityLogLocation() > -1) {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						} else {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						}
-					} else if(vo.getSelectSecurityLogLocation() > -1) {
-						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-				        	    .size(listCount) 
-				                .from(pageStart) //시작점
-				                .index(index)
-				                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					} else {
-						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-				        	    .size(listCount) 
-				                .from(pageStart) //시작점
-				                .index(index)
-				                .query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					}
-					
-					break;
-				case 4: 
-					Query typeQuery4 = MatchQuery.of(m -> m.field("type").query(typeArr[0]).field("type").query(typeArr[1]).field("type").query(typeArr[2]).field("type").query(typeArr[3]))._toQuery();
-					
-					if(!vo.getSelectSecurityLogSrcIp().equals("")) {
-						if(!vo.getSelectSecurityLogSrcPort().equals("")) {
-							if(!vo.getSelectSecurityLogDstPort().equals("")) {
-								if(vo.getSelectSecurityLogLocation() > -1) {
-									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-							        	    .size(listCount) 
-							                .from(pageStart) //시작점
-							                .index(index)
-							                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-							        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-								} else {
-									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-							        	    .size(listCount) 
-							                .from(pageStart) //시작점
-							                .index(index)
-							                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-							        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-								}
-							} else if(vo.getSelectSecurityLogLocation() > -1) {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							} else {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							}
-						} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							} else {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							}
-						} else if(vo.getSelectSecurityLogLocation() > -1) {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						} else {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						}
-					} else if (!vo.getSelectSecurityLogSrcPort().equals("")) {
-						if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							} else {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							}
-						} else if (vo.getSelectSecurityLogLocation() > -1) {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						} else {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						}
-					} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
-						if (!vo.getSelectSecurityLogDstPort().equals("") && vo.getSelectSecurityLogLocation() > -1) {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						} else {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						}
-					} else if(vo.getSelectSecurityLogLocation() > -1) {
-						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-				        	    .size(listCount) 
-				                .from(pageStart) //시작점
-				                .index(index)
-				                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					} else {
-						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-				        	    .size(listCount) 
-				                .from(pageStart) //시작점
-				                .index(index)
-				                .query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					}
-					
-					break;
-				case 5: 
-					Query typeQuery5 = MatchQuery.of(m -> m.field("type").query(typeArr[0]).field("type").query(typeArr[1]).field("type").query(typeArr[2]).field("type").query(typeArr[3]).field("type").query(typeArr[4]))._toQuery(); 
-
-					if(!vo.getSelectSecurityLogSrcIp().equals("")) {
-						if(!vo.getSelectSecurityLogSrcPort().equals("")) {
-							if(!vo.getSelectSecurityLogDstPort().equals("")) {
-								if(vo.getSelectSecurityLogLocation() > -1) {
-									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-							        	    .size(listCount) 
-							                .from(pageStart) //시작점
-							                .index(index)
-							                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-							        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-								} else {
-									req = SearchRequest.of(sr -> sr
-							        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-							        	    .size(listCount) 
-							                .from(pageStart) //시작점
-							                .index(index)
-							                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-							        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-								}
-							} else if(vo.getSelectSecurityLogLocation() > -1) {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							} else {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							}
-						} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							} else {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							}
-						} else if(vo.getSelectSecurityLogLocation() > -1) {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						} else {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						}
-					} else if (!vo.getSelectSecurityLogSrcPort().equals("")) {
-						if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							} else {
-								req = SearchRequest.of(sr -> sr
-						        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-						        	    .size(listCount) 
-						                .from(pageStart) //시작점
-						                .index(index)
-						                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-							}
-						} else if (vo.getSelectSecurityLogLocation() > -1) {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						} else {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						}
-					} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
-						if (!vo.getSelectSecurityLogDstPort().equals("") && vo.getSelectSecurityLogLocation() > -1) {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						} else {
-							req = SearchRequest.of(sr -> sr
-					        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-					        	    .size(listCount) 
-					                .from(pageStart) //시작점
-					                .index(index)
-					                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-						}
-					} else if(vo.getSelectSecurityLogLocation() > -1) {
-						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-				        	    .size(listCount) 
-				                .from(pageStart) //시작점
-				                .index(index)
-				                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					} else {
-						req = SearchRequest.of(sr -> sr
-				        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-				        	    .size(listCount) 
-				                .from(pageStart) //시작점
-				                .index(index)
-				                .query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				        	    .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-					}
-					
-					break;
-			}
-        } else {
-        	req = SearchRequest.of(sr -> sr
-	        	    .trackTotalHits(h -> h.enabled(Boolean.FALSE))
-	        	    .size(listCount) 
-	                .from(pageStart) //시작점
-	                .index(index)
-	                .query(qb)
-	                .sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
-        } 
-		
-        SearchResponse<Object> response;
-    	
-    	if(server < 2) {
-    		response = cdsClient.search(req, Object.class);
-    	} else {
-    		response = client.search(req, Object.class);
-    	}
-        
-        return response.hits().hits();
-    }
-	
-	public int securityLogTotal(String index, int pageStart, int listCount, SecurityLogListVO vo, int server) throws IOException, ParseException {
-		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
-		CountRequest cntReq = null;
-		int total = 0;
-		Query qb;
-		
-		Query locationQuery = MatchQuery.of(m -> m 
-			.field("location")
-			.query(vo.getSelectSecurityLogLocation())
-		)._toQuery();
-		
-		Query srcIpQuery = MatchQuery.of(m -> m 
-			.field("src_ip")
-			.query(vo.getSelectSecurityLogSrcIp())		
-		)._toQuery();
-		
-		Query proxyPortQuery = MatchQuery.of(m -> m 
-			.field("proxy_port")
-			.query(vo.getSelectSecurityLogSrcPort())
-		)._toQuery();
-		
-		Query dstPortQuery = MatchQuery.of(m -> m 
-			.field("dst_port")
-			.query(vo.getSelectSecurityLogDstPort())
-		)._toQuery();
-		
-		if(!vo.getSelectSecurityLogSrcIp().equals("")) {
-			if(!vo.getSelectSecurityLogSrcPort().equals("")) {
-				if(!vo.getSelectSecurityLogDstPort().equals("")) {
-					if(vo.getSelectSecurityLogLocation() > -1) {
-						qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-					} else {
-						qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-					}
-				} else if(vo.getSelectSecurityLogLocation() > -1) {
-					qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-				} else {
-					qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-				}
-			} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
-				if(vo.getSelectSecurityLogLocation() > -1) {
-					qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-				} else {
-					qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-				}
-			} else if(vo.getSelectSecurityLogLocation() > -1) {
-				qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-			} else {
-				qb = Query.of(q -> q.bool(b -> b.must(srcIpQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-			}
-		} else if (!vo.getSelectSecurityLogSrcPort().equals("")) {
-			if(!vo.getSelectSecurityLogDstPort().equals("")) {
-				if(vo.getSelectSecurityLogLocation() > -1) {
-					qb = Query.of(q -> q.bool(b -> b.must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-				} else {
-					qb = Query.of(q -> q.bool(b -> b.must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-				}
-			} else if (vo.getSelectSecurityLogLocation() > -1) {
-				qb = Query.of(q -> q.bool(b -> b.must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-			} else {
-				qb = Query.of(q -> q.bool(b -> b.must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-			}
-		} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
-			if (vo.getSelectSecurityLogLocation() > -1) {
-				qb = Query.of(q -> q.bool(b -> b.must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-			} else {
-				qb = Query.of(q -> q.bool(b -> b.must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-			}
-		} else if(vo.getSelectSecurityLogLocation() > -1) {
-			qb = Query.of(q -> q.bool(b -> b.must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-		} else {
-			qb = Query.of(q -> q.bool(b -> b.must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*")))));
-		}
-		
-		Query dateQuery;
-		//기간 검색 조건
-        if(vo.getSelectSecurityLogDate() != "") {
-			Date to = transFormat.parse(vo.getFilterStartDate());
-			Date from = transFormat.parse(vo.getFilterEndDate());
-			
-			dateQuery = RangeQuery.of(r -> r
-					.field("timestamp")
-					.gte(JsonData.of(to))
-					.lte(JsonData.of(from))
-			)._toQuery();
-		}
-        
-        if (vo.getSelectSecurityLogType().equals("0") == false && vo.getSelectSecurityLogType() != "") {
-			String[] typeArr = vo.getSelectSecurityLogType().split(",");
-			
-			switch (typeArr.length) {
-				case 1: 
-					Query typeQuery1 = MatchQuery.of(m -> m.field("type").query(typeArr[0]))._toQuery();
-					 
-					if(!vo.getSelectSecurityLogSrcIp().equals("")) {
-						if(!vo.getSelectSecurityLogSrcPort().equals("")) {
-							if(!vo.getSelectSecurityLogDstPort().equals("")) {
-								if(vo.getSelectSecurityLogLocation() > -1) {
-									cntReq = CountRequest.of(cr -> cr
-						    				.index(index)
-						    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						            );
-								} else {
-									cntReq = CountRequest.of(cr -> cr
-						    				.index(index)
-						    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						            );
-								}
-							} else if(vo.getSelectSecurityLogLocation() > -1) {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							} else {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							}
-						} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							} else {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							}
-						} else if(vo.getSelectSecurityLogLocation() > -1) {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						} else {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(srcIpQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						}
-					} else if (!vo.getSelectSecurityLogSrcPort().equals("")) {
-						if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							} else {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							}
-						} else if (vo.getSelectSecurityLogLocation() > -1) {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						} else {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						}
-					} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
-						if (vo.getSelectSecurityLogLocation() > -1) {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						} else {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						}
-					} else if(vo.getSelectSecurityLogLocation() > -1) {
-						cntReq = CountRequest.of(cr -> cr
-			    				.index(index)
-			    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-			            );
-					} else {
-						cntReq = CountRequest.of(cr -> cr
-			    				.index(index)
-			    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery1).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-			            );
-					}
-
-					break;
-				case 2: 
-					Query typeQuery2 = MatchQuery.of(m -> m.field("type").query(typeArr[0]).field("type").query(typeArr[1]))._toQuery();
-					
-					if(!vo.getSelectSecurityLogSrcIp().equals("")) {
-						if(!vo.getSelectSecurityLogSrcPort().equals("")) {
-							if(!vo.getSelectSecurityLogDstPort().equals("")) {
-								if(vo.getSelectSecurityLogLocation() > -1) {
-									cntReq = CountRequest.of(cr -> cr
-						    				.index(index)
-						    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						            );
-								} else {
-									cntReq = CountRequest.of(cr -> cr
-						    				.index(index)
-						    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						            );
-								}
-							} else if(vo.getSelectSecurityLogLocation() > -1) {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							} else {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							}
-						} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							} else {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							}
-						} else if(vo.getSelectSecurityLogLocation() > -1) {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						} else {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(srcIpQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						}
-					} else if (!vo.getSelectSecurityLogSrcPort().equals("")) {
-						if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							} else {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							}
-						} else if (vo.getSelectSecurityLogLocation() > -1) {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						} else {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						}
-					} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
-						if (vo.getSelectSecurityLogLocation() > -1) {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						} else {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						}
-					} else if(vo.getSelectSecurityLogLocation() > -1) {
-						cntReq = CountRequest.of(cr -> cr
-			    				.index(index)
-			    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-			            );
-					} else {
-						cntReq = CountRequest.of(cr -> cr
-			    				.index(index)
-			    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery2).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-			            );
-					}
-					
-					break;
-				case 3: 
-					Query typeQuery3 = MatchQuery.of(m -> m.field("type").query(typeArr[0]).field("type").query(typeArr[1]).field("type").query(typeArr[2]))._toQuery();
-
-					if(!vo.getSelectSecurityLogSrcIp().equals("")) {
-						if(!vo.getSelectSecurityLogSrcPort().equals("")) {
-							if(!vo.getSelectSecurityLogDstPort().equals("")) {
-								if(vo.getSelectSecurityLogLocation() > -1) {
-									cntReq = CountRequest.of(cr -> cr
-						    				.index(index)
-						    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						            );
-								} else {
-									cntReq = CountRequest.of(cr -> cr
-						    				.index(index)
-						    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						            );
-								}
-							} else if(vo.getSelectSecurityLogLocation() > -1) {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							} else {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							}
-						} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							} else {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							}
-						} else if(vo.getSelectSecurityLogLocation() > -1) {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						} else {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(srcIpQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						}
-					} else if (!vo.getSelectSecurityLogSrcPort().equals("")) {
-						if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							} else {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							}
-						} else if (vo.getSelectSecurityLogLocation() > -1) {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						} else {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						}
-					} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
-						if (vo.getSelectSecurityLogLocation() > -1) {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						} else {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						}
-					} else if(vo.getSelectSecurityLogLocation() > -1) {
-						cntReq = CountRequest.of(cr -> cr
-			    				.index(index)
-			    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-			            );
-					} else {
-						cntReq = CountRequest.of(cr -> cr
-			    				.index(index)
-			    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery3).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-			            );
-					}
-					
-					break;
-				case 4: 
-					Query typeQuery4 = MatchQuery.of(m -> m.field("type").query(typeArr[0]).field("type").query(typeArr[1]).field("type").query(typeArr[2]).field("type").query(typeArr[3]))._toQuery();
-
-					if(!vo.getSelectSecurityLogSrcIp().equals("")) {
-						if(!vo.getSelectSecurityLogSrcPort().equals("")) {
-							if(!vo.getSelectSecurityLogDstPort().equals("")) {
-								if(vo.getSelectSecurityLogLocation() > -1) {
-									cntReq = CountRequest.of(cr -> cr
-						    				.index(index)
-						    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						            );
-								} else {
-									cntReq = CountRequest.of(cr -> cr
-						    				.index(index)
-						    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						            );
-								}
-							} else if(vo.getSelectSecurityLogLocation() > -1) {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							} else {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							}
-						} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							} else {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							}
-						} else if(vo.getSelectSecurityLogLocation() > -1) {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						} else {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(srcIpQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						}
-					} else if (!vo.getSelectSecurityLogSrcPort().equals("")) {
-						if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							} else {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							}
-						} else if (vo.getSelectSecurityLogLocation() > -1) {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						} else {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						}
-					} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
-						if (vo.getSelectSecurityLogLocation() > -1) {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						} else {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						}
-					} else if(vo.getSelectSecurityLogLocation() > -1) {
-						cntReq = CountRequest.of(cr -> cr
-			    				.index(index)
-			    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-			            );
-					} else {
-						cntReq = CountRequest.of(cr -> cr
-			    				.index(index)
-			    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery4).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-			            );
-					}
-					
-					break;
-				case 5: 
-					Query typeQuery5 = MatchQuery.of(m -> m.field("type").query(typeArr[0]).field("type").query(typeArr[1]).field("type").query(typeArr[2]).field("type").query(typeArr[3]).field("type").query(typeArr[4]))._toQuery(); 
-
-					if(!vo.getSelectSecurityLogSrcIp().equals("")) {
-						if(!vo.getSelectSecurityLogSrcPort().equals("")) {
-							if(!vo.getSelectSecurityLogDstPort().equals("")) {
-								if(vo.getSelectSecurityLogLocation() > -1) {
-									cntReq = CountRequest.of(cr -> cr
-						    				.index(index)
-						    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						            );
-								} else {
-									cntReq = CountRequest.of(cr -> cr
-						    				.index(index)
-						    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-						            );
-								}
-							} else if(vo.getSelectSecurityLogLocation() > -1) {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							} else {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							}
-						} else if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							} else {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							}
-						} else if(vo.getSelectSecurityLogLocation() > -1) {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						} else {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(srcIpQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						}
-					} else if (!vo.getSelectSecurityLogSrcPort().equals("")) {
-						if(!vo.getSelectSecurityLogDstPort().equals("")) {
-							if(vo.getSelectSecurityLogLocation() > -1) {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(proxyPortQuery).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							} else {
-								cntReq = CountRequest.of(cr -> cr
-					    				.index(index)
-					    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(proxyPortQuery).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-					            );
-							}
-						} else if (vo.getSelectSecurityLogLocation() > -1) {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(proxyPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						} else {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(proxyPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						}
-					} else if (!vo.getSelectSecurityLogDstPort().equals("")) {
-						if (vo.getSelectSecurityLogLocation() > -1) {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(dstPortQuery).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						} else {
-							cntReq = CountRequest.of(cr -> cr
-				    				.index(index)
-				    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(dstPortQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-				            );
-						}
-					} else if(vo.getSelectSecurityLogLocation() > -1) {
-						cntReq = CountRequest.of(cr -> cr
-			    				.index(index)
-			    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(locationQuery).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-			            );
-					} else {
-						cntReq = CountRequest.of(cr -> cr
-			    				.index(index)
-			    				.query(Query.of(q -> q.bool(b -> b.must(typeQuery5).must(m -> m.wildcard(w -> w.field("dst_ip").value("*"+vo.getSelectSecurityLogDstIp()+"*"))))))
-			            );
-					}
-					
-					break;
-			}
-        } else {
-        	cntReq = CountRequest.of(cr -> cr
-    				.index(index)
-    				.query(qb)
-            );
+					)._toQuery());
         }
-	
-		try {
-        	CountResponse cntRes;
-        	if(server < 2) {
-        		cntRes = cdsClient.count(cntReq);
-        	} else {
-        		cntRes = client.count(cntReq);
-        	}
-        	total = (int) cntRes.count();
-		} catch (Exception e) {
-			if(e.getMessage().contains("index_not_found_exception")) { //인덱스 없음
-				total = -2;
-			} else { //연결 실패
-				total = -1;
+        if(vo.getSelectSecurityLogDate().equals("") || vo.getSelectSecurityLogDate() == null) {
+        	SimpleDateFormat initualizeCal = new SimpleDateFormat("EEE MMM dd HH:mm:ss zzz yyyy", Locale.ENGLISH);
+            Calendar cal = Calendar.getInstance();
+    		cal.add(Calendar.DATE, -7);
+    		cal.set(Calendar.HOUR, 0);
+    		cal.set(Calendar.MINUTE, 0);
+    		cal.set(Calendar.SECOND, 0);
+    			
+    		logger.info("cal.getTime().toString() : {}", cal.getTime().toString());
+    		Date to = initualizeCal.parse(cal.getTime().toString());
+    		// 등륙일시 검색 조건 관련 쿼리를 생성시켜준다.(범위를 나타내는 쿼리를 사용)
+    		totalQuery.must(RangeQuery.of(r -> r	
+    				.field("timestamp")
+    				.gte(JsonData.of(to))	
+    				)._toQuery());
+        }
+        // 접속방향 검색조건
+     	if(vo.getSelectSecurityLogLocation() > -1 ) {
+     		totalQuery.must(MatchQuery.of(m -> m 
+     				.field("location")
+     				.query(vo.getSelectSecurityLogLocation())
+     				)._toQuery());
+     	}
+     	
+     	// 보안 통제 로그 type 검색조건
+     	if(vo.getSelectSecurityLogType().equals("0") == false && vo.getSelectSecurityLogType() != "") {
+     		//terms 쿼리 안에 getSelectSystemLogType로 검색 조건을 넣어줘야함.
+    		String[] typeArr = vo.getSelectSecurityLogType().split(",");
+    		
+    		// FieldValue를 List에 넣어서 쿼리로 조회해야함.
+    		List<FieldValue> typeList = new ArrayList<FieldValue>();
+    		for (String type : typeArr) {
+        		typeList.add(FieldValue.of(type));
 			}
-			
-			logger.error(e.getMessage());
-		}
-        
-		return total;
-	}
+    		
+    		TermsQueryField termsQueryField = new TermsQueryField.Builder()
+						.value(typeList)
+						.build();
+            totalQuery.must(TermsQuery.of(t -> t
+					.terms(termsQueryField)
+					.field("type")
+				)._toQuery());
+     	}
+     	
+     	// 보안 통제 로그 출발지 IP 검색조건
+     	if(!vo.getSelectSecurityLogSrcIp().equals("")) {
+     		totalQuery.must(MatchQuery.of(m -> m 
+     				.field("src_ip")
+     				.query(vo.getSelectSecurityLogSrcIp())		
+     				)._toQuery());
+		}    
+     	
+     	// 보안 통제 로그 도착지 IP 검색조건
+     	if(!vo.getSelectSecurityLogDstIp().equals("")) {
+     		totalQuery.must(WildcardQuery.of(w -> w
+					.field("dst_ip")
+					.wildcard(vo.getSelectSecurityLogDstIp()+"*"))
+					._toQuery());
+     	}
+     	
+     	// 출발지 port 검색조건
+     	if (!vo.getSelectSecurityLogSrcPort().equals("")) {
+     		Integer srcPort = Integer.parseInt(vo.getSelectSecurityLogSrcPort());
+     		totalQuery.must(MatchQuery.of(w -> w
+					.field("proxy_port")
+					.query(srcPort))
+					._toQuery()); 
+     		
+     	}
+     	
+     	// 세션 ID 검색조건
+     	if (!vo.getSelectSecurityLogSessionId().equals("")) {
+     		Integer sessionID = Integer.parseInt(vo.getSelectSecurityLogSessionId());
+     		totalQuery.must(MatchQuery.of(w -> w
+					.field("session_id")
+					.query(sessionID))
+					._toQuery()); 
+     	}
+     	
+     	// 목적지 port 검색조건
+     	if (!vo.getSelectSecurityLogDstPort().equals("")) {
+     		Integer dstPort = Integer.parseInt(vo.getSelectSecurityLogDstPort());
+     		totalQuery.must(MatchQuery.of(w -> w
+					.field("dst_port")
+					.query(dstPort))
+					._toQuery());
+     	}
+     	
+        // 검색 결과를 가져온다.
+     	SearchResponse<Object> response = null;
+     	BoolQuery totals = totalQuery.build();
+     	
+     	// 검색 조건이 없는 경우 모든 elasticsearch데이터를 출력
+        if(totals.must().size() == 0) {
+        	req = SearchRequest.of(sr -> sr 
+		 			.trackTotalHits(h ->h.enabled(Boolean.TRUE)) // 이 값이 false면 hits내에 존재하는 값들을 로그로 보여줄 수 없음.
+		  			.size(listCount) 
+		  			.from(pageStart) 
+		  			.index(index)
+		  			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+        }else {
+        	req = SearchRequest.of(sr -> sr 
+        			.trackTotalHits(h ->h.enabled(Boolean.TRUE)) 
+        			.size(listCount) 
+        			.from(pageStart) 
+        			.index(index)
+        			.query(totals._toQuery())
+        			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+        }
+        // 검색 요청 후 응답해주는 response 
+     	response = (server < 2) ? cdsClient.search(req, Object.class) : client.search(req, Object.class);
+     		
+     	return response;
+    }
 	
 	public int integrityChk (String index, int server) throws IOException {
 		int result = 0;

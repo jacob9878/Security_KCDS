@@ -192,20 +192,12 @@
 																		<td><c:out value="${cdsPolicyList.permission}" /></td>
 																	</c:otherwise>
 																</c:choose>
-																<c:forEach var="srcProtocolList" items="${cdsPolicyListInfo.srcProtocolList}" varStatus="srcProtocol" >
-																	<c:if test="${cdsPolicyList.src_protocol eq srcProtocolList.key_code}">
-																		<td><c:out value="${srcProtocolList.msg_code}" /></td>
-																	</c:if>
-																</c:forEach>
+																<td><c:out value="${cdsPolicyList.src_protocol_name}" /></td>
 																<td><c:out value="${cdsPolicyList.src_ip}" /></td>
 																<td></td>
 																<td><c:out value="${cdsPolicyList.proxy_ip}" /></td>
 																<td><c:out value="${cdsPolicyList.proxy_port}" /></td>
-																<c:forEach var="dstProtocolList" items="${cdsPolicyListInfo.dstProtocolList}" varStatus="dstProtocol" >
-																	<c:if test="${cdsPolicyList.dst_protocol eq dstProtocolList.key_code}">
-																		<td><c:out value="${dstProtocolList.msg_code}" /></td>
-																	</c:if>
-																</c:forEach>
+																<td><c:out value="${cdsPolicyList.dst_protocol_name}" /></td>
 																<td><c:out value="${cdsPolicyList.dst_ip}" /></td>
 																<td><c:out value="${cdsPolicyList.dst_port}" /></td>
 																<td></td>

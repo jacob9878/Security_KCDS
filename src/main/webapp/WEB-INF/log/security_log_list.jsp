@@ -95,14 +95,16 @@
 											    <td><input class="form-control form-control3" type="text" id="reservation" name="selectSecurityLogDate" value="${securityLogListInfo.selectSecurityLogDate}"></td>
 											</tr>
 											<tr>
-												<th>출발지 IP</th>
+												<th class="securityLogTh">세션 ID</th>
+											    <td><input class="form-control form-control5" type="text" id="selectSecurityLogSessionId" name="selectSecurityLogSessionId" value="${securityLogListInfo.selectSecurityLogSessionId}" ></td>
+												<th class="securityLogTh">출발지 IP</th>
 											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogSrcIp" name="selectSecurityLogSrcIp" value="${securityLogListInfo.selectSecurityLogSrcIp}" ></td>
-												<th>중계 PORT</th>
-											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogSrcPort" name="selectSecurityLogSrcPort" value="${securityLogListInfo.selectSecurityLogSrcPort}" ></td>
-												<th>목적지 IP</th>
+												<th class="securityLogTh">중계 PORT</th>
+											    <td><input class="form-control form-control5" type="text" id="selectSecurityLogSrcPort" name="selectSecurityLogSrcPort" value="${securityLogListInfo.selectSecurityLogSrcPort}" ></td>
+												<th class="securityLogTh">목적지 IP</th>
 											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogDstIp" name="selectSecurityLogDstIp" value="${securityLogListInfo.selectSecurityLogDstIp}" ></td>
-												<th>목적지 PORT</th>
-											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogDstPort" name="selectSecurityLogDstPort" value="${securityLogListInfo.selectSecurityLogDstPort}" ></td>
+												<th class="securityLogTh">목적지 PORT</th>
+											    <td><input class="form-control form-control5" type="text" id="selectSecurityLogDstPort" name="selectSecurityLogDstPort" value="${securityLogListInfo.selectSecurityLogDstPort}" ></td>
 											</tr>
 										</tbody>
 									</table>
@@ -132,7 +134,8 @@
 													<col width="3%" />
 													<col width="4%" />
 													<col width="4%" />
-													<col width="8%" />
+													<col width="4%" />
+													<col width="4%" />
 													<col width="4%" />
 													<col width="4%" />
 													<col width="4%" />
@@ -151,8 +154,9 @@
 											            <th width="3%">No</th>
 											            <th width="4%">접속 방향</th>
 											            <th width="4%">Node</th>
-											            <th width="8%">Type</th>
+											            <th width="4%">Type</th>
 											            <th width="4%">Code</th>
+											            <th width="4%">세션 ID</th>
 											            <th width="4%">권한</th>
 											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 2}"><th width="4%">반입</th></c:if>
 											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 1}"><th width="4%">출발지<br/>프로토콜</th></c:if>
@@ -252,6 +256,14 @@
 																	</c:when>
 																	<c:otherwise>
 																		<td><c:out value="${securityLogList.code}" /></td>
+																	</c:otherwise>
+																</c:choose>
+																<c:choose>
+																	<c:when test="${securityLogList.session_id eq -1}">
+																		<td></td>
+																	</c:when>
+																	<c:otherwise>
+																		<td><c:out value="${securityLogList.session_id}" /></td>
 																	</c:otherwise>
 																</c:choose>
 																<c:choose>

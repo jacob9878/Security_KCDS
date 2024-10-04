@@ -6,12 +6,16 @@ import java.io.FileInputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.lang.reflect.Field;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.secrab.na.crypt.Base64;
 import com.secrab.na.crypt.KISA_SEED_CBC;
@@ -22,98 +26,56 @@ import com.secrab.na.crypt.KISA_SEED_CBC;
  *
  */
 public class ConfigUtil {
-	
-	private static String DB_FILE_NAME = "/opt/secrab/ssfs/config/mysql.conf";
-	private static String ELA_FILE_NAME = "/opt/secrab/ssfs/config/elastic.conf";
-	private static String NAPROXY_FILE_NAME = "/opt/secrab/ssfs/config/na-proxy.conf";
-	private static String NASUD_FILE_NAME = "/opt/secrab/ssfs/config/na-sud.conf";
-	private static String WEB_FILE_NAME = "/opt/secrab/ssfs/config/web.conf";
-//	private static String DB_FILE_NAME = "D:\\worspace\\kcds_naproxy2_mtlsnew\\mysql.conf";
-//	private static String ELA_FILE_NAME = "D:\\worspace\\kcds_naproxy2_mtlsnew\\elastic.conf";
-//	private static String NAPROXY_FILE_NAME = "D:\\worspace\\kcds_naproxy2_mtlsnew\\na-proxy.conf";
-//	private static String NASUD_FILE_NAME = "D:\\worspace\\kcds_naproxy2_mtlsnew\\na-sud.conf";
-//	private static String WEB_FILE_NAME = "D:\\worspace\\kcds_naproxy2_mtlsnew\\web.conf";
+
+	private static Logger logger = LoggerFactory.getLogger(ConfigUtil.class);
+//	private static String MYSQL_FILE_NAME = "/opt/secrab/ssfs/config/mysql.conf";
+//	private static String ELASTIC_FILE_NAME = "/opt/secrab/ssfs/config/elastic.conf";
+//	private static String NAPROXY_FILE_NAME = "/opt/secrab/ssfs/config/na-proxy.conf";
+//	private static String NASUD_FILE_NAME = "/opt/secrab/ssfs/config/na-sud.conf";
+//	private static String WEB_FILE_NAME = "/opt/secrab/ssfs/config/web.conf";
+	private static String MYSQL_FILE_NAME = "D:\\workspace\\conf\\mysql.conf";
+	private static String ELASTIC_FILE_NAME = "D:\\workspace\\conf\\elastic.conf";
+	private static String NAPROXY_FILE_NAME = "D:\\workspace\\conf\\na-proxy.conf";
+	private static String NASUD_FILE_NAME = "D:\\workspace\\conf\\na-sud.conf";
+	private static String WEB_FILE_NAME = "D:\\workspace\\conf\\web.conf";
 	
 	private static String CHARSET ="utf-8";
 	private static byte[] KEY ="secrab$korea212$".getBytes(Charset.forName(CHARSET));
 	private static byte[] IV ="secrab$korea212$".getBytes(Charset.forName(CHARSET));
 	
-	
 	/**
 	 * 파일 읽어서 Hash map으로 전달
 	 * @return
 	 */
-	public static HashMap<String, String> getConfigData(String host) {
-		
-		HashMap<String, String> retMap = new HashMap<String, String>();
-		try {
-			List<String> lines ;
-			
-			if(host.equals("mysql")) {
-				lines = Files.readAllLines(Paths.get(DB_FILE_NAME), StandardCharsets.UTF_8);
-				
-				StringBuffer sb = new StringBuffer();
-				for (String line : lines) {
-					String org = line;
-					
-                    if ( !org.trim().isEmpty() && !org.trim().startsWith("[") ) {
-						sb.append(org);
-						String[] split = org.split("=");
-						retMap.put(split[0], split[1]);
-					}
-				}
-			} else if(host.equals("elastic")) {
-				lines = Files.readAllLines(Paths.get(ELA_FILE_NAME), StandardCharsets.UTF_8);
-				
-				StringBuffer sb = new StringBuffer();
-				for (String line : lines) {
-					String org = line;
-					
-					if ( !org.trim().isEmpty() ) {
-						sb.append(org);
-						String[] split = org.split("=");
-						retMap.put(split[0], split[1]);
-					}
-				}
-			} else if(host.equals("na-proxy")) {
-				lines = Files.readAllLines(Paths.get(NAPROXY_FILE_NAME), StandardCharsets.UTF_8);
-				
-				StringBuffer sb = new StringBuffer();
-				for (String line : lines) {
-					String org = line;
-					
-					if (org.trim().equals("[manager]")) {
-						break;
-					} else if ( !org.trim().isEmpty() && !org.trim().equals("[hash]") ) {
-						sb.append(org);
-						String[] split = org.split("=");
-						retMap.put(split[0], split[1]);
-					}
-				}
-			} 
-			
-		} catch (IOException e) {
-			e.printStackTrace();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return retMap;
+	public static HashMap<String, String> getConfigData(String type) {
+		return getConfigData(type, null);
 	}
 	
-	public static HashMap<String, String> getConfigData(String host, String keyword) {
+	public static HashMap<String, String> getConfigData(String type, String keyword) {
+		return readFile(getPath(type), keyword);
+	}
+	
+	public static HashMap<String, String> readFile(String fileName, String keyword) {
 		
 		HashMap<String, String> retMap = new HashMap<String, String>();
+		List<String> lines ;
 		try {
-			List<String> lines ;
-			
-			if(host.equals("web")) {
-				lines = Files.readAllLines(Paths.get(WEB_FILE_NAME), StandardCharsets.UTF_8);
-				
-				StringBuffer sb = new StringBuffer();
-				int chk = 0;
-				for (String line : lines) {
-					String org = line;
-					if(org.trim().contains(keyword)) {
+			lines = Files.readAllLines(Paths.get(fileName), StandardCharsets.UTF_8);
+			StringBuffer sb = new StringBuffer();
+			int chk = 0;
+			for (String line : lines) {
+				String org = line;
+				if ( keyword == null ) {
+					if ( !org.trim().isEmpty()) {
+						if(!org.trim().contains("[")) {
+							sb.append(org);
+							String[] split = org.split("=");
+							retMap.put(split[0], (split.length > 1) ? split[1] : "");
+						}
+					}
+				}
+				else {
+					if(org.trim().contains("["+keyword+"]")) {
 						chk++;
 					} else {
 						if ( !org.trim().isEmpty() && chk > 0) {
@@ -124,25 +86,46 @@ public class ConfigUtil {
 							String[] split = org.split("=");
 							retMap.put(split[0], (split.length > 1) ? split[1] : "");
 						}
-					}
-				}
-			}
+					}//if else
+				}//if else
+			}//for
 			
+			logger.info("================================>"+retMap.toString());
 		} catch (IOException e) {
-			e.printStackTrace();
-		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		return retMap;
+	}
+	
+	/**
+	 * type에 따른 파일 경로 찾기
+	 * @param type
+	 * @return
+	 */
+	public static String getPath(String type) {
+		String fileName = type.toUpperCase()+"_FILE_NAME";
+		try {
+			Field field = new ConfigUtil().getClass().getDeclaredField(fileName);
+			return field.get(field).toString();
+		} catch (SecurityException e) {
+			e.printStackTrace();
+		} catch (IllegalArgumentException e) {
+			e.printStackTrace();
+		} catch (IllegalAccessException e) {
+			e.printStackTrace();
+		} catch (NoSuchFieldException e) {
+			e.printStackTrace();
+		}
+		return null;
 	}
 	
 	public static String setConfigData(String pswd, String type) {
 		String fileName = "";
 		
 		if (type.equals("db")) {
-			fileName = DB_FILE_NAME;
+			fileName = MYSQL_FILE_NAME;
 		} else if (type.equals("es")) {
-			fileName = ELA_FILE_NAME;
+			fileName = ELASTIC_FILE_NAME;
 		}
 		
 		File file = new File(fileName);

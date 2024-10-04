@@ -6,7 +6,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -106,8 +105,7 @@ public class CommonService {
 			verInfo = SocketUtil.syncRequest(1022, "ver\n", 5, ip);
 		}
 		
-		
-		if( verInfo == "error") { 
+		if( verInfo.contains("error")) { 
 			verInfo = failStr;
 		}
 		
