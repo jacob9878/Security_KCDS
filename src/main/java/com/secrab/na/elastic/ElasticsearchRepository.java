@@ -452,7 +452,7 @@ public class ElasticsearchRepository {
 					.lte(JsonData.of(from))
 					)._toQuery());
         }
-        if(vo.getSelectSecurityLogDate().equals("") || vo.getSelectSecurityLogDate() == null) {
+        if(vo.getSelectSecurityLogDate() != null || vo.getSelectSecurityLogDate().equals("")) {
         	SimpleDateFormat initualizeCal = new SimpleDateFormat("EEE MMM dd HH:mm:ss zzz yyyy", Locale.ENGLISH);
             Calendar cal = Calendar.getInstance();
     		cal.add(Calendar.DATE, -7);
@@ -523,7 +523,7 @@ public class ElasticsearchRepository {
      	}
      	
      	// 세션 ID 검색조건
-     	if (!vo.getSelectSecurityLogSessionId().equals("")) {
+     	if (vo.getSelectSecurityLogSessionId()!= null && !vo.getSelectSecurityLogSessionId().equals("")) {
      		Integer sessionID = Integer.parseInt(vo.getSelectSecurityLogSessionId());
      		totalQuery.must(MatchQuery.of(w -> w
 					.field("session_id")
