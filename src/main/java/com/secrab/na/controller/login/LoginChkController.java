@@ -214,7 +214,14 @@ public class LoginChkController {
 	            String proxyVerH = inVerVO.getProxy_h_ver();
 	            String proxyVerN = outVerVO.getProxy_n_ver();
 	            
-	            proxyVerH = (proxyVerH.equals("unknown")) ? proxyVerH : "v"+proxyVerH;
+	            
+	            // cds ip를 localhost로 넘길 때 nullpointerException이 발생하여 SocketUtil에서도 nullpointerException을 처리했으나 계속 CommonService의 sync와 proxyVerH에서 nullpointer가 계속 발생하고 있음.
+	            if(proxyVerH == null || proxyVerH.equals("")) {
+	            	proxyVerH = "unknown";
+	            	proxyVerH = (proxyVerH.equals("unknown")) ? proxyVerH : "v"+proxyVerH;
+	            }else {
+	            	proxyVerH = (proxyVerH.equals("unknown")) ? proxyVerH : "v"+proxyVerH;
+	            }
 	            proxyVerN = (proxyVerN.equals("unknown")) ? proxyVerH : "v"+proxyVerN;
 	            
 	            admUserVO.setProxy_h_ver(proxyVerH);
