@@ -3,11 +3,9 @@
     
 <mapper namespace="com.secrab.na.mapper.na.PolicyMapper">
 	<select id="selectPolicy" resultType="PolicyVO">
-		SELECT policy_no, name, direct, process, protocol, flow_in, flow_out, use_yn, demand, status, b_ip, b_port, d_ip, d_port, log_mode
+		SELECT policy_no, name, direct, process, protocol, flow_in, flow_out, use_yn, demand, status, b_ip, b_port, proxy_port, d_ip, d_port, log_mode
 		    , ( SELECT version FROM protocol_version WHERE version_idx = flow_in) AS flow_in_ver
 		    , ( SELECT version FROM protocol_version WHERE version_idx = flow_out ) AS flow_out_ver
-		    <!-- , ( SELECT protocol FROM protocol_version WHERE version_idx = flow_in AND flow_in > 2) AS flow_in_protocol
-		    , ( SELECT protocol FROM protocol_version WHERE version_idx = flow_out AND flow_out > 2) AS flow_out_protocol -->
 		FROM policy
 		WHERE 1=1
 		<if test="selectPolicyName != '' and selectPolicyName != null">AND name like CONCAT('%',#{selectPolicyName},'%')</if>
@@ -39,9 +37,9 @@
 	
 	<select id="insPolicy" parameterType="PolicyVO" resultType="PolicyVO">
 		INSERT INTO policy
-		(direct, demand, status, use_yn, name, process, protocol, flow_in, flow_out, b_ip, b_port, d_ip, d_port, log_mode, ins_date, upd_date) 
+		(direct, demand, status, use_yn, name, process, protocol, flow_in, flow_out, b_ip, b_port, proxy_port, d_ip, d_port, log_mode, ins_date, upd_date) 
 		VALUES 
-		(#{direct}, 0, 0, #{use_yn}, #{name}, #{process}, #{protocol}, #{flow_in}, #{flow_out}, #{b_ip}, #{b_port}, #{d_ip}, #{d_port}, #{log_mode}, now(), now())
+		(#{direct}, 0, 0, #{use_yn}, #{name}, #{process}, #{protocol}, #{flow_in}, #{flow_out}, #{b_ip}, #{b_port},#{proxy_port}, #{d_ip}, #{d_port}, #{log_mode}, now(), now())
 	</select>
 	
 	<select id="selectPolicyModifyView" resultType="PolicyVO" parameterType="PolicyVO">

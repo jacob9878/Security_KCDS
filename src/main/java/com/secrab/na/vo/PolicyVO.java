@@ -21,6 +21,7 @@ public class PolicyVO {
 	private String b_port;
 	private String d_ip;
 	private String d_port;
+	private String proxy_port;
 	private int log_mode;
 	private String ins_date;
 	private String upd_date;

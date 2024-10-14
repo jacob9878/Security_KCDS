@@ -22,6 +22,7 @@ import com.secrab.na.mapper.na.AdmPolicyMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
@@ -99,12 +100,14 @@ public class CommonService {
 		
 		logger.info("getInProxyVersion Start");
 		
-		if(type > 1) {
-			verInfo = SocketUtil.nasyncRequest(1022, "ver\n", 5, ip);
-		}else {
-			verInfo = SocketUtil.syncRequest(1022, "ver\n", 5, ip);
+		if( ip != null) {
+			if(type > ConstUtil.NA) {
+				verInfo = SocketUtil.nasyncRequest(1022, "ver\n", 5, ip);
+			}else {
+				verInfo = SocketUtil.syncRequest(1022, "ver\n", 5, ip);
+			}
 		}
-		
+
 		if( verInfo.contains("error")) { 
 			verInfo = failStr;
 		}

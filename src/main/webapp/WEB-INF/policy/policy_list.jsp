@@ -137,9 +137,10 @@
 													<col width="8%" />
 													<col width="8%" />
 													<col width="8%" /> 
-													<col width="10%" />
-													<col width="10%" />
-													<col width="10%" />
+													<col width="7.5%" />
+													<col width="7.5%" />
+													<col width="7.5%" />
+													<col width="7.5%" />
 													<col width="4%" />
 												</colgroup>
 												<thead>
@@ -156,9 +157,10 @@
 											            <th width="8%">반입</th>
 											            <th width="8%">반출</th>
 											            <th width="8%">Bind IP</th>
-											            <th width="10%">Bind<br/>PORT</th>
-											            <th width="10%">목적지 IP</th>
-											            <th width="10%">목적지<br/>PORT</th>
+											            <th width="7.5%">Bind<br/>PORT</th>
+											            <th width="7.5%">Proxy<br/>PORT</th>
+											            <th width="7.5%">목적지 IP</th>
+											            <th width="7.5%">목적지<br/>PORT</th>
 											            <th width="4%">로그<br/>모드</th>
 											          </tr>
 											      </thead>
@@ -243,6 +245,7 @@
 																</c:choose>
 																<td><c:out value="${policyList.b_ip}" /></td>
 																<td><c:out value="${policyList.b_port}" /></td>
+																<td><c:out value="${policyList.proxy_port}" /></td>
 																<td><c:out value="${policyList.d_ip}" /></td>
 																<td><c:out value="${policyList.d_port}" /></td>
 																<td><c:out value="${policyList.log_mode}" /></td>
@@ -476,12 +479,16 @@
 			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyBindPort" name="modalPolicyBindPort" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 목적지 IP</span>
-			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyDIp" name="modalPolicyDIp" placeholder="dst" />
+			        		<span class="madalSub"> Proxy PORT</span>
+			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyProxyPort" name="modalPolicyProxyPort" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 목적지 PORT</span>
-			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyDport" name="modalPolicyDport" placeholder="dst" />
+			        		<span class="madalSub"> 목적지 IP</span>
+			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyDIp" name="modalPolicyDIp" />
+			        	</li>
+			        	<li>
+			        		<span class="madalSub"> 목적지 PORT</span>
+			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyDport" name="modalPolicyDport" />
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* 로그 모드</span>

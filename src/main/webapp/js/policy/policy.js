@@ -607,8 +607,9 @@ function modalRegistBtn(){
 		b_port = $("#modalPolicyBindPort").val(),
 		//d_ip = "dst",
 		//d_port = "dst",
-		d_ip = ($("#modalPolicyDIp").val() != "") ? $("#modalPolicyDIp").val() : "dst",
-		d_port = ($("#modalPolicyDport").val() != "") ? $("#modalPolicyDport").val() : "dst",
+		proxy_port = $("#modalPolicyProxyPort").val(),
+		d_ip = ($("#modalPolicyDIp").val() != "") ? $("#modalPolicyDIp").val() : "",
+		d_port = ($("#modalPolicyDport").val() != "") ? $("#modalPolicyDport").val() : "",
 		//log_mode = $("#modalPolicyLogMod option:selected").val(),
 		log_mode = $("#modalPolicyLogMode").val(),
 		demand = $("#modalPolicyDemand").val(),
@@ -671,6 +672,7 @@ function modalRegistBtn(){
 			flow_out: Number(flow_out),
 			b_ip: b_ip,
 			b_port: b_port,
+			proxy_port:proxy_port,
 			d_ip: d_ip,
 			d_port: d_port,
 			log_mode: Number(log_mode),
@@ -689,8 +691,9 @@ function modalRegistBtn(){
 		{ key : "NUM", value : flow_out, min:1, max:32, text:"반출" },
 		{ key : "BINDIPSP_PATTERN", value : b_ip, min:1, max:256, text:"Bind IP" },
 		{ key : "PORT_PATTERN", value : b_port, min:1, max:32, text:"Bind PORT" },
-		{ key : "DESTIPSP_PATTERN", value : d_ip, min:1, max:32, text:"목적지 IP" },
-		{ key : "DESTPORT_PATTERN", value : d_port, min:1, max:32, text:"목적지 PORT" },
+/*		{ key : "PORT_PATTERN", value : proxy_port, min:1, max:32, text:"Proxy PORT" },*/
+/*		{ key : "DESTIPSP_PATTERN", value : d_ip, min:1, max:32, text:"목적지 IP" },
+		{ key : "DESTPORT_PATTERN", value : d_port, min:1, max:32, text:"목적지 PORT" },*/
 		{ key : "NUM", value : log_mode, min:1, max:2, text:"로그 모드" }
 	 ];
 	
@@ -703,8 +706,9 @@ function modalRegistBtn(){
 		{ key : "NUM", value : flow_out, min:1, max:32, text:"반출" },
 		{ key : "BINDIPSP_PATTERN", value : b_ip, min:1, max:256, text:"Bind IP" },
 		{ key : "PORT_PATTERN", value : b_port, min:1, max:32, text:"Bind PORT" },
-		{ key : "DESTIPSPCVIP_PATTERN", value : d_ip, min:1, max:256, text:"목적지 IP" },
-		{ key : "DESTPORT_PATTERN", value : d_port, min:1, max:32, text:"목적지 PORT" },
+/*		{ key : "PORT_PATTERN", value : proxy_port, min:1, max:32, text:"Proxy PORT" },*/
+/*		{ key : "DESTIPSPCVIP_PATTERN", value : d_ip, min:1, max:256, text:"목적지 IP" },
+		{ key : "DESTPORT_PATTERN", value : d_port, min:1, max:32, text:"목적지 PORT" },*/
 		{ key : "NUM", value : log_mode, min:1, max:2, text:"로그 모드" }
 		];
 
