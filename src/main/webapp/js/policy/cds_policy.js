@@ -240,15 +240,15 @@ $(function() {
 								
 								if(srcOptionsArr[i] > 0) {
 									switch(i){ //역순
-										case 15: case "15":  //MAX 검증
+										case 15: case "15":  //MAC 검증
 											$("input:checkbox[name='srcOptionsMAC']").prop("checked", true);
 											break;
 										case 14: case "14": //악성코드 검사
 											$("input:checkbox[name='srcOptionsAntivirus']").prop("checked", true);
 											break;
-										case 13: case "13": //KCDS 헤더
-											$("input:checkbox[name='srcOptionsKCDS']").prop("checked", true);
-											break;
+										//case 13: case "13": //KCDS 헤더
+										//	$("input:checkbox[name='srcOptionsKCDS']").prop("checked", true);
+										//	break;
 										case 12: case "12": //TLS
 											$("input:checkbox[name='srcOptionsLabeling']").prop("checked", true);
 											break;
@@ -275,29 +275,23 @@ $(function() {
 							var valueArray = [];
 							var typeArray = [];
 							switch (cdsPolicyData[0].src_protocol) {
-								case 1: case "1": 
+								case 1: case "1": case 151: case "151":
 									valueArray = [1, 2, 3, 151];
-									typeArray = ["TCP", "UDP", "SCTP", "UDP over TCP"];
+									typeArray = ["TCP", "UDP", "SCTP", "KCDS"];
 									
 									$("#modalPolicyMulticastIpDiv").hide();
 									break;
 								case 2: case "2": //UDP
 									valueArray = [1, 2, 3, 151];
-									typeArray = ["TCP", "UDP", "SCTP", "UDP over TCP"];
+									typeArray = ["TCP", "UDP", "SCTP", "KCDS"];
 									
 									$("#modalPolicyMulticastIpDiv").show();
 									break;
 								case 3: case "3": //SCTP
 									valueArray = [1, 2, 3, 151];
-									typeArray = ["TCP", "UDP", "SCTP", "UDP over TCP"];
+									typeArray = ["TCP", "UDP", "SCTP", "KCDS"];
 									
 									$("#modalPolicyMulticastIpDiv").show();
-									break;
-								case 151: case "151": //UDP over TCP
-									valueArray = [1, 2, 3];
-									typeArray = ["TCP", "UDP", "SCTP"];
-									
-									$("#modalPolicyMulticastIpDiv").hide();
 									break;
 								case 241: case "241": 
 									valueArray = [241];
@@ -386,29 +380,23 @@ $(function() {
 		var typeArray = [];
 		
 		switch (srcProtocol) { //TCP, CDE
-			case 1: case "1": 
+			case 1: case "1": case 151: case "151":
 				valueArray = [1, 2, 3, 151];
-				typeArray = ["TCP", "UDP", "SCTP", "UDP over TCP"];
+				typeArray = ["TCP", "UDP", "SCTP", "KCDS"];
 				
 				$("#modalPolicyMulticastIpDiv").hide();
 				break;
 			case 2: case "2": //UDP
 				valueArray = [1, 2, 3, 151];
-				typeArray = ["TCP", "UDP", "SCTP", "UDP over TCP"];
+				typeArray = ["TCP", "UDP", "SCTP", "KCDS"];
 				
 				$("#modalPolicyMulticastIpDiv").show();
 				break;
 			case 3: case "3": //SCTP
 				valueArray = [1, 2, 3, 151];
-				typeArray = ["TCP", "UDP", "SCTP", "UDP over TCP"];
+				typeArray = ["TCP", "UDP", "SCTP", "KCDS"];
 				
 				$("#modalPolicyMulticastIpDiv").show();
-				break;
-			case 151: case "151": //UDP over TCP
-				valueArray = [1, 2, 3];
-				typeArray = ["TCP", "UDP", "SCTP"];
-				
-				$("#modalPolicyMulticastIpDiv").hide();
 				break;
 			case 241: case "241": 
 				valueArray = [241];
