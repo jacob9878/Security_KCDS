@@ -242,7 +242,7 @@ function modalRegistBtn(){
 	//필수 값 체크
 	var objArr = [
 		{ key : "ID_PATTERN", value : user_id, min:4, max:32, text:msgs.TX001 },
-		{ key : "TEXT_PATTERN", value : machin_id, min:2, max:32, text:"머신 ID" },
+		{ key : "TEXT_PATTERN", value : machin_id, min:2, max:36, text:"머신 ID" },
 		{ key : "NAME_PATTERN", value : user_name, required:false, min:2, max:32, text:"성명" },
 		{ key : "TEXT_PATTERN", value : otp_key, min:2, max:32, text:"Qr코드" }
 	 ];
