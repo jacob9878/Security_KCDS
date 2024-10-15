@@ -106,32 +106,35 @@ public class CommonService {
 			}else {
 				verInfo = SocketUtil.syncRequest(1022, "ver\n", 5, ip);
 			}
-		}
 
 		if( verInfo.contains("error")) { 
 			verInfo = failStr;
 		}
 		
-		try {
-			JSONParser jsonParser = new JSONParser();
-			JSONObject jsonObject = (JSONObject) jsonParser.parse(verInfo);
-			if(jsonObject.get("result").toString().equals("error")) {
-				jsonObject = (JSONObject) jsonParser.parse(failStr);
-			}
-			JSONObject proxyObject = (JSONObject) jsonParser.parse(jsonObject.get("proxy").toString());
-			JSONObject vaccineObject = (JSONObject) jsonParser.parse(jsonObject.get("vaccine").toString());
-			
-			vo.setProxy_h_ver(proxyObject.get("version").toString());
-			vo.setVaccine(vaccineObject.get("product").toString()+" "+vaccineObject.get("version").toString());
-			vo.setVaccine_db(vaccineObject.get("database").toString());
-			
-			if(type < 2) {
-				JSONObject scmObject = (JSONObject) jsonParser.parse(jsonObject.get("scm").toString());
-				vo.setScm_h_ver(scmObject.get("version").toString());
-			}
-		} catch (ParseException e) {
-			e.printStackTrace();
-		} 
+			try {
+				JSONParser jsonParser = new JSONParser();
+				JSONObject jsonObject = (JSONObject) jsonParser.parse(verInfo);
+				if(jsonObject.get("result").toString().equals("error")) {
+					jsonObject = (JSONObject) jsonParser.parse(failStr);
+				}
+				JSONObject proxyObject = (JSONObject) jsonParser.parse(jsonObject.get("proxy").toString());
+				JSONObject vaccineObject = (JSONObject) jsonParser.parse(jsonObject.get("vaccine").toString());
+				
+				vo.setProxy_h_ver(proxyObject.get("version").toString());
+				vo.setVaccine(vaccineObject.get("product").toString()+" "+vaccineObject.get("version").toString());
+				vo.setVaccine_db(vaccineObject.get("database").toString());
+				
+				if(type < 2) {
+					JSONObject scmObject = (JSONObject) jsonParser.parse(jsonObject.get("scm").toString());
+					vo.setScm_h_ver(scmObject.get("version").toString());
+				}
+			} catch (ParseException e) {
+				e.printStackTrace();
+			} 
+		}
+		else {
+			verInfo = failStr;
+		}
 		
 		logger.info("getInProxyVersion End");
 		
