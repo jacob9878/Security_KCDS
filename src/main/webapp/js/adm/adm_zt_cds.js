@@ -31,7 +31,7 @@ $(function() {
 	//등록 버튼
 	$("#admZtCdsRegistBtn").click(function(){
 		modalClear();
-		
+		idChkValue = false;
 		$('#admZtCdsModal').modal('show');
 	});
 
@@ -46,6 +46,7 @@ $(function() {
 			$(".modalWarnSubMsg").text("* 관리자 수정 시 관리자가 선택되어야 합니다.");
 			$('#admWarnModal').modal('show');
 		} else {
+			idChkValue = true;
 			$('#admPswdChk').val("");
 			$(".admPswdChkModalWarnText").hide();
 			$(".admPswdChkModalWarnText > span").text("");

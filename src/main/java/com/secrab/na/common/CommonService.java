@@ -107,9 +107,9 @@ public class CommonService {
 				verInfo = SocketUtil.syncRequest(1022, "ver\n", 5, ip);
 			}
 
-		if( verInfo.contains("error")) { 
-			verInfo = failStr;
-		}
+			if( verInfo == null || verInfo == "" || verInfo.contains("error")) { 
+				verInfo = failStr;
+			}
 		
 			try {
 				JSONParser jsonParser = new JSONParser();
