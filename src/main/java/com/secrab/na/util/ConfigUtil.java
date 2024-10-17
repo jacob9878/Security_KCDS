@@ -89,8 +89,6 @@ public class ConfigUtil {
 					}//if else
 				}//if else
 			}//for
-			
-			logger.info("================================>"+retMap.toString());
 		} catch (IOException e) {
 			e.printStackTrace();
 		}

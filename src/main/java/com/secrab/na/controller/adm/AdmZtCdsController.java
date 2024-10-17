@@ -359,7 +359,7 @@ public class AdmZtCdsController {
 	}
 	
 	/**
-	 * 수정 정보 조회
+	 * 수정
 	 * @param req
 	 * @param res
 	 * @param admZtCds

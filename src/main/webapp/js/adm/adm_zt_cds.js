@@ -183,10 +183,7 @@ $(function() {
 });
 
 function search() {
-	
-	console.log();
 	var form = document.getElementById("admZtCdsForm");
-                
 	form.submit();
 
 	return false;

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.IpPoolMapper">
+	<select id="selectIpPoolCnt" parameterType="IpPoolListVO" resultType="int">
+		SELECT 
+			count(*)
+		FROM zt_ip_pool
+		WHERE 1=1
+		<if test="inputIps!=null and inputIps!= ''">
+			AND ip_1 LIKE CONCAT('%',#{inputIps},'%')
+			OR ip_2 LIKE CONCAT('%',#{inputIps},'%')
+			OR ip_3 LIKE CONCAT('%',#{inputIps},'%')
+			OR ip_4 LIKE CONCAT('%',#{inputIps},'%')
+		</if>
+		<if test="inputDstIp!=null and inputDstIp!= ''">
+			AND dst_ip LIKE CONCAT('%',#{inputDstIp},'%')
+		</if>
+	</select>
+	<select id="selectIpPool" parameterType="IpPoolListVO" resultType="IpPoolVO">
+		SELECT 
+			*
+		FROM zt_ip_pool
+		WHERE 1=1
+		<if test="inputIps!=null and inputIps!= ''">
+			AND ip_1 LIKE CONCAT('%',#{inputIps},'%')
+			OR ip_2 LIKE CONCAT('%',#{inputIps},'%')
+			OR ip_3 LIKE CONCAT('%',#{inputIps},'%')
+			OR ip_4 LIKE CONCAT('%',#{inputIps},'%')
+		</if>
+		<if test="inputDstIp!=null and inputDstIp!= ''">
+			AND dst_ip LIKE CONCAT('%',#{inputDstIp},'%')
+		</if>
+	</select>
+	
+	<select id="selectIpPoolModifyView" resultType="IpPoolVO">
+		SELECT 
+			*
+		FROM zt_ip_pool
+		WHERE idx=#{idx}
+	</select>
+	
+	<select id="insIpPool">
+		INSERT INTO zt_ip_pool
+		(ip_1, ip_2, ip_3, ip_4, dst_ip, note)
+		VALUES(#{ip_1},#{ip_2},#{ip_3},#{ip_4},#{dst_ip},#{note})
+	</select>
+	
+	<select id="updIpPool">
+		UPDATE zt_ip_pool
+		SET dst_ip = #{dst_ip} ,ip_1=#{ip_1} ,ip_2=#{ip_2} ,ip_3=#{ip_3} ,ip_4=#{ip_4} ,note=#{note}
+		WHERE idx=#{idx}
+	</select>
+	
+	<select id="delIpPool">
+		DELETE FROM zt_ip_pool
+		WHERE idx=#{idx}
+	</select>
+</mapper>

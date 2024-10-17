@@ -188,7 +188,7 @@ function ipmacModalRegistBtn(){
 		mac = $("#modalIpmacMac").val(),
 		mode_text = (mode < 1) ? "등록" : "수정",
 		useyn_text = (enabled == 0) ? "미사용" : "사용",
-		direct_text = (location == 2) ? "L" : "H",
+		direct_text = (location == 2) ? "N" : "H",
 		msg = "범용보안통제서버 IP·MAC  "+mode_text+" : 도메인 = "+direct_text+", 사용여부 = "+useyn_text+", IP = "+ip+", MAC = "+mac;
 	
 	var dataObj = {
