@@ -159,7 +159,7 @@
 											            <th width="7.5%">반출</th>
 											            <th width="7.5%">Bind IP</th>
 											            <th width="7.5%">Bind<br/>PORT</th>
-											            <th width="7.5%">Proxy<br/>IP</th>
+											            <th width="7.5%">Proxy IP</th>
 											            <th width="7.5%">Proxy<br/>PORT</th>
 											            <th width="7.5%">목적지 IP</th>
 											            <th width="7.5%">목적지<br/>PORT</th>
@@ -205,14 +205,14 @@
 																		<c:if test="${policyList.status eq '1'}">
 																			<td>기동</td>
 																		</c:if>
-																		<c:if test="${policyList.use_yn eq '2'}">
-																			<td>미사용</td>
-																		</c:if>
-																		<c:if test="${policyList.use_yn eq '1'}">
-																			<td>사용</td>
-																		</c:if>
 																	</c:otherwise>
 																</c:choose>
+																<c:if test="${policyList.use_yn eq '2'}">
+																	<td>미사용</td>
+																</c:if>
+																<c:if test="${policyList.use_yn eq '1'}">
+																	<td>사용</td>
+																</c:if>
 																<td><c:out value="${policyList.protocol}" /></td>
 																<td><c:out value="${policyList.name}" /></td>
 																<td><c:out value="${policyList.flow_in_ver}" /></td>
