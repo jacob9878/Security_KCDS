@@ -186,24 +186,33 @@
 																<c:if test="${policyList.direct eq '2'}">
 																	<td class="colorTdN">N->H</td>
 																</c:if>
+																<!-- 요청상태 -->
 																<c:if test="${policyList.demand eq '0'}">
 																	<td>정지요청</td>
 																</c:if>
 																<c:if test="${policyList.demand eq '1'}">
 																	<td>기동요청</td>
 																</c:if>
-																<c:if test="${policyList.status eq '0'}">
-																	<td>정지</td>
-																</c:if>
-																<c:if test="${policyList.status eq '1'}">
-																	<td>기동</td>
-																</c:if>
-																<c:if test="${policyList.use_yn eq '2'}">
-																	<td>미사용</td>
-																</c:if>
-																<c:if test="${policyList.use_yn eq '1'}">
-																	<td>사용</td>
-																</c:if>
+																<!-- 기동상태 -->
+																<c:choose>
+																	<c:when test="${policyList.process eq 'na_proxy2'}">
+																		<td>-</td>
+																	</c:when>
+																	<c:otherwise>
+																		<c:if test="${policyList.status eq '0'}">
+																			<td>정지</td>
+																		</c:if>
+																		<c:if test="${policyList.status eq '1'}">
+																			<td>기동</td>
+																		</c:if>
+																		<c:if test="${policyList.use_yn eq '2'}">
+																			<td>미사용</td>
+																		</c:if>
+																		<c:if test="${policyList.use_yn eq '1'}">
+																			<td>사용</td>
+																		</c:if>
+																	</c:otherwise>
+																</c:choose>
 																<td><c:out value="${policyList.protocol}" /></td>
 																<td><c:out value="${policyList.name}" /></td>
 																<td><c:out value="${policyList.flow_in_ver}" /></td>
