@@ -127,16 +127,17 @@
 												<colgroup>
 													<col width="1%" />
 													<col width="2%" />
-													<col width="6%" />
-													<col width="6%" />
+													<col width="4%" />
+													<col width="4%" />
 													<col width="6%" />
 													<col width="2%" />
 													<col width="2%" />
 													<col width="5%" />
-													<col width="12%" />
-													<col width="8%" />
-													<col width="8%" />
-													<col width="8%" /> 
+													<col width="10%" />
+													<col width="7.5%" />
+													<col width="7.5%" />
+													<col width="7.5%" /> 
+													<col width="7.5%" />
 													<col width="7.5%" />
 													<col width="7.5%" />
 													<col width="7.5%" />
@@ -147,17 +148,18 @@
 											          <tr class="title">
 											          	<th width="1%">&nbsp;</th>
 											            <th width="2%">No</th>
-											            <th width="6%">서비스<br/>번호</th>
-											            <th width="6%">방향</th>
+											            <th width="4%">서비스<br/>번호</th>
+											            <th width="4%">방향</th>
 											            <th width="6%">요청<br/>상태</th>
 											            <th width="2%">기동<br/>상태</th>
 											            <th width="2%">사용<br/>여부</th>
 											            <th width="5%">프로토콜</th>
-											            <th width="12%">정책명</th>
-											            <th width="8%">반입</th>
-											            <th width="8%">반출</th>
-											            <th width="8%">Bind IP</th>
+											            <th width="10%">정책명</th>
+											            <th width="7.5%">반입</th>
+											            <th width="7.5%">반출</th>
+											            <th width="7.5%">Bind IP</th>
 											            <th width="7.5%">Bind<br/>PORT</th>
+											            <th width="7.5%">Proxy<br/>IP</th>
 											            <th width="7.5%">Proxy<br/>PORT</th>
 											            <th width="7.5%">목적지 IP</th>
 											            <th width="7.5%">목적지<br/>PORT</th>
@@ -203,48 +205,12 @@
 																	<td>사용</td>
 																</c:if>
 																<td><c:out value="${policyList.protocol}" /></td>
-																<%-- <c:set var="i" value="0" />
-																<c:set var="length" value="${fn:length(policyListInfo.protocolCodeList)}"/>
-																<c:forEach var="protocolCodeList" items="${policyListInfo.protocolCodeList}" varStatus="protocolCode" >
-																	<c:set var="i" value="${i+1}"/>
-																	<c:choose>
-																		<c:when test="${policyList.protocol ne 'cvip' and policyList.protocol eq protocolCodeList.key_code}">
-																			<td><c:out value="${protocolCodeList.msg_code}" /></td>
-																			<c:set var="i" value="${i+1}"/>
-																		</c:when>
-																		<c:when test="${policyList.protocol eq 'cvip' and 'mpp' eq protocolCodeList.key_code}">
-																			<td>TCP-MPP</td>
-																		</c:when>
-																		<c:when test="${policyList.protocol ne 'cvip' and i eq length}">
-																			<td><c:out value="${policyList.protocol}" /></td>
-																		</c:when>
-																	</c:choose>
-																</c:forEach> --%>
 																<td><c:out value="${policyList.name}" /></td>
-																<c:choose>
-																	<c:when test="${policyList.flow_in eq '1'}">
-																		<td>ByPass</td>
-																	</c:when>
-																	<c:when test="${policyList.flow_in eq '2'}">
-																		<td>Block</td>
-																	</c:when>
-																	<c:otherwise>
-																		<td><c:out value="${policyList.flow_in_ver}" /></td>
-																	</c:otherwise>
-																</c:choose>
-																<c:choose>
-																	<c:when test="${policyList.flow_out eq '1'}">
-																		<td>ByPass</td>
-																	</c:when>
-																	<c:when test="${policyList.flow_out eq '2'}">
-																		<td>Block</td>
-																	</c:when>
-																	<c:otherwise>
-																		<td><c:out value="${policyList.flow_out_ver}" /></td>
-																	</c:otherwise>
-																</c:choose>
+																<td><c:out value="${policyList.flow_in_ver}" /></td>
+																<td><c:out value="${policyList.flow_out_ver}" /></td>
 																<td><c:out value="${policyList.b_ip}" /></td>
 																<td><c:out value="${policyList.b_port}" /></td>
+																<td><c:out value="${policyList.proxy_ip}" /></td>
 																<td><c:out value="${policyList.proxy_port}" /></td>
 																<td><c:out value="${policyList.d_ip}" /></td>
 																<td><c:out value="${policyList.d_port}" /></td>
@@ -479,6 +445,10 @@
 			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyBindPort" name="modalPolicyBindPort" />
 			        	</li>
 			        	<li>
+			        		<span class="madalSub"> Proxy IP</span>
+			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyProxyIp" name="modalPolicyProxyIp" placeholder="any"/>
+			        	</li>
+			        	<li>
 			        		<span class="madalSub"> Proxy PORT</span>
 			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyProxyPort" name="modalPolicyProxyPort" />
 			        	</li>
@@ -492,13 +462,17 @@
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* 로그 모드</span>
-			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyLogMode" name="modalPolicyLogMode" placeholder="7" />
+			        		<input type="radio" id='logMaskInfo' name='logMask' class="hiddenRadio" value='7'/>
+			        		<label class="radioSpan" for="logMaskInfo">INFO</label>
+			        		<input type='radio' id='logMaskDebug' name='logMask' class="hiddenRadio" value='31' checked="checked"/>
+			        		<label class="radioSpan" for="logMaskDebug">DEBUG</label>
 			        	</li>
+			        	<li>
 			        	 <p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-			        	
 			        	<!-- <input class="form-control modalInput" type="hidden" id="modalPolicyLogMode" name="modalPolicyLogMode" /> -->
 			        	<input class="form-control modalInput" type="hidden" id="modalPolicyDemand" name="modalPolicyDemand" />
 			        	<input class="form-control modalInput" type="hidden" id="modalPolicyState" name="modalPolicyState" />
+			        	</li>
 			        </ul>
 			       
 			        <ul class="modalSourceIpDiv">

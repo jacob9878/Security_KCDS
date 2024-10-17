@@ -3,7 +3,24 @@
     
 <mapper namespace="com.secrab.na.mapper.na.PolicyMapper">
 	<select id="selectPolicy" resultType="PolicyVO">
-		SELECT policy_no, name, direct, process, protocol, flow_in, flow_out, use_yn, demand, status, b_ip, b_port, proxy_port, d_ip, d_port, log_mode
+		SELECT 
+			policy_no, 
+			name, 
+			direct, 
+			process, 
+			protocol, 
+			flow_in, 
+			flow_out, 
+			use_yn, 
+			demand, 
+			status, 
+			b_ip, 
+			b_port, 
+			proxy_ip,
+			proxy_port, 
+			d_ip, 
+			d_port, 
+			log_mode
 		    , ( SELECT version FROM protocol_version WHERE version_idx = flow_in) AS flow_in_ver
 		    , ( SELECT version FROM protocol_version WHERE version_idx = flow_out ) AS flow_out_ver
 		FROM policy
@@ -49,8 +66,23 @@
 	
 	<select id="uptPolicy" parameterType="PolicyVO">
 		UPDATE policy SET
-		direct = #{direct}, demand = #{demand}, status = #{status}, use_yn = #{use_yn}, name = #{name}, process = #{process}, protocol = #{protocol}, flow_in = #{flow_in},
-		flow_out = #{flow_out}, b_ip = #{b_ip}, b_port = #{b_port}, d_ip = #{d_ip}, d_port = #{d_port}, log_mode = #{log_mode}, upd_date =now()
+		direct = #{direct}, 
+		demand = #{demand}, 
+		status = #{status}, 
+		use_yn = #{use_yn}, 
+		name = #{name}, 
+		process = #{process}, 
+		protocol = #{protocol}, 
+		flow_in = #{flow_in},
+		flow_out = #{flow_out}, 
+		b_ip = #{b_ip}, 
+		b_port = #{b_port},
+		proxy_ip = #{proxy_ip}, 
+		proxy_port = #{proxy_port},
+		d_ip = #{d_ip}, 
+		d_port = #{d_port}, 
+		log_mode = #{log_mode}, 
+		upd_date =now()
 		WHERE policy_no = #{policy_no}
 	</select>
 	
