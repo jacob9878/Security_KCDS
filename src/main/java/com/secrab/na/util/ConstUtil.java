@@ -46,4 +46,14 @@ public class ConstUtil {
 	//서버 구분자
 	public static final int CDS = 1;	
 	public static final int NA = 2;
+	
+	//RPC통신 커멘드
+	public static final int RPC_HW_STATUS = 0;
+	public static final int RPC_VERSION = 1;
+	public static final int RPC_INTEGRITY = 2;
+	public static final int RPC_CONNECTION = 3;
+	public static final int RPC_POLICY = 4;
+	public static final int RPC_STOP = 5;
+	public static final int RPC_RESTART = 6;
+	public static final int RPC_NETNEIGH=7;
 }

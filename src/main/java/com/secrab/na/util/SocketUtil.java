@@ -40,7 +40,7 @@ import na_proxy2.Proxy2Comm;
 public class SocketUtil {
 	private static Logger logger = LoggerFactory.getLogger(SocketUtil.class);
 	
-	public static int connTimeout = 5000;
+	public static int connTimeout = 5;
 	
 	public static String handleRequest (int port, String addr) throws UnknownHostException{
 		addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
@@ -116,7 +116,7 @@ public class SocketUtil {
 				rpcResult = "success";
 			}
 			
-			logger.info("rpcResult : {}", rpcResult);
+			logger.debug("rpcResult : {}", rpcResult);
             
 		}  catch (TException x) {
 			logger.error("TException Err : "+x);
@@ -133,7 +133,6 @@ public class SocketUtil {
                 transport.close();
             }
         }
-		
 		logger.info("socketTest End");
 		
 		return rpcResult;
@@ -219,7 +218,7 @@ public class SocketUtil {
 	            }else {
 	            	sockResult = "success";
 	            }
-	    		logger.info("final sockResult : " + sockResult);  
+	    		logger.debug("final sockResult : " + sockResult);  
 			
 			}
 			
@@ -395,7 +394,7 @@ public class SocketUtil {
             	break;
             }
          
-            logger.info("rpcResult :" + rpcResult);
+            logger.debug("rpcResult :" + rpcResult);
             
 		} catch (TException x) {
 			logger.error("TException Err : " + x + "cause : "+ x.getCause() + ", getMessage : " + x.getMessage());
@@ -510,7 +509,7 @@ public class SocketUtil {
         	rpcResult = "fail";
         }
         
-        logger.info("rpcResult : " + rpcResult);
+        logger.debug("rpcResult : " + rpcResult);
         
         rpcResult = sysStat;
 		} catch (TException x) {
