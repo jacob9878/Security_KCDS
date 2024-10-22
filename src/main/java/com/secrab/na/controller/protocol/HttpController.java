@@ -42,6 +42,7 @@ import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.PolicyMapper;
 import com.secrab.na.mapper.na.ProtocolValidGrpMapper;
 import com.secrab.na.mapper.na.ProtocolVerMapper;
+import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
@@ -49,6 +50,7 @@ import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
+import com.secrab.na.util.RpcUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
@@ -100,6 +102,9 @@ public class HttpController {
 	
 	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
+	ProxyConfigMapper proxyConfigMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
@@ -622,9 +627,21 @@ public class HttpController {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) http.get("msg");
-		String strResult = "success";
-		//TODO : na-proxy에서 연결 방식 추가시 변경 예정.
-//		
+		String strResult = "fail";
+		String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+		RpcUtil rpcUtil = new RpcUtil();
+		HashMap<String, String> retRpc = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, na_ip);
+		
+		if(retRpc == null) {
+			 strResult = "ReloadPolicy config : fail";
+		}
+		else if ( retRpc.get("result").equals("ok") ){
+			strResult = "success";
+		}
+		else {
+			 strResult = "ReloadPolicy config : fail";
+       }
+		msg +="/ "+strResult;
 //		try {
 //			logger.info("Http Sync Start");
 //			
@@ -646,9 +663,9 @@ public class HttpController {
 //					}
 //				}
 //			}
-			Map<String, Object> parameter = new HashMap<>();
-			parameter.put("event", "na_proxy2");
-			policyMapper.insTableSync(parameter);
+//			Map<String, Object> parameter = new HashMap<>();
+//			parameter.put("event", "na_proxy2");
+//			policyMapper.insTableSync(parameter);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
 			
 			JSONObject jsonObj = new JSONObject();
