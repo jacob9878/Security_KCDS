@@ -69,13 +69,13 @@ $(function() {
 						$(".modalSvrKeyTable > tbody").append(
 							"<tr>"
 							+"<td><input type='checkbox' name='modalHttpMimeChk'></td>"
-							+"<td>"
-								+"<select class='form-control modalInput11' name='modalHttpMimeType'>"
-									+"<option value='0'>선택</option>"
-									+"<option value='1'>Black</option>"
-									+"<option value='2'>White</option>"
-								+"</select>"
-							+"</td>"
+							//+"<td>"
+							//	+"<select class='form-control modalInput11' name='modalHttpMimeType'>"
+							//		+"<option value='0'>선택</option>"
+							//		+"<option value='1'>Black</option>"
+							//		+"<option value='2'>White</option>"
+							//	+"</select>"
+							//+"</td>"
 							+"<td>"+mimeListData[i].filter_extension+"</td>"
 							+"<td>"+mimeListData[i].filter_value+"</td>"
 							+"<td><input class='form-control modalInput11' type='text' /></td>"
@@ -191,7 +191,7 @@ $(function() {
 						$("#httpUriModal .modal-title").text("HTTP URI 수정");
 						$("#modalUrRegistBtn").text("수정");
 						$('#modalHttpUriIdx').val(uri_idx);
-						$('#modalHttpUriType').val(data[0].filter_type).prop("selected", true);
+						//$('#modalHttpUriType').val(data[0].filter_type).prop("selected", true);
 						$('#modalHttpUriValue').val(data[0].filter_value);
 						$('#modalHttpUriNote').val(data[0].note);
 					},
@@ -441,18 +441,19 @@ function modalHttpMimeRegistBtn(){
 			var tr = $(this).parent().parent().children();
 			var dataObj = {
 				version_idx : Number(version_idx),
-				filter_type : tr.eq(1).children().val(),
+				filter_type : "0",//tr.eq(1).children().val(),
 				filter_extension : tr.eq(2).text(),
 				filter_value : tr.eq(3).text(),
 				note : tr.eq(4).children().val()
 			}
-			msg += "[ 정책 : "+ tr.eq(1).children().children("option:selected").text()
-			      +", 확장자 : "+dataObj.filter_extension+", Value : "+dataObj.filter_value
-			      +", 비고 : "+ dataObj.note+"]";
+			msg += 
+				  //"[ 정책 : "+ tr.eq(1).children().children("option:selected").text()+
+			      ", 확장자 : "+dataObj.filter_extension+", Value : "+dataObj.filter_value +
+			      ", 비고 : "+ dataObj.note+"]";
 			      
 			//필수 값 체크
 			var filterArr = [
-				{ key : "NUM", value : dataObj.filter_type, min:1, max:10, text:dataObj.filter_extension+"의 정책" },
+				//{ key : "NUM", value : dataObj.filter_type, min:1, max:10, text:dataObj.filter_extension+"의 정책" },
 				{ key : "TEXT_PATTERN", value : dataObj.note, required:false, min:0, max:256, text:"비고" }
 			 ];
 			
@@ -516,12 +517,13 @@ function modalHttpMimeRegistBtn(){
 function modalUrRegistBtn(){
 	var version_idx = $("#selectProtocolVer option:selected").val(),
 		uri_idx = $('#modalHttpUriIdx').val(),
-		filter_type = $("#modalHttpUriType option:selected").val(),
-		filter_type_name = $("#modalHttpUriType option:selected").text(),
+		filter_type = "0", //$("#modalHttpUriType option:selected").val(),
+		//filter_type_name = $("#modalHttpUriType option:selected").text(),
 		filter_value = $("#modalHttpUriValue").val(),
 		note = $("#modalHttpUriNote").val(),
 		mode_text = (mode < 1) ? "등록" : "수정",
-		msg = "HTTP URI "+mode_text+" :  정책 : "+filter_type_name+", URI : "+filter_value+", 비고 : "+note;
+		msg = "HTTP URI "+mode_text+", URI : "+filter_value+", 비고 : "+note;
+		//msg = "HTTP URI "+mode_text+" :  정책 : "+filter_type_name+", URI : "+filter_value+", 비고 : "+note;
 	
 	var dataObj = {
 			version_idx: Number(version_idx),
@@ -534,7 +536,7 @@ function modalUrRegistBtn(){
 	
 	//필수 값 체크
 	var objArr = [
-		{ key : "NUM", value : filter_type, min:1, max:10, text:"정책" },
+		//{ key : "NUM", value : filter_type, min:1, max:10, text:"정책" },
 		{ key : "URI_PATTERN", value : filter_value, min:1, max: 256, text:"URI" },
 		{ key : "TEXT_PATTERN", value : note, required:false, min:0, max:256, text:"비고" }
 	 ];
@@ -777,7 +779,7 @@ function modalClear(){
 	$('#modalHttpConfNote').val("");
 	
 	$("#modalUrRegistBtn").text("등록");
-	$('#modalHttpUriType').val("");
+	//$('#modalHttpUriType').val("");
 	$('#modalHttpUriValue').val("");
 	$('#modalHttpUriNote').val("");
 }

@@ -163,7 +163,7 @@
 														<col width="4%" />
 														<col width="4%" />
 														<col width="10%" />
-														<col width="10%" />
+														<%-- <col width="10%" /> --%>
 														<col width="15%"/>
 														<col width="%"/>
 														<col width="20%"/>
@@ -177,7 +177,7 @@
 												          	<th width="2%">&nbsp;</th>
 												          	<th width="4%">NO</th>
 												          	<th width="4%">Idx</th>
-												          	<th width="10%">정책</th>
+												          	<!-- <th width="10%">정책</th> -->
 												          	<th width="10%">확장자</th>
 												          	<th width="15%">Value</th>
 												          	<th width="%">비고</th>
@@ -199,7 +199,7 @@
 																	<td class="hiddenRadio"><input type=radio id="selectHttpMimeIdx" class="hiddenRadio" name="selectHttpMimeIdx" value="${httpMimeList.idx}"></td>
 																	<td><c:out value="${index2}" /></td>
 																	<td><c:out value="${httpMimeList.idx}" /></td>
-																	<c:choose>
+																	<%-- <c:choose>
 																		<c:when test="${httpMimeList.filter_type eq 2 }">
 																			<td>White</td>
 																		</c:when>
@@ -209,7 +209,7 @@
 																		<c:otherwise>
 																			<td><c:out value="${httpMimeList.filter_type}" /></td>
 																		</c:otherwise>
-																	</c:choose>
+																	</c:choose> --%>
 																	<td><c:out value="${httpMimeList.filter_extension}" /></td>
 																	<td><c:out value="${httpMimeList.filter_value}" /></td>
 																	<td><c:out value="${httpMimeList.note}" /></td>
@@ -247,7 +247,7 @@
 														<col width="1%" />
 														<col width="4%" />
 														<col width="4%" />
-														<col width="10%" />
+														<%-- <col width="10%" /> --%>
 														<col width="20%" />
 														<col width="%"/>
 														<col width="20%" />
@@ -261,7 +261,7 @@
 												          	<th width="1%">&nbsp;</th>
 												          	<th width="4%">NO</th>
 												          	<th width="4%">Idx</th>
-												          	<th width="10%">정책</th>
+												          	<!-- <th width="10%">정책</th> -->
 												          	<th width="20%">URI</th>
 												          	<th width="%">비고</th>
 												          	<th width="20%">등록일</th>
@@ -283,7 +283,7 @@
 																	<td class="hiddenRadio"><input type=radio id="selectHttpUriIdx" class="hiddenRadio" name="selectHttpUriIdx" value="${httpUriList.idx}"></td>
 																	<td><c:out value="${index3}" /></td>
 																	<td><c:out value="${httpUriList.idx}" /></td>
-																	<c:choose>
+																	<%-- <c:choose>
 																		<c:when test="${httpUriList.filter_type eq 2 }">
 																			<td>White</td>
 																		</c:when>
@@ -293,7 +293,7 @@
 																		<c:otherwise>
 																			<td><c:out value="${httpUriList.filter_type}" /></td>
 																		</c:otherwise>
-																	</c:choose>
+																	</c:choose> --%>
 																	<td><c:out value="${httpUriList.filter_value}" /></td>
 																	<td><c:out value="${httpUriList.note}" /></td>
 																	<td><c                                                                                                                                                                                                                                                                                                                                                                                                                                                        :out value="${httpUriList.ins_date}" /></td>
@@ -376,18 +376,18 @@
 								<table class="modalSvrKeyTable tableList" id="selectTable">
 									<colgroup>
 										<col width="5%" />
+										<%-- <col width="20%" /> --%>
 										<col width="20%" />
-										<col width="20%" />
-										<col width="35%" />
+										<col width="55%" />
 										<col width="20%"/>
 									</colgroup>
 								
 									<thead>
 								    	<tr class="modalSubTitle modalSvrKeySubTitle modalSvrKeySubTitle3">
 								            <th width="5%"><input type="checkbox" id="modalHttpMimeChkAll" name="modalHttpMimeChkAll" /></th>
-								            <th width="20%">정책</th>
+								            <!-- <th width="20%">정책</th> -->
 								            <th width="20%">확장자</th>
-								            <th width="35%">Value</th>
+								            <th width="55%">Value</th>
 								            <th width="20%">비고</th>
 								        </tr>
 								     </thead>
@@ -417,14 +417,14 @@
 			      </div>
 			      <div class="modal-body">
 			        <ul>
-			        	<li>
+			        	<!-- <li>
 			        		<span class="madalSub">* 정책</span>
 			        		<select class="form-control modalInput" id="modalHttpUriType" name="modalHttpUriType">
 			        			<option value="0">선택</option>
 							  	<option value="1">Black</option>
 							  	<option value="2">White</option>
 			        		</select>
-			        	</li>
+			        	</li> -->
 			        	<li>
 			        		<span class="madalSub">* URI</span>
 			        		<input class="form-control modalInput" type="text" id="modalHttpUriValue" name="modalHttpUriValue" />
