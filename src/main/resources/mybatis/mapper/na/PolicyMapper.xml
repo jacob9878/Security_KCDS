@@ -54,9 +54,9 @@
 	
 	<select id="insPolicy" parameterType="PolicyVO" resultType="PolicyVO">
 		INSERT INTO policy
-		(direct, demand, status, use_yn, name, process, protocol, flow_in, flow_out, b_ip, b_port, proxy_port, d_ip, d_port, log_mode, ins_date, upd_date) 
+		(direct, demand, status, use_yn, name, process, protocol, flow_in, flow_out, b_ip, b_port, proxy_ip, proxy_port, d_ip, d_port, log_mode, ins_date, upd_date) 
 		VALUES 
-		(#{direct}, 0, 0, #{use_yn}, #{name}, #{process}, #{protocol}, #{flow_in}, #{flow_out}, #{b_ip}, #{b_port},#{proxy_port}, #{d_ip}, #{d_port}, #{log_mode}, now(), now())
+		(#{direct}, 0, 0, #{use_yn}, #{name}, #{process}, #{protocol}, #{flow_in}, #{flow_out}, #{b_ip}, #{b_port},#{proxy_ip}, #{proxy_port}, #{d_ip}, #{d_port}, #{log_mode}, now(), now())
 	</select>
 	
 	<select id="selectPolicyModifyView" resultType="PolicyVO" parameterType="PolicyVO">
