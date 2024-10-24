@@ -17,6 +17,7 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.secrab.na.vo.IntegrityLogListVO;
+import com.secrab.na.vo.RestfulLogListVO;
 import com.secrab.na.vo.SecurityLogListVO;
 import com.secrab.na.vo.SelfTestLogListVO;
 import com.secrab.na.vo.SnapshotVO;
@@ -296,6 +297,95 @@ public class ElasticsearchRepository {
 					.query(vo.getSelectSelfTestLogLocation())
 					)._toQuery());
 		}
+		// 검색 결과를 가져온다.
+		SearchResponse<Object> response = null;
+				
+		// 사용자가 선택한 검색 조건의 total query를 총 취합하여 빌드한다.
+		BoolQuery totals = totalQuery.build();
+				
+		// 검색 조건이 없는 경우 모든 elasticsearch데이터를 출력
+		if(totals.must().size() == 0) {
+		       req = SearchRequest.of(sr -> sr 
+				 	.trackTotalHits(h ->h.enabled(Boolean.TRUE)) // 이 값이 false면 hits내에 존재하는 값들을 로그로 보여줄 수 없음.
+				  	.size(listCount) 
+				  	.from(pageStart) 
+				  	.index(index)
+				  	.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+		}else {
+		       req = SearchRequest.of(sr -> sr 
+		        	.trackTotalHits(h ->h.enabled(Boolean.TRUE)) 
+		        	.size(listCount) 
+		        	.from(pageStart) 
+		        	.index(index)
+		        	.query(totals._toQuery())
+		        	.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));		        
+	  }
+	  
+	  // 검색 요청 후 응답해주는 response 
+	  response = (server < 2) ? cdsClient.search(req, Object.class) : client.search(req, Object.class);
+	  return response;
+	}
+	
+	/**
+	 * restful api log
+	 * @param index
+	 * @param pageStart
+	 * @param listCount
+	 * @param vo
+	 * @param server
+	 * @return
+	 * @throws IOException
+	 * @throws ParseException
+	 */
+	public Object restfulLogSearch(String index, int pageStart, int listCount, RestfulLogListVO vo, int server) throws IOException, ParseException {
+		// client(사용자)에서 요청한 검색 객체를 생성한다. 
+		SearchRequest req;
+				
+		// 날짜 포멧 생성
+		SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
+				
+		// 검색 조건을 전부 합칠 BoolQuery Builder 생성
+		Builder totalQuery = new BoolQuery.Builder();
+				
+		// 등록일시 검색 조건 검색 여부 체크
+		if(vo.getSelectRestfulLogDate() != "") {
+			Date to = transFormat.parse(vo.getFilterStartDate());
+			Date from = transFormat.parse(vo.getFilterEndDate());
+					
+			// 등륙일시 검색 조건 관련 쿼리를 생성시켜준다.(범위를 나타내는 쿼리를 사용)
+			totalQuery.must(RangeQuery.of(r -> r	
+					.field("timestamp")
+					.gte(JsonData.of(to))
+					.lte(JsonData.of(from))
+					)._toQuery());
+		}
+				
+		// 상태 코드 검색 조건 여부 체크(-1은 전체 검색)
+		if(vo.getSelectRestfulLogCode() != -1) {
+			// 사용자가 선택한 상태코드 값과 매칭 시킨다.
+			totalQuery.must(MatchQuery.of(m -> m
+					.field("code")
+					.query(vo.getSelectRestfulLogCode())
+					)._toQuery());
+		}
+		
+		// 요청자 검색조건
+     	if(vo.getSelectRestfulLogReqUrl() != null && !vo.getSelectRestfulLogReqUser().equals("")) {
+     		totalQuery.must(WildcardQuery.of(m -> m 
+     				.field("req_user")
+     				.wildcard(vo.getSelectRestfulLogReqUser()+"*")		
+     				)._toQuery());
+		}   
+     	
+     	// 도메인 검색조건
+     	if(vo.getSelectRestfulLogReqUrl() != null &&!vo.getSelectRestfulLogReqUrl().equals("")) {
+     		totalQuery.must(MatchQuery.of(m -> m 
+     				.field("req_url")
+     				.query(vo.getSelectRestfulLogReqUrl())		
+     				)._toQuery());
+		}
+     	
+     	logger.info(vo.toString());
 		// 검색 결과를 가져온다.
 		SearchResponse<Object> response = null;
 				

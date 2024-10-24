@@ -37,6 +37,7 @@ public class ConstUtil {
 	public static final String ES_CONNECTION = "secrab-connection";
 	public static final String ES_INTEGRITY =  "secrab-integrity";
 	public static final String ES_DBBACKUP =  "secrab-dbbackup";
+	public static final String ES_RESTFUL =  "secrab-restful";
 	//자체시험로그 템플릿 추가
 	
 	// 페어모드 구분

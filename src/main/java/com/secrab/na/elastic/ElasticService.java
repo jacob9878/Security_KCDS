@@ -15,8 +15,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.secrab.na.util.ConstUtil;
 import com.secrab.na.vo.IntegrityLogListVO;
 import com.secrab.na.vo.IntegrityLogVO;
+import com.secrab.na.vo.RestfulLogListVO;
+import com.secrab.na.vo.RestfulLogVO;
 import com.secrab.na.vo.SecurityLogListVO;
 import com.secrab.na.vo.SecurityLogVO;
 import com.secrab.na.vo.SelfTestLogListVO;
@@ -426,6 +429,113 @@ public class ElasticService {
     					  .code(result.containsKey("code") ? Integer.valueOf(result.get("code").toString()) : -1)
     					  .message(result.containsKey("message") ? String.valueOf(result.get("message")) : "")
     					  .module(result.containsKey("module") ? String.valueOf(result.get("module")) : "")
+    					  .timestamp(timestampNewData).build());
+    		  }          
+    		  logList.addAll(productList);
+    	  }
+    	  map.put("logList", logList);
+      	}catch(Exception e) {
+      		if(e.getMessage().contains("index_not_found_exception")) { //인덱스 없음
+				total = -2;
+			}else { //연결 실패
+				total = -1;
+			}
+      	}
+        map.put("total", total);
+        
+        return map;
+    }
+   
+   /**
+    * resful api logs
+    * @param index
+    * @param pageStart
+    * @param listCount
+    * @param vo
+    * @return
+    * @throws IOException
+    * @throws ParseException
+    */
+   public Map<String, Object> restfulLogSearch(String index, int pageStart, int listCount, RestfulLogListVO vo) throws IOException, ParseException {
+      Map<String, Object> map = new HashMap<>();
+      List<RestfulLogVO> logList = new ArrayList<>();
+      List<RestfulLogVO> productList = new ArrayList<>(); 
+      int total = 0;
+      
+      try {
+    	  // 무결성 검증 로그 검색 시 목록수와 목록을 전부 가져온다. 검색 응답을 return 시킨다면 둘다 가져올 수 있음.
+    	  Object hitsObject = repository.restfulLogSearch(index, pageStart, listCount, vo, ConstUtil.NA);
+     
+    	  if(hitsObject instanceof SearchResponse) {
+    		  SearchResponse<Object> selfLogList = (SearchResponse<Object>) hitsObject;
+    		  List<Hit<Object>>hits = selfLogList.hits().hits();
+    	  
+    		  // 목록 총수
+    		  total = (int)selfLogList.hits().total().value();
+    		  
+    		  if (total < listCount) {
+     	         pageStart = 0;
+     	      }
+         
+    		  for (Hit<Object> hit: hits) {
+    			  Object product = hit.source();
+               
+    			  ObjectMapper objectMapper = new ObjectMapper();
+    			  Map<String, Object> result = objectMapper.convertValue(product, Map.class);
+               
+    			  String timestampOriData = result.get("timestamp").toString();
+    			  String timestampNewData2;
+               
+    			  switch (timestampOriData.length()) {
+    			  	case 30:
+    			  		timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-7)+"Z";
+    			  		break;
+    			  	case 29:
+    			  		timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-6)+"Z";
+    			  		break;
+    			  	case 28:
+    			  		timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-5)+"Z";
+    			  		break;
+    			  	case 27:
+    			  		timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-4)+"Z";
+    			  		break;
+    			  	case 26:
+    			  		timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-3)+"Z";
+    			  		break;
+    			  	case 25:
+    			  		timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-2)+"Z";
+    			  		break;
+    			  	case 24:
+    			  		timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-1)+"Z";
+    			  		break;
+    			  	default:
+    			  		timestampNewData2 = timestampOriData;
+    			  		break;           
+    			  }
+
+    			  SimpleDateFormat original_format2 = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
+            
+    			  original_format2.setTimeZone(TimeZone.getTimeZone("UTC"));
+    			  SimpleDateFormat new_format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
+    			  String timestampNewData = null;
+              
+    			  try {
+    				  // 날짜 형식을 원하는 타입으로 변경한다. 
+    				  Date original_date = original_format2.parse(timestampNewData2);
+    				  timestampNewData = new_format.format(original_date);
+    			  } catch (Exception e) {
+    				  e.printStackTrace();
+             	}
+    			  productList.add(RestfulLogVO.builder()
+    					  .server(ConstUtil.NA)
+    					  .level(result.containsKey("level") ? Integer.valueOf(result.get("level").toString()) : -1)
+    					  .node(result.containsKey("node") ? Integer.valueOf(result.get("node").toString()) : -1)
+    					  .location(result.containsKey("location") ? Integer.valueOf(result.get("location").toString()) : -1)
+    					  .type(result.containsKey("type") ? Integer.valueOf(result.get("type").toString()) : -1)
+    					  .code(result.containsKey("code") ? Integer.valueOf(result.get("code").toString()) : -1)
+    					  .message(result.containsKey("message") ? String.valueOf(result.get("message")) : "")
+    					  .req_user(result.containsKey("req_user") ? String.valueOf(result.get("req_user")) : "")
+    					  .req_url(result.containsKey("req_url") ? String.valueOf(result.get("req_url")) : "")
     					  .timestamp(timestampNewData).build());
     		  }          
     		  logList.addAll(productList);
