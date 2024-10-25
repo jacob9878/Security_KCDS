@@ -154,22 +154,36 @@ public class ElasticUtil {
 			// 계정 설정 
 			final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
 			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
-			
+			HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
 			try {
-				sslContext = SSLContexts.custom().setProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
-					@Override
-					public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-						return true;
-					}
-				}).build();
+				KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
+	           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
+	           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
+	           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
+	           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
+	           
+	           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
+
+		    		public X509Certificate[] getAcceptedIssuers() {
+		    			return null;
+		    		}
+
+		    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
+		    		}
+
+		    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
+		    	} };
+	            sslContext = SSLContext.getInstance("SSL");
+				sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
 			} catch (KeyManagementException e) {
 				e.printStackTrace();
 			} catch (NoSuchAlgorithmException e) {
 				e.printStackTrace();
 			} catch (KeyStoreException e) {
 				e.printStackTrace();
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
-			
 			// client 설정 
 			RestClient restClient = RestClient.builder( 
 					new HttpHost(NA_HOST, PORT, "https"))
@@ -265,80 +279,6 @@ public class ElasticUtil {
 				e.printStackTrace();
 			}
 		}
-		
-		
-		
-//		ElasticsearchTransport transport = null;
-//		RestClient restClient = null;
-//		
-//		try {
-//			// 계정 설정 
-//			final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
-//			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
-//			
-//			try {
-//				sslContext = SSLContexts.custom().useProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
-//					@Override
-//					public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-//						return true;
-//					}
-//				}).build();
-//			} catch (KeyManagementException e) {
-//				e.printStackTrace();
-//			} catch (NoSuchAlgorithmException e) {
-//				e.printStackTrace();
-//			} catch (KeyStoreException e) {
-//				e.printStackTrace();
-//			}
-//			
-//			// client 설정 
-//			restClient = RestClient.builder( 
-//					new HttpHost(HOST, PORT, "https"))
-//					.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider).setSSLContext(sslContext).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE).setConnectionReuseStrategy((response, context) -> true).setKeepAliveStrategy((response, context) -> 300)).build(); 
-//			
-//	        ObjectMapper mapper = new ObjectMapper()
-//	                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-//	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-//	                .registerModule(new JavaTimeModule());
-//
-//	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
-//	        
-//	        client = new ElasticsearchClient(transport);
-//	        
-//	        Query delQuery = RangeQuery.of(r -> r
-//					.field("timestamp")
-//					.lte(JsonData.of("now-"+days+"d"))
-//			)._toQuery();
-//	        
-////	        BulkByScrollResponse bulkResponse = restHighLevelClient2.deleteByQuery(request, RequestOptions.DEFAULT);
-////			ret = Long.valueOf(bulkResponse.getStatus().getDeleted()).intValue();
-////			logger.info("log delete >>>>>>>>>>>>"+ret);
-//	        
-//	        
-//	        DeleteByQueryResponse bulkResponse = client.deleteByQuery(d -> d
-//					.index(index)
-//					.maxDocs((long) cnt)
-//					.query(q -> q
-//							.bool(b -> b
-//									.must(delQuery)
-//							)
-//					)
-//					//.sort("timestamp")
-//			);
-//	        
-//	        ret = Long.valueOf( bulkResponse.deleted()).intValue();
-//			logger.info("log delete >>>>>>>>>>>>"+ret);
-//		} catch (Exception e) {
-//			if(e.getMessage().contains("index_not_found_exception")) { //인덱스 없음
-//				logger.info("Not Error>> data is none");
-//			} else { //연결 실패+
-//				logger.error(e.getMessage());
-//			}
-//		} finally {
-//			transport.close();
-//			restClient.close();
-//		}
-		
 		return ret;
 	}
 	
@@ -356,22 +296,36 @@ public class ElasticUtil {
 			// 계정 설정 
 			final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
 			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
-			
+			HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
 			try {
-				sslContext = SSLContexts.custom().setProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
-					@Override
-					public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-						return true;
-					}
-				}).build();
+				KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
+	           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
+	           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
+	           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
+	           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
+	           
+	           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
+
+		    		public X509Certificate[] getAcceptedIssuers() {
+		    			return null;
+		    		}
+
+		    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
+		    		}
+
+		    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
+		    	} };
+	            sslContext = SSLContext.getInstance("SSL");
+				sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
 			} catch (KeyManagementException e) {
 				e.printStackTrace();
 			} catch (NoSuchAlgorithmException e) {
 				e.printStackTrace();
 			} catch (KeyStoreException e) {
 				e.printStackTrace();
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
-			
 			// client 설정 
 			RestClient restClient = RestClient.builder( 
 					new HttpHost(NA_HOST, PORT, "https"))
@@ -431,19 +385,34 @@ public class ElasticUtil {
 			// 계정 설정 
 			final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
 			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
-			
+			HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
 			try {
-				sslContext = SSLContexts.custom().setProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
-					@Override
-					public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-						return true;
-					}
-				}).build();
+				KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
+	           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
+	           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
+	           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
+	           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
+	           
+	           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
+
+		    		public X509Certificate[] getAcceptedIssuers() {
+		    			return null;
+		    		}
+
+		    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
+		    		}
+
+		    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
+		    	} };
+	            sslContext = SSLContext.getInstance("SSL");
+				sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
 			} catch (KeyManagementException e) {
 				e.printStackTrace();
 			} catch (NoSuchAlgorithmException e) {
 				e.printStackTrace();
 			} catch (KeyStoreException e) {
+				e.printStackTrace();
+			} catch (Exception e) {
 				e.printStackTrace();
 			}
 			
@@ -511,18 +480,34 @@ public class ElasticUtil {
 			final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
 			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
 			
+			HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
 			try {
-				sslContext = SSLContexts.custom().setProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
-					@Override
-					public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-						return true;
-					}
-				}).build();
+				KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
+	           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
+	           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
+	           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
+	           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
+	           
+	           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
+
+		    		public X509Certificate[] getAcceptedIssuers() {
+		    			return null;
+		    		}
+
+		    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
+		    		}
+
+		    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
+		    	} };
+	            sslContext = SSLContext.getInstance("SSL");
+				sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
 			} catch (KeyManagementException e) {
 				e.printStackTrace();
 			} catch (NoSuchAlgorithmException e) {
 				e.printStackTrace();
 			} catch (KeyStoreException e) {
+				e.printStackTrace();
+			} catch (Exception e) {
 				e.printStackTrace();
 			}
 			
@@ -591,18 +576,34 @@ public class ElasticUtil {
 			final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
 			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
 			
+			HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
 			try {
-				sslContext = SSLContexts.custom().setProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
-					@Override
-					public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-						return true;
-					}
-				}).build();
+				KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
+	           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
+	           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
+	           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
+	           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
+	           
+	           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
+
+		    		public X509Certificate[] getAcceptedIssuers() {
+		    			return null;
+		    		}
+
+		    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
+		    		}
+
+		    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
+		    	} };
+	            sslContext = SSLContext.getInstance("SSL");
+				sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
 			} catch (KeyManagementException e) {
 				e.printStackTrace();
 			} catch (NoSuchAlgorithmException e) {
 				e.printStackTrace();
 			} catch (KeyStoreException e) {
+				e.printStackTrace();
+			} catch (Exception e) {
 				e.printStackTrace();
 			}
 			
@@ -731,18 +732,34 @@ public class ElasticUtil {
 			final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
 			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
 			
+			HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
 			try {
-				sslContext = SSLContexts.custom().setProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
-					@Override
-					public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-						return true;
-					}
-				}).build();
+				KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
+	           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
+	           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
+	           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
+	           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
+	           
+	           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
+
+		    		public X509Certificate[] getAcceptedIssuers() {
+		    			return null;
+		    		}
+
+		    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
+		    		}
+
+		    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
+		    	} };
+	            sslContext = SSLContext.getInstance("SSL");
+				sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
 			} catch (KeyManagementException e) {
 				e.printStackTrace();
 			} catch (NoSuchAlgorithmException e) {
 				e.printStackTrace();
 			} catch (KeyStoreException e) {
+				e.printStackTrace();
+			} catch (Exception e) {
 				e.printStackTrace();
 			}
 			
@@ -846,18 +863,34 @@ public class ElasticUtil {
 		
 		ElasticsearchTransport transport = null;
 		
+		HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
 		try {
-			sslContext = SSLContexts.custom().setProtocol("SSL").loadTrustMaterial(null, new TrustStrategy() {
-				@Override
-				public boolean isTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-					return true;
-				}
-			}).build();
+			KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
+           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
+           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
+           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
+           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
+           
+           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
+
+	    		public X509Certificate[] getAcceptedIssuers() {
+	    			return null;
+	    		}
+
+	    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
+	    		}
+
+	    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
+	    	} };
+            sslContext = SSLContext.getInstance("SSL");
+			sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
 		} catch (KeyManagementException e) {
 			e.printStackTrace();
 		} catch (NoSuchAlgorithmException e) {
 			e.printStackTrace();
 		} catch (KeyStoreException e) {
+			e.printStackTrace();
+		} catch (Exception e) {
 			e.printStackTrace();
 		}
 		
@@ -875,42 +908,6 @@ public class ElasticUtil {
         
         client = new ElasticsearchClient(transport);
       
-//		try {
-//			Request request = null;
-//			Response res = null;
-//			if ( snapshot == null || snapshot.isEmpty() ) {
-////				request = new Request("GET", "/_snapshot/secrab_backup/*?pretty&format=json");
-////				res = client.performRequest(request);
-//				Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" 'https://"+HOST+":"+PORT+"/_snapshot/secrab_backup/*?pretty&format=json'"});
-//				BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
-//				
-//				String jsonData = input.readLine();
-//				
-//				logger.info("snapshot >>"+res.getStatusLine().toString());
-//				
-//				org.apache.http.HttpEntity entity = res.getEntity();
-//	    	    String entries = EntityUtils.toString(entity, "UTF-8");
-//	    	    JSONParser parser = new JSONParser();
-//	    	    JSONObject jsonObj = (JSONObject) parser.parse( entries );
-//	    	    JSONArray jsonArr = (JSONArray) parser.parse(jsonObj.get("snapshots").toString());
-//	    	    JSONObject lastObj = (JSONObject) parser.parse( jsonArr.get(jsonArr.size()-1).toString() );
-//	    	    //snapshot = lastObj.get("snapshot").toString();
-//	    	    logger.info("last snapshot >>"+lastObj.get("snapshot"));
-//			}
-//			//request = new Request("DELETE", "/_data_stream/*?expand_wildcards=all");
-//			//res = client.performRequest(request);
-//			Process p = Runtime.getRuntime().exec(new String[] {"sh", "-X DELETE", "curl --insecure -u "+ID+":"+PW+" 'https://"+HOST+":"+PORT+"/_data_stream/*?expand_wildcards=all'"});
-//			logger.info("_data_stream >>"+res.getStatusLine().toString());
-////			request = new Request("DELETE", "/*?expand_wildcards=all");
-////			res = client.performRequest(request);
-//			p = Runtime.getRuntime().exec(new String[] {"sh", "-X DELETE", "curl --insecure -u "+ID+":"+PW+" 'https://"+HOST+":"+PORT+"/*?expand_wildcards=all'"});
-//			logger.info("all >>"+res.getStatusLine().toString());
-//		} catch (IOException e) {
-//			ret = "fail ( "+e.getMessage()+")";
-//		} catch (ParseException e) {
-//			ret = "fail ( "+e.getMessage()+")";
-//		}
-		
         RestoreRequest restoreRequest = RestoreRequest.of(r -> r
 				.snapshot(snapshot)
 				.repository(repo)
@@ -987,7 +984,15 @@ public class ElasticUtil {
 		
 		return result;
 	}
-	
+	/**
+	 * 미사용
+	 * @param index
+	 * @param pageStart
+	 * @param listCount
+	 * @param vo
+	 * @param server
+	 * @return
+	 */
 	public JSONArray securityLogSearch( String index, int pageStart, int listCount, SecurityLogListVO vo, int server) {
 		String connUrl="";
         JSONParser jsonParse = new JSONParser();

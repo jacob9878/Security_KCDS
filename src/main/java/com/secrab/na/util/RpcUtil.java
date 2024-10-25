@@ -72,7 +72,7 @@ public class RpcUtil {
 						break;		
 					}
 					case ConstUtil.RPC_INTEGRITY: {
-						ret = prox2Comm.Integrity("1").trim();
+						ret = prox2Comm.Integrity("0").trim();
 						break;
 					}
 					case ConstUtil.RPC_POLICY: {

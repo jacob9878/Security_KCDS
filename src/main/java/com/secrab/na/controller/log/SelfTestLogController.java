@@ -106,8 +106,10 @@ public class SelfTestLogController {
 				isValidSessionID = Pbkdf2PasswordEncoderUtil.matches(sessionId, urlStr[1]);
 			} catch (Exception e) {
 				try {
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+					elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
+							ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
+							.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
+							.module("kcds_web").build());
 				} catch (IOException ioe) {
 					logger.error(ioe.getMessage());
 				}
@@ -221,8 +223,10 @@ public class SelfTestLogController {
 			
 		} catch (Exception e) {
 			try {
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+				elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
+						ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
+						.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
+						.module("kcds_web").build());
 			} catch (IOException ioe) {
 				logger.error(ioe.getMessage());
 			}

@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,6 +20,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.vo.ElasticLogVO;
+import com.secrab.na.elastic.ElasticService;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MessageMapper;
@@ -32,9 +34,11 @@ import com.secrab.na.vo.AdmPolicyVO;
 import com.secrab.na.vo.ReturnVO;
 
 @Controller
+@RequiredArgsConstructor
 public class FirstLoginUpdController {
 	
 	private static Logger logger = LoggerFactory.getLogger(FirstLoginUpdController.class);
+	private final ElasticService elasticService;
 	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
 	
@@ -90,8 +94,10 @@ public class FirstLoginUpdController {
 					passwordHashed = Pbkdf2PasswordEncoderUtil.encode(reqUser.getPswd());
 				} catch (Exception e) {
 					try {
-						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-						         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+						elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
+								ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
+								.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
+								.module("kcds_web").build());
 					} catch (IOException ioe) {
 						logger.error(ioe.getMessage());
 					}
@@ -129,8 +135,10 @@ public class FirstLoginUpdController {
 						isValidPassword = Pbkdf2PasswordEncoderUtil.matches(pswd, pswdHash);
 					} catch (Exception e) {
 						try {
-							elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-							         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+							elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
+									ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
+									.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
+									.module("kcds_web").build());
 						} catch (IOException ioe) {
 							logger.error(ioe.getMessage());
 						}

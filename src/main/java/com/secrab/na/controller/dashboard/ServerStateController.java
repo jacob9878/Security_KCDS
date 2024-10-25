@@ -182,12 +182,10 @@ public class ServerStateController {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		int server = (int) param.get("server");
-		String msg = "자체시험 수동 검사";
+		String msg = "프로세스 수동검사 요청";
 		
 		String inResult = "fail";
 		String outResult = "fail";
-		
-		logger.info("processStatus Start  server : "+server);
 		
 		if(server < 2) { //cds
 			String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
@@ -200,10 +198,17 @@ public class ServerStateController {
 					
 			map.put("inResult", inResult);
 			map.put("outResult", outResult);
-			elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.START).code(inCode)
-					.message("프로세스 수동검사 요청").module("CHECK_WEB").build(), ip);
-			elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.START).code(outCode)
-					.message("프로세스 수동검사 요청").module("CHECK_WEB").build(), ip);
+
+			//CDS H LOG 기록
+			elasticService.insertElsLogs(ConstUtil.ES_PROCESS, server, 
+					ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_H)
+					.type(ConstUtil.ELS_TPYE_MENUAL).code(inCode)
+					.message(msg).module("kcds_web").build());
+			//CDS N LOG 기록
+			elasticService.insertElsLogs(ConstUtil.ES_PROCESS, server, 
+					ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_N)
+					.type(ConstUtil.ELS_TPYE_MENUAL).code(outCode)
+					.message(msg).module("kcds_web").build());
 		} else {
 			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 			//pair_mode 적용
@@ -213,16 +218,22 @@ public class ServerStateController {
 			int inCode = (inResult.equals("success")) ? 1 : 2;
 			map.put("inResult", inResult);
 			
-			elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.START).code(inCode)
-					.message("프로세스 수동검사 요청").module("CHECK_WEB").build(), "");
+			//NA H LOG 기록
+			elasticService.insertElsLogs(ConstUtil.ES_PROCESS, server, 
+					ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_H)
+					.type(ConstUtil.ELS_TPYE_MENUAL).code(inCode)
+					.message(msg).module("kcds_web").build());
 			
 			if (naPairmode.equals("1")) {
 				outResult = SocketUtil.handleRequest(1023, "");
 				int outCode = (outResult.equals("success")) ? 1 : 2;
 				map.put("outResult", outResult);
 				
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.START).code(outCode)
-						.message("프로세스 수동검사 요청").module("CHECK_WEB").build(), "");
+				//NA N LOG 기록
+				elasticService.insertElsLogs(ConstUtil.ES_PROCESS, server, 
+						ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_N)
+						.type(ConstUtil.ELS_TPYE_MENUAL).code(outCode)
+						.message(msg).module("kcds_web").build());
 			}
 		}
 		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));

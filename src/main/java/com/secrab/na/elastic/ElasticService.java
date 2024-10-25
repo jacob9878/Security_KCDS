@@ -1,6 +1,7 @@
 package com.secrab.na.elastic;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.secrab.na.util.ConstUtil;
+import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.IntegrityLogListVO;
 import com.secrab.na.vo.IntegrityLogVO;
 import com.secrab.na.vo.RestfulLogListVO;
@@ -30,7 +32,6 @@ import com.secrab.na.vo.SystemLogVO;
 
 import co.elastic.clients.elasticsearch.core.SearchResponse;
 import co.elastic.clients.elasticsearch.core.search.Hit;
-import jakarta.annotation.Resource;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -38,9 +39,6 @@ import lombok.RequiredArgsConstructor;
 public class ElasticService {
    private static Logger logger = LoggerFactory.getLogger(ElasticService.class);
    private final ElasticsearchRepository repository;
-
-   @Resource(name="com.secrab.na.elastic.ElasticUtil")
-   ElasticUtil elasticUtils = new ElasticUtil();
    
    public Map<String, Object> systemLogSearch(String index, int pageStart, int listCount, SystemLogListVO vo, int server) throws IOException, ParseException {
       Map<String, Object> map = new HashMap<>();
@@ -647,6 +645,60 @@ public class ElasticService {
         map.put("connEtc", connEtc-(connProtocol+connVirus+connSocket));
         
         return map;
+    }
+   
+   /**
+    * elasticsearch 로그 기록
+    * @param index
+    * @param map
+    * @param server
+    * @return
+    * @throws IOException
+    * @throws ParseException
+    */
+   public Boolean insertElsLogs(String index, int server, HashMap<String, String> map) throws IOException, ParseException {
+	   Boolean ret = false;
+      
+      try {
+         String elaChk = repository.insertElsLogs(index, map, server);
+         if(elaChk != null) {
+        	 ret = true;
+         }
+      } catch (Exception e) {
+         logger.error(e.getMessage());
+      }
+      
+        return ret;
+    }
+   
+   /**
+    * elasticsearch 로그 기록
+    * @param index
+    * @param map
+    * @param server
+    * @return
+    * @throws IOException
+    * @throws ParseException
+    */
+   public Boolean insertElsLogs(String index, int server, ElasticLogVO data) throws IOException, ParseException {
+
+	   Object obj = data;
+	   HashMap<String, String> map = new HashMap<>();
+
+	   try {
+		   for ( Field field : obj.getClass().getDeclaredFields()) {
+			   field.setAccessible(true);
+				Object value = field.get(obj);
+				if ( value != null && !field.getName().equals("indexs")) {
+					map.put(field.getName(), value.toString());
+				}
+	   		}
+		} catch (IllegalArgumentException e) {
+			e.printStackTrace();
+		} catch (IllegalAccessException e) {
+			e.printStackTrace();
+		}
+        return insertElsLogs(index, server, map);
     }
    
    public SnapshotVO snapshot(String server) throws IOException {

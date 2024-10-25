@@ -3,15 +3,8 @@ package com.secrab.na.controller.log;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
@@ -37,11 +30,12 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.secrab.na.elastic.ElasticService;
 import com.secrab.na.elastic.ElasticUtil;
-import com.secrab.na.mapper.na.TableEventSyncMapper;
 import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
+import com.secrab.na.mapper.na.TableEventSyncMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
@@ -49,20 +43,27 @@ import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.FileView;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
-import com.secrab.na.vo.TableEventSyncVO;
-import com.secrab.na.vo.TableEventSyncListVO;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
-import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.ReturnVO;
+import com.secrab.na.vo.TableEventSyncListVO;
+import com.secrab.na.vo.TableEventSyncVO;
+
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
 
 
 @Controller
+@RequiredArgsConstructor
 public class TableEventSyncController {
 	private static Logger logger = LoggerFactory.getLogger(TableEventSyncController.class);
+	private final ElasticService elasticService;
 	
 	@Autowired
 	UserSessionChk userSessionChk;
@@ -111,8 +112,10 @@ public class TableEventSyncController {
 				isValidSessionID = Pbkdf2PasswordEncoderUtil.matches(sessionId, urlStr[1]);
 			} catch (Exception e) {
 				try {
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+					elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
+							ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
+							.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
+							.module("kcds_web").build());
 				} catch (IOException ioe) {
 					logger.error(ioe.getMessage());
 				}
@@ -210,8 +213,10 @@ public class TableEventSyncController {
 			
 		} catch (Exception e) {
 			try {
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+				elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
+						ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
+						.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
+						.module("kcds_web").build());
 			} catch (IOException ioe) {
 				logger.error(ioe.getMessage());
 			}

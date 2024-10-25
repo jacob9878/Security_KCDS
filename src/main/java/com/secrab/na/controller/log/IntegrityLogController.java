@@ -116,8 +116,10 @@ public class IntegrityLogController {
 				isValidSessionID = Pbkdf2PasswordEncoderUtil.matches(sessionId, urlStr[1]);
 			} catch (Exception e) {
 				try {
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+					elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
+							ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
+							.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
+							.module("kcds_web").build());
 				} catch (IOException ioe) {
 					logger.error(ioe.getMessage());
 				}
@@ -231,8 +233,10 @@ public class IntegrityLogController {
 			
 		} catch (Exception e) {
 			try {
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+				elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
+						ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
+						.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
+						.module("kcds_web").build());
 			} catch (IOException ioe) {
 				logger.error(ioe.getMessage());
 			}
@@ -298,7 +302,7 @@ public class IntegrityLogController {
 	public ModelAndView checkSumProcess (HttpServletRequest req, HttpServletResponse res, HttpSession httpSession, @RequestBody Map<String, Object> param) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String msg = "무결성 수동 검사";
+		String msg = "무결성 수동검사 요청";
 		String strResult = "fail";
 		String outResult = "fail";
 		int server = (int) param.get("server");
@@ -321,10 +325,16 @@ public class IntegrityLogController {
 				outResult = outJsonObject.get("result").toString();
 				
 				if(strResult.equals("fail")) {
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_INTEGRITY).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.START).code(2).message("무결성 수동검사 요청").module("CHECK_WEB").build(), ip);
+					elasticService.insertElsLogs(ConstUtil.ES_INTEGRITY, ConstUtil.CDS, 
+							ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_H)
+							.type(ConstUtil.START).code(ConstUtil.ELS_CODE_FAIL).message(msg)
+							.module("kcds_web").build());
 				}
 				if(outResult.equals("fail")) {
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_INTEGRITY).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.START).code(2).message("무결성 수동검사 요청").module("CHECK_WEB").build(), ip);
+					elasticService.insertElsLogs(ConstUtil.ES_INTEGRITY, ConstUtil.CDS, 
+							ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_N)
+							.type(ConstUtil.START).code(ConstUtil.ELS_CODE_FAIL).message(msg)
+							.module("kcds_web").build());
 				}
 				
 				logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg)); // 관리자 로그
@@ -342,10 +352,15 @@ public class IntegrityLogController {
 				logger.info("result toString : " + strResult);
 				
 				if(strResult.equals("fail")) {
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_INTEGRITY).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.START).code(2).message("무결성 수동검사 요청").module("CHECK_WEB").build(), "");
+					elasticService.insertElsLogs(ConstUtil.ES_INTEGRITY, ConstUtil.NA, 
+							ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_H)
+							.type(ConstUtil.START).code(ConstUtil.ELS_CODE_FAIL).message(msg)
+							.module("kcds_web").build());
 				}else if(strResult.equals("error")) {
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_INTEGRITY).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.START).code(2).message("무결성 수동검사 요청").module("CHECK_WEB").build(), "");
-
+					elasticService.insertElsLogs(ConstUtil.ES_INTEGRITY, ConstUtil.NA, 
+							ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_N)
+							.type(ConstUtil.START).code(ConstUtil.ELS_CODE_FAIL).message(msg)
+							.module("kcds_web").build());
 				}
 				
 				logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg)); // 관리자 로그
@@ -365,10 +380,19 @@ public class IntegrityLogController {
 			jsonObj.put("outResult", outResult);
 			
 			if(server < 2) {
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_INTEGRITY).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.START).code(2).message("무결성 수동검사 요청").module("CHECK_WEB").build(), ip);
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_INTEGRITY).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.START).code(2).message("무결성 수동검사 요청").module("CHECK_WEB").build(), ip);
+				elasticService.insertElsLogs(ConstUtil.ES_INTEGRITY, ConstUtil.CDS, 
+						ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_H)
+						.type(ConstUtil.START).code(ConstUtil.ELS_CODE_FAIL).message(msg)
+						.module("kcds_web").build());
+				elasticService.insertElsLogs(ConstUtil.ES_INTEGRITY, ConstUtil.CDS, 
+						ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_N)
+						.type(ConstUtil.START).code(ConstUtil.ELS_CODE_FAIL).message(msg)
+						.module("kcds_web").build());
 			} else {
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_INTEGRITY).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.START).code(2).message("무결성 수동검사 요청").module("CHECK_WEB").build(), "");
+				elasticService.insertElsLogs(ConstUtil.ES_INTEGRITY, ConstUtil.NA, 
+						ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_H)
+						.type(ConstUtil.START).code(ConstUtil.ELS_CODE_FAIL).message(msg)
+						.module("kcds_web").build());
 			}
 			
 			PrintWriter out = res.getWriter(); 

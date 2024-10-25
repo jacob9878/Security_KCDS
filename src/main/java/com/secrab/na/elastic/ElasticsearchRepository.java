@@ -6,6 +6,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 
@@ -16,6 +17,9 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.secrab.na.util.PreserializedJson;
 import com.secrab.na.vo.IntegrityLogListVO;
 import com.secrab.na.vo.RestfulLogListVO;
 import com.secrab.na.vo.SecurityLogListVO;
@@ -24,6 +28,7 @@ import com.secrab.na.vo.SnapshotVO;
 import com.secrab.na.vo.SystemLogListVO;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch._types.ElasticsearchException;
 import co.elastic.clients.elasticsearch._types.FieldSort;
 import co.elastic.clients.elasticsearch._types.FieldValue;
 import co.elastic.clients.elasticsearch._types.SortOrder;
@@ -37,6 +42,8 @@ import co.elastic.clients.elasticsearch._types.query_dsl.TermsQueryField;
 import co.elastic.clients.elasticsearch._types.query_dsl.WildcardQuery;
 import co.elastic.clients.elasticsearch.core.CountRequest;
 import co.elastic.clients.elasticsearch.core.CountResponse;
+import co.elastic.clients.elasticsearch.core.IndexRequest;
+import co.elastic.clients.elasticsearch.core.IndexResponse;
 import co.elastic.clients.elasticsearch.core.SearchRequest;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
 import co.elastic.clients.elasticsearch.core.search.Hit;
@@ -61,6 +68,7 @@ public class ElasticsearchRepository {
 	@Autowired
 	@Qualifier("cdsESConn")
 	private final ElasticsearchClient cdsClient;
+	
 	/* server > 1:cds, 2:na */
 	public Object systemLogSearch(String index, int pageStart, int listCount, SystemLogListVO vo, int server) throws IOException, ParseException{	// 코드 리팩토링 시작 : 2024-01-29 
 		SearchRequest req;
@@ -719,6 +727,45 @@ public class ElasticsearchRepository {
         
         return response.hits().hits();
     }
+	
+	/**
+	 * Elasticsearch 데이터 등록
+	 * @param index
+	 * @param map
+	 * @param server
+	 * @return
+	 */
+	public String insertElsLogs( String index, HashMap<String, String> map, int server ) {
+		String result = "fail";
+		if( map != null ) {
+			ObjectMapper mapper = new ObjectMapper(); 
+			IndexRequest<?> request = null;
+			
+			try {
+				String jsonString = mapper.writeValueAsString(map);
+				request = IndexRequest.of(i -> i
+					    .index(index)
+					    .document(new PreserializedJson(jsonString))
+				);
+			} catch (JsonProcessingException e1) {
+				e1.printStackTrace();
+			}
+			
+			try {
+
+				IndexResponse response;
+				if(server < 2) {
+					response = cdsClient.index(request);
+	        	} else {
+	        		response = client.index(request);
+	        	}
+				result = response.result().toString();
+			} catch (ElasticsearchException | IOException e) {
+				logger.error("insSystemLog ElasticsearchException / IOException : "+e.getMessage());
+			}
+		}
+		return result;
+	}
 	
 	public SnapshotVO snapshot(String server) throws IOException {
         GetSnapshotRequest snapReq = GetSnapshotRequest.of(gn -> gn

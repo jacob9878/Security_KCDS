@@ -10,11 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -41,9 +36,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.secrab.na.util.ConstUtil;
-import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
-import com.secrab.na.vo.ElasticLogVO;
+import com.secrab.na.elastic.ElasticService;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.AdmIpMapper;
 import com.secrab.na.mapper.na.AdmMapper;
@@ -54,22 +47,32 @@ import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.FileView;
 import com.secrab.na.util.MsgUtil;
+import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmIpVO;
 import com.secrab.na.vo.AdmListVO;
-import com.secrab.na.vo.AdmUserVO;
-import com.secrab.na.vo.MenuVO;
-import com.secrab.na.vo.ReturnVO;
 import com.secrab.na.vo.AdmPolicyVO;
 import com.secrab.na.vo.AdmSessionVO;
+import com.secrab.na.vo.AdmUserVO;
+import com.secrab.na.vo.ElasticLogVO;
+import com.secrab.na.vo.MenuVO;
+import com.secrab.na.vo.ReturnVO;
+
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
 
 
 @Controller
+@RequiredArgsConstructor
 public class AdmController {
 	private static Logger logger = LoggerFactory.getLogger(AdmController.class);
-	
+	private final ElasticService elasticService;
 	@Autowired
 	UserSessionChk userSessionChk;
 	
@@ -102,7 +105,6 @@ public class AdmController {
 		ModelAndView mav = new ModelAndView();
 		
 		String sessionChk = userSessionChk.getUserSessionInfo(req, res, httpSession);
-		
 		//referer Check
 		String refererURL = req.getHeader("referer");
 		String urlStr[] = refererURL.split("\\?");
@@ -121,8 +123,10 @@ public class AdmController {
 				isValidSessionID = Pbkdf2PasswordEncoderUtil.matches(sessionId, urlStr[1]);
 			} catch (Exception e) {
 				try {
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+					elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
+							ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
+							.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
+							.module("kcds_web").build());
 				} catch (IOException ioe) {
 					logger.error(ioe.getMessage());
 				}
@@ -216,8 +220,10 @@ public class AdmController {
 			
 		} catch (Exception e) {
 			try {
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+				elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
+						ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
+						.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
+						.module("kcds_web").build());
 			} catch (IOException ioe) {
 				logger.error(ioe.getMessage());
 			}
@@ -352,8 +358,10 @@ public class AdmController {
 			
 		} catch (Exception e) {
 			try {
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+				elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
+						ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
+						.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
+						.module("kcds_web").build());
 			} catch (IOException ioe) {
 				logger.error(ioe.getMessage());
 			}
@@ -440,8 +448,10 @@ public class AdmController {
 			
 		} catch (Exception e) {
 			try {
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+				elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
+						ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
+						.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
+						.module("kcds_web").build());
 			} catch (IOException ioe) {
 				logger.error(ioe.getMessage());
 			}
@@ -487,8 +497,10 @@ public class AdmController {
 						isValidPassword = Pbkdf2PasswordEncoderUtil.matches(pswd, pswdHash);
 					} catch (Exception e) {
 						try {
-							elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-							         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+							elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
+									ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
+									.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
+									.module("kcds_web").build());
 						} catch (IOException ioe) {
 							logger.error(ioe.getMessage());
 						}
@@ -684,8 +696,10 @@ public class AdmController {
 					isValidPassword = Pbkdf2PasswordEncoderUtil.matches(pswd, mpswd);
 				} catch (Exception e) {
 					try {
-						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-						         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+						elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
+								ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
+								.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
+								.module("kcds_web").build());
 					} catch (IOException ioe) {
 						logger.error(ioe.getMessage());
 					}
