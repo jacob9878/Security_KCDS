@@ -431,7 +431,9 @@ public class LoginChkController {
 							int cdsDbKcdsIpCount = cdsServerInfoMapper.naSinlgeServerInfoAllCount();
 							
 							if(cdsDbKcdsIpCount == 0) {
-								  mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
+								  //mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
+								//mav.setViewName("system/server_info");
+								mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
 							}
 						}
 						
@@ -439,7 +441,9 @@ public class LoginChkController {
 						int naDbKcdsIpCount = serverInfoMapper.selectKcdsIpAllCount();
 						
 						if(naDbKcdsIpCount == 0) {
-							 mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
+							//mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
+							mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
+							//mav.setViewName("system/server_info");
 						}else {
 						
 							mav.setViewName("redirect:/main?"+encdeSessionID);

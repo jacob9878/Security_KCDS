@@ -105,36 +105,10 @@ public class ServerInfoController {
 	    int menuLevel = 0;
 		MenuVO menuVO = new MenuVO();
 		ModelAndView mav = new ModelAndView();
-		
-		//referer Check
-		String refererURL = req.getHeader("referer");
-		String urlStr[] = refererURL.split("\\?");
-		
 		AdmUserVO userVO2 = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String sessonIp = (userVO2.getIp());
 		
-		if(req.getHeader("referer") != "") {
 			logger.info("KcdsIp Session ID Check Start");
-	   
-			
-			List<AdmSessionVO> sessionList = userMapper.selAdmSessionIp(sessonIp);
-			String sessionId = sessionList.get(0).getAdm_session_id();
-			
-			boolean isValidSessionID = false;
-			try {
-				isValidSessionID = Pbkdf2PasswordEncoderUtil.matches(sessionId, urlStr[1]);
-			} catch (Exception e) {
-				try {
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
-				} catch (IOException ioe) {
-					logger.error(ioe.getMessage());
-				}
-			}
-			
-			if(isValidSessionID == false) {
-				mav.setViewName("error/405");
-			}else {
+
 				if (sessionChk.equals("OK")) {
 					
 						AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
@@ -253,10 +227,7 @@ public class ServerInfoController {
 						mav.setViewName(sessionChk);
 					}
 				}
-			}
-		} else {
-			mav.setViewName("error/405");
-		}
+			//}
 	    return mav;
 	}
 	

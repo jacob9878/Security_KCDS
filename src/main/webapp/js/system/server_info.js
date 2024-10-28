@@ -151,11 +151,19 @@ $(function() {
 	});
 	
 	$("#naPairHighServerInfoSynctBtn").click(function(){
-		$('#naPairHighServerPolicySyncModal').modal('show');
+		if($('#naPairHighselectTable tbody tr').length > 0){
+			$('#naPairHighServerPolicySyncModal').modal('show');
+		}else{
+			$('#serverPolicySyncWarnModal').modal('show');
+		}
 	})
 	
 	$("#naNormalpairServerInfoSynctBtn").click(function(){
-		$('#naPairNormalServerPolicySyncModal').modal('show');
+		if($('#naPairNormalselectTable tbody tr').length > 0){
+			$('#naPairNormalServerPolicySyncModal').modal('show');
+		}else{
+			$('#serverPolicySyncWarnModal').modal('show');
+		}
 	})
 	
 	 // select box에 포커스가 될 때 현재 값을 저장
