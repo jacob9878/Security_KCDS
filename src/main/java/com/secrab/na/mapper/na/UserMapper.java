@@ -31,6 +31,7 @@ public interface UserMapper {
 	
 	public List<String> selAdmSessionLv1User(String id) throws Exception;
 	public void updAdmSessionDuplicateLv1(String id) throws Exception;
+	public void updNaPairMode(int mode) throws Exception;
 	
 	public int selNaPairMode() throws Exception;
 }

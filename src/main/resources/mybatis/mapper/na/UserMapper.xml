@@ -129,4 +129,8 @@
 		WHERE conf_key = 'PAIR_MODE'
 		AND policy_no = 0
 	</select>
+	
+	<select id="updNaPairMode" parameterType="int"> 
+		UPDATE policy_config SET conf_value = #{mode} WHERE conf_key= 'PAIR_MODE'
+	</select>
 </mapper>

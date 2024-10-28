@@ -27,18 +27,17 @@ import com.secrab.na.crypt.KISA_SEED_CBC;
  */
 public class ConfigUtil {
 
-	private static Logger logger = LoggerFactory.getLogger(ConfigUtil.class);
-//	private static String MYSQL_FILE_NAME = "/opt/secrab/ssfs/config/mysql.conf";
-//	private static String ELASTIC_FILE_NAME = "/opt/secrab/ssfs/config/elastic.conf";
-//	private static String NAPROXY_FILE_NAME = "/opt/secrab/ssfs/config/na-proxy.conf";
-//	private static String NASUD_FILE_NAME = "/opt/secrab/ssfs/config/na-sud.conf";
-//	private static String WEB_FILE_NAME = "/opt/secrab/ssfs/config/web.conf";
-	private static String MYSQL_FILE_NAME = "D:\\workspace\\conf\\mysql.conf";
-	private static String ELASTIC_FILE_NAME = "D:\\workspace\\conf\\elastic.conf";
-	private static String NAPROXY_FILE_NAME = "D:\\workspace\\conf\\na-proxy.conf";
-	private static String NASUD_FILE_NAME = "D:\\workspace\\conf\\na-sud.conf";
-	private static String WEB_FILE_NAME = "D:\\workspace\\conf\\web.conf";
-	
+	private static String MYSQL_FILE_NAME = "/opt/secrab/ssfs/config/mysql.conf";
+	private static String ELASTIC_FILE_NAME = "/opt/secrab/ssfs/config/elastic.conf";
+	private static String NAPROXY_FILE_NAME = "/opt/secrab/ssfs/config/na-proxy.conf";
+	private static String NASUD_FILE_NAME = "/opt/secrab/ssfs/config/na-sud.conf";
+	private static String WEB_FILE_NAME = "/opt/secrab/ssfs/config/web.conf";
+//	private static String MYSQL_FILE_NAME = "D:\\workspace\\conf\\mysql.conf";
+//	private static String ELASTIC_FILE_NAME = "D:\\workspace\\conf\\elastic.conf";
+//	private static String NAPROXY_FILE_NAME = "D:\\workspace\\conf\\na-proxy.conf";
+//	private static String NASUD_FILE_NAME = "D:\\workspace\\conf\\na-sud.conf";
+//	private static String WEB_FILE_NAME = "D:\\workspace\\conf\\web.conf";
+//	
 	private static String CHARSET ="utf-8";
 	private static byte[] KEY ="secrab$korea212$".getBytes(Charset.forName(CHARSET));
 	private static byte[] IV ="secrab$korea212$".getBytes(Charset.forName(CHARSET));

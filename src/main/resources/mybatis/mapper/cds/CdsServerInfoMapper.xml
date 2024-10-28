@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.cds.CdsServerInfoMapper">
+	<select id="naSinlgeServerInfoSelectKcdsIp" resultType="CdsKcdsIpVO">
+		select 
+			ki.mode, 
+			ki.direct,
+			substring_index(substring_index(ki.ip, ",", numbers.n), "," , -1) as ip,
+			substring_index(substring_index(ki.name, ",", numbers.n), "," , -1) as name
+		from (
+			select 1 as n union all 
+			select 2 union all
+			select 3 union all 
+			select 4 union all
+			select 5 union all
+			select 6) as numbers
+		    inner join kcds_ip ki
+		    on char_length(ki.ip) - char_length(replace(ki.ip, ",", "")) >= numbers.n - 1 where mode = 0 and direct =1
+		order by ki.ip
+	</select>
+	
+	<select id="naSinlgeServerInfoSelectKcdsIpCount" resultType="int">
+		select count(*) from kcds_ip where mode = 0 and direct = 1
+	</select>
+	
+	<select id="naSinlgeServerInfoAllCount" resultType="int">
+		select count(*) from kcds_ip
+	</select>
+	
+	<select id="naPairHighServerInfoCount" resultType="int">
+		select count(*) from kcds_ip where mode = 1 and direct = 1
+	</select>
+	
+	<select id="naPairNormalServerInfoCount" resultType="int">
+		select count(*) from kcds_ip where mode = 1 and direct = 2
+	</select>
+	
+	<select id="insServerInfo" parameterType="String">
+		INSERT INTO kcds_ip 
+		(mode, direct, `ip`, name, ins_date, upd_date)
+		VALUES
+		(#{mode}, #{direct}, #{ip}, #{name}, now(), now())
+	</select>
+	
+	<select id="delServerInfo" parameterType="CdsKcdsIpVO">
+		DELETE FROM kcds_ip WHERE mode = #{mode} AND direct = #{direct}
+	</select>
+	
+	<select id="selServerKcdsIp" resultType="CdsKcdsIpVO">
+		SELECT * FROM kcds_ip WHERE direct = 1 
+	</select>
+	<select id="naPairHighServerInfoSelectKcdsIp" resultType="CdsKcdsIpVO">
+		select 
+			ki.mode, 
+			ki.direct,
+			substring_index(substring_index(ki.ip, ",", numbers.n), "," , -1) as ip,
+			substring_index(substring_index(ki.name, ",", numbers.n), "," , -1) as name
+		from (
+			select 1 as n union all 
+			select 2 union all
+			select 3 union all 
+			select 4 union all
+			select 5 union all
+			select 6) as numbers
+		    inner join kcds_ip ki
+		    on char_length(ki.ip) - char_length(replace(ki.ip, ",", "")) >= numbers.n - 1 where mode = 1 and direct = 1
+		order by ki.ip
+	</select>
+	
+	<select id="naPairServerInfoSelectKcdsIp" resultType="CdsKcdsIpVO">
+		select * from kcds_ip where mode = 1 and direct = 2
+	</select>
+	
+	<select id="naPairNormalServerInfoSelectKcdsIp" resultType="CdsKcdsIpVO">
+		select 
+			ki.mode, 
+			ki.direct,
+			substring_index(substring_index(ki.ip, ",", numbers.n), "," , -1) as ip,
+			substring_index(substring_index(ki.name, ",", numbers.n), "," , -1) as name
+		from (
+			select 1 as n union all 
+			select 2 union all
+			select 3 union all 
+			select 4 union all
+			select 5 union all
+			select 6) as numbers
+		    inner join kcds_ip ki
+		    on char_length(ki.ip) - char_length(replace(ki.ip, ",", "")) >= numbers.n - 1 where mode = 1 and direct = 2
+		order by ki.ip
+	</select>
+	
+	<select id="delModeChangeServerInfo" parameterType="CdsKcdsIpVO">
+		DELETE FROM kcds_ip WHERE mode = #{mode}
+	</select>
+</mapper>
