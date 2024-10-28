@@ -37,7 +37,6 @@ public class ConstUtil {
 	public static final String ES_CONNECTION = "secrab-connection";
 	public static final String ES_INTEGRITY =  "secrab-integrity";
 	public static final String ES_DBBACKUP =  "secrab-dbbackup";
-	public static final String ES_RESTFUL =  "secrab-restful";
 	//자체시험로그 템플릿 추가
 	
 	// 페어모드 구분
@@ -48,16 +47,9 @@ public class ConstUtil {
 	public static final int CDS = 1;	
 	public static final int NA = 2;
 	
-	//망 구분자
-	public static final int LOC_H = 1;	
-	public static final int LOC_N = 2;
-	
-	// 엘라스틱 서치 PROCESS TYPE
-	public static final int ELS_TPYE_SCHEDULE = 1;	
-	public static final int ELS_TPYE_MENUAL = 2;
-	
-	public static final int ELS_CODE_SUCCESS = 1;	
-	public static final int ELS_CODE_FAIL = 2;
+	// 망 구분
+	public static final int HIGH = 1;
+	public static final int NORMAL = 2; 
 	
 	//RPC통신 커멘드
 	public static final int RPC_HW_STATUS = 0;
