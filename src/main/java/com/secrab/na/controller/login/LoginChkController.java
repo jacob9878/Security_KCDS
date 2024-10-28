@@ -1,6 +1,7 @@
 package com.secrab.na.controller.login;
 
 import java.io.IOException;
+import java.sql.Connection;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -10,10 +11,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import javax.sql.DataSource;
+
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-import lombok.RequiredArgsConstructor;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,11 +27,12 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.secrab.na.elastic.ElasticService;
 import com.secrab.na.elastic.ElasticUtil;
+import com.secrab.na.mapper.cds.CdsServerInfoMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MessageMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.vo.ElasticLogVO;
@@ -48,10 +51,12 @@ import com.secrab.na.vo.AdmPolicyVO;
 import com.secrab.na.vo.ReturnVO;
 
 @Controller
-@RequiredArgsConstructor
 public class LoginChkController {
 	private static Logger logger = LoggerFactory.getLogger(LoginChkController.class);
-	private final ElasticService elasticService;
+	
+	@Autowired
+	@Resource(name = "cdsDatasource")
+	private DataSource cdsDatasource;
 	
 	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
@@ -73,6 +78,12 @@ public class LoginChkController {
 	
 	@Autowired
 	private CommonService commonService;
+	
+	@Autowired
+	private ServerInfoMapper serverInfoMapper;
+	
+	@Autowired
+	private CdsServerInfoMapper cdsServerInfoMapper;
 	
 	@RequestMapping(value= {"/loginChk"}, method = RequestMethod.GET) 
 	public String loginChkError() { return "error/405"; }
@@ -125,10 +136,8 @@ public class LoginChkController {
 					isValidPassword = Pbkdf2PasswordEncoderUtil.matches(reqUser.getPswd(), mpswd);
 				} catch (Exception e) {
 					try {
-						elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
-								ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
-								.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
-								.module("kcds_web").build());
+						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+						         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 					} catch (IOException ioe) {
 						logger.error(ioe.getMessage());
 					}
@@ -296,10 +305,8 @@ public class LoginChkController {
 							
 						} catch (Exception e) {
 							try {
-								elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
-										ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
-										.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
-										.module("kcds_web").build());
+								elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+								         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 							} catch (IOException ioe) {
 								logger.error(ioe.getMessage());
 							}
@@ -318,7 +325,6 @@ public class LoginChkController {
 					int lastLoginLock = CommonUtil.getStringtoIntDefault(pswdPolicy.get("last_login_lock"),ConstUtil.UNUSE);
 					int lastLoginLockAdm = CommonUtil.getStringtoIntDefault(pswdPolicy.get("last_login_lock_adm"),ConstUtil.LV1);
 					int changeCycle = CommonUtil.getStringtoIntDefault(pswdPolicy.get("change_cycle"),0);
-
 					// 장기 미접속시 차단 ( 엔지니어는 미체크 )
 					if (admUserVO.getLevel() != ConstUtil.LV999 && admUserVO.getLevel() != lastLoginLockAdm 
 						&& (lastLoginLock!=ConstUtil.UNUSE && diffLockDays >= lastLoginLock)) 
@@ -343,10 +349,8 @@ public class LoginChkController {
 							
 						} catch (Exception e) {
 							try {
-								elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
-										ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
-										.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
-										.module("kcds_web").build());
+								elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+								         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 							} catch (IOException ioe) {
 								logger.error(ioe.getMessage());
 							}
@@ -404,7 +408,6 @@ public class LoginChkController {
 								}
 							}
 						}
-						
 						//로그인 세션 ID 암호화
 						String encdeSessionID = "";
 						try {
@@ -412,15 +415,35 @@ public class LoginChkController {
 							
 						} catch (Exception e) {
 							try {
-								elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
-										ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
-										.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
-										.module("kcds_web").build());
+								elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+								         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
 							} catch (IOException ioe) {
 								logger.error(ioe.getMessage());
 							}
 						}
-						mav.setViewName("redirect:/main?"+encdeSessionID);
+						
+						// kcds_ip(서버 구성 정보)가 없는 경우 서버 구성 관리 페이지로 바로 이동한다.
+						// na db, cds db 둘다 체크한다.
+						//DB Conn Test 동기화 전 cds db에 na정보를 저장한다.
+						try (Connection connection = cdsDatasource.getConnection()) {
+							
+							// cds db에 있는 kcds_ip count를 체크한다.
+							int cdsDbKcdsIpCount = cdsServerInfoMapper.naSinlgeServerInfoAllCount();
+							
+							if(cdsDbKcdsIpCount == 0) {
+								  mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
+							}
+						}
+						
+						// na db에 있는 kcds_ip count를 체크한다.
+						int naDbKcdsIpCount = serverInfoMapper.selectKcdsIpAllCount();
+						
+						if(naDbKcdsIpCount == 0) {
+							 mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
+						}else {
+						
+							mav.setViewName("redirect:/main?"+encdeSessionID);
+						}
 					 } 
 				}
 			}
