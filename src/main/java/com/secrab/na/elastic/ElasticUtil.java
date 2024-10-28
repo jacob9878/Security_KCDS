@@ -20,7 +20,6 @@ import java.security.KeyStore;
 import java.security.KeyStoreException;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
-import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -47,9 +46,7 @@ import org.apache.http.auth.AuthScope;
 import org.apache.http.auth.UsernamePasswordCredentials;
 import org.apache.http.client.CredentialsProvider;
 import org.apache.http.conn.ssl.NoopHostnameVerifier;
-import org.apache.http.conn.ssl.TrustStrategy;
 import org.apache.http.impl.client.BasicCredentialsProvider;
-import org.apache.http.ssl.SSLContexts;
 import org.elasticsearch.client.RestClient;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
@@ -255,9 +252,15 @@ public class ElasticUtil {
 		String host = NA_HOST;
 		if(!server.equals("")) {
 			host = server;
-    	} 
-		
-		Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" -X POST 'https://"+host+":"+PORT+"/"+index+"/_delete_by_query' -H 'Content-Type: application/json' -d' { \"sort\" : [ { \"timestamp\" : \"asc\" } ], \"query\": { \"range\": { \"timestamp\": { \"lte\": \"now-"+days+"d\" } } }, \"max_docs\" : "+cnt+"}'"});
+    	}
+		Process p = Runtime.getRuntime().exec(new String[] 
+				{"sh", "-c", "curl --insecure -u "
+				+ID+":"+PW+"--key \"/opt/secrab/ssfs/cert/secrab-client.key\" "
+				+ "--cert \"/opt/secrab/ssfs/cert/secrab-client.cert\" -X POST 'https://"+host+":"+PORT+"/"+index
+				+"/_delete_by_query' -H 'Content-Type: application/json' -d' "
+				+ "{ \"sort\" : [ { \"timestamp\" : \"asc\" } ], "
+				+ "\"query\": { \"range\": { \"timestamp\": { \"lte\": \"now-"+days+"d\" } } }, "
+				+ "\"max_docs\" : "+cnt+"}'"});
 		
 		BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
 		
@@ -370,7 +373,7 @@ public class ElasticUtil {
 	}
 	
 	/**
-	 * 로그 등록
+	 * 시스템 로그 등록
 	 * @param index
 	 * @throws IOException 
 	 */
@@ -466,7 +469,6 @@ public class ElasticUtil {
 	 */
 	public void insertElsLogs(ElasticLogVO elasticLogVO, String server) throws IOException {
 		
-
         ElasticsearchTransport transport = null;
 		try {
 			String host = NA_HOST;
@@ -524,11 +526,17 @@ public class ElasticUtil {
 	        
 	        client = new ElasticsearchClient(transport);
 	        
-	        String test = "{\"level\": \""+elasticLogVO.getLevel()+"\", \"node\": \""+elasticLogVO.getNode()+"\", \"location\": \""+elasticLogVO.getLocation()+"\", \"type\": \""+elasticLogVO.getType()+"\", \"code\": \""+elasticLogVO.getCode()+"\", \"message\": \""+elasticLogVO.getMessage()+"\", \"module\": \""+elasticLogVO.getModule()+"\"}";
+	        String jsonData = "{\"level\": \""+elasticLogVO.getLevel()+
+	        				  "\", \"node\": \""+elasticLogVO.getNode()+
+	        				  "\", \"location\": \""+elasticLogVO.getLocation()+
+	        				  "\", \"type\": \""+elasticLogVO.getType()+
+	        				  "\", \"code\": \""+elasticLogVO.getCode()+
+	        				  "\", \"message\": \""+elasticLogVO.getMessage()+
+	        				  "\", \"module\": \""+elasticLogVO.getModule()+"\"}";
 	        
 			IndexRequest<?> request = IndexRequest.of(i -> i
 			    .index(elasticLogVO.getIndexs())
-			    .document(new PreserializedJson(test))
+			    .document(new PreserializedJson(jsonData))
 			);
 
 			IndexResponse response = client.index(request);
@@ -556,7 +564,7 @@ public class ElasticUtil {
 	}
 	
 	/**
-	 * 로그 등록
+	 * Mariadb Elasticsearch 저장
 	 * @param index
 	 * @throws IOException 
 	 */
@@ -720,7 +728,12 @@ public class ElasticUtil {
 		
 		return result;
 	}
-	
+	/**
+	 * DB백업 일자 확인
+	 * @param index
+	 * @return
+	 * @throws IOException
+	 */
 	public String searchDBBackupDate(String index) throws IOException {
 
 		ElasticsearchTransport transport = null;
@@ -936,7 +949,11 @@ public class ElasticUtil {
 
 	    return ret; 
 	}
-	
+	/**
+	 * Elasticsearch 디스크 사용량 체크
+	 * @param ip
+	 * @return
+	 */
 	public static StringBuilder getElasticDisk(String ip) {
 		String used = "0GB";
 		String avail = "0GB";
@@ -949,7 +966,9 @@ public class ElasticUtil {
 		logger.info("Elastic getElasticDisk :>> " +host+":"+PORT);
 		
 		try {
-			Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" 'https://"+host+":"+PORT+"/_cat/allocation?v&format=json'"});
+			Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", 
+					"curl --insecure -u "+ID+":"+PW+" --key \"/opt/secrab/ssfs/cert/secrab-client.key\" "
+					+ "--cert \"/opt/secrab/ssfs/cert/secrab-client.cert\" 'https://"+host+":"+PORT+"/_cat/allocation?v&format=json'"});
 			BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
 			
 			String jsonData = input.readLine();
