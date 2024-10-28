@@ -219,7 +219,7 @@ function modalRegistBtn(){
 		otp_qr = $("#modalAdmZtCdsQrCode").val();
 	
 	//비밀번호 암호화
-	var encPswd = (pswd!="" ? CryptoJS.SHA512(pswd) : pswd);
+	var encPswd = (pswd!="" ? CryptoJS.SHA256(pswd) : pswd);
 	var mode_text = (mode < 1) ? "등록" : "수정";
 	var msg = "단말 사용자 관리 "+mode_text+" : ID = "+user_id+", 성명 = "+user_name+", 머신 ID = "+machin_id;
 	
