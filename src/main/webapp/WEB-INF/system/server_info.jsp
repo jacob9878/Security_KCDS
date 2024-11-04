@@ -160,7 +160,7 @@
 																		<c:forEach var="naHighPairServerInfo" items="${naHighPairServerInfo.cdsKcdsIpList}" varStatus="naPairHighserver" >
 																		<input type="hidden" id="naPairHighDirect" name="naPairHighDirect" value="${naHighPairServerInfo.direct}"/>
 																			<tr>
-																				<td class="hiddenRadio"><input type=radio id="selectNaHighPairInfoIdx" class="hiddenRadio" name="naNormalPairServerIdx" value="${index}"></td>
+																				<td class="hiddenRadio"><input type=radio id="selectNaHighPairInfoIdx" class="hiddenRadio" name="naPairHighServerIdx" value="${index}"></td>
 																				<td><c:out value="${naHighPairServerInfo.ip}"/></td>
 																				<td><c:out value="${naHighPairServerInfo.name}"/></td>
 																			</tr>	

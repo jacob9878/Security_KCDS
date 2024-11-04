@@ -35,8 +35,6 @@ import com.secrab.na.util.ConfigUtil;
 @EnableTransactionManagement
 public class CdsDBConfig {
 	
-	private static Logger logger = LoggerFactory.getLogger(CdsDBConfig.class);
-	
 	@Autowired
     @Resource(name = "datasource")
     private DataSource datasource;

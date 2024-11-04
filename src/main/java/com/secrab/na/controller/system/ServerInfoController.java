@@ -230,36 +230,6 @@ public class ServerInfoController {
 			//}
 	    return mav;
 	}
-	
-	
-//	@RequestMapping(value={"/naSingleServerInfo"}, method= {RequestMethod.POST})
-//	public String policyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("policyListInfo") PolicyListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
-//		logger.info("policyList Redirect Start");
-//		
-//		if(null != params) {
-//			vo = (PolicyListVO) params.get("policyListInfo");
-//		}
-//		
-//		redirectAttributes.addFlashAttribute("policyListInfo", vo);
-//		
-//		String encdeSessionID = "";
-//		try {
-//			encdeSessionID = Pbkdf2PasswordEncoderUtil.encode(httpSession.getId());
-//			
-//		} catch (Exception e) {
-//			try {
-//				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-//				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
-//			} catch (IOException ioe) {
-//				logger.error(ioe.getMessage());
-//			}
-//		}
-//		
-//		logger.info("policyList Redirect End");
-//		
-//		return "redirect:/policy?"+encdeSessionID;
-//	}
-
 	@RequestMapping(value={"/naServerPolicySync"}, method=RequestMethod.POST)
 	public ModelAndView policySyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
@@ -307,11 +277,7 @@ public class ServerInfoController {
 			try (Connection connection = cdsDatasource.getConnection()) {
 				
 				// 기존 데이터를 구한다.
-				List<CdsKcdsIpVO> originServerInfoList =  cdsServerInfoMapper.naSinlgeServerInfoSelectKcdsIp();
-					         
-					logger.info("policy : " + policy.toString());
-				
-					logger.info("naHServerIpArray : " + naHServerIpArray + ", naHServerNameArray : " + naHServerNameArray);
+				List<CdsKcdsIpVO> originServerInfoList =  cdsServerInfoMapper.naSinlgeServerInfoSelectKcdsIp();			         
 					
 					// 기존 데이터를 삭제 시킨다
 					cdsServerInfoMapper.delServerInfo(policy);
@@ -439,9 +405,7 @@ public class ServerInfoController {
 					arrays2+=naHServerNameArray.getString(i);
 				}
 			}
-		
 			
-		         
 		    //DB Conn Test 동기화 전 cds db에 na정보를 저장한다.
 			try (Connection connection = cdsDatasource.getConnection()) {
 				
