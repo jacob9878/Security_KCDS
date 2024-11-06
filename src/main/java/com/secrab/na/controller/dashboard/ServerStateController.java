@@ -210,6 +210,8 @@ public class ServerStateController {
 					.type(ConstUtil.ELS_TPYE_MENUAL).code(outCode)
 					.message(msg).module("kcds_web").build());
 		} else {
+			String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+			
 			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 			//pair_mode 적용
 			String naPairmode = (String) param.get("naPairmode");
@@ -225,7 +227,7 @@ public class ServerStateController {
 					.message(msg).module("kcds_web").build());
 			
 			if (naPairmode.equals("1")) {
-				outResult = SocketUtil.handleRequest(1023, "");
+				outResult = SocketUtil.handleRequest(1033, ip);
 				int outCode = (outResult.equals("success")) ? 1 : 2;
 				map.put("outResult", outResult);
 				
@@ -445,6 +447,55 @@ public class ServerStateController {
 		return map;
 	}
 	
+	//N CDS 서비스 상태
+		public static Map<String, Object> getOutNaSocketData(String ip) throws UnknownHostException {
+			String outInfo = "";
+			Map<String, Object> map = new HashMap<>();
+			
+			logger.info("getOutSocketData Start");
+			
+			if (os.contains("win")) { 
+				outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
+			} else {
+				outInfo = SocketUtil.syncRequest(1033, "si hwstat\n", ip);				
+			}
+				
+			if(outInfo == "error") {
+				outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
+			}
+			
+			try {
+				JSONParser jsonParser = new JSONParser();
+				JSONObject outJsonObject = (JSONObject) jsonParser.parse(outInfo);
+				JSONObject cpuObject = (JSONObject) jsonParser.parse(outJsonObject.get("cpu").toString());
+				JSONObject memObject = (JSONObject) jsonParser.parse(outJsonObject.get("memory").toString());
+				JSONObject diskObject = (JSONObject) jsonParser.parse(outJsonObject.get("storage").toString());
+				JSONObject sudObject = (JSONObject) jsonParser.parse(outJsonObject.get("sud").toString());
+				
+				double diskTotal = Double.parseDouble(diskObject.get("total").toString());
+				double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
+				
+				outResult = outJsonObject.get("result").toString();
+				outCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
+				outDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
+				outMemory = memObject.get("total")+"/"+memObject.get("usage");
+				
+				map.put("model", cpuObject.get("model").toString());
+				map.put("temperature", cpuObject.get("temperature").toString());
+				map.put("memory", memObject.get("total"));
+				map.put("disk", String.format("%.1f", diskTotal/1024));
+				map.put("sud", sudObject.get("mounted").toString());
+			} catch (ParseException e) {
+				e.printStackTrace();
+			} finally {
+				//logger.info("outInfo >> " +outInfo);
+			} 
+			
+			logger.info("getOutSocketData End");
+			
+			return map;
+		}
+	
 	public static int getNaStatus() {
 		
 		int result = 0;
@@ -620,13 +671,13 @@ public class ServerStateController {
 				break;
 			case 5:
 				serverName = "체계연동통제서버 N";
-				info = SocketUtil.syncRequest(1023, "restart\n", "");
+				info = SocketUtil.syncRequest(1033, "restart\n", ip);
 				break;
 			case 6:
 				serverName = "범용보안통제서버 N / 체계연동통제서버 N";
 				info = SocketUtil.syncRequest(1023, "restart\n", ip);
 				result = info;
-				info = SocketUtil.syncRequest(1023, "restart\n", "");
+				info = SocketUtil.syncRequest(1033, "restart\n", ip);
 				info = (result.equals(info)) ? info : "fail";
 				break;
 		}

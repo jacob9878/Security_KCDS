@@ -69,7 +69,7 @@ public class MultiThreadUtil {
 		//na pair mode 0 : single, 1: pair
 		if(pairMode > 0) {
 			naNThread = new Thread(() -> {
-				napaircreateThread(1023, naIp, 4);
+				napaircreateThread(1033, cdsIp, 4);
 			});
 			naNThread.start();
 		}

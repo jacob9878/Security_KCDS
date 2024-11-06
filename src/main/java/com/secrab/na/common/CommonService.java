@@ -191,7 +191,7 @@ public class CommonService {
 		
 		logger.info("getOutProxyVersion Start");
 		
-		verInfo = SocketUtil.nasyncRequest(1022, "ver\n", ip);
+		verInfo = SocketUtil.nasyncRequest(1033, "ver\n", ip);
 			
 		if(verInfo.equals("error")) {
 			verInfo = failStr;
@@ -211,7 +211,7 @@ public class CommonService {
 			vo.setVaccine(vaccineObject.get("product").toString()+" "+vaccineObject.get("version").toString());
 			vo.setVaccine_db(vaccineObject.get("database").toString());
 			
-			if(type < 2) {
+			if(type < ConstUtil.LOC_N) {
 				JSONObject scmObject = (JSONObject) jsonParser.parse(jsonObject.get("scm").toString());
 				vo.setScm_n_ver(scmObject.get("version").toString());
 			}
