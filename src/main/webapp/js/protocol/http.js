@@ -442,9 +442,9 @@ function modalHttpMimeRegistBtn(){
 			var dataObj = {
 				version_idx : Number(version_idx),
 				filter_type : "0",//tr.eq(1).children().val(),
-				filter_extension : tr.eq(2).text(),
-				filter_value : tr.eq(3).text(),
-				note : tr.eq(4).children().val()
+				filter_extension : tr.eq(1).text(),
+				filter_value : tr.eq(2).text(),
+				note : tr.eq(3).children().val()
 			}
 			msg += 
 				  //"[ 정책 : "+ tr.eq(1).children().children("option:selected").text()+

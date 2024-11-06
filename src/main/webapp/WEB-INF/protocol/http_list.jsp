@@ -28,8 +28,8 @@
 					<section class="content-header">
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-						    <li><a href="#"><span>/ 프로토콜 설정</span></a></li>
-						    <li><a href="#"><span>/ HTTP 관리</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN003}</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN032}</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -37,7 +37,7 @@
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">HTTP 관리</h3>
+							<h3 class="box-title">${msgs.MN032}</h3>
 							<div class="excelDiv">
 								<span id="httpSynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
 								<!-- <span id="httpExportBtn" class="iconBtn exportBtn" data-toggle="tooltip" data-placement="bottom" title="엑셀 다운로드"></span> -->
