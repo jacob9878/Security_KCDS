@@ -435,6 +435,9 @@ public class LoginChkController {
 								//mav.setViewName("system/server_info");
 								mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
 							}
+						}catch(Exception e) {
+							e.printStackTrace();
+							mav.setViewName("redirect:/main?"+encdeSessionID);
 						}
 						
 						// na db에 있는 kcds_ip count를 체크한다.

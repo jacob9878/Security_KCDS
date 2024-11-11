@@ -13,6 +13,11 @@
         <script src="/js/system/cdsserver_info.js"></script>
     </head>
     <body>
+      	<c:if test="${not empty errorMessage}">
+	        <script type="text/javascript">
+	            alert("${errorMessage}");
+	        </script>
+    	</c:if>
     	<div class="wrapper">
     		<aside class="main-sidebar">
 				<jsp:include page="/WEB-INF/includes/header.jsp" flush="false">

@@ -223,6 +223,7 @@ $(function() {
 		success: function(responseData) {
 			var myJObject = eval(responseData);
 		    var result = myJObject.result;
+		    var message = myJObject.message;
 		    
 		   	if(result == "success"){
 				var realMode = $("#selectMode").val();    
@@ -242,7 +243,22 @@ $(function() {
 					$("#cdsSingleMode").hide();
 				}
 		   	} else {
-		   		alert("삭제에 실패하였습니다.");
+				var realMode = $("#selectMode").val();    
+		   		alert(message);
+		   		console.log("mode : "+ realMode);
+				if(realMode == 0){
+					//window.location.reload();
+					$("#naPairMode").hide();
+					$("#naSingleMode").show();
+					$("#cdsPairMode").hide();
+					$("#cdsSingleMode").show();
+				}else{
+					//window.location.reload();
+					$("#naSingleMode").hide();
+					$("#naPairMode").show();
+					$("#cdsPairMode").show();
+					$("#cdsSingleMode").hide();
+				}   
 		   	}
 		}
 		
@@ -558,13 +574,18 @@ function naSinglemodalSyncBtn(){
 		success: function(responseData) {
 			var myJObject = eval(responseData);
 			var result = myJObject.result;
+			//var message = myJObject.message;
 			
 			if(result == "ok"){
 				// 동기화 커맨드 성공 시 데이터 추가
 				alert("동기화 성공");
 				
 			} else {
-				alert("동기화 요청에 실패하였습니다. Result >> "+result);
+				if(result =="fail"){
+					alert("동기화 요청에 실패하였습니다. Result >> CDS 서버 연결 실패(CDS ip 정보를 확인해주세요.)");
+				}else{
+					alert("동기화 요청에 실패하였습니다. Result >> "+result);
+				}
 			}
 		}
 	});

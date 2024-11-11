@@ -590,7 +590,7 @@ public class ServerStateController {
 		outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
 		
 		if (naPairmode.equals("1")) {
-			naOutInfo = SocketUtil.nasyncRequest(1023, "si hwstat\n", "");
+			naOutInfo = SocketUtil.nasyncRequest(1033, "si hwstat\n", "");
 		}
 
 		if(outInfo == "error") {

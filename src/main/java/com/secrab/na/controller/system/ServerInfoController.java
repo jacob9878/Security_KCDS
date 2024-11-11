@@ -111,13 +111,30 @@ public class ServerInfoController {
 
 				if (sessionChk.equals("OK")) {
 					
+						// kcds_ip(서버 구성 정보)가 없는 경우 서버 구성 관리 페이지로 바로 이동한다.
+						// na db, cds db 둘다 체크한다.
+						//DB Conn Test 동기화 전 cds db에 na정보를 저장한다.
+						try (Connection connection = cdsDatasource.getConnection()) {
+							
+						}catch(Exception e) {
+							e.printStackTrace();
+							
+							mav.setViewName(sessionChk);
+					    	menuVO.setUrl("/serverInfo");
+							// 알림 메시지를 모델에 추가
+						    mav.addObject("errorMessage", "서버 연결에 실패 : " + e.getMessage());
+							mav.setViewName("system/server_info");
+							
+						    return mav;
+						}
+					
 						AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 				    	mav.setViewName(sessionChk);
 				    	menuVO.setUrl("/serverInfo");
 						menuLevel = menuMapper.chkUserAuth(menuVO);
 						
 						if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
-				    
+							
 						    mav.setViewName("system/server_info");
 						    // naSingleServer 목록 start
 						    int mode = 0;
@@ -239,10 +256,6 @@ public class ServerInfoController {
 		
 		try {
 			
-			logger.info("ipdate : {}", ipData.toString());
-			
-			logger.info("nameData : {}", nameData.toString());
-			
 			JSONObject ipJsonData = new JSONObject(ipData);
 			
 			JSONObject nameJsonData = new JSONObject(nameData);
@@ -340,16 +353,25 @@ public class ServerInfoController {
 							// 관리자 로그에 최종 동기화 성공 로그를 남긴다.
 							logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "cdsHSync", MsgUtil.getCodeMsg("TX004")));
 							
-							org.json.simple.JSONObject jsonObj = new org.json.simple.JSONObject();
+							org.json.simple.JSONObject syncResult = new org.json.simple.JSONObject();
 							
-							jsonObj.put("result", "ok");
+							syncResult.put("result", "ok");
 							
 							PrintWriter out = res.getWriter(); 
-							out.print(jsonObj.toJSONString());
+							out.print(syncResult.toJSONString());
 							out.flush();
 							out.close();
 						}
 					}
+				}catch(Exception e){
+					org.json.simple.JSONObject syncFailResult = new org.json.simple.JSONObject();
+					syncFailResult.put("result", "fail");
+					//syncFailResult.put("message", "CDS Server connect fail, we can't save serverData.");
+					
+					PrintWriter out = res.getWriter(); 
+					out.print(syncFailResult.toJSONString());
+					out.flush();
+					out.close();
 				}
 			
 		} catch (Exception e) {
@@ -1123,16 +1145,28 @@ public class ServerInfoController {
 			try (Connection connection = cdsDatasource.getConnection()) {
 				cdsServerInfoMapper.delModeChangeServerInfo(modeVal);
 				
-			}	
+			}catch(Exception e) {
+				strResult = "fail";
+				JSONObject delResultFail = new JSONObject();
+				delResultFail.put("result", strResult);
+				
+				PrintWriter out = res.getWriter(); 
+				out.print(delResultFail.toString());
+				out.flush();
+				out.close();
+				
+				return new ModelAndView("system/server_info");
+				
+			}
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
 			
 			strResult = "success";
 			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
+			JSONObject delResult = new JSONObject();
+			delResult.put("result", strResult);
 			
 			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toString());
+			out.print(delResult.toString());
 			out.flush();
 			out.close();
 		} catch (Exception e) {
