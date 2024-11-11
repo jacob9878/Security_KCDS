@@ -128,6 +128,7 @@
 																<td>
 																	<a class="showQrCode">QR 코드 보기</a>
 																	<input class=".qrData" type="hidden" value="${admZtCdsList.otp_qr}"></input>
+																	<input class=".qrKey" type="hidden" value="${admZtCdsList.otp_key}"></input>
 																</td>
 																<td><c:out value="${admZtCdsList.fail_cnt}" /></td>
 																<td><c:out value="${admZtCdsList.ins_date}" /></td>
@@ -177,6 +178,9 @@
 			      		<img id="modalQrCode" alt="QR Code" src="" width="280px" height="280px">
 			      		</li>
 			      		<li>
+			      			<span id="modalOtpCode" style="font-size: 14px !important;font-weight: bold;"></span>
+			      		</li>
+			      		<li style="text-align: right;padding-right: 3px;">
 			      		<button type="button" id="modalImgCloseBtn" class="btn btn-default">닫기</button>
 			      		</li>
 		      		</ul>
@@ -290,6 +294,8 @@
 			      </div>
 			      <div class="modal-body">
 			      	<img id="modalShowQrCode" alt="QR Code" width="300px" height="300px"/>
+			      	<br>
+			      	<span id="modalShowOtpCode" style="font-size: 14px !important;font-weight: bold;"></span>
 			      </div>
 			      <div class="modal-footer2">
 			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>

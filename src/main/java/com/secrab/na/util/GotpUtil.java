@@ -34,9 +34,6 @@ public class GotpUtil {
 		Base32 base32 = new Base32();
 		byte[] secretKey = Arrays.copyOf(buffer, bufferSize); //buffer, secretSize
 		String encodedKey = new String(base32.encode(secretKey));
-		
-		System.out.println("secretKey: " + new String(secretKey));
-		System.out.println("encodedKey: " + encodedKey);
 		return encodedKey;
 	}
 	

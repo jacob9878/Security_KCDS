@@ -143,6 +143,7 @@ $(function() {
 						$("#modalAdmZtCdsOtpKey").val(data.key);
 						$("#modalAdmZtCdsQrCode").val(data.imgData);
 						$("#modalQrCode").attr("src", "data:image/png;base64,"+data.imgData);
+						$("#modalOtpCode").text(data.key);
 						$(".modal-admZtCds-body-img").css("display","block");
 						$(".modal-footer").css("display","none");
 						$(".modal-admZtCds-body").css("display","none");	
@@ -177,7 +178,10 @@ $(function() {
 	
 	$(".showQrCode").click(function(){
 		var qrData = $(this).parents().children().eq(1).val();
+		var qrKey = $(this).parents().children().eq(2).val();
 		$("#modalShowQrCode").attr("src", "data:image/png;base64,"+qrData);
+		$("#modalShowOtpCode").text(qrKey);
+		
 		$("#admZtCdsQRModal").modal('show');
 	});
 });
