@@ -14,9 +14,6 @@ import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.List;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.secrab.na.crypt.Base64;
 import com.secrab.na.crypt.KISA_SEED_CBC;
 
@@ -37,7 +34,7 @@ public class ConfigUtil {
 //	private static String NAPROXY_FILE_NAME = "D:\\workspace\\conf\\na-proxy.conf";
 //	private static String NASUD_FILE_NAME = "D:\\workspace\\conf\\na-sud.conf";
 //	private static String WEB_FILE_NAME = "D:\\workspace\\conf\\web.conf";
-//	
+	
 	private static String CHARSET ="utf-8";
 	private static byte[] KEY ="secrab$korea212$".getBytes(Charset.forName(CHARSET));
 	private static byte[] IV ="secrab$korea212$".getBytes(Charset.forName(CHARSET));

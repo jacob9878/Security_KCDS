@@ -502,13 +502,13 @@ public class Scheduler {
 				String cds_ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
 				String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 				
-				inInfo = SocketUtil.nasyncRequest(1022, "si hwstat\n", na_ip);
+				inInfo = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_HW_STATUS, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
 				if(inInfo != "error") {
 					inResult = 1;
 				}
 				
 				if(pairMode > 0) {
-					outInfo = SocketUtil.nasyncRequest(1033, "si hwstat\n", cds_ip);
+					outInfo = SocketUtil.nasyncRequest(1033, ConstUtil.RPC_HW_STATUS, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
 					if(outInfo != "error") {
 						outResult = 1;
 					}

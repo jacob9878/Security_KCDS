@@ -68,4 +68,10 @@ public class ConstUtil {
 	public static final int RPC_STOP = 5;
 	public static final int RPC_RESTART = 6;
 	public static final int RPC_NETNEIGH=7;
+	public static final int RPC_SWSTATUS=8;
+	
+	// 소켓 커넥트 실패 횟수
+	public static final int CONNECT_FAIL_CNT0 = 0;
+	public static final int CONNECT_FAIL_CNT4 = 4;
+	
 }

@@ -2,6 +2,7 @@ package com.secrab.na.controller.login;
 
 import java.io.IOException;
 import java.sql.Connection;
+import java.sql.SQLNonTransientConnectionException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -211,21 +212,23 @@ public class LoginChkController {
 	            String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 	            AdmUserVO naInVerVO = CommonService.getInProxyVersion(na_ip, 2);
 	            
-	            if(pairMode > 0) {
-	            	AdmUserVO naOutVerVO = CommonService.getOutProxyVersion(na_ip, 2);
-	            	
-	            	String naProxyVerN = naOutVerVO.getProxy_n_ver();
-	            	naProxyVerN = (naProxyVerN.equals("unknown")) ? naProxyVerN : "v"+naProxyVerN;
-	            	admUserVO.setNa_proxy_n_ver(naProxyVerN);
-	            }
-	            
 	            String naProxyVerH = naInVerVO.getProxy_h_ver();
 	            naProxyVerH = (naProxyVerH.equals("unknown")) ? naProxyVerH : "v"+naProxyVerH;
 	            
 	            //cds 프록시 버전
 	            String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
-	            AdmUserVO inVerVO = CommonService.getInProxyVersion(ip, 1);
-	            AdmUserVO outVerVO = CommonService.getOutProxyVersion(ip, 1);
+	            AdmUserVO inVerVO = CommonService.getInProxyVersion(ip, ConstUtil.CDS);
+	            AdmUserVO outVerVO = CommonService.getOutProxyVersion(ip, ConstUtil.CDS);
+	            
+	            
+	            // pairMode인 경우 cds_Hip 1033번으로 통신함
+	            if(pairMode > 0) {
+	            	AdmUserVO naOutVerVO = CommonService.getOutProxyVersion(ip,ConstUtil.NA);
+	            	
+	            	String naProxyVerN = naOutVerVO.getProxy_n_ver();
+	            	naProxyVerN = (naProxyVerN.equals("unknown")) ? naProxyVerN : "v"+naProxyVerN;
+	            	admUserVO.setNa_proxy_n_ver(naProxyVerN);
+	            }
 	            
 	            String proxyVerH = inVerVO.getProxy_h_ver();
 	            String proxyVerN = outVerVO.getProxy_n_ver();
@@ -424,7 +427,7 @@ public class LoginChkController {
 						
 						// kcds_ip(서버 구성 정보)가 없는 경우 서버 구성 관리 페이지로 바로 이동한다.
 						// na db, cds db 둘다 체크한다.
-						//DB Conn Test 동기화 전 cds db에 na정보를 저장한다.
+						// DB Conn Test 동기화 전 cds db에 na정보를 저장한다.
 						try (Connection connection = cdsDatasource.getConnection()) {
 							
 							// cds db에 있는 kcds_ip count를 체크한다.
@@ -435,7 +438,10 @@ public class LoginChkController {
 								//mav.setViewName("system/server_info");
 								mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
 							}
-						}catch(Exception e) {
+						}catch(SQLNonTransientConnectionException e) {
+							logger.error("connect timeout : " + e.getMessage());
+							mav.setViewName("redirect:/main?"+encdeSessionID);
+						} catch(Exception e) {
 							e.printStackTrace();
 							mav.setViewName("redirect:/main?"+encdeSessionID);
 						}

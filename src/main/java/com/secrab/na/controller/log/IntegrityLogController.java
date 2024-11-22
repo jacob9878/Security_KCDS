@@ -344,7 +344,7 @@ public class IntegrityLogController {
 				
 			} else {
 				String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
-				String in = SocketUtil.nasyncRequest(1022, "integrity check\n", na_ip);
+				String in = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_INTEGRITY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
 				JSONParser jsonParser = new JSONParser();
 				JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
 				strResult = inJsonObject.get("result").toString();

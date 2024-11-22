@@ -151,8 +151,8 @@ public class SocketUtil {
      * Socket 동기화
 	 * @throws UnknownHostException 
      */
-	public static String nasyncRequest(int port, String msg, String addr) throws UnknownHostException {
-		return nasyncRequest(port, msg, connTimeout, addr);
+	public static String nasyncRequest(int port, int type, String addr, int failCnt) throws UnknownHostException {
+		return nasyncRequest(port, type, connTimeout, addr, failCnt);
 	}
 	
 	public static String policySyncRequest(int port, String[] msg, int connTimeout, String addr) throws UnknownHostException {
@@ -359,52 +359,92 @@ public class SocketUtil {
 		return rpcResult;
 	}
 	
-	public static String nasyncRequest(int port, String msg, int connTimeout, String addr){
-		String rpcResult = "fail";
+	@SuppressWarnings("resource")
+	public static String nasyncRequest(int port, int type, int connTimeout, String addr, int failCnt){
+		//int failCnt=0  ; 
+		if ( addr == null ) {
+			addr = "localhost";
+		}
 		
 		TTransport transport = null;
-		try {
-
-			HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
-			//SSLTransportParameters 설정
-			TSSLTransportParameters params = new TSSLTransportParameters();
-			params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"), null, "PKCS12");
-			
-			// Thrift Transport 설정
-            transport = TSSLTransportFactory.getClientSocket(addr, port, connTimeout, params);
-            
-            TProtocol protocol = new TBinaryProtocol(transport);
-            
-            protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
-
-            Proxy2Comm.Client prox2Comm = new Proxy2Comm.Client(protocol);
-            
-            switch (msg) {
-            	case "ver\n" : rpcResult = prox2Comm.Version();
-            	break;
-            	case "restart\n" : rpcResult = prox2Comm.ReStart();
-            	break;
-            	case "integrity check\n" : rpcResult = prox2Comm.Integrity("0");
-            	break;
-            	case "si netneigh\n" : rpcResult = prox2Comm.SysinfoNetNeigh();
-            	break;
-            	case "si hwstat\n" : rpcResult = prox2Comm.SysinfoHwstat();
-            	break;
-            	case "ReloadPolicy_config\n" : rpcResult = prox2Comm.ReloadPolicy();
-            	break;
-            }
          
-            logger.debug("rpcResult :" + rpcResult);
+        HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
+          
+        String trustStore = jksconfig.get("trustStore");
+        String storePasswd = "";
+          
+        TSSLTransportParameters params = new TSSLTransportParameters();
+        params.setTrustStore(trustStore, storePasswd, null, "PKCS12");
+        connTimeout = 1000; //ms
+        String ret = "";
+        
+        try {
+            logger.info("transport process start!!");
+            
+            while ( failCnt < 5 ) {
+	            if(transport == null || !transport.isOpen()) {
+	               transport =TSSLTransportFactory.getClientSocket(addr, port, connTimeout, params);
+	            }else {
+	               TProtocol protocol = new TBinaryProtocol(transport);
+	               protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
+	               
+	               Proxy2Comm.Client prox2Comm = new Proxy2Comm.Client(protocol);
+	               
+	               switch (type) {
+					case ConstUtil.RPC_HW_STATUS: {
+						ret = prox2Comm.HeartBeat().trim();
+						break;
+					}
+					case ConstUtil.RPC_CONNECTION: {
+						ret = prox2Comm.Connection().trim();
+						break;		
+					}
+					case ConstUtil.RPC_INTEGRITY: {
+						ret = prox2Comm.Integrity("0").trim();
+						break;
+					}
+					case ConstUtil.RPC_POLICY: {
+						ret = prox2Comm.ReloadPolicy().trim();
+						break;
+					}
+					case ConstUtil.RPC_STOP: {
+						ret = prox2Comm.Stop().trim();
+						break;
+					}
+					case ConstUtil.RPC_RESTART: {
+						ret = prox2Comm.ReStart().trim();
+						break;
+					}
+					case ConstUtil.RPC_VERSION: {
+						ret = prox2Comm.Version().trim();
+						break;
+					}
+					case ConstUtil.RPC_NETNEIGH: {
+						ret = prox2Comm.SysinfoNetNeigh().trim();
+						break;
+					}
+					case ConstUtil.RPC_SWSTATUS: {
+						ret = prox2Comm.SysinfoHwstat();
+						break;
+					}
+					default:
+						logger.error("Unexpected value: " + type);
+						throw new IllegalArgumentException("Unexpected value: " + type);
+					}
+	               break;
+	            }
+            }
+            Thread.sleep(1000);
             
 		} catch (TException x) {
 			logger.error("TException Err : " + x + "cause : "+ x.getCause() + ", getMessage : " + x.getMessage());
-			rpcResult = "error";
+			ret = "error";
         } catch (NumberFormatException e) {
         	logger.error("NumberFormatException Err : "+e);
-        	rpcResult = "error";
+        	ret = "error";
         } catch (Exception e) {
 			logger.error("Exception Err : "+e);
-			rpcResult = "error";
+			ret = "error";
 		}	
 		  finally {
             if (transport != null) {
@@ -412,7 +452,7 @@ public class SocketUtil {
             }
         }
 		
-		return rpcResult;
+		return ret;
 	}
 	
 	public static String syncRequestTest(int port, String addr) throws UnknownHostException {

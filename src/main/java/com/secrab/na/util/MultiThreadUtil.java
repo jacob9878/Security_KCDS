@@ -57,7 +57,7 @@ public class MultiThreadUtil {
 		
 		naHThread = new Thread(() -> { 
 			//String[] msgArr = {"conn count\n","si hwstat\n"};
-			createThreadMultiCommand(1022, naIp); 
+			createThreadMultiCommand(1022, naIp, ConstUtil.CONNECT_FAIL_CNT4); 
 		}); 
 		naHThread.start();
 		
@@ -69,7 +69,8 @@ public class MultiThreadUtil {
 		//na pair mode 0 : single, 1: pair
 		if(pairMode > 0) {
 			naNThread = new Thread(() -> {
-				napaircreateThread(1033, cdsIp, 4);
+				//napaircreateThread(1033, cdsIp, 4);
+				createThreadMultiCommand(1033, cdsIp, ConstUtil.CONNECT_FAIL_CNT4);
 			});
 			naNThread.start();
 		}
@@ -182,7 +183,7 @@ public class MultiThreadUtil {
                  result = prox2Comm.SysinfoHwstat();
                  hashMap.put("sysinfo", jsonParser.parse(result.trim()));
                  atomicNaNData.getAndSet(hashMap);
-                 logger.info("RPC : "+hashMap.toString());
+                // logger.info("RPC : "+hashMap.toString());
              }
              
 		 }catch (TException x) {
@@ -198,10 +199,10 @@ public class MultiThreadUtil {
              }
          }
 	}
-	public static void createThreadMultiCommand(int port, String addr) {
+	public static void createThreadMultiCommand(int port, String addr, int failCnt) {
         new Thread(() -> {
         		
-              int failCnt=0; // 재접속 요청 시간 통제 최대 10초 대기
+             // int failCnt=0; // 재접속 요청 시간 통제 최대 10초 대기
             
               TTransport transport = null;
                
@@ -214,15 +215,16 @@ public class MultiThreadUtil {
               TSSLTransportParameters params = new TSSLTransportParameters();
               params.setTrustStore(trustStore, storePasswd, null, "PKCS12");
                 
-              while(true) {
+              while(failCnt < 5) {
                  try {
                       logger.debug("transport process start!!");
                   
                       if(transport == null || !transport.isOpen()) {
-                         if ( failCnt > 0 ) {
-                            failCnt = ( failCnt > 10 ? 10 : failCnt);
-                            Thread.sleep(1000 * failCnt);
-                         }
+//                         if ( failCnt > 0 ) {
+//                            failCnt = ( failCnt > 10 ? 10 : failCnt);
+//                            Thread.sleep(1000 * failCnt);
+//                         } 
+                    	  
                          transport = TSSLTransportFactory.getClientSocket(addr, port, connTimeout, params);
                       }else {
                          TProtocol protocol = new TBinaryProtocol(transport);
@@ -246,7 +248,7 @@ public class MultiThreadUtil {
                          
                          atomicNaHData.getAndSet(hashMap);
                          
-                         failCnt = (failCnt > 0 ? 0 : failCnt);
+                        // failCnt = (failCnt > 0 ? 0 : failCnt);
                          
                          Thread.sleep(1000);
                       }
@@ -254,24 +256,24 @@ public class MultiThreadUtil {
                   } catch (TException x) {
                       logger.error("TException : " + x.getMessage()+", cause : " + x.getCause());
                       transport.close();
-                      failCnt++;
+                      //failCnt++;
                   } catch (NumberFormatException e) {
                      logger.error("NumberFormatException : "+ e.getMessage()+", cause : " + e.getCause());
                       transport.close();
-                      failCnt++;
+                     // failCnt++;
                   } catch (ParseException e) {
                      logger.error("ParseException : " + e.getMessage()+", cause : " + e.getCause());
                  transport.close();
-                 failCnt++;
+                 //failCnt++;
               } catch (InterruptedException e) {
                  logger.error("InterruptedException : " + e.getMessage() +", cause : " + e.getCause());
                  transport.close();
-                 failCnt++;
+                //failCnt++;
               }
                    catch (Exception e) {
                       logger.error("InterruptedException : " + e.getMessage() +", cause : " + e.getCause());
                  transport.close();
-                 failCnt++;
+                 //failCnt++;
               }
               }
         }).start();

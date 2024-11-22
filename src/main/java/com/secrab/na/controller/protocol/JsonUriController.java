@@ -443,7 +443,7 @@ public class JsonUriController {
 			String strResult = "fail";
 			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 			try {
-				String reloadPolicy = SocketUtil.nasyncRequest(1022, msg, na_ip);
+				String reloadPolicy = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
 				JSONParser jsonParser = new JSONParser();
 				JSONObject inJsonObject;
 				logger.info("json Sync Start");

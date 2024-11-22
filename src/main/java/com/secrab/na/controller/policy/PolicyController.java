@@ -380,7 +380,7 @@ public class PolicyController {
 		try {
 			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 			
-			in = SocketUtil.nasyncRequest(1022, "si netneigh\n", na_ip);
+			in = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_NETNEIGH, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
 			
 			logger.debug("in : {}", in);
 			
