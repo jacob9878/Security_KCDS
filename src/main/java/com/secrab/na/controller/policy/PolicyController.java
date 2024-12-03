@@ -554,31 +554,15 @@ public class PolicyController {
 		
 		try {
 			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
-			String cds_ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
-			//String[] na_cmd = {"log_mode\n","policy\n","policy_status\n", "filter_nat\n", "filter_src\n", "policy_config\n"};
 			logger.info("Policy Sync Start");
 			
-			//strResult = SocketUtil.policySyncRequest(1031, na_cmd, 3, "");
-			RpcUtil rpcUtil = new RpcUtil();
-			HashMap<String, String> retRpc = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, cds_ip, 1033);
-			if (retRpc == null) {
-				strResult = "ReloadPolicy config : fail";
-			}
-			else if(retRpc.get("result").equals("ok")) {
-				retRpc = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, na_ip);
-				if(retRpc == null) {
+			String reloadPolicy = SocketUtil.nasyncRequest(1022,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
+				
+				if(!isRequestSuccessful(reloadPolicy)) {
 					 strResult = "ReloadPolicy config : fail";
-				}
-				else if ( retRpc.get("result").equals("ok") ){
-					strResult = "success";
-				}
-				else {
-					 strResult = "ReloadPolicy config : fail";
+				}else {
+	                strResult = "success";
 	            }
-			}else {
-				strResult = "ReloadPolicy config : fail";
-            }
-
 			Map<String, Object> parameter = new HashMap<>();
 			parameter.put("event", "na_proxy2");
 			policyMapper.insTableSync(parameter);
@@ -809,18 +793,18 @@ public class PolicyController {
 		}
 	}
 	
-//	public boolean isRequestSuccessful(String response) {
-//        try {
-//        	JSONParser jsonParser = new JSONParser();
-//            JSONObject inJsonObject = (JSONObject) jsonParser.parse(response);
-//            String result = inJsonObject.get("result").toString();
-//            return "ok".equalsIgnoreCase(result);
-//        } catch (ParseException e) {
-//            e.printStackTrace();
-//            return false;
-//        }
-//    }
-//	
+	public boolean isRequestSuccessful(String response) {
+        try {
+        	JSONParser jsonParser = new JSONParser();
+            JSONObject inJsonObject = (JSONObject) jsonParser.parse(response);
+            String result = inJsonObject.get("result").toString();
+            return "ok".equalsIgnoreCase(result);
+        } catch (ParseException e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+	
 	public String getResult(String response) {
         try {
         	JSONParser jsonParser = new JSONParser();
