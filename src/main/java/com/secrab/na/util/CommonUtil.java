@@ -234,7 +234,7 @@ public class CommonUtil {
 		return value;
 	}
 	
-	public boolean isRequestSuccessful(String response) {
+	public static boolean isRequestSuccessful(String response) {
         try {
         	JSONParser jsonParser = new JSONParser();
             JSONObject inJsonObject = (JSONObject) jsonParser.parse(response);

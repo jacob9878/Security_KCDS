@@ -558,11 +558,11 @@ public class PolicyController {
 			
 			String reloadPolicy = SocketUtil.nasyncRequest(1022,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
 				
-				if(!isRequestSuccessful(reloadPolicy)) {
-					 strResult = "ReloadPolicy config : fail";
-				}else {
-	                strResult = "success";
-	            }
+			if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+				 strResult = "ReloadPolicy config : fail";
+			}else {
+	               strResult = "success";
+	        }
 			Map<String, Object> parameter = new HashMap<>();
 			parameter.put("event", "na_proxy2");
 			policyMapper.insTableSync(parameter);
@@ -792,18 +792,6 @@ public class PolicyController {
 			ex.printStackTrace();
 		}
 	}
-	
-	public boolean isRequestSuccessful(String response) {
-        try {
-        	JSONParser jsonParser = new JSONParser();
-            JSONObject inJsonObject = (JSONObject) jsonParser.parse(response);
-            String result = inJsonObject.get("result").toString();
-            return "ok".equalsIgnoreCase(result);
-        } catch (ParseException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
 	
 	public String getResult(String response) {
         try {

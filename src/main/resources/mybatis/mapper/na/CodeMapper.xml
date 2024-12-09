@@ -87,6 +87,14 @@
 		ORDER BY sort
 	</select>
 	
+	<select id="selectKmtfCodeList" parameterType="String" resultType="CodeVO">
+		SELECT key_code, msg_code, note FROM code
+		WHERE grp = 'kmtf'
+		AND grp_name = #{grp_name}
+		AND use_yn = 1
+		ORDER BY sort
+	</select>
+	
 	<select id="selectLogProtocolCodeList" parameterType="String" resultType="CodeVO">
 		SELECT key_code, msg_code, note FROM code
 		WHERE grp = 'log'
@@ -107,6 +115,34 @@
 	<select id="selectProxyCodeList" parameterType="String" resultType="CodeVO">
 		SELECT key_code, msg_code, note FROM code
 		WHERE grp = 'proxy'
+		AND grp_name = #{grp_name}
+		AND use_yn = 1
+		ORDER BY sort
+	</select>
+	<select id="selectKmtfCurdList" parameterType="String" resultType="CodeVO">
+		SELECT key_code, msg_code, note FROM code
+		WHERE grp = 'kmtf'
+		AND grp_name = #{grp_name}
+		AND use_yn = 1
+		ORDER BY sort
+	</select>
+	<select id="selectKmtfModeList" parameterType="String" resultType="CodeVO">
+		SELECT key_code, msg_code, note FROM code
+		WHERE grp = 'kmtf'
+		AND grp_name = #{grp_name}
+		AND use_yn = 1
+		ORDER BY sort
+	</select>
+	<select id="selectKmtfVersionList" parameterType="String" resultType="CodeVO">
+		SELECT key_code, msg_code, note FROM code
+		WHERE grp = 'kmtf'
+		AND grp_name = #{grp_name}
+		AND use_yn = 1
+		ORDER BY sort
+	</select>
+	<select id="selectKmtfSendTimeList" parameterType="String" resultType="CodeVO">
+		SELECT key_code, msg_code, note FROM code
+		WHERE grp = 'kmtf'
 		AND grp_name = #{grp_name}
 		AND use_yn = 1
 		ORDER BY sort

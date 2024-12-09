@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.KmtfMapper">
+	<select id="selectKmtfList" resultType="KmtfVO">
+		SELECT * FROM kmtf_header WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectKmtfCnt" parameterType="KmtfListVO" resultType="int">
+		SELECT count(*) FROM kmtf_header 
+		<if test="version_idx != null">
+			WHERE version_idx = #{version_idx}
+		</if>
+	</select>
+	
+	<select id="insKmtf" parameterType="kmtfVO">
+		INSERT INTO kmtf_header
+		(version_idx, mode, version, curd, mid, send_id, recv_id, send_time, ins_date)
+		VALUES
+		(#{version_idx}, #{mode}, #{version}, #{curd}, #{mid}, #{send_id}, #{recv_id}, #{send_time}, now())
+	</select>
+	
+	<select id="selectKmtfModifyView" resultType="kmtfVO" parameterType="kmtfVO">
+		SELECT * FROM kmtf_header
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="uptKmtf" parameterType="KmtfVO">
+		UPDATE kmtf_header SET
+		mode = #{mode}, version = #{version}, curd = #{curd}, mid = #{mid}, send_id = #{send_id}, recv_id = #{recv_id}, send_time = #{send_time}, upd_date = now()
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="delKmtf" parameterType="KmtfVO">
+		DELETE FROM kmtf_header WHERE idx= #{idx} AND version_idx = #{version_idx} 
+	</select>
+</mapper>

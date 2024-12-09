@@ -1803,12 +1803,12 @@ p.top_na {
 #modalPolicySrcOptions, #modalPolicyDstOptions {
 	line-height: 2.5;
 }
-.modalPolicyLogMaskDiv, .modalProxyLogMaskDiv, .modalPolicyPermissionDiv, .modalPolicySrcOptionsDiv, .modalPolicyDstOptionsDiv {
+.modalPolicyLogMaskDiv, .modalProxyLogMaskDiv, .modalPolicyPermissionDiv, .modalPolicySrcOptionsDiv, .modalPolicyDstOptionsDiv, .modalKmtfCurdDiv {
 	display: inline-block;
 	margin-right: 8px;
 	margin-top: -4px;
 }
-.modalPolicyLogMaskDiv > input, .modalProxyLogMaskDiv > input, .modalPolicyPermissionDiv > input, .modalPolicySrcOptionsDiv > input, .modalPolicyDstOptionsDiv > input {
+.modalPolicyLogMaskDiv > input, .modalProxyLogMaskDiv > input, .modalPolicyPermissionDiv > input, .modalPolicySrcOptionsDiv > input, .modalPolicyDstOptionsDiv > input, .modalKmtfCurdDiv > input {
 	margin-right: 3px;
 	vertical-align: text-top;
 }
@@ -2277,6 +2277,12 @@ p.top_na {
 	width: 194px;
 	vertical-align: middle;
 	margin-right: 4px;
+}
+
+.modalInput14 {
+	display: inline-block;
+	width: 142.5px;
+	vertical-align: middle;
 }
 .modalJsonSchemaTextarea {			/* [프로토콜 설정 > JSON 관리] 화면의 'Json 관리' 탭에서 'Json Schema 등록' 버튼 클릭 시 'Json Data(Textarea)' 영역 */
 	display: inline-block;
