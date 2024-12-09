@@ -100,7 +100,7 @@ $(function() {
 	
 	// cds high single Server 삭제 
 	$("#cdsHighSingleServerInfoDeleteBtn").click(function(){
-		var selectChk = $(":input:radio[name=cdsHighPairServerIdx]:checked").val();
+		var selectChk = $(":input:radio[name=cdsHighServerIdx]:checked").val();
 		if (!selectChk){
 			$('#serverPolicyWarnModal').modal('show');
 		}else{
