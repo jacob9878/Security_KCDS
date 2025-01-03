@@ -5,6 +5,7 @@ var ENG = "A-Za-z";
 var ENGUPPER = "A-Z";
 var ENGLOWER = "a-z";
 var ENGNUM = "A-Za-z0-9";
+var KMTFENGNUM = "A-Za-z0-9";
 var TEXT = /[A-Za-z0-9ㄱ-ㅎ|ㅏ-ㅣ|가-힣]/;
 var FILTER = /^[A-Za-z0-9ㄱ-ㅎ|ㅏ-ㅣ|가-힣\+\_\,\.\~\s]+$/; //+-(숫자 앞에만) ~,.(숫자중간에만)
 var ALLTEXT = /[A-Za-z0-9ㄱ-ㅎ|ㅏ-ㅣ|가-힣!@#$%^*+=\-\(\)\,\.]/;
@@ -128,6 +129,9 @@ function validChk ( objArr ){
 			}
 		  }
 	  }
+	  else if (obj.key == "KMTFENGNUM"){
+		   retObj = kmtfvalideChk(obj.key, obj.value, true, obj.min, obj.max);
+	  }
       else{
          if (obj.required == null || obj.required == undefined){
             retObj = valideChk(obj.key, obj.value, true, obj.min, obj.max);
@@ -182,6 +186,44 @@ function lengthChk( value, min, max, required){
 		return retObj;
 	}
 	
+
+	//최소값 체크
+	if ( min !=undefined && value.length < min ){
+		retObj.ret=false;
+		retObj.msg+="[0](은/는) 최소 "+min+"자릿수";
+	}
+	//최대값 체크
+	if ( max !=0 && value.length > max ){
+		retObj.ret=false;
+		retObj.msg+="[0](은/는)  최대 "+max+"자릿수";
+	}
+	if(!retObj.ret){
+		retObj.msg+="까지 입력해 주시기바랍니다.";
+	}
+	return retObj;
+}
+
+/**
+ * 길이 체크
+ * @param value (체크할 값)
+ * @param min (n보다 작을 수 없다.)
+ * @param max (0:체크안함, n : n보다 클수 없다.) 
+ * @returns true, false
+ */
+function kmtflengthChk( value, min, max, required){
+	var retObj = {ret:true, msg:""};
+	
+	if (required == false && isNull(value)){
+		return retObj;
+	}
+	
+	console.log("min : " + min);
+	if( min ==undefined && value.length != max){
+		retObj.ret=false;
+		retObj.msg+="[0](은/는) "+max+"자릿수만 입력해주셔야합니다.";
+		return retObj;
+	}
+	
 	//최소값 체크
 	if ( min !=undefined && value.length < min ){
 		retObj.ret=false;
@@ -225,6 +267,25 @@ function rangeChk( value, min, max){
 	if ( Number(max) !=undefined && Number(max) != 0 &&  Number(value) > Number(max) ){
 		retObj.ret=false;
 		retObj.msg+="[0](은/는) "+max+"보다 크게 설정할수 없습니다.";
+	}
+	return retObj;
+}
+
+/**
+ * kmtf mid 정규식 체크 / 글자수
+ * @param key
+ * @param value
+ * @param required
+ * @param min
+ * @param max
+ * @returns
+ */
+function kmtfvalideChk( key, value, required, min, max ){
+	
+	var retObj = {ret:true, msg:""};
+	retObj = kmtflengthChk( value, min, max, required);
+	if ( retObj.ret ){
+		retObj = regxChk( key, value, required );
 	}
 	return retObj;
 }

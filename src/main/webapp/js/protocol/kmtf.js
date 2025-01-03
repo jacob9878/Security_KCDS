@@ -15,9 +15,7 @@ window.onload = function(){
 	// 이전에 선택된 값을 로드하여 select 박스에 반영
     var savedProtocolVer = sessionStorage.getItem("selectedProtocolVer");
     if (savedProtocolVer) {
-		console.log("savedProtocolVer : " + savedProtocolVer);
         $("#selectKmtfProtocolVer").val(savedProtocolVer);
-        console.log("selectKmtfProtocolVer :" + $("#selectKmtfProtocolVer").val());
     }
 };
 
@@ -87,7 +85,6 @@ $(function() {
 	//프로토콜 버전 변경시 이벤트
 	$("#selectKmtfProtocolVer").change(function(){
 		var selectedValue = $(this).val();
-		console.log("selectedValue : " + selectedValue);
 		// 선택값 저장
     	sessionStorage.setItem("selectedProtocolVer", selectedValue);
 
@@ -168,7 +165,7 @@ $(function() {
 			$('#kmtfWarnModal').modal('show');
 		}else{
 			$.ajax({
-				url: "kmtfCodeList",
+				url: "/kmtfCodeList",
 				contentType: "application/json",
 				type: "POST",
 				dataType: "json",
@@ -225,7 +222,7 @@ $(function() {
 							
 							let curdResult = kmtfData[0].curd;
 							
-							if(curdResult == 'C,U'){
+							if(curdResult == 'CU'){
 								$("#modalKmtfCurd input[type='checkbox'][value='C']").prop("checked", true);
 								$("#modalKmtfCurd input[type='checkbox'][value='U']").prop("checked", true);
 							}else{
@@ -359,7 +356,7 @@ function modalRegistBtn(){
 		 curd = $('input:checkbox[name="curd"]:checked')  // 체크된 체크박스 선택
             .map(function() { return $(this).val(); })  // 값만 추출
             .get()  // jQuery 객체를 일반 배열로 변환
-            .join(",");  // 배열을 ,로 결합
+            .join("");  // 배열을 ,로 결합
             console.log(curd); // 확인용
 	}	
 
@@ -382,13 +379,17 @@ function modalRegistBtn(){
 	var objArr = [
 		{ key : "ENGNUM", value : send_id, min:1, max:32, text:"송신체계 식별자" },
 		{ key : "ENGNUM", value : recv_id, min:1, max:32, text:"수신체계 식별자" },
-		{ key : "ENGNUM", value : mid, min:1, max:32, text:"MID" },
+		{ key : "KMTFENGNUM", value : mid, max:8, text:"MID" },
+		{ key : "NUM", value : version, min:1, max:9, text:"버전" },
+		{ key : "ENG", value : mode, min:1, max:32, text:"모드" },
+		{ key : "ENG", value : curd, min:1, max:32, text:"CURD" },
+		{ key : "ENG", value : send_time, min:1, max:32, text:"전송 시분초" }
 	 ];
 	 var retObj = nullChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
 		
+		event.stopPropagation();
+	    event.preventDefault();
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
 		
@@ -398,9 +399,9 @@ function modalRegistBtn(){
 	//유효성 검사
 	retObj = validChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
         
+        event.stopPropagation();
+	    event.preventDefault();
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
 		
@@ -425,7 +426,8 @@ function modalRegistBtn(){
 			    
 			   	if(result == "success"){
 			   		alert("등록에 성공하였습니다.");
-			   		search();
+			   		$('#kmtfModal').modal('hide');
+			   		search()
 			   	} else {
 			   		alert("등록에 실패하였습니다.");
 			   	}
@@ -449,7 +451,8 @@ function modalRegistBtn(){
 			    
 			   	if(result == "success"){
 			   		alert("수정에 성공하였습니다.");
-			   		window.location.reload();
+			   		$('#kmtfModal').modal('hide');
+			   		search();
 			   	} else {
 			   		alert("수정에 실패하였습니다.");
 			   	}

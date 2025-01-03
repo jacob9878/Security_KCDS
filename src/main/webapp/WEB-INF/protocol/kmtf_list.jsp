@@ -124,7 +124,7 @@
 																	<td><c:out value="${kmtfList.version}" /></td>
 																	<%-- <td><c:out value="${kmtfList.curd}" /></td> --%>
 																	<c:choose>
-																		<c:when test="${kmtfList.curd eq 'C,U'}">
+																		<c:when test="${kmtfList.curd eq 'CU'}">
 																			<td>Create, Update</td>
 																		</c:when>
 																		<c:when test="${kmtfList.curd eq 'C'}">
