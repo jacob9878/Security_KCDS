@@ -35,8 +35,8 @@
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
 					</section>
 				
-					<section class="content">
-						<div class="excelDiv tabDiv">
+					<section class="content box-body">
+						<div class="excelDiv">
 							<span id="kmtfPolicySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="top" title="동기화"></span>
 							<input type="hidden" id="tabId" name="tabId"/>
 						</div>
