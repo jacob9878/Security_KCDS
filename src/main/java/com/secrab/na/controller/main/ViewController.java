@@ -111,10 +111,10 @@ public class ViewController {
 		return "login/firstLogin";
 	}
 	
-	@RequestMapping(value= "/error/404")
+	@RequestMapping(value= "/error/error4")
 	public String err404(HttpServletRequest req) throws Exception {
 		ReturnVO retVO = (ReturnVO) req.getSession().getAttribute("ret");
-		String msg = retVO.getError().replace("<br>", "");
+		String msg = (retVO != null ? retVO.getError().replace("<br>", "") : "");
 		
 		//로그아웃 이력 기록
 		try {
@@ -131,12 +131,12 @@ public class ViewController {
 		return "error/error";
 	}
 	
-	@RequestMapping(value= "/error/405")
+	@RequestMapping(value= "/error/error5")
 	public String err405() throws Exception {
 		return "error/405";
 	}
 	
-	@RequestMapping(value= "/error/403")
+	@RequestMapping(value= "/error/error3")
 	public String err403() throws Exception {
 		return "error/403";
 	}

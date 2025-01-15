@@ -76,7 +76,7 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
             			if(urlPath.equals("/errlogout")) {
             				response.sendRedirect("/login");
             			} else {
-            				response.sendRedirect("/error/404");
+            				response.sendRedirect("/error/error4");
             			}
             			
             	        return false;
@@ -100,7 +100,7 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
             			retVO.setError(MsgUtil.getCodeMsg("LO020", 0, ip));
             			request.getSession().setAttribute("ret", retVO);
             			
-            			response.sendRedirect("/error/404");
+            			response.sendRedirect("/error/error4");
             	        return false;
             		}
             	}
@@ -125,7 +125,7 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
         
         retVO.setError(MsgUtil.getCodeMsg("LO020", 0, ip));
 		request.getSession().setAttribute("ret", retVO);
-        response.sendRedirect("/error/404");
+        response.sendRedirect("/error/error4");
         return false;
     }
     

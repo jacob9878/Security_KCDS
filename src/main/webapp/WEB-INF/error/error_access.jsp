@@ -27,17 +27,17 @@ html,body{height:100%}
 					<li><img src="/img/error/error01.png" border="0" alt="에러이미지"></li>
 					<li><img src="/img/error/error_lineimg.png" border="0" alt=""></li>
 					<li>
-					<span class="error-code">403</span>&nbsp;&nbsp;
-					<span class="error-codename">Forbidden</span><br>
+					<span class="error-codename">Not Allowed</span><br>
 					<br>
-					<span class="error-mass">접근 권한이 없습니다.</span><br>
+					<span class="error-mass">접근 권한이 없는 환경입니다.</span><br>
+					<span class="error-mass_s">Unauthorized users cannot access the page.</span><br>
 					<span class="error-mass_s">인가되지 않은 사용자는 페이지에 접근할 수 없습니다.</span><br>
 					<span class="txt_gray"></span><br>
 					</li>
 				</ul>
 			</div><!-- error-txt end -->
 			<div class="info_mass">
-				<span class="error-mass_s">관리자에게 문의 하세요</span>
+				<span class="error-mass_s">관리자에게 허용 IP 설정에 관해 문의하세요.</span>
 				<div class="btn_refresh1">
 				<a href="/login">이전 페이지로</a>
 				</div>
