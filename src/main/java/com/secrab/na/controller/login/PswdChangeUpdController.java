@@ -56,7 +56,7 @@ public class PswdChangeUpdController {
 	ReturnVO retVO = new ReturnVO();
 	
 	@RequestMapping(value= {"/pswdChangeUpd"}, method = RequestMethod.GET) 
-	public String firestLoginUpdError() { return "/error/405"; }
+	public String firestLoginUpdError() { return "/error/error5"; }
 	
 	@RequestMapping(value= "/pswdChangeUpd", method = RequestMethod.POST)
 	public ModelAndView firestLoginUpd( AdmUserVO reqUser, HttpServletRequest req, RedirectAttributes redirectAttributes) {
@@ -70,7 +70,7 @@ public class PswdChangeUpdController {
 			String pswd = "";
 			//ID NULL 체크 후 오류페이지 이동
 			if ( reqUser.getId() == null || reqUser.getId().equals("")) {
-				mav.setViewName("redirect:/error/405");
+				mav.setViewName("redirect:/error/error5");
 				return mav;
 			}
 			//Password null 체크

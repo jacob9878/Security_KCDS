@@ -69,7 +69,7 @@ public class FirstLoginUpdController {
 			
 			//Id 빈값은 경우 오류 페이지 호출
 			if ( reqUser.getId() == null || reqUser.getId().equals("")) {
-				mav.setViewName("redirect:/error/405");
+				mav.setViewName("redirect:/error/error5");
 				return mav;
 			}
 			
