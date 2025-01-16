@@ -324,7 +324,7 @@ public class ServerStateController {
 			double diskTotal = Double.parseDouble(diskObject.get("total").toString());
 			double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
 			
-			inResult = inJsonObject.get("result").toString();
+			cdsInResult = inJsonObject.get("result").toString();
 			inCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
 			inDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
 			inMemory = memObject.get("total")+"/"+memObject.get("usage");
@@ -404,13 +404,8 @@ public class ServerStateController {
 		Map<String, Object> map = new HashMap<>();
 		
 		logger.info("getOutSocketData Start");
-		
-		if (os.contains("win")) { 
-			outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
-		} else {
-			outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);				
-		}
-			
+		outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);		
+
 		if(outInfo == "error") {
 			outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
 		}
@@ -475,10 +470,10 @@ public class ServerStateController {
 				double diskTotal = Double.parseDouble(diskObject.get("total").toString());
 				double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
 				
-				outResult = outJsonObject.get("result").toString();
-				outCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
-				outDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
-				outMemory = memObject.get("total")+"/"+memObject.get("usage");
+				naOutResult = outJsonObject.get("result").toString();
+				naOutCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
+				naOutDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
+				naOutMemory = memObject.get("total")+"/"+memObject.get("usage");
 				
 				map.put("model", cpuObject.get("model").toString());
 				map.put("temperature", cpuObject.get("temperature").toString());
