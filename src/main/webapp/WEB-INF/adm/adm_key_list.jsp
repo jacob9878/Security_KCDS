@@ -23,7 +23,6 @@
 			</aside>
 			
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
-			
 			<div class="content-wrapper">
 				<form id="admKeyForm" commandName="admKeyInfo" action="admKey" method="POST">	
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
@@ -76,7 +75,8 @@
 		                       	
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
-	                            		<span id="admKeyGenerateBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="키생성"></span>
+	                            		
+	                            		<c:if test="${userlevel eq 999}"><span id="admKeyGenerateBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="키 생성"></span></c:if>
 	                            		<span id="admKeyImportBtn" class="iconBtn allImportBtn" data-toggle="tooltip" data-placement="top" title="전체 키가져오기"></span>
 	                            		<span id="admKeyExportBtn" class="iconBtn allExportBtn" data-toggle="tooltip" data-placement="top" title="전체 키내보내기"></span>
 	                            		<span id="admKeyIssueBtn" class="iconBtn issueImportBtn" data-toggle="tooltip" data-placement="top" title="보안저장매체 키수령"></span>

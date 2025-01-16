@@ -109,6 +109,7 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
             	AdmUserVO vo = (AdmUserVO) session.getAttribute(SessionConfig.USER_INFO_KEY);
             	
             	//메시지 넘겨주기
+            	request.getSession().setAttribute("userlevel", vo.getLevel());
             	request.getSession().setAttribute("menuList", vo.getUserMenuList());
             	request.getSession().setAttribute("scriptMsgs", new ObjectMapper().writeValueAsString(MsgUtil.getMsgMap()));
             	request.getSession().setAttribute("msgs", MsgUtil.getMsgMap());
