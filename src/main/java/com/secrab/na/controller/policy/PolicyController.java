@@ -3,16 +3,10 @@ package com.secrab.na.controller.policy;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
@@ -47,10 +41,10 @@ import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.mapper.na.FilterSrcMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
-import com.secrab.na.mapper.na.PolicyIpMapper;
 import com.secrab.na.mapper.na.PolicyMapper;
 import com.secrab.na.mapper.na.ProtocolVerMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.SvrPolicyMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
@@ -60,7 +54,6 @@ import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.FileView;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
-import com.secrab.na.util.RpcUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
@@ -69,13 +62,18 @@ import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.FilterSrcVO;
 import com.secrab.na.vo.MenuVO;
+import com.secrab.na.vo.NaIpMacListVO;
 import com.secrab.na.vo.PolicyConfigVO;
-import com.secrab.na.vo.PolicyIpVO;
 import com.secrab.na.vo.PolicyListVO;
 import com.secrab.na.vo.PolicyVO;
 import com.secrab.na.vo.ProtocolVersionVO;
 import com.secrab.na.vo.ReturnVO;
 import com.secrab.na.vo.SvrPolicyListVO;
+
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 
 @Controller
@@ -93,9 +91,6 @@ public class PolicyController {
 	
 	@Resource(name="com.secrab.na.mapper.na.ProtocolVerMapper")
 	ProtocolVerMapper protocolVerMapper;
-	
-	@Resource(name="com.secrab.na.mapper.na.PolicyIpMapper")
-	PolicyIpMapper policyIpMapper;
 	
 	@Resource(name="com.secrab.na.mapper.na.FilterSrcMapper")
 	FilterSrcMapper filterSrcMapper;
@@ -115,11 +110,18 @@ public class PolicyController {
 	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
 	ProxyConfigMapper proxyConfigMapper;
 	
+	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
+	ServerInfoMapper serverInfoMapper;
+	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
 	@RequestMapping(value={"/policy"}, method= {RequestMethod.GET})
-	public @ResponseBody ModelAndView policyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("policyListInfo") PolicyListVO vo, @ModelAttribute("svrPolicyListInfo") SvrPolicyListVO svrPolicyVO, HttpSession httpSession) throws Exception {
+	public @ResponseBody ModelAndView policyListView (HttpServletRequest req, HttpServletResponse res, 
+													  @ModelAttribute("policyListInfo") PolicyListVO vo, 
+													  @ModelAttribute("svrPolicyListInfo") SvrPolicyListVO svrPolicyVO,
+													  @ModelAttribute("NaIpMacListInfo") NaIpMacListVO naIpMacVO, 
+													  HttpSession httpSession) throws Exception {
 		int menuLevel = 0;
 		MenuVO menuVO = new MenuVO();
 		ModelAndView mav = new ModelAndView();
@@ -202,11 +204,33 @@ public class PolicyController {
 						svrPolicyVO.setSvrCount(svrPolicyTotalCount);
 						svrPolicyVO.setSvrPages(svrPolicyTotalPages);
 						
+						logger.info("naIpMacList Start");
+						int naIpMacTotalCount = filterSrcMapper.selectFilterSrcCnt(naIpMacVO);
+						int naIpMacTotalPages = (svrPolicyTotalCount % naIpMacVO.getNaIpMacListCount()) > 0 ? (naIpMacTotalCount / naIpMacVO.getNaIpMacListCount()) + 1 : (naIpMacTotalCount / naIpMacVO.getNaIpMacListCount());
+						
+						if ( naIpMacTotalPages < naIpMacVO.getPages() ) {
+							naIpMacVO.setNaIpMacPage(1);
+						}
+						else {
+							naIpMacVO.setNaIpMacPage(naIpMacTotalPages);
+						}
+						
+						// 현재 페이지 시작점
+						naIpMacVO.setPageIndex((naIpMacVO.getNaIpMacPage() - 1) * naIpMacVO.getNaIpMacListCount());
+						List<FilterSrcVO> naIpMacList =  filterSrcMapper.selectFilterSrc(naIpMacVO);
+						naIpMacVO.setNaIpMacList(naIpMacList);
+						naIpMacVO.setCount(naIpMacTotalCount);
+						
+						logger.info("NaIpMacList End");
+						mav.addObject("naIpMacListInfo", naIpMacVO);
+						
 						mav.addObject("svrPolicyListInfo", svrPolicyVO);
 						logger.info("svrPolicyList End");
 						
 						mav.addObject("policyListInfo", vo);
 						logger.info("policyList End");
+						
+						req.getSession().setAttribute("tabId","napolicy");
 					} else {
 						mav.setViewName("error/405");
 					}
@@ -276,8 +300,8 @@ public class PolicyController {
 
 		} catch (Exception e) {
 			logger.error("policyProtocolList Err " + e);
+			map.put("msg", e.getMessage());
 		}
-		
 		logger.info("policyProtocolList End");
 		
 		return map;
@@ -307,106 +331,28 @@ public class PolicyController {
 		return map;
 	}
 	
-	@RequestMapping(value={"/policySourceIpList"}, method= {RequestMethod.POST})
-	public @ResponseBody Map<String, Object> policySourceIpListAjax (HttpServletRequest req, HttpServletResponse res) throws Exception {
-		List<PolicyIpVO> sourceIpList = new ArrayList<PolicyIpVO>();
-		Map<String, Object> map = new HashMap<>();
-		
-		try {
-			logger.info("policySourceIpList Start");
-			
-			sourceIpList = policyIpMapper.selectSourceIp();
-			
-			map.put("sourceIpList", sourceIpList);
-			
-		} catch (Exception e) {
-			logger.error("policySourceIpList Err " + e);
-		}
-		
-		logger.info("policySourceIpList End");
-		
-		return map;
-	}
-	
-	@SuppressWarnings("unchecked")
 	@RequestMapping(value={"/policyRegist"}, method=RequestMethod.POST)
-	public ModelAndView policyRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> policyRegistProcess (HttpServletRequest req, HttpServletResponse res, 
+																  @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) policy.get("msg");
 		String strResult = "fail";
-		FilterSrcVO srcVO = new FilterSrcVO();
-		ArrayList<HashMap<String, String>> filteSrcList = (ArrayList<HashMap<String, String>>) policy.get("sourceIpList");
-
+		HashMap<String, String> retMap = new HashMap<>();
+		
 		try {
 			logger.info("Policy Insert Start");
 			policyMapper.insPolicy(policy);
-			int policyNo = policyMapper.selectPolicyNo();
-			
-			for(int i = 0; i <filteSrcList.size(); i++) {
-				srcVO.setPolicy_no(policyNo);
-				srcVO.setS_ip(filteSrcList.get(i).get("sip"));
-				srcVO.setS_mac(filteSrcList.get(i).get("smac"));
-				filterSrcMapper.insFilterSrc(srcVO);
-			}
-			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-			
 		} catch (Exception e) {
 			logger.error("Policy Insert Err " + e);
+			retMap.put("msg", e.getMessage());
 		}
-		
+		retMap.put("result", strResult);
 		logger.info("Policy Insert End");
 		
-		return new ModelAndView("policy/policy_list");
-	}
-
-	@RequestMapping(value = "/getSrcList", method = RequestMethod.POST)
-	public @ResponseBody Map<String, Object> getSrcList(HttpServletRequest req, HttpServletResponse res) throws Exception {
-		Map<String, Object> map = new HashMap<>();
-		ArrayList<FilterSrcVO> srcList = new ArrayList<FilterSrcVO>();
-		String in = "";
-		
-		try {
-			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
-			
-			in = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_NETNEIGH, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
-			
-			logger.debug("in : {}", in);
-			
-			JSONParser jsonParser = new JSONParser();
-			JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
-			
-			
-			// 번지수말고 성공 결과와 사유도 객체로 하나 더남아서 해당 객체까지 불러오려고할 때 null이 발생하여 -1 해줌.
-			for(int i=1; i<inJsonObject.size() -1; i++) {
-				//001~999
-				String idx = String.format("%03d%n",i).trim();
-				logger.debug("idx : " + idx);
-				JSONObject temp = (JSONObject) jsonParser.parse(inJsonObject.get(idx).toString());
-				logger.debug("temp  : {}", temp.toJSONString());
-				
-				FilterSrcVO vo = new FilterSrcVO();
-				vo.setS_ip(temp.get("ip").toString());
-				vo.setS_mac(temp.get("mac").toString());
-				srcList.add(vo);
-			}
-
-		} catch (Exception e) {
-			logger.error("Get Src List Err " + e);
-		}
-		map.put("srcList", srcList);
-		return map;
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/policyModifyView"}, method=RequestMethod.POST)
@@ -418,9 +364,7 @@ public class PolicyController {
 			logger.info("policyModifyView Start");
 			
 			policyList = policyMapper.selectPolicyModifyView(policyNo);
-			List<FilterSrcVO> policyIpList = filterSrcMapper.selectFilterSrc(policyNo);
 			map.put("policyList", policyList);
-			map.put("policyIpList", policyIpList);
 			
 		} catch (Exception e) {
 			logger.error("policyModifyView Err " + e);
@@ -431,94 +375,64 @@ public class PolicyController {
 		return map;
 	}
 	
-	@SuppressWarnings("unchecked")
 	@RequestMapping(value={"/policyModify"}, method=RequestMethod.POST)
-	public ModelAndView policyModifyProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> policyModifyProcess (HttpServletRequest req, HttpServletResponse res, 
+											 @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		int policyNo = (int) policy.get("policy_no");
 		String msg = (String) policy.get("msg");
 		String strResult = "fail";
-		FilterSrcVO srcVO = new FilterSrcVO();
-		ArrayList<HashMap<String, String>> filteSrcList = (ArrayList<HashMap<String, String>>) policy.get("sourceIpList");
+		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Policy Modify Start");
-
 			policyMapper.uptPolicy(policy);
-			
-			filterSrcMapper.delFilterSrc(policyNo);
-			
-			for(int i = 0; i <filteSrcList.size(); i++) {
-				srcVO.setPolicy_no(policyNo);
-				srcVO.setS_ip(filteSrcList.get(i).get("sip"));
-				srcVO.setS_mac(filteSrcList.get(i).get("smac"));
-				filterSrcMapper.insFilterSrc(srcVO);
-			}
-			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Policy Modify Err " + e);
+			retMap.put("msg", e.getMessage());
 		}
 		
 		logger.info("Policy Modify End");
-		
-		return new ModelAndView("policy/policy_list");
+		retMap.put("result", strResult);
+		return retMap;
 	}
 	
-	@SuppressWarnings("unchecked")
 	@RequestMapping(value={"/policyDelete"}, method=RequestMethod.POST)
-	public ModelAndView policyDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> policyDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		int policyNo = (int) policy.get("policy_no");
 		String msg = (String) policy.get("msg");
 		String strResult = "fail";
+		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Policy Delete Start");
-			
-			filterSrcMapper.delFilterSrc(policyNo);
 			//상세 정책 삭제
 			svrPolicyMapper.delSvrPolicy2(policyNo);
 			policyMapper.delPolicy(policy);
-			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Policy Delete Err " + e);
+			retMap.put("msg", e.getMessage());
 		}
 		
 		logger.info("Policy Delete End");
-		
-		return new ModelAndView("policy/policy_list");
+		retMap.put("result", strResult);
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/policyDemand"}, method=RequestMethod.POST)
-	public ModelAndView policyDemandProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> policyDemandProcess (HttpServletRequest req, HttpServletResponse res, 
+																  @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) policy.get("msg");
 		String strResult = "fail";
+		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Policy Demand Start");
@@ -528,95 +442,79 @@ public class PolicyController {
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Demand", msg));
 			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Policy Demand Err " + e);
+			retMap.put("msg", e.getMessage());
 		}
 		
 		logger.info("Policy Demand End");
-		
-		return new ModelAndView("policy/policy_list");
+		retMap.put("result", strResult);
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/policySync"}, method=RequestMethod.POST)
-	public ModelAndView policySyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> policySyncProcess (HttpServletRequest req, HttpServletResponse res, 
+																@RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) policy.get("msg");
 		String strResult = "fail";
+		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
 			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
-			logger.info("Policy Sync Start");
+			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 			
+			logger.info("Policy Sync Start Mode("+userVO.getNa_pairmode()+")");
 			String reloadPolicy = SocketUtil.nasyncRequest(1022,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
-				
 			if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
-				 strResult = "ReloadPolicy config : fail";
+				 strResult = "ReloadPolicy config : fail (H)";
 			}else {
-	               strResult = "success";
+	               if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE ) {
+	            	   reloadPolicy = SocketUtil.nasyncRequest(1033,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
+	            	   if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+	            		   strResult = "ReloadPolicy config : fail (N)";
+	            	   }
+	            	   else {
+		            	   strResult = "success";
+	            	   }
+	               }
+	               else {
+	            	   strResult = "success";
+	               }
 	        }
-			Map<String, Object> parameter = new HashMap<>();
-			parameter.put("event", "na_proxy2");
-			policyMapper.insTableSync(parameter);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-			
 		} catch (Exception e) {
 			logger.error("Policy Sync Err " + e);
+			retMap.put("msg", e.getMessage());
 		}
 		
 		logger.info("Policy Sync End");
-		
-		return new ModelAndView("policy/policy_list");
+		retMap.put("result", strResult);
+		return retMap;
 	}
 	
-	@SuppressWarnings("unchecked")
 	@RequestMapping(value={"/policyDetailsRegist"}, method=RequestMethod.POST)
-	public ModelAndView policyDetailsRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> policyDetailsRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) policy.get("msg");
 		String strResult = "fail";
+		HashMap<String, String> retMap = new HashMap<>();
 
 		try {
 			logger.info("Policy Details Insert Start");
-			
 			policyMapper.insPolicy(policy);
-			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-			
 		} catch (Exception e) {
 			logger.error("Policy Details Insert Err " + e);
+			retMap.put("msg", e.getMessage());
 		}
 		
 		logger.info("Policy Details Insert End");
-		
-		return new ModelAndView("policy/policy_list");
+		retMap.put("result", strResult);
+		return retMap;
 	}
 	
 	@RequestMapping(value = "/policyExcel", method = RequestMethod.POST)
@@ -693,14 +591,17 @@ public class PolicyController {
 			sheet.setColumnWidth(5, 7000); //정책명
 			sheet.setColumnWidth(6, 4000); //반입
 			sheet.setColumnWidth(7, 4000); //반출
-			sheet.setColumnWidth(8, 7000); //Bind IP
-			sheet.setColumnWidth(9, 4000); //Bind PORT
+			sheet.setColumnWidth(8, 9000); //Source IP
+			sheet.setColumnWidth(9, 7000); //Bind IP
+			sheet.setColumnWidth(10, 4000); //Bind PORT
+			sheet.setColumnWidth(11, 9000); //Destination IP
+			sheet.setColumnWidth(12, 4000); //Destination PORT
 			
 			//Row 생성
 			Row row = sheet.createRow(0);
 
 			// Cell 생성
-			String [] colNames = { "서비스 번호", "방향", "요청 상태", "기동 상태", "사용 여부", "정책명", "반입", "반출", "Bind IP", "Bind PORT"};
+			String [] colNames = { "서비스 번호", "방향", "요청 상태", "기동 상태", "사용 여부", "정책명", "반입", "반출", "출발지 IP", "Bind IP", "Bind PORT", "목적지 IP", "목적지 PORT"};
 			for (int i = 0; i < colNames.length; i++) {
 				Cell cell = row.createCell(i);
 				cell.setCellValue(colNames[i]);
@@ -717,9 +618,9 @@ public class PolicyController {
 
 				cell = row.createCell(1);
 				if (vo.getDirect() == 1 ) {
-					cell.setCellValue("체계->연동");
+					cell.setCellValue("H>N");
 		        } else {
-		        	cell.setCellValue("연동->체계");
+		        	cell.setCellValue("N>H");
 		        }
 				cell.setCellStyle(cellStyle);
 
@@ -753,7 +654,7 @@ public class PolicyController {
 				
 				cell = row.createCell(6);
 				if (vo.getFlow_in() == 1 ) {
-		        	cell.setCellValue("ByPass");
+		        	cell.setCellValue("Accpet");
 		        } else if (vo.getFlow_in() == 2 ) {
 		        	cell.setCellValue("Block");
 		        } else {
@@ -763,7 +664,7 @@ public class PolicyController {
 				
 				cell = row.createCell(7);
 				if (vo.getFlow_out() == 1 ) {
-		        	cell.setCellValue("ByPass");
+		        	cell.setCellValue("Accpet");
 		        } else if (vo.getFlow_out() == 2 ) {
 		        	cell.setCellValue("Block");
 		        } else {
@@ -772,11 +673,23 @@ public class PolicyController {
 				cell.setCellStyle(cellStyle);
 				
 				cell = row.createCell(8);
-				cell.setCellValue(vo.getB_ip());
+				cell.setCellValue(vo.getS_ip());
 				cell.setCellStyle(cellStyle);
 				
 				cell = row.createCell(9);
+				cell.setCellValue(vo.getB_ip());
+				cell.setCellStyle(cellStyle);
+				
+				cell = row.createCell(10);
 				cell.setCellValue(vo.getB_port());
+				cell.setCellStyle(cellStyle);
+				
+				cell = row.createCell(11);
+				cell.setCellValue(vo.getD_ip());
+				cell.setCellStyle(cellStyle);
+				
+				cell = row.createCell(12);
+				cell.setCellValue(vo.getD_port());
 				cell.setCellStyle(cellStyle);
 				
 				i++;

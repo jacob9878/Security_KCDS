@@ -9,7 +9,6 @@ $(document).ready(function (){
 		sBtn.removeClass("focus");
 		$(this).parent().addClass("focus");
 	});
-	
 	var mTab = $(".nav.menu-tab > .nav-item");
 	mTab.find("a").click(function(){
 		mTab.removeClass("active");
@@ -21,9 +20,19 @@ $(document).ready(function (){
 		if(tabId=="#napolicy"){
 			$("#naproxy").removeClass("show active in");
 			$("#naproxy").hide();
-		} else {
+			$("#naIpMac").removeClass("show active in");
+			$("#naIpMac").hide();
+		} 
+		else if (tabId=="#naproxy"){
 			$("#napolicy").removeClass("show active in");
 			$("#napolicy").hide();
+			$("#naIpMac").removeClass("show active in");
+			$("#naIpMac").hide();
+		}else {
+			$("#napolicy").removeClass("show active in");
+			$("#napolicy").hide();
+			$("#naproxy").removeClass("show active in");
+			$("#naproxy").hide();
 		}
 		
 		$(tabId).addClass("show active in");
@@ -31,13 +40,15 @@ $(document).ready(function (){
 		$('#tabId').val(tabId);
 	});
 	
-	
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
 		if (options['type'].toLowerCase() === "post") {
 			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
 		}
 	});
+	
+	var tabId = $("#tabId").val();
+	$("#tab"+tabId).click();
 });
 
 $(function() {
@@ -84,38 +95,6 @@ $(function() {
 		else{
 			$("input[name=checkIpMacIdx]:checkbox").prop("checked", false);
 		}
-	});
-	
-	//SIP&MAC 추가 버튼
-	$("#modalSIpReg").click(function(){
-		var contents = "<tr class='modalSubTitle2'>"+
-				   "<td><input type=checkbox name='checkIpMacIdx' id='idx"+i+"'/></td>"+
-				   "<td><input type='text' class='form-control modalInput modalInput9'></td>"+
-				   "<td><input type='text' class='form-control modalInput modalInput9'></td>"+
-				   "</tr>";
-		$(".modalSourceIpWarnText").hide();
-		$("input[name=checkIpMacIdx]:checkbox").prop("checked", false);
-		$("input[name=checkAll]:checkbox").prop("checked", false);
-		$(".modalSourceIpTable > tbody").append(contents);
-	});
-	
-	//SIP&MAC 삭제 버튼
-	$("#modalSIpDel").click(function(){
-		if ($("input:checkbox[name=checkIpMacIdx]").is(":checked") == false){
-			$(".modalSourceIpWarnText").show();
-			$(".modalSourceIpWarnText > span").text("삭제하실 IP&MAC을 선택하세요.");
-		}
-		else{
-			$(".modalSourceIpWarnText").hide();
-		}
-		
-		$("input:checkbox[name=checkIpMacIdx]").each(function() {
-			if($(this).is(":checked") == true){
-				$(this).parents("tr").remove();
-			}
-		});
-		$("input[name=checkIpMacIdx]:checkbox").prop("checked", false);
-		$("input[name=checkAll]:checkbox").prop("checked", false);
 	});
 	
 	//등록 버튼
@@ -179,8 +158,6 @@ $(function() {
 						},
 						success: function(data){
 							var policyData = data.policyList;
-							var policyIpDate = data.policyIpList;
-							
 							mode = 1;
 							
 							$(".modalSourceIpTable > tbody").find("tr").remove();
@@ -224,6 +201,7 @@ $(function() {
 								$("#modalPolicyFlowOutProtocolVerDiv").hide();
 							}
 							
+							$('#modalPolicySIp').val(policyData[0].s_ip);
 							$('#modalPolicyBindIp').val(policyData[0].b_ip);
 							$('#modalPolicyBindPort').val(policyData[0].b_port);
 							$('#modalPolicyProxyIp').val(policyData[0].proxy_ip);
@@ -235,18 +213,6 @@ $(function() {
 							$("input[type=radio][name='logMask'][value='"+policyData[0].log_mode+"']").prop("checked", true);
 							$('#modalPolicyDemand').val(policyData[0].demand);
 							$('#modalPolicyState').val(policyData[0].status);
-							
-							$.each(policyIpDate, function(i){
-								$(".modalSourceIpTable > tbody").append(
-										"<tr class='modalSubTitle2'>"+
-										   "<td><input type=checkbox name='checkIpMacIdx' id='idx"+i+"' value='"+policyIpDate[i].idx+"'/></td>"+
-										   "<td><input type='text' class='form-control modalInput modalInput9' value='"+policyIpDate[i].s_ip+"'></td>"+
-										   "<td><input type='text' class='form-control modalInput modalInput9' value='"+policyIpDate[i].s_mac+"'></td>"+
-										"</tr>");
-							});
-							
-//							$('#modalPolicyFlowInProtocol2').val(flow_in_protocol);
-//							$('#modalPolicyFlowOutProtocol2').val(flow_out_protocol);
 						},
 						complete: function(response, textStatus) {
 							$(".modalWarnText").hide();
@@ -267,18 +233,18 @@ $(function() {
 		if(status == "기동"){
 			$(".modalWarnMsg").text("정책을 정지하세요.");
 			$(".modalWarnSubMsg").text("* 기동중인 정책은 삭제할 수 없습니다.");
-			
 			$('#policyWarnModal').modal('show');
-			
 			return;
 		}
 		
 		if(!selectChk){
 			$(".modalWarnMsg").text("정책을 선택하세요.");
 			$(".modalWarnSubMsg").text("* 정책 삭제 시 정책이 선택되어야 합니다.");
-			
 			$('#policyWarnModal').modal('show');
 		} else {
+			
+			$('#policyDelModal .btn-default').removeAttr("onclick");
+			$('#policyDelModal .btn-default').attr("onclick", "modalDeleteBtn()");
 			$('#policyDelModal').modal('show');
 		}
 	});
@@ -286,30 +252,6 @@ $(function() {
 	//동기화 버튼
 	$("#policySynctBtn").click(function(){
 		$('#policySyncModal').modal('show');
-	});
-	
-	//SRC 자동등록 버튼
-	$("#modalGetSrc").click(function(){
-		$.ajax({
-			url: "/getSrcList",
-			contentType: "application/json; charset=utf-8",
-			type: "POST",
-			error: function(e){
-				console.log("policySourceIpList err : "+e.responseText);
-			},
-			success: function(data){
-				var srcData = data.srcList;
-				$(".modalSourceIpTable > tbody").html("");
-				$.each(srcData, function(i){
-					var contents = "<tr class='modalSubTitle2'>"+
-					   "<td><input type=checkbox name='checkIpMacIdx' id='idx"+i+"'/></td>"+
-					   "<td><input type='text' class='form-control modalInput modalInput9' value='"+srcData[i].s_ip+"'></td>"+
-					   "<td><input type='text' class='form-control modalInput modalInput9' value='"+srcData[i].s_mac+"'></td>"+
-					   "</tr>";
-					$(".modalSourceIpTable > tbody").append(contents);
-				});
-			}
-		});
 	});
 	
 	//기동 버튼
@@ -465,9 +407,7 @@ $(function() {
 	//반입 선택 시 modal 사이즈 조정
 	$("#modalPolicyFlowIn").change(function(){
 		var flowInType = $("#modalPolicyFlowIn option:selected").val();
-		var flowOutType = $("#modalPolicyFlowOut option:selected").val();
 		var protocolType = $("#modalPolicyFlowProtocol option:selected").val();
-		console.log("in : "+flowInType + flowOutType + mode);
 		//프로토콜 선택시
 		if(flowInType > 2){
 			if(protocolType == ""){
@@ -480,42 +420,13 @@ $(function() {
 				$(".modalWarnText").hide();
 				$(".modalWarnText > span").text("");
 			}
-			if(flowOutType > 2 && mode == 1){ // 반출 프로토콜 / 수정
-                $(".modalTableSubDiv").css("height","537px"); 
-                $("#modalPolicyFlowInProtocolVerDiv").show();
-            } else if(flowOutType > 2 && mode == 0){ // 반출 프로토콜 / 등록
-                $(".modalTableSubDiv").css("height","500px");
-                $("#modalPolicyFlowInProtocolVerDiv").show();
-            } else if(flowOutType <= 2 && mode == 0){ // 반출 bypass / 등록
-                $(".modalTableSubDiv").css("height","463px"); 
-                $("#modalPolicyFlowInProtocolVerDiv").show();
-            } else {								// 반출 bypass / 수정
-                $(".modalTableSubDiv").css("height","500px");  
-                $("#modalPolicyFlowInProtocolVerDiv").show();
-            }
-        } else { // 프로토콜 bypass
-            if(flowOutType > 2 && mode == 1){ // 반출 프로토콜 / 수정
-                $(".modalTableSubDiv").css("height","500px"); 
-                $("#modalPolicyFlowInProtocolVerDiv").hide();
-            } else if(flowOutType > 2 && mode == 0) { // 반출 프로토콜 / 등록
-                $(".modalTableSubDiv").css("height","463px"); 
-                $("#modalPolicyFlowInProtocolVerDiv").hide();
-            } else if(flowOutType <= 2 && mode == 0){ // 반출 bypass / 등록
-                $(".modalTableSubDiv").css("height","427px"); 
-                $("#modalPolicyFlowInProtocolVerDiv").hide();
-            } else {								// 반출 bypass / 수정
-                $(".modalTableSubDiv").css("height","460px"); 
-                $("#modalPolicyFlowInProtocolVerDiv").hide();
-            }
-		}
+        }
 	});
 	
 	//반출 선택 시 modal 사이즈 조정
 	$("#modalPolicyFlowOut").change(function(){
 		var flowOutType = $("#modalPolicyFlowOut option:selected").val();
-		var flowInType = $("#modalPolicyFlowIn option:selected").val();
 		var protocolType = $("#modalPolicyFlowProtocol option:selected").val();
-		console.log("OUT : "+flowInType + flowOutType + mode);
 		//프로토콜 선택시
 		if(flowOutType > 2){
 			if(protocolType == ""){
@@ -528,38 +439,7 @@ $(function() {
 				$(".modalWarnText").hide();
 				$(".modalWarnText > span").text("");
 			}
-			
-			if(flowInType > 2 && mode == 1){ //반입 프로토콜 / 수정
-                $(".modalTableSubDiv").css("height","537px");
-                $("#modalPolicyFlowOutProtocolVerDiv").show();
-            } else if(flowInType > 2 && mode == 0) { //반입 프로토콜 / 등록
-                $(".modalTableSubDiv").css("height","500px");
-                $("#modalPolicyFlowOutProtocolVerDiv").show();
-            } else if(flowInType <= 2 && mode == 0){ //반입 bypass / 등록
-                $(".modalTableSubDiv").css("height","460px"); 
-                $("#modalPolicyFlowOutProtocolVerDiv").show();
-            } else if(flowInType <= 2 && mode == 1){ //반입 bypass / 수정
-                $(".modalTableSubDiv").css("height","500px"); 
-                $("#modalPolicyFlowOutProtocolVerDiv").show();
-            }  else {								//기타
-                $(".modalTableSubDiv").css("height","386px");
-				$("#modalPolicyFlowOutProtocolVerDiv").show();
-			}
-		} else { // 프로토콜 미선택 시
-			if(flowInType > 2 && mode == 1){ //수정
-                $(".modalTableSubDiv").css("height","428px"); 
-                $("#modalPolicyFlowOutProtocolVerDiv").hide();
-            } else if(flowInType > 2 && mode == 0) { //등록
-                $(".modalTableSubDiv").css("height","463px"); 
-                $("#modalPolicyFlowOutProtocolVerDiv").hide();
-            } else if(flowInType <= 2 && mode == 0) { //등록
-                $(".modalTableSubDiv").css("height","425px"); 
-                $("#modalPolicyFlowOutProtocolVerDiv").hide();
-            } else {
-                $(".modalTableSubDiv").css("height","460px"); 
-				$("#modalPolicyFlowOutProtocolVerDiv").hide();
-			}
-		}
+		} 
 	});
 });
 
@@ -591,15 +471,13 @@ function doExcel() {
 
 //정책 등록/수정 모달
 function modalRegistBtn(){
-	event.stopPropagation();
-    event.preventDefault();
-	
 	var policy_no = $(".modalPolicyNo").text(),
 		direct = $("#modalPolicyDirect option:selected").val(),
 		use_yn = ($("input:checkbox[name=modalPolicyUse]").is(":checked") == true) ? 1 : 2,
 		name = $("#modalPolicyName").val(),
         flow_in = (Number($("#modalPolicyFlowIn option:selected").val()) > 2) ? $("#modalPolicyFlowInProtocolVer option:selected").val() : $("#modalPolicyFlowIn option:selected").val(),
 		flow_out = (Number($("#modalPolicyFlowOut option:selected").val()) > 2) ? $("#modalPolicyFlowOutProtocolVer option:selected").val() : $("#modalPolicyFlowOut option:selected").val(),
+		s_ip = ($("#modalPolicySIp").val() != "") ? $("#modalPolicySIp").val() : "",
 		b_ip = ($("#modalPolicyBindIp").val() != "" ? $("#modalPolicyBindIp").val(): "any"),
 		b_port = $("#modalPolicyBindPort").val(),
 		//d_ip = "dst",
@@ -621,43 +499,9 @@ function modalRegistBtn(){
 		protocol = process.substr(0, process.indexOf("_")).toLowerCase();
 		process = process.substr(process.indexOf("_")+1);
 	}
-
-	var policyIpTable = $(".modalSourceIpTable > tbody > tr"),
-		sourceIpList = [];
 		
-	if (policyIpTable.length > 0) {
-        for (var i=0; i < policyIpTable.length; i++ ) {
-        	var tr = policyIpTable.eq(i).children();
-        	var sourceIpObj = {};
-        	sourceIpObj.sip = tr.eq(1).children().val();
-        	sourceIpObj.smac = tr.eq(2).children().val();
-        	
-        	//필수 값 체크
-        	var objArr = [
-        		{ key : "IPTEXT_PATTERN", value : sourceIpObj.sip, min:1, max:32, text:"정책 IP("+(i+1)+") " },
-        		{ key : "MAC_PATTERN", value : sourceIpObj.smac, min:1, max:32, text:"정책 MAC("+(i+1)+") " }
-        	 ];
-
-        	var retObj = nullChk(objArr);
-        	if (!retObj.ret){
-        		$(".modalWarnText").show();
-        		$(".modalWarnText > span").text(retObj.msg);
-        		return;
-        	}
-        	
-        	//유효성 검사
-        	retObj = validChk(objArr);
-        	if (!retObj.ret){
-        		$(".modalWarnText").show();
-        		$(".modalWarnText > span").text(retObj.msg);
-        		return;
-            }
-        	sourceIpList.push(sourceIpObj);
-        }
-    } 
-
 	var msg = "체계연동통제서버 정책 "+mode_text+" : 방향 = "+direct_text+", 사용여부 = "+useyn_text
-			  +", 정책명 = "+name+", 반입 = "+flow_in+", 반출 = "+flow_out+", Bind IP = "+b_ip+", Bind PORT = "+b_port
+			  +", 정책명 = "+name+", 반입 = "+flow_in+", 반출 = "+flow_out+", 출발지 IP = "+s_ip+", Bind IP = "+b_ip+", Bind PORT = "+b_port
 			  +", Proxy IP = "+proxy_ip+", Proxy PORT = "+proxy_port+", 목적지 IP = "+d_ip+", 목적지 PORT = "+d_port;
 	
 	var dataObj = {
@@ -669,6 +513,7 @@ function modalRegistBtn(){
 			protocol: protocol,
 			flow_in: Number(flow_in),
 			flow_out: Number(flow_out),
+			s_ip: s_ip,
 			b_ip: b_ip,
 			b_port: b_port,
 			proxy_ip : proxy_ip,
@@ -678,8 +523,7 @@ function modalRegistBtn(){
 			log_mode: Number(log_mode),
 			demand: Number(demand),
 			status: Number(status),
-			msg: msg,
-			sourceIpList: sourceIpList
+			msg: msg
 	}
 	
 	//필수 값 체크
@@ -689,6 +533,7 @@ function modalRegistBtn(){
 		{ key : "ID_PATTERN", value : process, min:1, max:32, text:"프로세스" },
 		{ key : "NUM", value : flow_in, min:1, max:32, text:"반입" },
 		{ key : "NUM", value : flow_out, min:1, max:32, text:"반출" },
+		{ key : "IPTEXT_PATTERN", value : s_ip, min:1, max:511, text:"출발지 IP" },
 		{ key : "BINDIPSP_PATTERN", value : b_ip, min:1, max:256, text:"Bind IP" },
 		{ key : "PORT_PATTERN", value : b_port, min:1, max:32, text:"Bind PORT" },
 		{ key : "BINDIPSP_PATTERN", value : proxy_ip, min:1, max:32, required:false, text:"Proxy IP" },
@@ -705,6 +550,7 @@ function modalRegistBtn(){
 		{ key : "ID_PATTERN", value : process, min:1, max:32, text:"프로세스" },
 		{ key : "NUM", value : flow_in, min:1, max:32, text:"반입" },
 		{ key : "NUM", value : flow_out, min:1, max:32, text:"반출" },
+		{ key : "IPV46DOMAINDST_PATTERN", value : s_ip, min:1, max:511, text:"출발지 IP" },
 		{ key : "BINDIPSP_PATTERN", value : b_ip, min:1, max:256, text:"Bind IP" },
 		{ key : "PORT_PATTERN", value : b_port, min:1, max:32, text:"Bind PORT" },
 		{ key : "BINDIPSP_PATTERN", value : proxy_ip, min:1, max:32, required:false, text:"Proxy IP" },
@@ -716,12 +562,8 @@ function modalRegistBtn(){
 
 	var retObj = nullChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-		
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
-		
 		return;
 	}
 	
@@ -729,25 +571,15 @@ function modalRegistBtn(){
 		//유효성 검사
 		retObj = validChk(objArr2);
 		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".modalWarnText").show();
 			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
 	    }
 	} else {
 		//유효성 검사
 		retObj = validChk(objArr);
 		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".modalWarnText").show();
 			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
 	    }
 	}
 	
@@ -770,7 +602,9 @@ function modalRegistBtn(){
 			    
 			   	if(result == "success"){
 			   		alert("등록에 성공하였습니다.");
-			   		window.location.reload();
+			   		$("#policyModal").modal('hide');
+			   		search();
+			   		
 			   	} else {
 			   		alert("등록에 실패하였습니다.");
 			   	}
@@ -794,7 +628,8 @@ function modalRegistBtn(){
 			    
 			   	if(result == "success"){
 			   		alert("수정에 성공하였습니다.");
-			   		window.location.reload();
+			   		$("#policyModal").modal('hide');
+			   		search();
 			   	} else {
 			   		alert("수정에 실패하였습니다.");
 			   	}
@@ -831,7 +666,7 @@ function modalDeleteBtn(){
 		    
 		   	if(result == "success"){
 		   		alert("삭제에 성공하였습니다.");
-		   		window.location.reload();
+		   		search();
 		   	} else {
 		   		alert("삭제에 실패하였습니다.");
 		   	}
@@ -880,11 +715,9 @@ function modalDemandBtn(){
 //동기화 모달
 function modalSyncBtn(){
 	var msg = "체계연동통제서버 정책 동기화 요청";
-	
 	var dataObj = {
 			msg: msg
 	}
-	
 	$.ajax({
 		contentType: "application/json; charset=utf-8",
 		url: "/policySync",
@@ -902,7 +735,7 @@ function modalSyncBtn(){
 			
 			if(result == "success"){
 				alert("동기화 요청에 성공하였습니다.");
-				window.location.reload();
+				search();
 			} else {
 				alert("동기화 요청에 실패하였습니다. Result >> "+result);
 			}
@@ -974,14 +807,13 @@ function policyDetailsModalRegistBtn() {
 				
 				if(result == "success"){
 					alert("상세 정책 등록에 성공하였습니다.");
-					window.location.reload();
+					search();
 				}
 			}
 		});
 	}
 	else{
 		alert("상세정책 변경사항이 없습니다.");
-		window.location.reload();
 	}
 }
 
@@ -1011,7 +843,6 @@ function modalClear(){
 	$("#modalPolicyFlowOutProtocolVerDiv").hide();
 	$('#modalPolicyFlowOutProtocolVer').val("");
 	$(".modalSourceIpTable > tbody").html("");
-	$(".modalTableSubDiv").css("height","425px");
 	
 	$('#modalPolicyBindIp').val("");
 	$('#modalPolicyBindPort').val("");

@@ -243,7 +243,7 @@ public class IpPoolController {
 	 */
 	@RequestMapping(value={"/ipPoolRegist"}, method=RequestMethod.POST)
 	public @ResponseBody Map<String, String> ipPoolRegist (HttpServletRequest req, HttpServletResponse res, 
-															@RequestBody Map<String, Object> ipPool, HttpSession httpSession){
+														   @RequestBody Map<String, Object> ipPool, HttpSession httpSession){
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String strResult = "fail";

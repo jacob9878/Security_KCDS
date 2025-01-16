@@ -41,5 +41,7 @@ public interface ServerInfoMapper {
 	
 	public void delServerInfo(Map<String, Object> modeVal) throws Exception;
 	
-	public void delModeChangeServerInfo(Map<String, Object>modalVal) throws Exception;	
+	public void delModeChangeServerInfo(Map<String, Object>modalVal) throws Exception;
+	
+	public String selectCdsIp()throws Exception;
 }

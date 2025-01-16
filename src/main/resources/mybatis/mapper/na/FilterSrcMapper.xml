@@ -3,18 +3,54 @@
     
 <mapper namespace="com.secrab.na.mapper.na.FilterSrcMapper">
 	<select id="selectFilterSrc" resultType="FilterSrcVO">
-		SELECT idx, s_ip, s_mac FROM filter_src
-		WHERE policy_no = #{policy_no}
+		SELECT * FROM filter_src
+		WHERE 1=1
+		<if test="selectNaIpMacDirect > 0">AND direct = #{selectNaIpMacDirect}</if>
+		<if test="selectNaIpMacIp != '' and selectNaIpMacIp != null">AND s_ip like CONCAT('%',#{selectNaIpMacIp},'%')</if>
+		<if test="selectNaIpMacUse > 0">AND use_yn = #{selectNaIpMacUse}</if>
+	</select>
+	
+	<select id="selectFilterSrcCnt" resultType="int">
+		SELECT count(*) FROM filter_src
+		WHERE 1=1
+		<if test="selectNaIpMacDirect > 0">AND direct = #{selectNaIpMacDirect}</if>
+		<if test="selectNaIpMacIp != '' and selectNaIpMacIp != null">AND s_ip like CONCAT('%',#{selectNaIpMacIp},'%')</if>
+		<if test="selectNaIpMacUse > 0">AND use_yn = #{selectNaIpMacUse}</if>
+	</select>
+	
+	<select id="selectFilterSrcModifyView" resultType="FilterSrcVO">
+		SELECT * FROM filter_src
+		WHERE 1=1
+		<if test="idx != '' and idx != null">AND idx = #{idx}</if>
+	</select>
+	
+	<select id="selectFilterSrcDuplicateCnt" resultType="int">
+		SELECT count(*) FROM filter_src
+		WHERE 1=1
+		<if test="idx != '' and idx != null">AND idx !=#{idx}</if>
+		<if test="s_ip != '' and s_ip != null">AND (s_ip=#{s_ip}</if>
+		<if test="s_mac != '' and s_mac != null">OR s_mac = #{s_mac})</if>
 	</select>
 
 	<select id="insFilterSrc" parameterType="FilterSrcVO">
 		INSERT INTO filter_src
-		(policy_no, s_ip, s_mac, use_yn, ins_date, upd_date) 
+		(policy_no, memo, direct, s_ip, s_mac, use_yn, ins_date, upd_date) 
 		VALUES 
-		(#{policy_no}, #{s_ip}, #{s_mac}, 1, now(), now())
+		(0, #{memo}, #{direct}, #{s_ip}, #{s_mac}, #{use_yn}, now(), now())
+	</select>
+	
+	<select id="updFilterSrc" parameterType="FilterSrcVO">
+		UPDATE filter_src set
+			memo= #{memo},
+			direct = #{direct},
+			s_ip =#{s_ip},
+			s_mac = #{s_mac},
+			use_yn = #{use_yn},
+			upd_date = now()
+		WHERE idx = #{idx}
 	</select>
 	
 	<select id="delFilterSrc" parameterType="FilterSrcVO">
-		DELETE FROM filter_src WHERE policy_no = #{policy_no}
+		DELETE FROM filter_src WHERE idx = #{idx}
 	</select>
 </mapper>

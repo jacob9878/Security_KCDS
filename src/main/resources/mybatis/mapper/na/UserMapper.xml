@@ -125,9 +125,7 @@
 	</update>
 	
 	<select id="selNaPairMode" resultType="int"> 
-		SELECT conf_value FROM policy_config
-		WHERE conf_key = 'PAIR_MODE'
-		AND policy_no = 0
+		SELECT COALESCE((SELECT mode FROM kcds_ip LIMIT 1), 0) AS mode
 	</select>
 	
 	<select id="updNaPairMode" parameterType="int"> 

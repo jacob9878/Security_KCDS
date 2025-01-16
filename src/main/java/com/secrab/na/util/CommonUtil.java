@@ -241,7 +241,7 @@ public class CommonUtil {
             String result = inJsonObject.get("result").toString();
             return "ok".equalsIgnoreCase(result);
         } catch (ParseException e) {
-            e.printStackTrace();
+            logger.debug("Error : "+ e.getMessage());
             return false;
         }
     }

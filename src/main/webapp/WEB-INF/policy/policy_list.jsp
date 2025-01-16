@@ -10,6 +10,7 @@
 		<%@include file="/WEB-INF/includes/common.jsp"%>
 		<script src="/js/policy/policy.js"></script>
 		<script src="/js/policy/svr_policy.js"></script>
+		<script src="/js/policy/na_ip_mac_policy.js"></script>
 	</head>
 	<body>
 		<div class="wrapper">
@@ -35,23 +36,25 @@
 				<section class="content">
 					<ul class="nav menu-tab">
 					  <li class="nav-item active">
-					    <a class="nav-link active" data-toggle="tab" href="#napolicy">정책 관리</a>
+					    <a id="tabnapolicy" class="nav-link active" data-toggle="tab" href="#napolicy">정책 관리</a>
 					  </li>
 					  <li class="nav-item">
-					    <a class="nav-link" data-toggle="tab" href="#naproxy">Proxy 관리</a>
+					    <a id="tabnaproxy" class="nav-link" data-toggle="tab" href="#naproxy">Proxy 관리</a>
+					  </li>
+					  <li class="nav-item">
+					    <a id="tabnaIpMac" class="nav-link" data-toggle="tab" href="#naIpMac">IP·MAC 관리</a>
 					  </li>
 					</ul>
 			
 					<div class="excelDiv tabDiv">
 						<span id="policySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
-						<input type="hidden" id="tabId" name="tabId"/>
+						<input type="hidden" id="tabId" name="tabId" value="${tabId}"/>
 					</div>
 					
 					<div class="box-body tab-pane fade show active in" id="napolicy">
-						<form id="policyForm" commandName="policyInfo" action="policy" method="POST">
+						<form id="policyForm" action="policy" method="POST">
 							<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 							<input type="hidden" id="page" name="page" value="${policyListInfo.page}"/>
-					
 	                       	<div class="content">
 	                       		<div class="tableDiv">
 	                       			<table class="table">
@@ -86,6 +89,8 @@
 											</tr>
 											
 											<tr>
+											    <th>출발지 IP</th>
+											    <td><input class="form-control" type="text" id="selectPolicySrcIp" name="selectPolicySrcIp" value="${policyListInfo.selectPolicySrcIp}"/></td>
 											    <th>Bind PORT</th>
 											    <td><input class="form-control" type="text" id="selectPolicyPort" name="selectPolicyPort" value="${policyListInfo.selectPolicyPort}"/></td>
 											    <th>목적지 IP</th>
@@ -133,7 +138,7 @@
 													<col width="2%" />
 													<col width="2%" />
 													<col width="5%" />
-													<col width="10%" />
+													<col width="%" />
 													<col width="7.5%" />
 													<col width="7.5%" />
 													<col width="7.5%" /> 
@@ -141,8 +146,6 @@
 													<col width="7.5%" />
 													<col width="7.5%" />
 													<col width="7.5%" />
-													<col width="7.5%" />
-													<col width="4%" />
 												</colgroup>
 												<thead>
 											          <tr class="title">
@@ -154,16 +157,14 @@
 											            <th width="2%">기동<br/>상태</th>
 											            <th width="2%">사용<br/>여부</th>
 											            <th width="5%">프로토콜</th>
-											            <th width="10%">정책명</th>
+											            <th width="%">정책명</th>
 											            <th width="7.5%">반입</th>
 											            <th width="7.5%">반출</th>
+											            <th width="7.5%">출발지 IP</th>
 											            <th width="7.5%">Bind IP</th>
 											            <th width="7.5%">Bind<br/>PORT</th>
-											            <th width="7.5%">Proxy IP</th>
-											            <th width="7.5%">Proxy<br/>PORT</th>
 											            <th width="7.5%">목적지 IP</th>
 											            <th width="7.5%">목적지<br/>PORT</th>
-											            <th width="4%">로그<br/>모드</th>
 											          </tr>
 											      </thead>
 											      <tbody>
@@ -217,13 +218,11 @@
 																<td><c:out value="${policyList.name}" /></td>
 																<td><c:out value="${policyList.flow_in_ver}" /></td>
 																<td><c:out value="${policyList.flow_out_ver}" /></td>
+																<td><c:out value="${policyList.s_ip}" /></td>
 																<td><c:out value="${policyList.b_ip}" /></td>
 																<td><c:out value="${policyList.b_port}" /></td>
-																<td><c:out value="${policyList.proxy_ip}" /></td>
-																<td><c:out value="${policyList.proxy_port}" /></td>
 																<td><c:out value="${policyList.d_ip}" /></td>
 																<td><c:out value="${policyList.d_port}" /></td>
-																<td><c:out value="${policyList.log_mode}" /></td>
 																<td style="display: none;"><c:out value="${policyList.process}" /></td>
 															</tr>
 															<c:set var="index" value="${index+1}"/>
@@ -253,7 +252,7 @@
 		          	</div>
 		          	
 		          	<div class="box-body tab-pane fade" id="naproxy">
-		          		<form id="svrPolicyForm" commandName="svrPolicyListInfo" action="svrPolicy" method="POST">
+		          		<form id="svrPolicyForm" action="svrPolicy" method="POST">
 							<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 							<input type="hidden" id="svrPage" name="svrPage" value="${svrPolicyListInfo.svrPage}"/>
 							
@@ -372,19 +371,154 @@
 			                </div>
 						</form>
 		          	</div>
+		          	<div class="box-body tab-pane fade" id="naIpMac">
+		          		<form id="naIpMacForm" action="naIpMac" method="POST">
+							<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+							<input type="hidden" id="naIpMacPage" name="naIpMacPage" value="${naIpMacListInfo.naIpMacPage}"/>
+							<div class="content">
+	                       		<div class="tableDiv">
+	                       			<table class="table">
+										<tbody>
+											<tr>
+											    <th>도메인</th>
+											    <td>
+											    	<select id="selectNaIpMacDirect" name="selectNaIpMacDirect" class="form-control">
+													  <option value="0">전체</option>
+													  <option value="2" <c:if test="${naIpMacListInfo.selectNaIpMacDirect eq 2}">selected</c:if>>N</option>
+													  <option value="1" <c:if test="${naIpMacListInfo.selectNaIpMacDirect eq 1}">selected</c:if>>H</option>
+													</select>
+											    </td>
+											    <th>IP</th>
+											    <td><input class="form-control" type="text" id="selectNaIpMacIp" name="selectNaIpMacIp" value="${naIpMacListInfo.selectNaIpMacIp}"></td>
+											    <th>사용여부</th>
+											    <td>
+													<select id="selectNaIpMacUse" name="selectNaIpMacUse" class="form-control">
+													  <option value="0">전체</option>
+													  <option value="2" <c:if test="${naIpMacListInfo.selectNaIpMacUse eq 2}">selected</c:if>>미사용</option>
+													  <option value="1" <c:if test="${naIpMacListInfo.selectNaIpMacUse eq 1}">selected</c:if>>사용</option>
+													</select>
+											    </td>
+											</tr>
+										</tbody>
+									</table>
+		                       	
+		                       		<div class="search_btn">
+										<button class="btn" onclick="naIpMacSearch()">검색</button>
+									</div>
+	                       		</div>
+		                       	
+	                            <div class="mt-10">
+	                            	<div class="btnDiv">
+	                            		<span id="naIpMacRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
+			                            <span id="naIpMacModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
+			                            <span id="naIpMacDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
+	                            	</div>
+	                            	
+	                          		<div class="listBox">
+	                          			<div class="page_count">
+										  	<div class="total_box">Total <c:out value="${naIpMacListInfo.count}" /></div>
+										  	
+										  	<select class="page_box" id="naIpMacPageNumList" name="naIpMacListCount">
+												<option value="10" <c:out value="${naIpMacListInfo.naIpMacListCount eq '10'?'selected':''}"/>>10개씩</option>
+												<option value="20" <c:out value="${naIpMacListInfo.naIpMacListCount eq '20'?'selected':''}"/>>20개씩</option>
+												<option value="30" <c:out value="${naIpMacListInfo.naIpMacListCount eq '30'?'selected':''}"/>>30개씩</option>
+												<option value="40" <c:out value="${naIpMacListInfo.naIpMacListCount eq '40'?'selected':''}"/>>40개씩</option>
+												<option value="50" <c:out value="${naIpMacListInfo.naIpMacListCount eq '50'?'selected':''}"/>>50개씩</option>												
+											</select>
+										</div>
+										
+										<div class="tableSubDiv">
+											<table class="table-bordered tableList" id="selectTable">
+												<colgroup>
+													<col width="1%" />
+													<col width="4%" />
+													<col width="5%" />
+													<col width="%" />
+													<col width="30%" />
+													<col width="30%"/>
+													<col width="4%" />
+													<col width="15%" />
+												</colgroup>
+												<thead>
+											          <tr class="title">
+											          	<th width="1%">&nbsp;</th>
+											            <th width="4%">No</th>
+											            <th width="5%">도메인</th>
+											            <th width="%">이름</th>
+											            <th width="30%">IP</th>
+											            <th width="30%">MAC</th>
+											            <th width="4%">사용여부</th>
+											            <th width="15%">등록일시</th>
+											          </tr>
+											      </thead>
+											      <tbody>
+												<c:choose>
+													<c:when test="${naIpMacListInfo.count eq 0 }">
+														<tr>
+															<td colspan="7" class="nosearch_row">검색 결과가 없습니다.</td>
+														</tr>
+													</c:when>
+													<c:otherwise>
+														<c:set var="naIpMacIndex" value="${1 + ((naIpMacListInfo.naIpMacPage - 1) * naIpMacListInfo.naIpMacListCount)}"/>
+														<c:forEach var="naIpMacList" items="${naIpMacListInfo.naIpMacList}" varStatus="naIpMac" >
+															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick="clickListEventHN(this,'selectNaIpMacIndex')">	
+																<td class="hiddenRadio"><input type=radio id="selectNaIpMacIndex" class="hiddenRadio" name="selectNaIpMacIndex" value="${naIpMacList.idx}"></td>
+																<td><c:out value="${naIpMacIndex}" /></td>
+																<c:if test="${naIpMacList.direct eq '2'}">
+																	<td>N</td>
+																</c:if>
+																<c:if test="${naIpMacList.direct eq '1'}">
+																	<td>H</td>
+																</c:if>
+																<td><c:out value="${naIpMacList.memo}" /></td>
+																<td><c:out value="${naIpMacList.s_ip}" /></td>
+																<td><c:out value="${naIpMacList.s_mac}" /></td>
+																<c:if test="${naIpMacList.use_yn eq '2'}">
+																	<td>미사용</td>
+																</c:if>
+																<c:if test="${naIpMacList.use_yn eq '1'}">
+																	<td>사용</td>
+																</c:if>
+																<td><c:out value="${naIpMacList.ins_date}" /></td>
+															</tr>
+															<c:set var="naIpMacIndex" value="${naIpMacIndex+1}"/>
+														</c:forEach>
+													</c:otherwise>
+												</c:choose>
+												</tbody>
+											</table>
+	                          			</div>
+	                          			
+	                          			<div class="pagingWrap">
+											<c:if test="${naIpMacListInfo.count ne 0}">
+												<div class="paging">
+													<navi:pager totalCnt="${naIpMacListInfo.count}" pg="${naIpMacListInfo.naIpMacPage}"
+														groupSize="${naIpMacListInfo.naIpMacListCount}" pagingSize="10"
+														jsFuncNm="naIpMacGoPage"
+														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
+														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+														styleNo="1" />
+												</div>
+											</c:if>
+										</div>
+	                          		</div>
+	                          	</div>
+			                </div>
+						</form>
+		          	</div>
 				</section>
 			</div>
 			
 			<!-- 등록/수정 Modal -->
 			<div class="modal fade" id="policyModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog modal-policy-dialog">
-			    <div class="modal-content">
+			  <div class="modal-dialog">
+			    <div class="modal-content modal-cdsPolicy-dialog">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
 			        <h4 class="modal-title">정책 등록</h4>
 			        <hr class="modal-hr"/>
 			      </div>
-			      <div class="modal-body modal-policy-body">
+			      <div class="modal-body">
 			        <ul>
 			        	<li class="modalPolicyNoDiv" style="display: none;">
 			        		<span class="madalSub">* 서비스 번호</span>
@@ -392,7 +526,7 @@
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* 방향</span>
-			        		<select class="form-control modalInput modalInput7" id="modalPolicyDirect" name="modalPolicyDirect">
+			        		<select class="form-control modalInput modalInput10" id="modalPolicyDirect" name="modalPolicyDirect">
 								<option value="">선택</option>
 							  	<option value="1">H->N</option>
 							  	<option value="2">N->H</option>
@@ -400,7 +534,7 @@
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">사용여부</span>
-			        		<label class="switch modalInput modalInput7">
+			        		<label class="switch modalInput modalInput10">
 								<input class="switch-input" type="checkbox" id="modalPolicyUse" name="modalPolicyUse" checked="checked"/>
 								<span class="switch-label"></span> 
 								<span class="switch-handle"></span> 
@@ -408,66 +542,65 @@
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* 정책명</span>
-			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyName" name="modalPolicyName" />
+			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyName" name="modalPolicyName" />
 			        	</li>
 			        	<li id="modalPolicyProtocolDiv">
 			        		<span class="madalSub">* 프로토콜</span>
-							<select class="form-control modalInput modalInput7" id="modalPolicyFlowProtocol" name="modalPolicyFlowProtocol"></select>
+							<select class="form-control modalInput modalInput10" id="modalPolicyFlowProtocol" name="modalPolicyFlowProtocol"></select>
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* 반입</span>
-			        		<select class="form-control modalInput modalInput7" id="modalPolicyFlowIn" name="modalPolicyFlowIn">
+			        		<select class="form-control modalInput modalInput10" id="modalPolicyFlowIn" name="modalPolicyFlowIn">
 			        			<option value="">선택</option>
-							  	<option value="1">ByPass</option>
+							  	<option value="1">Accpet</option>
 							  	<option value="2">Block</option>
 							  	<option value="3">Protocol</option>
 			        		</select>
 			        	</li>
 			        	<li id="modalPolicyFlowInProtocolVerDiv" style="display: none;" >
 			        		<span class="madalSub">* 프로토콜 버전</span>
-			        		<select class="form-control modalInput modalInput7" id="modalPolicyFlowInProtocolVer" name="modalPolicyFlowInProtocolVer"></select>
+			        		<select class="form-control modalInput modalInput10" id="modalPolicyFlowInProtocolVer" name="modalPolicyFlowInProtocolVer"></select>
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* 반출</span>
-			        		<select class="form-control modalInput modalInput7" id="modalPolicyFlowOut" name="modalPolicyFlowOut">
+			        		<select class="form-control modalInput modalInput10" id="modalPolicyFlowOut" name="modalPolicyFlowOut">
 			        			<option value="">선택</option>
-							  	<option value="1">ByPass</option>
+							  	<option value="1">Accpet</option>
 							  	<option value="2">Block</option>
 							  	<option value="3">Protocol</option>
 			        		</select>
 			        	</li>
-			        	<!-- <li id="modalPolicyFlowOutProtocolDiv" style="display: none;">
-			        		<span class="madalSub">* 프로토콜</span>
-							<select class="form-control modalInput modalInput7" id="modalPolicyFlowOutProtocol" name="modalPolicyFlowOutProtocol"></select>
-							<input class="form-control modalInput" type="hidden" id="modalPolicyFlowOutProtocol2" name="modalPolicyFlowOutProtocol2" />
-			        	</li> -->
 			        	<li id="modalPolicyFlowOutProtocolVerDiv" style="display: none;">
 			        		<span class="madalSub">* 프로토콜 버전</span>
-			        		<select class="form-control modalInput modalInput7" id="modalPolicyFlowOutProtocolVer" name="modalPolicyFlowOutProtocolVer"></select>
+			        		<select class="form-control modalInput modalInput10" id="modalPolicyFlowOutProtocolVer" name="modalPolicyFlowOutProtocolVer"></select>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">* 출발지 IP</span>
+			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicySIp" name="modalPolicySIp"/>
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* Bind IP</span>
-			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyBindIp" name="modalPolicyBindIp" placeholder="any"/>
+			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyBindIp" name="modalPolicyBindIp" placeholder="any"/>
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* Bind PORT</span>
-			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyBindPort" name="modalPolicyBindPort" />
+			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyBindPort" name="modalPolicyBindPort" />
 			        	</li>
 			        	<li>
 			        		<span class="madalSub"> Proxy IP</span>
-			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyProxyIp" name="modalPolicyProxyIp" placeholder="any"/>
+			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyProxyIp" name="modalPolicyProxyIp" placeholder="any"/>
 			        	</li>
 			        	<li>
 			        		<span class="madalSub"> Proxy PORT</span>
-			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyProxyPort" name="modalPolicyProxyPort" />
+			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyProxyPort" name="modalPolicyProxyPort" />
 			        	</li>
 			        	<li>
 			        		<span class="madalSub"> 목적지 IP</span>
-			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyDIp" name="modalPolicyDIp" />
+			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyDIp" name="modalPolicyDIp" />
 			        	</li>
 			        	<li>
 			        		<span class="madalSub"> 목적지 PORT</span>
-			        		<input class="form-control modalInput modalInput7" type="text" id="modalPolicyDport" name="modalPolicyDport" />
+			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyDport" name="modalPolicyDport" />
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* 로그 모드</span>
@@ -483,39 +616,10 @@
 			        	<input class="form-control modalInput" type="hidden" id="modalPolicyState" name="modalPolicyState" />
 			        	</li>
 			        </ul>
-			       
-			        <ul class="modalSourceIpDiv">
-			        	<li>
-			        		<span class="iconBtn registBtn modalButtonList" id="modalSIpReg" data-toggle="tooltip" data-placement="top" title="등록"></span>
-			        		<span class="iconBtn delBtn modalButtonList" id="modalSIpDel" data-toggle="tooltip" data-placement="top" title="삭제"></span>
-			        		<span class="iconBtn syncBtn modalButtonList" id="modalGetSrc" data-toggle="tooltip" data-placement="top" title="자동등록"></span>
-			        		<span class="modalFilterIpWarnText" id="modalSipErrorMsg"></span>
-			        	</li>
-			        	<!-- <li>
-			        		<input class="form-control modalInput modalInput8" type="text" id="modalSourceIpSearch" name="modalSourceIpSearch" />
-			        	</li> -->
-			        	<li>
-			        		<div class="modalTableSubDiv">
-								<table class="modalSourceIpTable tableList" id="selectTable">
-									<thead>
-								    	<tr class="modalSubTitle modalSubTitle2">
-								            <th><input type=checkbox name='checkAll' id="checkAll"/></th>
-								            <th>정책 IP</th>
-								            <th>정책 MAC</th>
-								        </tr>
-								     </thead>
-								     <tbody>
-								     </tbody>
-								</table>			        		
-			        		</div>
-			        	</li>
-			        	
-			        	<p class="modalSourceIpWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-			        </ul>
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="modalRegistBtn()">등록</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="modalRegistBtn()">등록</button>
 			      </div>
 			    </div>
 			  </div>
@@ -540,7 +644,7 @@
 			      </div>
 			      <div class="modal-footer2">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalDeleteBtn()">확인</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="">확인</button>
 			      </div>
 			    </div>
 			  </div>
@@ -705,10 +809,6 @@
 			        </ul>
 			        
 			        <ul class="modalSvrKeyDiv" style="display: none;">
-			        	<!-- <li>
-			        		<input class="form-control modalInput modalInput8" type="text" id="modalSvrKeySearch" name="modalSvrKeySearch" />
-			        	</li> -->
-			        	
 			        	<li class="modalKeyLiDiv">
 			        		<div class="modalSvrKeyTableSubDiv">
 								<table class="modalSvrKeyTable tableList" id="selectTable">
@@ -731,12 +831,88 @@
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="svrPolicyModalRegistBtn()">등록</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="svrPolicyModalRegistBtn()">등록</button>
 			      </div>
 			    </div>
 			  </div>
 			</div>
 			
+			
+			<!-- IP/Mac -->
+			<!-- 등록/수정 Modal -->
+			<div class="modal fade" id="naIpMacModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog modal-svrPolicy-dialog">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title">IP·MAC 등록</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body modal-svrPolicy-body">
+			        <ul>
+			        	<li>
+			        		<span class="madalSub">* 도메인</span>
+			        		<select class="form-control modalInput" id="modalIpMacDirect" name="modalIpMacDirect">
+								<option value="">선택</option>
+							  	<option value="1">H</option>
+							  	<option value="2">N</option>
+							</select>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">사용여부</span>
+			        		<label class="switch modalInput">
+								<input class="switch-input" type="checkbox" id="modalIpMacUse" name="modalIpMacUse" checked="checked"/>
+								<span class="switch-label"></span> 
+								<span class="switch-handle"></span> 
+							</label>
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">이름</span>
+			        		<input class="form-control modalInput" type="text" id="modalIpMacMemo" name="modalIpMacMemo" />
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">* IP</span>
+			        		<input class="form-control modalInput" type="text" id="modalIpMacSIp" name="modalIpMacSIp" />
+			        		<!-- <button type="button" class="btn modalChkBtn" id="modalIpMacSearchBtn">검색</button> -->
+			        	</li>
+			        	<li>
+			        		<span class="madalSub">* MAC</span>
+			        		<input class="form-control modalInput" type="text" id="modalIpMacSMac" name="modalIpMacSMac" />
+			        	</li>
+			        	
+			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        	
+			        	<input class="form-control modalInput" type="hidden" id="modalIpMacIdx" name="modalIpMacIdx" />
+			        </ul>
+			        
+			        <ul class="modalIpMacDiv" style="display: none;">
+			        	<li class="modalIpMacNetListDiv">
+			        		<div class="modalIpMacNetListTableSubDiv">
+								<table class="modalIpMacTable tableList" id="selectTable">
+									<thead>
+								    	<tr class="modalSubTitle modalSvrKeySubTitle modalIpmacSubTitle">
+								        	<th>&nbsp;</th>
+								            <th>IP</th>
+								            <th>MAC</th>
+								        </tr>
+								     </thead>
+								     <tbody></tbody>
+								</table>
+			        		</div>
+			        		
+			        		<button type="button" class="btn modalChkBtn" id="modalIpMacSelectBtn" onclick="modalIpMacSelectBtn()">선택</button>
+			        	</li>
+			        	
+			        	<p class="modalSourceIpWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        </ul>
+			      </div>
+			      <div class="modal-footer">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="naIpMacModalBtn()">등록</button>
+			      </div>
+			    </div>
+			  </div>
+			</div>
 			<%@include file="/WEB-INF/includes/footer.jsp"%>
 		</div>
 	</body>

@@ -130,4 +130,11 @@
 		DELETE FROM kcds_ip WHERE mode = #{mode}
 	</select>
 	
+	<select id="selectCdsIp" resultType="String">
+		SELECT 
+			SUBSTRING_INDEX(ip, ',', 1) as cds_ip 
+		FROM kcds_ip 
+		WHERE direct = 1
+	</select>
+	
 </mapper>

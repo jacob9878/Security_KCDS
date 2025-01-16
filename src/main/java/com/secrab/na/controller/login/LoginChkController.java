@@ -204,7 +204,7 @@ public class LoginChkController {
 	            String version2 = CommonService.getKCDSVersion();
 	            admUserVO.setVersion2(version2);
 	            
-	            //na pair mode 확인 0 : single, 1: pair
+	            //na pair mode 확인 1 : single, 2: pair
 	            int pairMode = userMapper.selNaPairMode();
 	            admUserVO.setNa_pairmode(pairMode);
 	            

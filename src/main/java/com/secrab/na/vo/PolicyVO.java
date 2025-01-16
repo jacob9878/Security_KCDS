@@ -17,6 +17,7 @@ public class PolicyVO {
 	private int status;
 	private String name;
 	private int use_yn;
+	private String s_ip;
 	private String b_ip;
 	private String b_port;
 	private String d_ip;

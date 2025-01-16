@@ -3,13 +3,7 @@ var mode = 0;
 
 $(function() {
 	$("#svrPageNumList").change(function(){
-		var svrPage = $("#svrPage").val(),
-			svrListCount = $("#svrPageNumList option:selected").val();
-		
 		var form = document.getElementById("svrPolicyForm");
-		
-		document.getElementById("svrPage").value = svrPage;
-		
 		form.submit();
 	});
 	
@@ -33,7 +27,6 @@ $(function() {
 		if(!idx){
 			$(".modalWarnMsg").text("Proxy를 선택하세요.");
 			$(".modalWarnSubMsg").text("* Proxy 수정 시 Proxy가 선택되어야 합니다.");
-			
 			$('#policyWarnModal').modal('show');
 		} else {
 			$.ajax({
@@ -75,15 +68,14 @@ $(function() {
 	//삭제 버튼
 	$("#svrPolicyDeleteBtn").click(function(){
 		var selectChk = $(":input:radio[name=selectSvrPolicyIdx]:checked").val();
-
 		if(!selectChk){
 			$(".modalWarnMsg").text("Proxy를 선택하세요.");
 			$(".modalWarnSubMsg").text("* Proxy 삭제 시 Proxy가 선택되어야 합니다.");
-			
 			$('#policyWarnModal').modal('show');
 		} else {
 			$(".modalDelSubMsg").text("* 삭제한 Proxy(은/는) 복구하실 수 없습니다.");
-			
+			$('#policyDelModal .btn-default').removeAttr("onclick");
+			$('#policyDelModal .btn-default').attr("onclick", "modalSvrDeleteBtn()");
 			$('#policyDelModal').modal('show');
 		}
 	});
@@ -112,7 +104,12 @@ $(function() {
 				$(".modalSvrKeyTable > tbody").find("tr").remove();
 				
 				$.each(keyListData, function(i){
-					$(".modalSvrKeyTable > tbody").append("<tr><td><input type=radio id='selectSvrPolicyKeyCode' name='selectSvrPolicyKeyCode' value='"+keyListData[i].key_code+"'/></td><td>"+keyListData[i].msg_code+"</td></tr>");
+					$(".modalSvrKeyTable > tbody").append("<tr>"+
+															"<td>"+
+															"<input type=radio id='selectSvrPolicyKeyCode' name='selectSvrPolicyKeyCode' value='"+keyListData[i].key_code+"'/>"+
+															"</td>"+
+															"<td>"+keyListData[i].msg_code+"</td>"+
+														"</tr>");
 				});
 			},
 			complete: function(response, textStatus) {
@@ -125,17 +122,13 @@ $(function() {
 
 function svrSearch() {
 	var form = document.getElementById("svrPolicyForm");
-
 	form.submit();
-
 	return false;
 }
 
 function svrGoPage(page) {
 	var form = document.getElementById("svrPolicyForm");
-	
 	document.getElementById("svrPage").value = page;
-	
 	form.submit();
 }
 
@@ -172,9 +165,6 @@ function svrPolicyModalRegistBtn(){
 	
 	var retObj = nullChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-		
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
 		
@@ -184,9 +174,6 @@ function svrPolicyModalRegistBtn(){
 	//유효성 검사
 	retObj = validChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-        
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
 		
@@ -206,10 +193,9 @@ function svrPolicyModalRegistBtn(){
 			alert("중복 확인에 실패하였습니다.");
 		},
 		success: function(responseData) {
-		    console.log(responseData);
-		    
 		   	if(responseData > 0){
 		   		alert("이미 등록된 Proxy가 존재합니다.");
+		   		$("#svrPolicyModal").modal("hide");
 		   	} else {
 		   		//등록
 				if(mode < 1) {
@@ -230,7 +216,8 @@ function svrPolicyModalRegistBtn(){
 						    
 						   	if(result == "success"){
 						   		alert("등록에 성공하였습니다.");
-						   		window.location.reload();
+						   		$("#svrPolicyModal").modal("hide");
+						   		svrSearch();
 						   	} else {
 						   		alert("등록에 실패하였습니다.");
 						   	}
@@ -254,7 +241,8 @@ function svrPolicyModalRegistBtn(){
 						    
 						   	if(result == "success"){
 						   		alert("수정에 성공하였습니다.");
-						   		window.location.reload();
+						   		$("#svrPolicyModal").modal("hide");
+						   		svrSearch();
 						   	} else {
 						   		alert("수정에 실패하였습니다.");
 						   	}
@@ -293,7 +281,7 @@ function modalSvrDeleteBtn(){
 		    
 		   	if(result == "success"){
 		   		alert("삭제에 성공하였습니다.");
-		   		window.location.reload();
+				svrSearch();
 		   	} else {
 		   		alert("삭제에 실패하였습니다.");
 		   	}

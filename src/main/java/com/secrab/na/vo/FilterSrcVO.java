@@ -13,6 +13,7 @@ public class FilterSrcVO {
 	
 	private int idx;
 	private int policy_no;
+	private int direct;
 	private String s_ip;
 	private String s_mac;
 	private String memo;

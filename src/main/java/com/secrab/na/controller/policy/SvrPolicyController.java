@@ -1,16 +1,10 @@
 package com.secrab.na.controller.policy;
 
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
@@ -23,7 +17,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -45,8 +38,12 @@ import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.PolicyConfigVO;
-import com.secrab.na.vo.PolicyVO;
 import com.secrab.na.vo.SvrPolicyListVO;
+
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 
 @Controller
@@ -81,8 +78,8 @@ public class SvrPolicyController {
 		if(null != params) {
 			vo = (SvrPolicyListVO) params.get("svrPolicyListInfo");
 		}
-		
 		redirectAttributes.addFlashAttribute("svrPolicyListInfo", vo);
+		redirectAttributes.addFlashAttribute("tabId", "naproxy");
 		
 		String encdeSessionID = "";
 		try {
@@ -105,7 +102,6 @@ public class SvrPolicyController {
 	@RequestMapping(value={"/svrPolicyCodeKeyList"}, method= {RequestMethod.POST})
 	public @ResponseBody Map<String, Object> policySourceIpListAjax (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> svrPolicy) throws Exception {
 		List<CodeVO> keyList = new ArrayList<CodeVO>();
-		List<PolicyVO> policyList = new ArrayList<PolicyVO>();
 		List<PolicyConfigVO> detailsList = new ArrayList<PolicyConfigVO>();
 		Map<String, Object> map = new HashMap<>();
 		
@@ -138,36 +134,25 @@ public class SvrPolicyController {
 	}
 	
 	@RequestMapping(value={"/svrPolicyRegist"}, method=RequestMethod.POST)
-	public ModelAndView codeRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> svrPolicy, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, Object> codeRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> svrPolicy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) svrPolicy.get("msg");
 		String strResult = "fail";
+		Map<String, Object> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Server Policy Insert Start");
-			
 			svrPolicyMapper.insSvrPolicy(svrPolicy);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-			
 		} catch (Exception e) {
 			logger.error("Server Policy Insert Err " + e);
+			retMap.put("msg", e.getMessage());
 		}
-		
+		retMap.put("result", strResult);
 		logger.info("Server Policy Insert End");
-		
-		return new ModelAndView("policy/svr_policy_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/svrPolicyModifyView"}, method=RequestMethod.POST)
@@ -189,73 +174,58 @@ public class SvrPolicyController {
 	}
 	
 	@RequestMapping(value={"/svrPolicyModify"}, method=RequestMethod.POST)
-	public ModelAndView codeModifyProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> svrPolicy, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, Object> codeModifyProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> svrPolicy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) svrPolicy.get("msg");
 		String strResult = "fail";
+		Map<String, Object> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Server Policy Modify Start");
-			
 			svrPolicyMapper.uptSvrPolicy(svrPolicy);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Server Policy Modify Err " + e);
+			retMap.put("msg", e.getMessage());
 		}
-		
+		retMap.put("result", strResult);
 		logger.info("Server Policy Modify End");
 		
-		return new ModelAndView("policy/svr_policy_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/svrPolicyDelete"}, method=RequestMethod.POST)
-	public ModelAndView codeDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> svrPolicy, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, Object> codeDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> svrPolicy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) svrPolicy.get("msg");
 		String strResult = "fail";
+		Map<String, Object> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Server Policy Delete Start");
-			
 			svrPolicyMapper.delSvrPolicy(svrPolicy);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Server Policy Delete Err " + e);
+			retMap.put("msg", e.getMessage());
 		}
-		
+		retMap.put("result", strResult);
 		logger.info("Server Policy Delete End");
 		
-		return new ModelAndView("policy/svr_policy_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/svrPolicySync"}, method=RequestMethod.POST)
-	public ModelAndView svrPolicySynccProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> svrPolicy, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, Object> svrPolicySynccProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> svrPolicy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) svrPolicy.get("msg");
 		String strResult = "fail";
+		Map<String, Object> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Server Policy Sync Start");
@@ -270,25 +240,15 @@ public class SvrPolicyController {
 			} else {
 				strResult = "success";
 			}
-			
-			//svrPolicyMapper.syncSvrPolicy();
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 			
 		} catch (Exception e) {
 			logger.error("Server Policy Sync Err " + e);
+			retMap.put("msg", e.getMessage());
 		}
-		
+		retMap.put("result", strResult);
 		logger.info("Server Policy Sync End");
-		
-		return new ModelAndView("policy/svr_policy_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/svrPolicyKeyChk"}, method=RequestMethod.POST)
@@ -303,49 +263,40 @@ public class SvrPolicyController {
 		} catch (Exception e) {
 			logger.error("svrPolicyKeyChk Err " + e);
 		} 
-		
 		logger.info("svrPolicyKeyChk End");
 		
 		return chkValue;
 	}
 	
 	@RequestMapping(value={"/svrPolicyInsert"}, method=RequestMethod.POST)
-	public ModelAndView svrPolicyInsertProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> svrPolicy, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, Object> svrPolicyInsertProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> svrPolicy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String strResult = "fail";
+		Map<String, Object> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Server Policy Insert Start");
 			
 			ObjectMapper mapper = new ObjectMapper();
-			List<PolicyConfigVO> item = mapper.convertValue(svrPolicy.get("jsonArray"), new TypeReference<List<PolicyConfigVO>>(){});
+			List<PolicyConfigVO> item = mapper.convertValue(svrPolicy.get("jsonArray"), 
+															new TypeReference<List<PolicyConfigVO>>(){});
 			
 			Map<String, Object> map = new HashMap<>();
 			map.put("list", item);
 			
 			int policyNo = item.get(0).getPolicy_no();
-			
 			svrPolicyMapper.delSvrPolicy2(policyNo);
 			svrPolicyMapper.insertSvrPolicy(map);
-			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", "상세 정책 등록 : 정책 번호 = "+policyNo ));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Server Policy Insert Err " + e);
+			retMap.put("msg", e.getMessage());
 		}
-		
+		retMap.put("result", strResult);
 		logger.info("Server Policy Insert End");
 		
-		return new ModelAndView("policy/policy_list");
+		return retMap;
 	}
 }

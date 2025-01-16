@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
+import com.zaxxer.hikari.HikariDataSource;
 
 
 @Configuration
@@ -63,7 +64,7 @@ public class NaDBConfig {
         dsProperties.setProperty("keyStorePassword", config.get("ssl-password"));
         dsProperties.setProperty("keyStoreType", "PKCS12");
         
-		com.zaxxer.hikari.HikariDataSource dataSource = new com.zaxxer.hikari.HikariDataSource();
+		HikariDataSource dataSource = new HikariDataSource();
 		dataSource.setDriverClassName("org.mariadb.jdbc.Driver");
         dataSource.setUsername(config.get("user"));
         dataSource.setPassword(config.get("password"));
