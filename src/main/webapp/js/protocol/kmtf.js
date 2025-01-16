@@ -271,19 +271,19 @@ $(function() {
 		
 		
 		if(!version_idx || version_idx < 0){
-			$(".modalWarnMsg").text("* 프로토콜 버전을 선택하세요.");
-			$(".modalWarnSubMsg").text("* kmtf 등록 시 프로토콜 버전이 선택되어야 합니다.");
+			$(".modalWarnMsg").text("* "+msgs.TX040+ msgs.DI010);
+			$(".modalWarnSubMsg").text("* "+msgs.TX040+msgs.DI011);
 			
 			$('#kmtfWarnModal').modal('show');
 		
 		} else{
 			if(!idx || idx < 0) {
-				$(".modalWarnMsg").text("삭제 할 ktmtf 정책을 선택하세요.");
-				$(".modalWarnSubMsg").text("* kmtf  정책 삭제 시 삭제할 kmtf 정책이 선택되어야 합니다.");
+				$(".modalWarnMsg").text(msgs.TX010+" "+msgs.DI007);
+				$(".modalWarnSubMsg").text("* "+msgs.TX010+" "+msgs.DI008);
 				
 				$('#kmtfWarnModal').modal('show');
 			} else{
-				$(".modalDelSubMsg").text("삭제한 kmtf 정책은 복구하실 수 없습니다.");
+				$(".modalDelSubMsg").text(msgs.DI006);
 				$("#kmtfDelModal").modal('show');
 			}
 		}
@@ -360,8 +360,9 @@ function modalRegistBtn(){
             console.log(curd); // 확인용
 	}	
 
-	var msg = "kmtf 관리 : mode = " +mode+", version = "+ version + ", mid = "+mid+", 전송시분초 = "+send_time;  
-
+	//var msg = "kmtf 관리 : mode = " +mode+", version = "+ version + ", mid = "+mid+", 전송시분초 = "+send_time;  
+	var msg = msgs.MN043+":"+ msgs.TX044+ "= " +mode+"," + msgs.TX045+ "= " + version + ","+ msgs.TX043 + "= "+mid+"," +msgs.TX049 + "= "+send_time;  
+	
 	var dataObj={
 		idx: Number(idx),
 		version_idx: Number(version_idx),
@@ -377,13 +378,13 @@ function modalRegistBtn(){
 	
 	//필수 값 체크
 	var objArr = [
-		{ key : "ENGNUM", value : send_id, min:1, max:32, text:"송신체계 식별자" },
-		{ key : "ENGNUM", value : recv_id, min:1, max:32, text:"수신체계 식별자" },
-		{ key : "KMTFENGNUM", value : mid, max:8, text:"MID" },
-		{ key : "NUM", value : version, min:1, max:9, text:"버전" },
-		{ key : "ENG", value : mode, min:1, max:32, text:"모드" },
-		{ key : "ENG", value : curd, min:1, max:32, text:"CURD" },
-		{ key : "ENG", value : send_time, min:1, max:32, text:"전송 시분초" }
+		{ key : "ENGNUM", value : send_id, min:1, max:32, text:msgs.TX048},
+		{ key : "ENGNUM", value : recv_id, min:1, max:32, text:msgs.TX047},
+		{ key : "KMTFENGNUM", value : mid, max:8, text:msgs.TX043},
+		{ key : "NUM", value : version, min:1, max:9, text:msgs.TX045},
+		{ key : "ENG", value : mode, min:1, max:32, text:msgs.TX044},
+		{ key : "ENG", value : curd, min:1, max:32, text:msgs.TX046},
+		{ key : "ENG", value : send_time, min:1, max:32, text:msgs.TX049}
 	 ];
 	 var retObj = nullChk(objArr);
 	if (!retObj.ret){
@@ -418,18 +419,18 @@ function modalRegistBtn(){
 			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("regist err : "+e.responseText);
-				alert("등록에 실패하였습니다.")
+				alert(msgs.TX008 + msgs.AL002)
 			},
 			success: function(responseData) {
 				var myJObject = eval(responseData);
 			    var result = myJObject.result;
 			    
 			   	if(result == "success"){
-			   		alert("등록에 성공하였습니다.");
+			   		alert(msgs.TX008 + msgs.AL001);
 			   		$('#kmtfModal').modal('hide');
-			   		search()
+			   		search();
 			   	} else {
-			   		alert("등록에 실패하였습니다.");
+			   		alert(msgs.TX008 + msgs.AL002);
 			   	}
 			}
 		});
@@ -443,18 +444,18 @@ function modalRegistBtn(){
 			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("modify err : "+e.responseText);
-				alert("수정에 실패하였습니다.");
+				alert(msgs.TX009+ msgs.AL002);
 			},
 			success: function(responseData) {
 				var myJObject = eval(responseData);
 			    var result = myJObject.result;
 			    
 			   	if(result == "success"){
-			   		alert("수정에 성공하였습니다.");
+			   		alert(msgs.TX009 + msgs.AL001);
 			   		$('#kmtfModal').modal('hide');
 			   		search();
 			   	} else {
-			   		alert("수정에 실패하였습니다.");
+			   		alert(msgs.TX009+ msgs.AL002);
 			   	}
 			}		
 		});
@@ -482,17 +483,17 @@ function modalKmtfDeleteBtn(){
 		data: JSON.stringify(dataObj),
 		error: function(e){
 			console.log("delete err : "+e.responseText);
-			alert("삭제에 실패하였습니다.");
+			alert(msgs.TX010 +  msgs.AL002);
 		},
 		success: function(responseData) {
 			var myJObject = eval(responseData);
 		    var result = myJObject.result;
 		    
 		    	if(result == "success"){
-		   		alert("삭제에 성공하였습니다.");
+		   		alert(msgs.TX010 + msgs.AL001);
 		   		search();
 		   	} else {
-		   		alert("삭제에 실패하였습니다.");
+		   		alert(msgs.TX010 + msgs.AL002);
 		   	}
 		}
 	})	
@@ -500,7 +501,9 @@ function modalKmtfDeleteBtn(){
 
 //동기화 모달
 function modalSyncBtn(){
-	var msg = "kmtf 동기화 요청";
+	//var msg = "kmtf 동기화 요청";
+	
+	var msg = msgs.TX051 + msgs.TX011+ msgs.TX054;
 	
 	var dataObj = {
 		msg: msg
@@ -514,18 +517,17 @@ function modalSyncBtn(){
 		dataType: "json",
 		data: JSON.stringify(dataObj),
 		error: function(e){
-			console.log("kmtfSync err : "+e.responseText);
-			alert("동기화 요청에 실패하였습니다.");
+			alert(msgs.TX011+msgs.TX054+ msgs.AL002);
 		},
 		success: function(responseData) {
 			var myJObject = eval(responseData);
 			var result = myJObject.result;
 			
 			if(result == "success"){
-				alert("동기화 요청에 성공하였습니다.");
+				alert(msgs.TX011+msgs.TX054+ msgs.AL001);
 				search();
 			} else {
-				alert("동기화 요청에 실패하였습니다. Result >> "+result);
+				alert(msgs.TX011+msgs.TX054+msgs.AL002+ " Result >> "+result);
 			}
 		}
 	})

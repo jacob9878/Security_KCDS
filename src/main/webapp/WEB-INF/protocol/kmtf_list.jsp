@@ -35,22 +35,24 @@
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
 					</section>
 				
-					<section class="content box-body">
-						<div class="excelDiv">
-							<span id="kmtfPolicySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="top" title="동기화"></span>
-							<input type="hidden" id="tabId" name="tabId"/>
-						</div>
+					<section class="content">
+						<div class="box-header">
+							<div class="excelDiv">
+								<span id="kmtfPolicySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX011}"></span>
+							</div>
+						</div>	
 						
-						<!-- (kmft 관리) start of div class="content" -->    
-		                <div class="content">		                	
+						<!-- (kmft 관리) start of div class="content" -->
+						<div class="box-body">    
+		                	<div class="content">               	
 		                      <div class="tableDiv">
 		                       	<table class="table">
 									<tbody>
 										<tr>
-											<th>프로토콜 버전</th>
+											<th>${msgs.TX040}</th>
 											<td>
 												<select class="form-control selectKmtfProtocolVer" id="selectKmtfProtocolVer" name="selectKmtfProtocolVer">
-													<option value="-1">선택</option>
+													<option value="-1">${msgs.TX041}</option>
 												</select>
 											</td>
 										</tr>
@@ -63,14 +65,14 @@
 			                   <!-- kmtf 관리 : start of div class="mt-10" -->
 			                   <div class="mt-10">
 			                   		<div class="btnDiv">
-			                       		<span id="kmtfRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
-					               		<span id="kmtfModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
-					              		 <span id="kmtfDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
+			                       		<span id="kmtfRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX008}"></span>
+					               		<span id="kmtfModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
+					              		<span id="kmtfDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
 			                      	</div>
 			                            	
 			                     	<div class="listBox">	<!-- 1. KMTF 관리 : div class="listBox" -->
 			                          <div class="page_count2">
-										<div class="total_box2">Total <c:out value="${kmtfListInfo.count}" /></div>
+										<div class="total_box2">${msgs.TX033} <c:out value="${kmtfListInfo.count}" /></div>
 									  </div>
 			                            
 			                          <!-- kmtf 관리 : div class="tableSubDiv10" -->
@@ -78,10 +80,10 @@
 										<table class="table-bordered tableList" id="jsonUriTable">
 											<colgroup>
 												<col width="1%" />
-												<col width="1%" />
+												<col width="2%" />
 												<col width="16%" />
 												<col width="11%" />
-												<col width="11%" />
+												<col width="10%" />
 												<col width="10%" />
 												<col width="10%" />
 												<col width="10%" />
@@ -90,27 +92,27 @@
 											</colgroup>
 											<thead>
 												<tr id="tableTopTitle" class="topTitle3">
-													  <th colspan="11">header</th>
+													  <th colspan="11">${msgs.TX050}</th>
 												</tr>
 												<tr class="subTitle4">
 													  <th width="1%">&nbsp;</th>
-													  <th width="1%">No</th>
-													  <th width="16%">MID</th>
-													  <th width="11%">MODE</th>
-													  <th width="11%">Version</th>
-													  <th width="10%">CUDM</th>
-													  <th width="10%">수신체계 ID</th>
-													  <th width="10%">송신체계 ID</th>
-													  <th width="10%">전송 시분초</th>
-													  <th width="10%">등록일</th>
-													  <th width="10%">수정일</th>
+													  <th width="2%">${msgs.TX042}</th>
+													  <th width="16%">${msgs.TX043}</th>
+													  <th width="11%">${msgs.TX044}</th>
+													  <th width="10%">${msgs.TX045}</th>
+													  <th width="10%">${msgs.TX046}</th>
+													  <th width="10%">${msgs.TX047}</th>
+													  <th width="10%">${msgs.TX048}</th>
+													  <th width="10%">${msgs.TX048}</th>
+													  <th width="10%">${msgs.TX020}</th>
+													  <th width="10%">${msgs.TX021}</th>
 												</tr>
 											</thead>
 											<tbody>
 												<c:choose>
 														<c:when test="${kmtfListInfo.count eq 0 }">
 															<tr>
-																<td colspan="11" class="nosearch_row">검색 결과가 없습니다.</td>
+																<td colspan="11" class="nosearch_row">${msgs.TX022}</td>
 															</tr>
 														</c:when>
 														<c:otherwise>
@@ -161,14 +163,15 @@
 	                                       			<navi:pager totalCnt="${kmtfListInfo.count}" pg="${kmtfListInfo.page}"
 	                                          					groupSize="${kmtfListInfo.listCount}" pagingSize="10"
 	                                          					jsFuncNm="goPage"
-	                                          					prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-	                                         	 				nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+	                                          					prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+	                                         	 				nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 	                                          					styleNo="1" />
 	                                    		</div>
 	                                 		</c:if>
 	                              		</div> <!-- KMTF 관리 : 페이징 영역 -->            			
 			                        </div>	<!-- KMTF 관리 : div class="listBox" -->
 			                   </div>	<!-- KMTF 관리 : end of div class="mt-10" -->
+			                   </div>
 			              </div>		<!-- content -->
 			         </section>
 		        </form>	 	<!-- KMTFListForm -->
@@ -181,38 +184,38 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">KMTF 등록</h4>
+			        <h4 class="modal-title">${msgs.TX051} ${msgs.TX008}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			        <ul>
 			        	<li>
-			        		<span class="madalSub">* Mode </span>
+			        		<span class="madalSub">* ${msgs.TX044} </span>
 			        		<select class="form-control modalInput" id="modalSelectKmtfMode" name="modalSelectKmtfMode"></select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Version</span>
+			        		<span class="madalSub">* ${msgs.TX045}</span>
 			        		<select class="form-control modalInput" id="modalSelectKmtfVersion" name="modalSelectKmtfVersion"></select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* CURD</span>
+			        		<span class="madalSub">* ${msgs.TX046}</span>
 			        		<div class="modalInput modalInput" id="modalKmtfCurd"></div>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 송신체계 식별자</span>
+			        		<span class="madalSub">* ${msgs.TX048}</span>
 			        		<input class="form-control modalInput" type="text" id="modalKmtfSendid" name="modalKmtfSendid" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 수신체계 식별자</span>
+			        		<span class="madalSub">* ${msgs.TX047}</span>
 			        		<input class="form-control modalInput" type="text" id="modalKmtfRecvid" name="modalKmtfRecvid" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* MID</span>
+			        		<span class="madalSub">* ${msgs.TX043}</span>
 			        		<input class="form-control modalInput14" type="text" readonly="readonly" id="modalKmtfSendRecvCombined" name="modalKmtfSendRecvCombined" />
 			        		<input class="form-control modalInput14" type="text" id="modalKmtfUserSerial" name="modalKmtfUserSerial" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 전송시분초 </span>
+			        		<span class="madalSub">* ${msgs.TX049} </span>
 			        		<select class="form-control modalInput" id="modalSelectKmtfSendTime" name="modalSelectKmtfSendTime"></select>				
 			        	</li>
 			        	
@@ -221,8 +224,8 @@
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="modalRegistBtn()" data-dismiss="modal">등록</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="modalRegistBtn()" data-dismiss="modal">${msgs.TX008}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -234,7 +237,7 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
@@ -246,7 +249,7 @@
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>
+			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -258,20 +261,20 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice.png" />
-			      	<p class="modalDelMsg">삭제하시겠습니까?</p>
+			      	<p class="modalDelMsg">${msgs.DI005}</p>
 			      	<ul class="modalDelSubMsgDiv">
 			      		<li class="modalDelSubMsg"></li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalKmtfDeleteBtn()">확인</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalKmtfDeleteBtn()">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -283,20 +286,20 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice_help.png" />
-			      	<p class="modalSyncMsg">동기화하시겠습니까?</p>
+			      	<p class="modalSyncMsg">${msgs.TX052}</p>
 			      	<ul class="modalSyncSubMsgDiv">
-			      		<li class="modalSyncSubMsg">* 동기화 전에는 정책이 반영되지 않습니다.</li>
+			      		<li class="modalSyncSubMsg">*${msgs.TX053}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">확인</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>

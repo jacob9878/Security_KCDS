@@ -149,11 +149,11 @@ function modalRegistBtn(){
 			    var result = myJObject.result;
 			   	if(result == "success"){
 			   		alert(msgs.TX008+msgs.AL001);
+			   		$('#ipPoolModal').modal('hide');
 			   		search();
 			   	} else {
 			   		alert(msgs.TX008+msgs.AL002);
 			   	}
-			   	$('#ipPoolModal').modal('hide');
 			}
 		});
 	} else { //수정
@@ -173,6 +173,7 @@ function modalRegistBtn(){
 			    var result = myJObject.result;
 			   	if(result == "success"){
 			   		alert(msgs.TX009+msgs.AL001);
+			   		$('#ipPoolModal').modal('hide');
 			   		search();
 			   	} else {
 			   		alert(msgs.TX009+msgs.AL002);
@@ -201,11 +202,11 @@ function modalDeleteBtn(){
 			    var result = myJObject.result;
 			   	if(result == "success"){
 			   		alert(msgs.TX010+msgs.AL001);
+			   		$('#IpPoolDelModal').modal('hide');
 			   		search();
 			   	} else {
 			   		alert(msgs.TX010+msgs.AL002);
 			   	}
-			   	$('#IpPoolDelModal').modal('hide');
 			}
 		});
 }
