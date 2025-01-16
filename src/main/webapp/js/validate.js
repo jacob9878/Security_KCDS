@@ -104,7 +104,7 @@ function validChk ( objArr ){
             retObj = valideChk2(values[0], obj.value, values[1], values[2]);
       }
       else if ( obj.min == undefined && obj.max == undefined ){
-         retObj = valideChk(obj.key, obj.value);
+         retObj = valideChkNotMinNotmax(obj.key, obj.value);
       }
       else if (obj.key == "PROXYPORT_PATTERN"){
 		  var commaChk = obj.value.split(',');
@@ -128,9 +128,6 @@ function validChk ( objArr ){
 				break;
 			}
 		  }
-	  }
-	  else if (obj.key == "KMTFENGNUM"){
-		   retObj = kmtfvalideChk(obj.key, obj.value, true, obj.min, obj.max);
 	  }
       else{
          if (obj.required == null || obj.required == undefined){
@@ -192,43 +189,8 @@ function lengthChk( value, min, max, required){
 		retObj.ret=false;
 		retObj.msg+="[0](은/는) 최소 "+min+"자릿수";
 	}
-	//최대값 체크
-	if ( max !=0 && value.length > max ){
-		retObj.ret=false;
-		retObj.msg+="[0](은/는)  최대 "+max+"자릿수";
-	}
-	if(!retObj.ret){
-		retObj.msg+="까지 입력해 주시기바랍니다.";
-	}
-	return retObj;
-}
-
-/**
- * 길이 체크
- * @param value (체크할 값)
- * @param min (n보다 작을 수 없다.)
- * @param max (0:체크안함, n : n보다 클수 없다.) 
- * @returns true, false
- */
-function kmtflengthChk( value, min, max, required){
-	var retObj = {ret:true, msg:""};
 	
-	if (required == false && isNull(value)){
-		return retObj;
-	}
-	
-	console.log("min : " + min);
-	if( min ==undefined && value.length != max){
-		retObj.ret=false;
-		retObj.msg+="[0](은/는) "+max+"자릿수만 입력해주셔야합니다.";
-		return retObj;
-	}
-	
-	//최소값 체크
-	if ( min !=undefined && value.length < min ){
-		retObj.ret=false;
-		retObj.msg+="[0](은/는) 최소 "+min+"자릿수";
-	}
+	console.log("max : " + max);
 	//최대값 체크
 	if ( max !=0 && value.length > max ){
 		retObj.ret=false;
@@ -272,25 +234,6 @@ function rangeChk( value, min, max){
 }
 
 /**
- * kmtf mid 정규식 체크 / 글자수
- * @param key
- * @param value
- * @param required
- * @param min
- * @param max
- * @returns
- */
-function kmtfvalideChk( key, value, required, min, max ){
-	
-	var retObj = {ret:true, msg:""};
-	retObj = kmtflengthChk( value, min, max, required);
-	if ( retObj.ret ){
-		retObj = regxChk( key, value, required );
-	}
-	return retObj;
-}
-
-/**
  * 정규식 체크 / 글자수
  * @param key
  * @param value
@@ -308,6 +251,23 @@ function valideChk( key, value, required, min, max ){
 	}
 	return retObj;
 }
+
+/**
+ * 정규식 체크
+ * @param key
+ * @param value
+ * @param required
+ * @param min
+ * @param max
+ * @returns
+ */
+function valideChkNotMinNotmax( key, value ){
+   
+   var retObj = {ret:true, msg:""};
+   retObj = regxChk( key, value, true );
+   return retObj;
+}
+
 
 /**
  * 정규식 체크 / 범위
