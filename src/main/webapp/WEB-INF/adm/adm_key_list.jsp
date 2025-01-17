@@ -41,11 +41,6 @@
 					<section class="content">
 						<div class="box-header">
 							<h3 class="box-title">보안저장매체 관리</h3>
-							<!-- <div class="excelDiv">
-								<span id="admKeySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
-								<span id="admKeyExportBtn" class="exportBtn" onclick="doExcel()"></span>
-	                			<span id="admKeyImportBtn" class="importBtn"></span>
-							</div> -->
 						</div>
 						
 						<div class="box-body">
@@ -194,12 +189,36 @@
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="admPswdChkModalBtn" data-dismiss="modal">확인</button>
+			        <button type="button" class="btn btn-default" id="admKeyPswdModalBtn">확인</button>
 			      </div>
 			    </div>
 			  </div>
 			</div>
 			
+			<!-- 경고 Modal -->
+			<div class="modal fade" id="admKeyWarnModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog2">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title3">알림</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body">
+			      	<img class="modalImg" src="/img/img-notice.png" />
+			      	<p class="modalDelMsg">키를 생성하시겠습니까?</p>
+			      	<ul class="modalDelSubMsgDiv">
+			      		<li class="modalDelSubMsg">* 키 생성 후 동기화전까지 서비스 사용이 불가합니다.</li>
+			      	</ul>
+			      	<hr class="modal-hr2"/>
+			      </div>
+			      <div class="modal-footer2">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" id="admKeyWanOk">확인</button>
+			      </div>
+			    </div>
+			  </div>
+			</div>
 			<%@include file="/WEB-INF/includes/footer.jsp"%>
 		</div>
 	</body>

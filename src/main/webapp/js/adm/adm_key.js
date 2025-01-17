@@ -55,8 +55,8 @@ $(function() {
 		$('#admKeyPswdModal').modal('show');
 	});
 	
-	//키생성
-	$("#admKeyGenerateBtn").unbind("click").bind("click",function(){
+	//키 생성 확인 버튼 클릭
+	$("#admKeyWanOk").click(function(){
 		var dataObj = {
 			command: "generate",
 			msg: "키 생성"
@@ -90,10 +90,12 @@ $(function() {
 		});
 	});
 	
-	$("#admPswdChkModalBtn").unbind("click").bind("click",function(){
-		event.stopPropagation();
-	    event.preventDefault();
-		
+	//키생성
+	$("#admKeyGenerateBtn").click(function(){
+		$("#admKeyWarnModal").modal("show");
+	});
+	
+	$("#admKeyPswdModalBtn").click(function(){
 		var pswd = $("#admPswdChk").val(),
 			command = $("#modalAdmKeyCommand").val(),
 			index = $("#modalAdmKeyIndex").val(),
@@ -128,9 +130,6 @@ $(function() {
 		
 		var retObj = nullChk(objArr);
 		if (!retObj.ret){
-			event.stopPropagation();
-		    event.preventDefault();
-			
 			$(".admPswdChkModalWarnText").show();
 			$(".admPswdChkModalWarnText > span").text(retObj.msg);
 			
@@ -145,9 +144,6 @@ $(function() {
 		
 		//유효성 검사
 		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".admPswdChkModalWarnText").show();
 			$(".admPswdChkModalWarnText > span").text(retObj.msg);
 			
@@ -186,11 +182,11 @@ $(function() {
 					
 					if ( result == "ok" ){
 						alert(msg+" 성공.");
-						window.location.reload();
 					} else {
 						alert(msg+" 실패.\n ※ 로그를 확인해주세요."+"Reason > H : "+result);
-						window.location.reload();
 					}
+					$("#admKeyPswdModal").modal("hide");
+					search();
 				}
 			});
 		}, 1);

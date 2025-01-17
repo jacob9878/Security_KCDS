@@ -91,7 +91,7 @@
 											<tr>
 											    <th>출발지 IP</th>
 											    <td><input class="form-control" type="text" id="selectPolicySrcIp" name="selectPolicySrcIp" value="${policyListInfo.selectPolicySrcIp}"/></td>
-											    <th>Bind PORT</th>
+											    <th>중계 PORT</th>
 											    <td><input class="form-control" type="text" id="selectPolicyPort" name="selectPolicyPort" value="${policyListInfo.selectPolicyPort}"/></td>
 											    <th>목적지 IP</th>
 											    <td><input class="form-control" type="text" id="selectPolicyDestIp" name="selectPolicyDestIp" value="${policyListInfo.selectPolicyDestIp}" /></td>
@@ -161,8 +161,8 @@
 											            <th width="7.5%">반입</th>
 											            <th width="7.5%">반출</th>
 											            <th width="7.5%">출발지 IP</th>
-											            <th width="7.5%">Bind IP</th>
-											            <th width="7.5%">Bind<br/>PORT</th>
+											            <th width="7.5%">중계 IP</th>
+											            <th width="7.5%">중계<br/>PORT</th>
 											            <th width="7.5%">목적지 IP</th>
 											            <th width="7.5%">목적지<br/>PORT</th>
 											          </tr>
@@ -579,11 +579,11 @@
 			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicySIp" name="modalPolicySIp"/>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Bind IP</span>
+			        		<span class="madalSub">* 중계 IP</span>
 			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyBindIp" name="modalPolicyBindIp" placeholder="any"/>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Bind PORT</span>
+			        		<span class="madalSub">* 중계 PORT</span>
 			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyBindPort" name="modalPolicyBindPort" />
 			        	</li>
 			        	<li>
