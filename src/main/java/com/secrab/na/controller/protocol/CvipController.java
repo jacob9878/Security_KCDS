@@ -48,6 +48,8 @@ import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.ProtocolValidGrpMapper;
 import com.secrab.na.mapper.na.ProtocolVerMapper;
+import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
@@ -100,6 +102,11 @@ public class CvipController {
 	@Resource(name="com.secrab.na.mapper.na.CodeMapper")
 	CodeMapper codeMapper;
 	
+	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
+	ProxyConfigMapper proxyConfigMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
+	ServerInfoMapper serverInfoMapper;
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
@@ -916,30 +923,35 @@ public class CvipController {
 		try {
 			logger.info("Cvip Sync Start");
 			
-			String frameResult = SocketUtil.syncRequest(1031, "cvip_frame\n", 3, "");
+			//na pair mode 확인 0 : single, 1: pair
+            int pairMode = userMapper.selNaPairMode();
 			
-			if(frameResult.indexOf("ok") == -1) {
-				strResult = "frame : "+frameResult;
-			} else {
-				String frameMemResult = SocketUtil.syncRequest(1031, "cvip_frame_memb\n", 3, "");
+			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+			
+			String cds_ip = serverInfoMapper.selectCdsIp();
+			
+			if(pairMode == ConstUtil.PAIR_MODE) { //pair
+				String naHreloadPolicy = SocketUtil.nasyncRequest(1022,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
+				if(!CommonUtil.isRequestSuccessful(naHreloadPolicy)) {
+					strResult = "ReloadPolicy config : fail";
+				}else {
+			           
+		               String naNreloadPolicy = SocketUtil.nasyncRequest(1033,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
+		               
+		               if(!CommonUtil.isRequestSuccessful(naNreloadPolicy)) {
+		            	   strResult = "ReloadPolicy config : fail";
+		               }else {
+		            	   strResult = "success";
+		               }
+		        }
+			}else { //single
+				String reloadPolicy = SocketUtil.nasyncRequest(1022,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
 				
-				if(frameMemResult.indexOf("ok") == -1) {
-					strResult = "frame member : "+frameMemResult;
-				} else {
-					String typeResult = SocketUtil.syncRequest(1031, "cvip_type\n", 3, "");
-					
-					if(typeResult.indexOf("ok") == -1) {
-						strResult = "type : "+typeResult;
-					} else {
-						String typeMemResult = SocketUtil.syncRequest(1031, "cvip_type_memb\n", 3, "");
-						
-						if(typeMemResult.indexOf("ok") == -1) {
-							strResult = "type member : "+typeMemResult;
-						} else {
-							strResult = "success";
-						}
-					}
-				}
+				if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+					 strResult = "ReloadPolicy config : fail";
+				}else {
+		               strResult = "success";
+		        }
 			}
 			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));

@@ -46,6 +46,7 @@ import com.secrab.na.mapper.na.PolicyMapper;
 import com.secrab.na.mapper.na.ProtocolValidGrpMapper;
 import com.secrab.na.mapper.na.ProtocolVerMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
@@ -109,6 +110,9 @@ public class KmtfController {
 
 	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
 	ProxyConfigMapper proxyConfigMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
+	ServerInfoMapper serverInfoMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
@@ -394,44 +398,62 @@ public class KmtfController {
 	}	
 	
 	@RequestMapping(value={"/kmtfSync"}, method=RequestMethod.POST)
-	public ModelAndView kmtfSyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> kmtf, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, Object> kmtfSyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> kmtf, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) kmtf.get("msg");
 		String strResult = "fail";
+		
+		Map<String, Object> parameter = new HashMap<>();
 		try {
 			logger.info("kmtf Sync Start");
 			
+			//na pair mode 확인 0 : single, 1: pair
+            int pairMode = userMapper.selNaPairMode();
+			
 			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 			
-			String reloadPolicy = SocketUtil.nasyncRequest(1022,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
+			String cds_ip = serverInfoMapper.selectCdsIp();
+					
+			if(pairMode == ConstUtil.PAIR_MODE) { //pair
+				String naHreloadPolicy = SocketUtil.nasyncRequest(1022,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
+				if(!CommonUtil.isRequestSuccessful(naHreloadPolicy)) {
+					 strResult = "ReloadPolicy config : fail";
+				}else {
+		           
+		               String naNreloadPolicy = SocketUtil.nasyncRequest(1033,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
+		               
+		               if(!CommonUtil.isRequestSuccessful(naNreloadPolicy)) {
+		            	   strResult = "ReloadPolicy config : fail";
+		               }else {
+		            	   strResult = "success";
+		               }
+		        }
+			}else { //single
+				String reloadPolicy = SocketUtil.nasyncRequest(1022,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
+				
+				if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+					 strResult = "ReloadPolicy config : fail";
+				}else {
+		               strResult = "success";
+		        }
+			}
 			
-			if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
-				 strResult = "ReloadPolicy config : fail";
-			}else {
-	               strResult = "success";
-	        }
 			
-			Map<String, Object> parameter = new HashMap<>();
-			parameter.put("event", "na_proxy2");
+			//parameter.put("event", "na_proxy2");
 			
-			policyMapper.insTableSync(parameter);
+			//policyMapper.insTableSync(parameter);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
 			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 			
 		}catch (Exception e) {
 			logger.error("kmtf Sync Err " + e);
+			parameter.put("result", strResult);
+			logger.info("kmtf Sync End");
+		
 		}
+		parameter.put("result", strResult);
 		
-		logger.info("kmtf Sync End");
-		
-		return new ModelAndView("protocol/kmtf_list");
+		return parameter;
 	}
 }

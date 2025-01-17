@@ -48,6 +48,7 @@ import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.ProtocolVerMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
@@ -99,6 +100,9 @@ public class JsonUriController {
 	
 	@Resource(name="com.secrab.na.mapper.na.JsonTypeUriMapper")
 	JsonTypeUriMapper jsonTypeUriMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
+	ServerInfoMapper serverInfoMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
@@ -442,20 +446,44 @@ public class JsonUriController {
 			String msg = "ReloadPolicy_config\n";
 			String strResult = "fail";
 			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+			String cds_ip = serverInfoMapper.selectCdsIp();
+			//na pair mode 확인 0 : single, 1: pair
+            int pairMode = userMapper.selNaPairMode();
+            
 			try {
 				String reloadPolicy = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
 				JSONParser jsonParser = new JSONParser();
 				JSONObject inJsonObject;
 				logger.info("json Sync Start");
 			
-				inJsonObject = (JSONObject) jsonParser.parse(reloadPolicy);
-				
-				reloadPolicy = inJsonObject.get("result").toString();
-				
-				if(!reloadPolicy.equals("ok")) {
-					strResult = "json : "+reloadPolicy;
-				}else {
-					strResult = "success";
+				if(pairMode == ConstUtil.PAIR_MODE) { //pair
+					inJsonObject = (JSONObject) jsonParser.parse(reloadPolicy);
+					
+					reloadPolicy = inJsonObject.get("result").toString();
+					
+					if(!reloadPolicy.equals("ok")) {
+						strResult = "json : "+reloadPolicy;
+					}else {
+						String naNreloadPolicy = SocketUtil.nasyncRequest(1033,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
+						
+						if(!CommonUtil.isRequestSuccessful(naNreloadPolicy)) {
+							strResult = "json : "+reloadPolicy;
+						}else {
+							strResult = "success";
+						}
+					}
+					
+				}else { //single
+					inJsonObject = (JSONObject) jsonParser.parse(reloadPolicy);
+					
+					reloadPolicy = inJsonObject.get("result").toString();
+					
+					if(!reloadPolicy.equals("ok")) {
+						strResult = "json : "+reloadPolicy;
+					}else {
+						
+						strResult = "success";
+					}
 				}
 				
 				logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), na_ip, "Sync", msg));

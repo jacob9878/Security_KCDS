@@ -43,6 +43,7 @@ import com.secrab.na.mapper.na.PolicyMapper;
 import com.secrab.na.mapper.na.ProtocolValidGrpMapper;
 import com.secrab.na.mapper.na.ProtocolVerMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
@@ -51,6 +52,7 @@ import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.util.RpcUtil;
+import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
@@ -105,6 +107,9 @@ public class HttpController {
 	
 	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
 	ProxyConfigMapper proxyConfigMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
+	ServerInfoMapper serverInfoMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
@@ -629,57 +634,52 @@ public class HttpController {
 		String msg = (String) http.get("msg");
 		String strResult = "fail";
 		String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+		String cds_ip = serverInfoMapper.selectCdsIp();
+		//na pair mode 확인 0 : single, 1: pair
+        int pairMode = userMapper.selNaPairMode();
 		RpcUtil rpcUtil = new RpcUtil();
 		HashMap<String, String> retRpc = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, na_ip);
 		
-		if(retRpc == null) {
+		
+		if(pairMode == ConstUtil.PAIR_MODE) { //pair
+		
+			if(retRpc == null) {
 			 strResult = "ReloadPolicy config : fail";
-		}
-		else if ( retRpc.get("result").equals("ok") ){
-			strResult = "success";
-		}
-		else {
+			}
+			else if ( retRpc.get("result").equals("ok") ){
+				String naNreloadPolicy = SocketUtil.nasyncRequest(1033,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
+	               
+	               if(!CommonUtil.isRequestSuccessful(naNreloadPolicy)) {
+	            	   strResult = "ReloadPolicy config : fail";
+	               }else {
+	            	   strResult = "success";
+	               }	
+			}
+			else {
 			 strResult = "ReloadPolicy config : fail";
-       }
+			}
+		
+		}else {
+			if(retRpc == null) {
+				 strResult = "ReloadPolicy config : fail";
+				}
+				else if ( retRpc.get("result").equals("ok") ){
+				strResult = "success";
+				}
+				else {
+				 strResult = "ReloadPolicy config : fail";
+				}
+		}
 		msg +="/ "+strResult;
-//		try {
-//			logger.info("Http Sync Start");
-//			
-//			strResult = SocketUtil.syncRequest(1031, "filter_http_mime\n", 3, "");
-//			
-//			if(strResult.indexOf("ok") == -1) {
-//				strResult = "확장자(Mime) : "+strResult;
-//			} else {
-//				strResult = SocketUtil.syncRequest(1031, "filter_http_url\n", 3, "");
-//				
-//				if(strResult.indexOf("ok") == -1) {
-//					strResult = "URI : "+strResult;
-//				} else {
-//					strResult = SocketUtil.syncRequest(1031, "http_config\n", 3, "");
-//					if(strResult.indexOf("ok") == -1) {
-//						strResult = "Http Config : "+strResult;
-//					} else {
-//						strResult = "success";
-//					}
-//				}
-//			}
-//			Map<String, Object> parameter = new HashMap<>();
-//			parameter.put("event", "na_proxy2");
-//			policyMapper.insTableSync(parameter);
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
+		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
 			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
+		JSONObject jsonObj = new JSONObject();
+		jsonObj.put("result", strResult);
 			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-			
-//		} catch (Exception e) {
-//			logger.error("Http Sync Err " + e);
-//		}
-//		
+		PrintWriter out = res.getWriter(); 
+		out.print(jsonObj.toJSONString());
+		out.flush();
+		out.close();	
 		logger.info("Http Sync End");
 		
 		return new ModelAndView("protocol/http_list");

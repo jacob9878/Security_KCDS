@@ -37,6 +37,7 @@
 				
 					<section class="content">
 						<div class="box-header">
+							<h3 class="box-title">${msgs.MN043}</h3>
 							<div class="excelDiv">
 								<span id="kmtfPolicySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX011}"></span>
 							</div>
