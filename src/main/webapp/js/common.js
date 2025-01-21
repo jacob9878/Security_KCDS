@@ -32,6 +32,19 @@ $(function(){
 	$('#reservation').daterangepicker({
 		timePicker: true, format: 'YYYYMMDD HH:mm:ss', timePicker24Hour: true, timePickerSeconds: true, timePickerIncrement: 1
 	});
+	//Date range regx
+	$('#reservation').on('blur', function() {
+	    var inputDate = $(this).val();
+	    var formattedDate = formatToUnifiedDate(inputDate);
+	    
+	    if ( formattedDate) {
+	        console.log(formattedDate + ' 형식으로 변환되었습니다.');
+	        $(this).val(formattedDate);
+	    } else if( formattedDate!="" ) {
+	        alert(inputDate + '는 유효하지 않은 날짜 형식입니다.');
+	        $(this).val("");
+	    }
+	});
 	
 	//Date range picker with time picker
 	//$('#reservationtime').daterangepicker({timePicker: true, timePickerIncrement: 30, format: 'MM/DD/YYYY h:mm A'});
@@ -589,4 +602,72 @@ function rgbToHex(rgb) {
     return "#" + ("0" + parseInt(result[0]).toString(16)).slice(-2) + 
                  ("0" + parseInt(result[1]).toString(16)).slice(-2) + 
                  ("0" + parseInt(result[2]).toString(16)).slice(-2);
+}
+
+//Date형식 수정
+function formatToUnifiedDate(dateString) {
+    // moment.js를 사용하여 날짜와 시간을 파싱
+    var formats = [
+		"YYYYMMDD",     
+        "YYYYMMDD HH",
+        "YYYYMMDD HH:mm",
+        "YYYYMMDD HH:mm:ss",     
+        "YYYYMMDD HH:mm:ss.S",
+        "YYYYMMDD HH:mm:ss.SS",
+        "YYYYMMDD HH:mm:ss.SSS",
+        "YYYYMMDD HH:mm:ss - YYYYMMDD HH:mm:ss",
+        "YYYY-MM-DD",
+        "YYYY-MM-DD HH", 
+        "YYYY-MM-DD HH:mm",  
+        "YYYY-MM-DD HH:mm:ss",  
+        "YYYY-MM-DD HH:mm:ss.S",         
+        "YYYY-MM-DD HH:mm:ss.SS",
+        "YYYY-MM-DD HH:mm:ss.SSS", 
+        "YYYY-MM-DD HH:mm:ss - YYYY-MM-DD HH:mm:ss"
+    ];
+
+	if ( dateString != undefined && dateString !=""){
+		console.log("Date!!!");
+	    for (let format of formats) {
+	        var parsedDate = moment(dateString, format, true);
+	
+	        // 날짜가 유효하다면
+	        if (parsedDate.isValid()) {
+	            // 단일 날짜만 입력된 경우
+	            if (format === "YYYY-MM-DD" || format === "YYYYMMDD") {
+	                // 해당 날짜의 0시부터 24시까지로 설정
+	                var startDate = parsedDate.startOf('day').format('YYYYMMDD HH:mm:ss');
+	                var endDate = parsedDate.endOf('day').format('YYYYMMDD HH:mm:ss');
+	                return startDate + " - " + endDate;
+	            }
+	            
+	            // 단일 날짜+시간만 입력된 경우
+	            if (format === "YYYY-MM-DD HH" || format === "YYYYMMDD HH") {
+	                // 해당 날짜의 0시부터 24시까지로 설정
+	                var startDate = parsedDate.startOf('hour').format('YYYYMMDD HH:mm:ss');
+	                var endDate = parsedDate.endOf('hour').format('YYYYMMDD HH:mm:ss');
+	                return startDate + " - " + endDate;
+	            }
+	            
+	            // 단일 날짜+시간+분만 입력된 경우
+	            if (format === "YYYY-MM-DD HH:mm" || format === "YYYYMMDD HH:mm") {
+	                // 해당 날짜의 0시부터 24시까지로 설정
+	                var startDate = parsedDate.startOf('minute').format('YYYYMMDD HH:mm:ss');
+	                var endDate = parsedDate.endOf('minute').format('YYYYMMDD HH:mm:ss');
+	                return startDate + " - " + endDate;
+	            }
+	
+	            // 다른 형식의 날짜 시간 값이 있을 경우
+	            var startFormatted = parsedDate.format('YYYYMMDD HH:mm:ss');
+	            var endFormatted = parsedDate.format('YYYYMMDD HH:mm:ss');
+	
+	            return startFormatted + " - " + endFormatted;
+	        }
+	    }
+    }
+    else{
+		return dateString;
+	}
+    // 유효하지 않은 날짜 형식일 경우
+    return null;
 }
