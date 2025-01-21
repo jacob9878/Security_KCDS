@@ -393,9 +393,7 @@ $(function() {
 				//select box 초기화
 				$("#modalPolicyFlowInProtocolVer").find("option").remove().end().append("<option value=''>선택</option>");
 				$("#modalPolicyFlowOutProtocolVer").find("option").remove().end().append("<option value=''>선택</option>");
-				
 				var protocolData = result.protocolVerList;
-
 				$.each(protocolData, function(i){
 					$("#modalPolicyFlowInProtocolVer").append("<option value='"+protocolData[i].version_idx+"'>"+protocolData[i].version+"</option>");
 					$("#modalPolicyFlowOutProtocolVer").append("<option value='"+protocolData[i].version_idx+"'>"+protocolData[i].version+"</option>");
@@ -417,10 +415,13 @@ $(function() {
 				return;
 			}
 			else{
+				$("#modalPolicyFlowInProtocolVerDiv").show();
 				$(".modalWarnText").hide();
 				$(".modalWarnText > span").text("");
 			}
-        }
+        }else{
+			$("#modalPolicyFlowInProtocolVerDiv").hide();
+		}
 	});
 	
 	//반출 선택 시 modal 사이즈 조정
@@ -436,36 +437,33 @@ $(function() {
 				return;
 			}
 			else{
+				$("#modalPolicyFlowOutProtocolVerDiv").show();
 				$(".modalWarnText").hide();
 				$(".modalWarnText > span").text("");
 			}
-		} 
+		}
+		else{
+			$("#modalPolicyFlowOutProtocolVerDiv").hide();
+		}
 	});
 });
 
 function search() {
 	var form = document.getElementById("policyForm");
-
 	form.submit();
-
 	return false;
 }
 
 function goPage(page) {
 	var form = document.getElementById("policyForm");
-	
 	document.getElementById("page").value = page;
-	
 	form.submit();
 }
 
 function doExcel() {
 	var form = document.getElementById("policyForm");
-	
 	form.action = "/policyExcel";
-	
 	form.submit();
-
 	return false;
 }
 
@@ -480,8 +478,6 @@ function modalRegistBtn(){
 		s_ip = ($("#modalPolicySIp").val() != "") ? $("#modalPolicySIp").val() : "",
 		b_ip = ($("#modalPolicyBindIp").val() != "" ? $("#modalPolicyBindIp").val(): "any"),
 		b_port = $("#modalPolicyBindPort").val(),
-		//d_ip = "dst",
-		//d_port = "dst",
 		proxy_ip = ($("#modalPolicyProxyIp").val() != "" ? $("#modalPolicyProxyIp").val(): "any"),
 		proxy_port = $("#modalPolicyProxyPort").val(),
 		d_ip = ($("#modalPolicyDIp").val() != "") ? $("#modalPolicyDIp").val() : "",

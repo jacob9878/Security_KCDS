@@ -117,6 +117,16 @@ public class CommonUtil {
 	}
 	
 	/**
+	 * Int 데이터가 빈값 혹은 NULL인 경우 default값으로 변경하여 전달.
+	 * @param value 데이터
+	 * @param defaults
+	 * @return
+	 */
+	public static int getIntToIntDefault(int value, int defaults) {
+		return isNotNULL(value) ? value : defaults;
+	}
+	
+	/**
 	 * 데이터가 빈값 혹은 NULL인 경우 default값으로 변경하여 전달.
 	 * @param value 데이터
 	 * @param defaults

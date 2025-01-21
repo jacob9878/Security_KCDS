@@ -1,700 +1,340 @@
-
 var maxServers = 6;
-var policyCount = 0;
-/*
-$(document).keydown(function (e) {
-	// F5, ctrl + F5, ctrl + r 새로고침 막기
-	var allowPageList 	= new Array('/a.php', '/b.php');
-	var bBlockF5Key		= true;
-	for (number in allowPageList) {
-		var regExp = new RegExp('^' + allowPageList[number] + '.*', 'i');
-		if (regExp.test(document.location.pathname)) {
-			bBlockF5Key = false;
-			break;
-		}
-	}
-	
-	if (bBlockF5Key) {
-		alert("새로고침 안되영");
-		if (e.which === 116) {
-			if (typeof event == "object") {
-				event.keyCode = 0;
-			}
-			return false;
-		} else if (e.which === 82 && e.ctrlKey) {
-			return false;
-		}
-	}
-});*/
-
+var M_SINGLE = 0; //mode
+var M_PAIR = 1; //mode
+var D_H=1; // direct
+var D_N=2; //direct
+var ERR_COLOR='#e65454';
 $(document).ready(function (){
-	$("#cdsserver").removeClass("show active in");
-	$("#cdsserver").hide();
-
-	//메뉴 클릭 이벤트
-	var sBtn = $(".sidebar-menu > .treeview");
-	sBtn.find("a").click(function(){
-		sBtn.removeClass("focus");
-		$(this).parent().addClass("focus");
-	});
-	
-	var mTab = $(".nav.menu-tab > .nav-item");
-	mTab.find("a").click(function(){
-		mTab.removeClass("active");
-		mTab.children().removeClass("active");
-		$(this).parent().addClass("active");
-		$(this).addClass("active");
-		
-		var tabId = $(this).attr("href");
-		if(tabId=="#naserver"){
-			$("#cdsserver").removeClass("show active in");
-			$("#cdsserver").hide();
-		} else {
-			$("#naserver").removeClass("show active in");
-			$("#naserver").hide();
-		}
-		
-		$(tabId).addClass("show active in");
-		$(tabId).show();
-		$('#tabId').val(tabId);
-		
-	});
-
-
-	var mode = $("#selectMode").val();
-	console.log("mode : "+mode);
-	if(mode == 0){
-		$("#naPairMode").hide();
-		$("#naSingleMode").show();
-		$("#cdsPairMode").hide();
-		$("#cdsSingleMode").show();
-	}else{
-		$("#naPairMode").show();
-		$("#naSingleMode").hide();
-		$("#cdsSingleMode").hide();
-		$("#cdsPairMode").show();
-	}
-	
-	
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
 		if (options['type'].toLowerCase() === "post") {
 			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
 		}
 	});
+	changeMode(mode, false);
 });
 
 $(function() {
-	var policyCount = 0;
-	var mode = $("#selectMode").val();
-	var previousValue;
-	//등록 버튼
-	$("#serverInfoRegistBtn").click(function(){
-		var maxServers = 6;
-		modalClear();
-		$('#serverPolicyModal').modal('show');
+	//서버 모드 변경시 알림창 띄우기
+	$("#selectServerMode").change(function(){
+		$("#modeChangeModal").modal("show");
 	});
 	
-	$("#naPairHighServerInfoRegistBtn").click(function(){
-		modalClear();
-		$('#naPairHighServerRegModal').modal('show');
+	//서버 모드 변경 팝업에서 취소 버튼 클릭시 이전 옵션 선택
+	$("#modeChangeModal .btn-cancle").click(function(){
+		var serverMode = $("#selectServerMode").val();
+		 $('#selectServerMode option').each(function() {
+	        if ($(this).val() !== serverMode) {
+	            $(this).prop('selected', true); // 해당 옵션을 선택
+	        }
+	    });
 	});
 	
-	$("#naNormalpairServerInfoRegistBtn").click(function(){
-		modalClear();
-		$('#naPairNormalServerRegModal').modal('show');
-	});
-	
-	// 삭제 버튼
-	$("#serverInfoDeleteBtn").click(function(){
-		var selectChk = $(":input:radio[name=naServerIdx]:checked").val();
-		console.log("selectChk : " + selectChk);
-		
-		if (!selectChk){
-			$('#serverPolicyWarnModal').modal('show');
-		}else{
-			$('#serverPolicyDelModal').modal('show');
-		}
-	});
-	
-	$("#naPairHighServerInfoDeleteBtn").click(function(){
-		var selectChk = $(":input:radio[name=naPairHighServerIdx]:checked").val();
-		
-		if(!selectChk){
-			$('#serverPolicyWarnModal').modal('show');
-		}else{
-			$('#serverPolicyDelModal').modal('show');
-		}
-	});
-	
-	$("#naNormalpairServerInfoDeleteBtn").click(function(){
-		var selectChk = $(":input:radio[name=naPairNormalServerIdx]:checked").val();
-		
-		if(!selectChk){
-			$('#serverPolicyWarnModal').modal('show');
-		}else{
-			$('#serverPolicyDelModal').modal('show');
-		}
-		
-	});
-	
-	//동기화 버튼
-	$("#naSinglepolicySynctBtn").click(function(){
-		
-		// 테이블 내 데이터가 존재하는지 체크해야함.
-
-		if($('#naSingleselectTable tbody tr').length > 0){
-			$('#naSinlgeServerPolicySyncModal').modal('show');
-		}else{
-			$('#serverPolicySyncWarnModal').modal('show');
-		}
-	});
-	
-	$("#naPairHighServerInfoSynctBtn").click(function(){
-		if($('#naPairHighselectTable tbody tr').length > 0){
-			$('#naPairHighServerPolicySyncModal').modal('show');
-		}else{
-			$('#serverPolicySyncWarnModal').modal('show');
-		}
-	})
-	
-	$("#naNormalpairServerInfoSynctBtn").click(function(){
-		if($('#naPairNormalselectTable tbody tr').length > 0){
-			$('#naPairNormalServerPolicySyncModal').modal('show');
-		}else{
-			$('#serverPolicySyncWarnModal').modal('show');
-		}
-	})
-	
-	 // select box에 포커스가 될 때 현재 값을 저장
-    $('#selectMode').on('focus', function () {
-        previousValue = $(this).val();
-        console.log('previousValue focus : ' + previousValue);
-    });
-	
-	// mode 변경 시
-	 $('#selectMode').on('change', function() {	
-		 
-		var mode = $("#selectMode").val();
-		
-		$("#selectModeData").val(mode);
-		
-		if(mode == 0){
-			var naSingleCount = $("#naSingleCount").val();
-			var cdsHighSingleCount = $("#cdsHighSingleCount").val();
-			var cdsNormalSingleCount = $("#cdsNormalSingleCount").val();
-			
-			var totalCount = naSingleCount + cdsHighSingleCount + cdsNormalSingleCount
-			
-			if(totalCount != 0){
-				$("#serverModeChangeModal").modal('show');
-			}
-			
-		}else{
-			$("#serverModeChangeModal").modal('show');
-		}		 
-	});
-
-	$("#modeChangeCancle").click(function(){
-		console.log('previousValue : ' + previousValue);
-		$("#selectMode").val(previousValue);
-	});
-	
-	
-	$("#modeChangeOk").click(function(){
-		var msg = "모드 변경으로 인한 서버 정책 전체 삭제";
-		
+	//서버 모드 변경시 전체 삭제 및 화면 전환
+	$("#modeChangeModal .btn-default").click(function(){
+		var chMode = $("#selectServerMode").val();
+		var serverMode = (chMode == M_SINGLE ? M_PAIR : M_SINGLE );
+		var msg = (serverMode==M_SINGLE?"페어 > 싱글":"싱글 > 페어")+"모드 변경으로 인한 서버 정책 전체 삭제";
 		var dataObj = {
-			mode : Number(previousValue),
+			mode : Number(serverMode),
 			msg : msg
 		}
-		
 		$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/modeChangeDelete",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("delete err : "+e.responseText);
-			alert("삭제에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-		    var result = myJObject.result;
-		    var message = myJObject.message;
-		    
-		   	if(result == "success"){
-				var realMode = $("#selectMode").val();    
-		   		alert("삭제에 성공하였습니다.");
-		   		console.log("mode : "+ realMode);
-				if(realMode == 0){
-					//window.location.reload();
-					$("#naPairMode").hide();
-					$("#naSingleMode").show();
-					$("#cdsPairMode").hide();
-					$("#cdsSingleMode").show();
-				}else{
-					//window.location.reload();
-					$("#naSingleMode").hide();
-					$("#naPairMode").show();
-					$("#cdsPairMode").show();
-					$("#cdsSingleMode").hide();
-				}
-		   	} else {
-				var realMode = $("#selectMode").val();    
-		   		alert(message);
-		   		console.log("mode : "+ realMode);
-				if(realMode == 0){
-					//window.location.reload();
-					$("#naPairMode").hide();
-					$("#naSingleMode").show();
-					$("#cdsPairMode").hide();
-					$("#cdsSingleMode").show();
-				}else{
-					//window.location.reload();
-					$("#naSingleMode").hide();
-					$("#naPairMode").show();
-					$("#cdsPairMode").show();
-					$("#cdsSingleMode").hide();
-				}   
-		   	}
-		}
-		
-	})
-});
-
-});
-
-
-// 동기화 전 등록(db 저장 x)
-function naSingleserverPolicyModalRegistBtn(){
-	
-	var serverName = $('#modalServerPolicyName').val(), 
-		serverIp = $('#modalServerPolicyIp').val();
-	
-	//필수 값 체크
-	var objArr = [
-		{ key : "IPV46_PATTERN", value : serverIp, min:1, max:44, text:"naHighServer IP" },
-		{ key : "TEXT02_PATTERN", value : serverName, min:1, max:32, text:"이름" },
-	];
-	
-	// null check
-	var retObj = nullChk(objArr);
-	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-		
-		$(".modalWarnText").show();
-		$(".modalWarnText > span").text(retObj.msg);
-		
-		return;
-	}
-	
-	//유효성 검사
-	retObj = validChk(objArr);
-	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-        
-		$(".modalWarnText").show();
-		$(".modalWarnText > span").text(retObj.msg);
-		
-		return;
-    }
-	
-	
-	if(policyCount < maxServers){
-		policyCount++;
-		var serverPolicy = "<tr class='naServerInfoPolicy'>" +
-   						   "<td><input type='radio' name='naServerIdx' id='naServerPolicy_" + policyCount + "'/></td>" +
-    					   "<td id='naHIp" + policyCount + "' data-name='naHip'>" + serverIp + "</td>" +
-    					   "<td id='naHname" + policyCount + "' data-name='naHName'>" + serverName + "</td></tr>";
-							
-		/*$("#naSingleselectTable > tbody").text("");	*/				
-		$("#naSingleselectTable > tbody").append(serverPolicy);
-		
-	}else{
-		
-		alert("정책은 최대 6개까지만 등록 가능합니다.");
-	}
-	
-	
-	
-}
-
-function naPairHighServerPolicyModalRegistBtn(){
-	var serverName = $('#modalNaPairHighServerPolicyName').val(), 
-		serverIp = $('#modalNaPairHighServerPolicyIp').val();
-	
-	//필수 값 체크
-	var objArr = [
-		{ key : "IPV46_PATTERN", value : serverIp, min:1, max:44, text:"naHighServer IP" },
-		{ key : "TEXT02_PATTERN", value : serverName, min:1, max:32, text:"이름" },
-	];
-	
-	// null check
-	var retObj = nullChk(objArr);
-	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-		
-		$(".modalWarnText").show();
-		$(".modalWarnText > span").text(retObj.msg);
-		
-		return;
-	}
-	
-	//유효성 검사
-	retObj = validChk(objArr);
-	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-        
-		$(".modalWarnText").show();
-		$(".modalWarnText > span").text(retObj.msg);
-		
-		return;
-    }
-    
-    if(policyCount < maxServers){
-		policyCount++;
-		var serverPolicy = "<tr class='naServerInfoPolicy'>" +
-   						   "<td><input type='radio' name='naPairHighServerIdx' id='naPairHighServerPolicy_" + policyCount + "'/></td>" +
-    					   "<td id='naPairHIp" + policyCount + "' data-name='naPairHip'>" + serverIp + "</td>" +
-    					   "<td id='naPairHname" + policyCount + "' data-name='naPairHName'>" + serverName + "</td></tr>";
-    					   
-		$("#naPairHighselectTable > tbody").append(serverPolicy);
-		
-	}else{
-		
-		alert("정책은 최대 6개까지만 등록 가능합니다.");
-	}
-    
-}
-
-function naPairNormalServerPolicyModalRegistBtn(){
-	var maxServers = 6;
-	var policyCount = 0;
-	var serverName = $('#modalNaPairNormalServerPolicyName').val(), 
-		serverIp = $('#modalNaPairNormalServerPolicyIp').val();
-	
-	//필수 값 체크
-	var objArr = [
-		{ key : "IPV46_PATTERN", value : serverIp, min:1, max:44, text:"naNormalServer IP" },
-		{ key : "TEXT02_PATTERN", value : serverName, min:1, max:32, text:"이름" },
-	];
-	
-	// null check
-	var retObj = nullChk(objArr);
-	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-		
-		$(".modalWarnText").show();
-		$(".modalWarnText > span").text(retObj.msg);
-		
-		return;
-	}
-	
-	//유효성 검사
-	retObj = validChk(objArr);
-	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-        
-		$(".modalWarnText").show();
-		$(".modalWarnText > span").text(retObj.msg);
-		
-		return;
-    }
-    
-    if(policyCount < maxServers){
-		policyCount++;
-		var serverPolicy = "<tr class='naServerInfoPolicy'>" +
-   						   "<td><input type='radio' name='naPairNormalServerIdx' id='naPairNormalServerPolicy_" + policyCount + "'/></td>" +
-    					   "<td id='naPairNIp" + policyCount + "' data-name='naPairNip'>" + serverIp + "</td>" +
-    					   "<td id='naPairNname" + policyCount + "' data-name='naPairNname'>" + serverName + "</td></tr>";
-										
-		$("#naPairNormalselectTable > tbody").append(serverPolicy);
-		
-	}else{
-		
-		alert("정책은 최대 6개까지만 등록 가능합니다.");
-	}
-    
-}
-
-// 행 삭제 진행
-function modalDeleteBtn(){
-	// na single mode
-    var selectedRadio = $("input[name='naServerIdx']:checked");
-    
-    // 행 삭제
-    selectedRadio.closest("tr").remove();
-    
-    // na high pair mode
-    var selectedNaPairHighRadio = $("input[name='naPairHighServerIdx']:checked");
-    
-    selectedNaPairHighRadio.closest("tr").remove();
-    
-    // na Normal pair mode
-    var selectNaPairNormalRadio = $("input[name='naPairNormalServerIdx']:checked");
-    
-    selectNaPairNormalRadio.closest("tr").remove();
-    
-    // cds single mode
-    var selectedCdsHighRadio = $("input[name='cdsHighServerIdx']:checked");
-    
-    // cds single normal 
-    var selectedCdsNormalRadio = $("input[name='cdsNormalServerIdx']:checked");
-    
-    
-    // cds pair High mode
-    var selectedCdsHighPairRadio = $("input[name='cdsPairHighServerIdx']:checked");
-    
-    selectedCdsHighPairRadio.closest("tr").remove();
-    
-      // cds pair High mode
-    var selectedCdsNormalPairRadio = $("input[name='cdsPairNormalServerIdx']:checked");
-    
-    selectedCdsNormalPairRadio.closest("tr").remove();
-    
-    selectedCdsHighPairRadio.closest("tr").remove();
-    
-    // 행 삭제
-    selectedCdsHighRadio.closest("tr").remove();
-    
-    // 행 삭제
-    selectedCdsNormalRadio.closest("tr").remove();
-    
-}
-
-function naSingleGetServerIp(){
-	let naHIpArray = [];
-
-	console.log("ipdata :" + $('td[data-name="naHip"]').val());
-	// 'naHServerIp' name을 가진 모든 input 요소들의 값을 배열로 수집
-     $('td[data-name="naHip"]').each(function() {
-   		 naHIpArray.push($(this).text());
-	 });
-  
-       return {naHIpArray}
-}
-
-function naHighPairGetServerIp(){
-	let naHIpArray = [];
-	
-	// 'naHServerIp' name을 가진 모든 input 요소들의 값을 배열로 수집
-     $('td[data-name="naPairHip"]').each(function() {
-   		 naHIpArray.push($(this).text());
-	 });
-  
-       return {naHIpArray}
-}
-
-function naNormalPairGetServerIp(){
-	let naNIpArray = [];
-	
-	$('td[data-name="naPairNip"]').each(function() {
-   		naNIpArray.push($(this).text());
-	 });
-  
-       return {naNIpArray}
-}
-
-
-
-function naSingleGetServerName(){
-	
-		let naHNameArray =[];
-		
-	 $('td[data-name="naHName"]').each(function() {
-    		naHNameArray.push($(this).text());  // 또는 $(this).html();로 변경 가능
-	 });
-	   
-	   return {naHNameArray}
-}
-
-function naHighPairGetServerName(){
-	
-	let naHNameArray =[];
-				
-	$('td[data-name="naPairHName"]').each(function() {
-    	naHNameArray.push($(this).text());  // 또는 $(this).html();로 변경 가능
-	});
-	 
-	return {naHNameArray}
-}
-
-function naNormalPairGetServerName(){
-	
-	let naNNameArray =[];
-				
-	$('td[data-name="naPairNname"]').each(function() {
-    	naNNameArray.push($(this).text());  // 또는 $(this).html();로 변경 가능
-	});
-	   
-	return {naNNameArray}
-}
-
-//naSingle동기화 모달
-function naSinglemodalSyncBtn(){
-	
-	let msg = "서버 정보 정책 동기화 요청",
-		mode = $('#selectMode').val(),
-	    ipData = naSingleGetServerIp(),
-		nameData = naSingleGetServerName(),
-		direct = '1';
-		
-		
-	console.log("direct : "+ direct);
-	console.log('ipData : '+ ipData);
-	
-	var dataObj = {
-			msg: msg,
-			mode: Number(mode),
-			ipData: ipData,
-			nameData : nameData,
-			direct : Number(direct)
-	}
-	
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/naServerPolicySync",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("policySync err : "+e.responseText);
-			alert("동기화 요청에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-			var result = myJObject.result;
-			//var message = myJObject.message;
-			
-			if(result == "ok"){
-				// 동기화 커맨드 성공 시 데이터 추가
-				alert("동기화 성공");
-				
-			} else {
-				if(result =="fail"){
-					alert("동기화 요청에 실패하였습니다. Result >> CDS 서버 연결 실패(CDS ip 정보를 확인해주세요.)");
-				}else{
-					alert("동기화 요청에 실패하였습니다. Result >> "+result);
-				}
+			contentType: "application/json; charset=utf-8",
+			url: "/modeChangeDelete",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("delete err : "+e.responseText);
+				alert("모드 변경에 실패하였습니다.");
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+			    var result = myJObject.result;
+			    var message = myJObject.message;
+			   	if(result == "success"){
+			   		alert("모드변경에 성공하였습니다. mode : "+chMode);
+			   		changeMode(chMode, true);
+			   	} else {
+			   		alert("모드 변경에 실패하였습니다. \n cause : "+message);
+			   	}
 			}
-		}
-	});
-}
-
-
-//naSingle동기화 모달
-function naHighPairModalSyncBtn(){
-	
-	let msg = "서버 정보 정책 동기화 요청",
-		mode = $('#selectMode').val(),
-	    ipData = naHighPairGetServerIp(),
-		nameData = naHighPairGetServerName(),
-		direct = '1';
-	
-	console.log('ipData : '+ ipData);
-	
-	var dataObj = {
-			msg: msg,
-			mode: Number(mode),
-			ipData: ipData,
-			nameData : nameData,
-			direct : Number(direct)
-	}
-	
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/naHighPairServerPolicySync",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("policySync err : "+e.responseText);
-			alert("동기화 요청에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-			var result = myJObject.result;
-			
-			if(result == "ok"){
-				alert("동기화 성공");
-				
-			} else {
-				alert("동기화 요청에 실패하였습니다. Result >> "+result);
-			}
-		}
 		});
-	}
+	});
 	
-	function naNormalPairModalSyncBtn(){
-	
-	let msg = "서버 정보 정책 동기화 요청",
-		mode = $('#selectMode').val(),
-	    ipData = naNormalPairGetServerIp(),
-		nameData = naNormalPairGetServerName(),
-		direct = '2';
-	
-	console.log('ipData : '+ ipData);
-	
-	var dataObj = {
-			msg: msg,
-			mode: Number(mode),
-			ipData: ipData,
-			nameData : nameData,
-			dierct : Number(direct)
-	}
-	
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/naNormalPairServerPolicySync",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("policySync err : "+e.responseText);
-			alert("적용 요청에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-			var result = myJObject.result;
-			
-			if(result == "ok"){
-				alert("적용 성공");
-				
-			} else {
-				alert("적용 요청에 실패하였습니다. Result >> "+result);
+	//등록 버튼
+	$(".registBtn").click(function(){
+		var id = $(this).attr('id');
+		if ( id.substr(0, 2) == "na" ){
+			id = id.substr(0, 3);
+		}
+		else{
+			id = id.substr(0, 4);
+		}
+		var trCnt = $("#"+id+"Table > tbody > tr").length;
+		var tdCnt = $("#"+id+"Table > tbody > tr > td").length;
+		var html = "";
+		
+		// 빈값인 경우
+		if ( trCnt == 1 && tdCnt == 1 ){
+			$("#"+id+"Table > tbody > tr:last").remove();
+			html = html + '<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);"'
+				 + 'onclick=\'clickListEvent(this, "select'+id+'ListIdx")\'>'
+				 + '<td class="hiddenRadio">'
+				 + '<input type=radio class="hiddenRadio" name="select'+id+'ListIdx" value="'+trCnt+'">'
+				 + '</td>'	
+				 + '<td>'+trCnt+'</td>'
+				 +'<td><input type="text" class="table-input" name="'+id+'Name"></td>'
+				 +'<td><input type="text" class="table-input" name="'+id+'Ip"></td>'
+				 +'</tr>';
+			$("#"+id+"Table > tbody:last").append(html);
+		}
+		else{
+			//최대 6개까지만 등록 가능함.
+			if ( trCnt < maxServers){
+				html = html + '<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);"'
+					 + 'onclick=\'clickListEvent(this, "select'+id+'ListIdx")\'>'
+					 + '<td class="hiddenRadio">'
+					 + '<input type=radio class="hiddenRadio" name="select'+id+'ListIdx" value="'+(trCnt+1)+'">'
+					 + '</td>'	
+					 + '<td>'+(trCnt+1)+'</td>'
+					 +'<td><input type="text" class="table-input" name="'+id+'Name"></td>'
+					 +'<td><input type="text" class="table-input" name="'+id+'Ip"></td>'
+					 +'</tr>';
+				$("#"+id+"Table > tbody:last").append(html);
+			}
+			else{
+				alert("서버는 최대 6대까지만 등록이 가능합니다.");
 			}
 		}
 	});
+	
+	//삭제 버튼
+	$(".delBtn").click(function(){
+		var id = $(this).attr('id');
+		if ( id.substr(0, 2) == "na" ){
+			id = id.substr(0, 3);
+		}
+		else{
+			id = id.substr(0, 4);
+		}
+		var selectedRadio = $('input[name="select'+id+'ListIdx"]:checked');
+		if (selectedRadio.length > 0) {
+            selectedRadio.closest('tr').remove();
+        } else {
+            alert('삭제할 항목을 선택해 주세요.');
+        }
+	});
+	
+	//저장 버튼 클릭시 알림창 호출
+	$("#serverSaveBtn").click(function(){
+		$("#serverSaveModal").modal("show");
+	});
+	
+	//저장 알림 창 확인 버튼 클릭
+	$("#serverSaveModal .btn-default").click(function(){
+		var data = checkList();
+		if (data.msg != "" ){
+			alert(data.msg);
+		}
+		else{
+			data.msg = "서버구성관리 IP 셋팅 저장";
+			$.ajax({
+				contentType: "application/json; charset=utf-8",
+				url: "/insertKcdsIp",
+				type: "POST",
+				cache: false,
+				dataType: "json",
+				data: JSON.stringify(data),
+				error: function(e){
+					console.log("delete err : "+e.responseText);
+					alert("저장에 실패하였습니다.");
+				},
+				success: function(responseData) {
+					var myJObject = eval(responseData);
+				    var result = myJObject.result;
+				    var message = myJObject.message;
+				   	if(result == "success"){
+				   		alert("저장에 성공하였습니다.");
+				   		window.location.reload();
+				   	} else {
+				   		alert("저장에 실패하였습니다. \n cause : "+message);
+				   	}
+				}
+			});
+		}
+	});
+	
+	//동기화 버튼 클릭 시
+	$("#serverSyncBtn").click(function(){
+		var data = checkList();
+		if (data.msg != "" ){
+			alert(data.msg);
+		}
+		else{
+			$("#serverSyncModal").modal("show");
+		}
+	});
+	
+	//동기화 알림 확인 버튼 클릭 시
+	$("#serverSyncModal .btn-default").click(function(){
+		var data = checkList();
+		data.msg = "서버구성관리 동기화 요청";
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/syncKcdsIp",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(data),
+			error: function(e){
+				console.log("delete err : "+e.responseText);
+				alert("저장에 실패하였습니다.");
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+			    var result = myJObject.result;
+			    var message = myJObject.msg;
+			   	if(result == "success"){
+			   		alert("동기화에 성공하였습니다.");
+			   		window.location.reload();
+			   	} else {
+			   		alert("동기화에 실패하였습니다. \n"+message);
+			   	}
+			}
+		});
+	});
+	
+	//IP 형식체크
+	$('.input-ip').on("blur", function () {
+		var ip = $(this).val();
+	    var parentP = $(this).closest(".mt-10").find('p.modalWarnText');
+		if ( !isNull(ip)){
+	        var obj = valideChkNotMinNotmax("IPVSP6_PATTERN",ip);
+	        if ( obj.ret ){
+				$(this).css('background', '#e8e8e8');
+				parentP.css("display", "none");
+	        }
+	        else{
+	        	$(this).css('background', ERR_COLOR);
+	        	parentP.css("display", "inline-block");
+	        	parentP.children('span').text(obj.msg.replace("[0]", "IP"));
+			}
+		}
+    });
+    
+    //Name 형식체크
+    $('.input-name').on("blur", function () {
+        var name = $(this).val();
+        var parentP = $(this).closest(".mt-10").find('p.modalWarnText');
+		if ( !isNull(name)){
+	        var obj = valideChk("TEXT_PATTERN",name, true, undefined, 32);
+	        if ( obj.ret ){
+				$(this).css('background', '#e8e8e8');
+				parentP.css("display", "none");
+	        }
+	        else{
+	        	$(this).css('background', ERR_COLOR);
+	        	parentP.css("display", "inline-block");
+	        	parentP.children('span').text(obj.msg.replace("[0]", "이름"));
+			}
+		}
+    });
+});
+
+//등록된 IP 관련 유효성 검증
+function checkList(){
+	var mode = $("#selectServerMode option:selected").val();
+	var regxCheck = true;
+	var dataObj = {
+		"mode" : mode,
+		"naHData" : {},
+		"cdsHData" : {},
+		"cdsNData" : {},
+		"naNData" : {},
+		"msg" : ""
+	};
+	//유효성 검증 확인
+	$('.table-input').each(function() {
+	    var bgColor = $(this).css('background-color');  // background-color 값 가져오기
+	    if ( rgbToHex(bgColor) == ERR_COLOR){
+			regxCheck=false;
+		}
+	});
+	if ( regxCheck ){
+		getTableData('naHTable', D_H, mode, dataObj.naHData);
+		getTableData('cdsHTable', D_H, mode, dataObj.cdsHData);
+		getTableData('cdsNTable', D_N, mode, dataObj.cdsNData);
+		getTableData('naNTable', D_N, mode, dataObj.naNData);
+		
+		//서버 별 IP 갯수 확인
+		if( dataObj.naHData.cnt == dataObj.cdsHData.cnt && dataObj.cdsHData.cnt == dataObj.cdsNData.cnt 
+			&& (mode == M_PAIR ? dataObj.cdsNData.cnt == dataObj.naNData.cnt : true)){
+			//IP 입력여부 확인
+			if ( dataObj.naHData.ip == ""){
+				dataObj.msg +="NA-H IP가 입력되지 않았습니다.\n";
+			}
+			if ( dataObj.cdsHData.ip == ""){
+				dataObj.msg +="CDS-H IP가 입력되지 않았습니다.\n";
+			}
+			if ( dataObj.cdsNData.ip == ""){
+				dataObj.msg +="CDS-N IP가 입력되지 않았습니다.\n";
+			}
+			if ( dataObj.naNData.ip == "" && mode == M_PAIR){
+				dataObj.msg +="NA-N IP가 입력되지 않았습니다.";
+			}
+		}
+		else{
+			dataObj.msg += "행 갯수가 동일하지 않습니다.\n서버 IP 등록시 행 갯수가 동일해야합니다.";
+		}
+	}
+	else{
+		dataObj.msg = "표시된 부분의 데이터 형식이 맞지 않습니다.\n수정 후 재요청 부탁드립니다.";
+	}
+	return dataObj;
 }
 
-//모달 초기화
-function modalClear(){
-	$(".modalWarnText").val("");
-	$("#modalNaPairHighServerPolicyIp").val("");
-	$("#modalNaPairHighServerPolicyName").val("");
-	$("#modalNaPairNormalServerPolicyIp").val("");
-	$("#modalNaPairNormalServerPolicyName").val("");
-	$("#modalServerPolicyName").val("");
-	$("#modalServerPolicyIp").val("");
-	$("#modalCdsServerPolicyIp").val("");
-	$("#modalCdsServerPolicyName").val("");
-	$("#modalCdsNormalServerPolicyIp").val("");
-	$("#modalCdsNormalServerPolicyName").val("");
-	$("#modalCdsHighPairServerPolicyIp").val("");
-	$("#modalCdsHighPairServerPolicyName").val("");
-	$("#modalCdsNormalPairServerPolicyIp").val("");
-	$("#modalCdsNormalPairServerPolicyName").val("");
+/** Table 내 데이터 불러오기 */
+function getTableData(id, direct, mode, dataObj){
+	var row = $('#'+id+' > tbody > tr');
+	var name="", ip="", cnt=0;
+	row.each(function(index) {
+	   cnt++;
+	   $(this).children('td').each(function(idx, td) {
+	   		if (idx == 2) {
+	            name += $(td).find('input').val()+((index+1) == row.length ? "" : ",");
+	        } else if (idx == 3) {  // 3번째 td
+	           ip += $(td).find('input').val()+((index+1) == row.length ? "" : ","); 
+	        }
+	   });
+	});
+	dataObj.name = name;
+	dataObj.ip = ip;
+	dataObj.direct = direct;
+	dataObj.cnt = cnt;
+	dataObj.mode = mode;
+	return dataObj;
+}
+
+//서버 모드 변경에 따른 화면 전환
+function changeMode( mode, init){
+	if ( mode == M_PAIR ){ // Pair Mode
+		$(".mt-10").removeClass("div_divisions_3");
+   		$(".mt-10").addClass("div_divisions_4");
+   		$("#naN").show();
+	}
+	else{ // Single Mode
+		$(".mt-10").removeClass("div_divisions_4");
+   		$(".mt-10").addClass("div_divisions_3");
+   		$("#naN").hide();
+	}
 	
+	if ( init ){
+		$("#naHTable > tbody > tr").remove();
+		$("#naNTable > tbody > tr").remove();
+		$("#cdsHTable > tbody > tr").remove();
+		$("#cdsNTable > tbody > tr").remove();
+	}
 }

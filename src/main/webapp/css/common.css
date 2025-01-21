@@ -433,6 +433,21 @@ li.treeview.focus > a > .tree_drop {
 	margin-right: 10px;
 	/* overflow-x: auto; */
 }
+
+.div_divisions_3 {	/* 테이블 3분할 */
+	display: inline-block;
+	width: 32%;
+	margin-right: 10px;
+	/* overflow-x: auto; */
+}
+
+.div_divisions_4 {	/* 테이블 4분할 */
+	display: inline-block;
+	width: 24%;
+	margin-right: 10px;
+	/* overflow-x: auto; */
+}
+
 .div_right3 {	/* [ 프로토콜 설정 > JSON 관리] 화면 내 'Json 테스트' 탭에서 오른쪽 'Json Schema' 영역 */
 	display: inline-block;
 	width: 23%;
@@ -569,6 +584,20 @@ li.treeview.focus > a > .tree_drop {
 	right: 23px;
 	margin-top: 7px;
 }
+
+.table-input {
+	border-radius: 0;
+	background: #e8e8e8;
+	border: 1px solid #bcbcbc;
+	box-shadow: none;
+	box-sizing:border-box;
+	-webkit-box-sizing:border-box;
+	-moz-box-sizing:border-box;
+	height: 33px;
+	padding: 6px 12px;
+	font-size: 12px;
+	width: 96%;
+}
 .form-control {
 	border-radius: 0;
 	background: #e8e8e8;
@@ -648,7 +677,7 @@ li.treeview.focus > a > .tree_drop {
 .btn:hover {
 	color: #fff;
 }
-.registBtn, .modifybtn, .delBtn, .copyBtn, .exportBtn, .importBtn, .startBtn, .stopBtn, .infoBtn, .syncBtn, .chkBtn, .usbBtn, .allImportBtn, .allExportBtn, .issueBtn, .issueImportBtn, .detailsBtn, .dbPswdChangebtn, .esPswdChangebtn, .esRestoreBtn {
+.registBtn, .modifybtn, .delBtn, .copyBtn, .exportBtn, .importBtn, .startBtn, .stopBtn, .infoBtn, .saveBtn, .syncBtn, .chkBtn, .usbBtn, .allImportBtn, .allExportBtn, .issueBtn, .issueImportBtn, .detailsBtn, .dbPswdChangebtn, .esPswdChangebtn, .esRestoreBtn {
 	width: 29px;
 	height: 29px;
 	display: inline-block;
@@ -683,6 +712,10 @@ li.treeview.focus > a > .tree_drop {
 }
 .syncBtn {
 	background: url(/img/btn_donggi.png) no-repeat left center;
+}
+.saveBtn {
+	background: url(/img/btn_save.png) no-repeat left center;
+	background-size: cover;
 }
 .chkBtn {
 	background: url(/img/btn_chk.png) no-repeat left center;
@@ -752,6 +785,11 @@ li.treeview.focus > a > .tree_drop {
 }
 .syncBtn:hover {
 	background: url(/img/btn_donggi_over.png) no-repeat left center;
+	cursor: pointer;
+}
+.saveBtn:hover {
+	background: url(/img/btn_save_over.png) no-repeat left center;
+	background-size:cover;
 	cursor: pointer;
 }
 .chkBtn:hover {
@@ -878,6 +916,15 @@ li.treeview.focus > a > .tree_drop {
 	line-height: 2;
 	position: absolute;
 	right: 70px;
+}
+
+.total_box3 {
+	display: inline-block;
+	height: 24px;
+	min-width: 50px;
+	line-height: 2;
+	position: absolute;
+	right: 5px;
 }
 
 .installLog_total {
@@ -2447,7 +2494,7 @@ p.top_na {
 	color: #fff;
 	background: #959595;
 }
-.form-control[disabled], .form-control[readonly] {
+.table-input[disabled], .table-input[readonly], .form-control[disabled], .form-control[readonly] {
     background-color: #d4d4d4;
 }
 .modalWarnText, .modalWarnText > span, .modalSourceIpWarnText, .modalSourceIpWarnText > span, .modalFilterIpWarnText, .modalFilterIpWarnText > span,
@@ -2744,7 +2791,7 @@ p.top_na {
 [data-placement="right"] + .tooltip > .tooltip-arrow {
 	border-right-color: #6d6660 !important;
 }
-.syncBtn + .tooltip > .tooltip-inner, .infoBtn + .tooltip > .tooltip-inner {
+.saveBtn + .tooltip > .tooltip-inner, .syncBtn + .tooltip > .tooltip-inner, .infoBtn + .tooltip > .tooltip-inner {
 	width: 50px;	
 }
 .modifybtn + .tooltip > .tooltip-inner, .delBtn + .tooltip > .tooltip-inner, .stopBtn + .tooltip > .tooltip-inner {

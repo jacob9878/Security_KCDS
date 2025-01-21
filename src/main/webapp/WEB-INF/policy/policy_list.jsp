@@ -511,7 +511,7 @@
 			
 			<!-- 등록/수정 Modal -->
 			<div class="modal fade" id="policyModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog">
+			  <div class="modal-dialog" style="margin-top:3% !important;">
 			    <div class="modal-content modal-cdsPolicy-dialog">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>

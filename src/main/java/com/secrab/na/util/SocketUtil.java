@@ -266,7 +266,7 @@ public class SocketUtil {
 	                 throw new UnknownHostException("Unable to resolve host: " + addr);
 	              }
 	        }catch(UnknownHostException e) {
-	             System.err.println("socketTest Err : Unknown host " + addr);
+	             logger.error("socketTest Err : Unknown host " + addr);
 	              return "error";
 	        }
 			

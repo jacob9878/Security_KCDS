@@ -2,131 +2,42 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="com.secrab.na.mapper.na.ServerInfoMapper">
-	<select id="selectCdsHighKcdsIp" resultType="KcdsIpVO">
+	<select id="selectKcdsIpDirect" parameterType="int" resultType="KcdsIpVO">
 		select 
 			ki.mode, 
 			ki.direct,
 			substring_index(substring_index(ki.ip, ",", numbers.n), "," , -1) as ip,
 			substring_index(substring_index(ki.name, ",", numbers.n), "," , -1) as name
-		from (
-			select 1 as n union all 
-			select 2 union all
-			select 3 union all 
-			select 4 union all
-			select 5 union all
-			select 6) as numbers
+		from 
+			(
+				select 1 as n union all 
+				select 2 union all
+				select 3 union all 
+				select 4 union all
+				select 5 union all
+				select 6
+			) as numbers
 		    inner join kcds_ip ki
-		    on char_length(ki.ip) - char_length(replace(ki.ip, ",", "")) >= numbers.n - 1 where mode = 0 and direct =1
-		order by ki.ip
+		    on char_length(ki.ip) - char_length(replace(ki.ip, ",", "")) >= numbers.n - 1 
+		    where direct =${direct};
 	</select>
 	
-	<select id="selectOriginaCdsHighList" resultType="KcdsIpVO">
-		select * from kcds_ip where mode = 0 and direct = 1
-	</select>
-	
-	<select id="selectOriginaCdsNormalList" resultType="KcdsIpVO">
-		select * from kcds_ip where mode = 0 and direct = 2
-	</select>
-	
-	<select id="selectCdsNormalKcdsIp" resultType="KcdsIpVO">
-		select 
-			ki.mode, 
-			ki.direct,
-			substring_index(substring_index(ki.ip, ",", numbers.n), "," , -1) as ip,
-			substring_index(substring_index(ki.name, ",", numbers.n), "," , -1) as name
-		from (
-			select 1 as n union all 
-			select 2 union all
-			select 3 union all 
-			select 4 union all
-			select 5 union all
-			select 6) as numbers
-		    inner join kcds_ip ki
-		    on char_length(ki.ip) - char_length(replace(ki.ip, ",", "")) >= numbers.n - 1 where mode = 0 and direct = 2
-		order by ki.ip
-	</select>
-	
-	<select id="selectCdsPairHighKcdsList" resultType="KcdsIpVO">
-		select 
-			ki.mode, 
-			ki.direct,
-			substring_index(substring_index(ki.ip, ",", numbers.n), "," , -1) as ip,
-			substring_index(substring_index(ki.name, ",", numbers.n), "," , -1) as name
-		from (
-			select 1 as n union all 
-			select 2 union all
-			select 3 union all 
-			select 4 union all
-			select 5 union all
-			select 6) as numbers
-		    inner join kcds_ip ki
-		    on char_length(ki.ip) - char_length(replace(ki.ip, ",", "")) >= numbers.n - 1 where mode = 1 and direct =1
-		order by ki.ip
-	</select>
-	
-	<select id="selectCdsPairNormalKcdsList" resultType="KcdsIpVO">
-		select 
-			ki.mode, 
-			ki.direct,
-			substring_index(substring_index(ki.ip, ",", numbers.n), "," , -1) as ip,
-			substring_index(substring_index(ki.name, ",", numbers.n), "," , -1) as name
-		from (
-			select 1 as n union all 
-			select 2 union all
-			select 3 union all 
-			select 4 union all
-			select 5 union all
-			select 6) as numbers
-		    inner join kcds_ip ki
-		    on char_length(ki.ip) - char_length(replace(ki.ip, ",", "")) >= numbers.n - 1 where mode = 1 and direct =2
-		order by ki.ip
-	</select>
-	
-	<select id ="selectKcdsHighPairCdsOriginIp" resultType="KcdsIpVO">
-		select * from kcds_ip where mode =1 and direct =1
-	</select>
-	<select id ="selectKcdsNormalPairCdsOriginIp" resultType="KcdsIpVO">
-		select * from kcds_ip where mode =1 and direct =2
-	</select>
-	
-	
-	<select id="selectKcdsIpAllCount" resultType="int">
+	<select id="selectKcdsIpCnt" resultType="int">
 		SELECT COUNT(*) FROM kcds_ip
 	</select>
 	
-	
-	<select id="selectKcdsIpCount" resultType="int">
-		SELECT COUNT(*) FROM kcds_ip where mode = 0 and direct = 1
-	</select>
-	
-	<select id="selectCdsNormalKcdsIpCount" resultType="int">
-		select COUNT(*) from kcds_ip where mode = 0 and direct = 2
-	</select>
-	
-	<select id="selectCdsHighPairKcdsIpCount" resultType="int">
-		select COUNT(*) from kcds_ip where mode = 1 and direct = 1
-	</select>
-	
-	<select id="selectCdsNormalPairKcdsIpCount" resultType="int">
-		select COUNT(*) from kcds_ip where mode = 1 and direct = 2
-	</select>
-	
-	<select id="insServerInfo" parameterType="String">
+	<select id="insServerInfo" parameterType="map">
 		INSERT INTO kcds_ip 
 		(mode, direct, `ip`, name, ins_date, upd_date)
 		VALUES
 		(#{mode}, #{direct}, #{ip}, #{name}, now(), now())
 	</select>
 	
-	<select id="selectServerInfoModifyView" resultType="KcdsIpVO" parameterType="KcdsIpVO">
-		SELECT * FROM kcds_ip
-	</select>
-	
-	<select id="delServerInfo" parameterType="KcdsIpVO">
+	<select id="delServerInfo" parameterType="map">
 		DELETE FROM kcds_ip WHERE mode = #{mode} and direct = #{direct}
 	</select>
 	
-	<select id="delModeChangeServerInfo" parameterType="KcdsIpVO">
+	<select id="delModeChangeServerInfo" parameterType="map">
 		DELETE FROM kcds_ip WHERE mode = #{mode}
 	</select>
 	
@@ -136,5 +47,7 @@
 		FROM kcds_ip 
 		WHERE direct = 1
 	</select>
+	
+	
 	
 </mapper>

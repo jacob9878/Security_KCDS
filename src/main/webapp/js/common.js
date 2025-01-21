@@ -152,14 +152,17 @@ function clickListEventHN(obj, id){
 	} 
 }
 
-function clickListEvent(obj, id){
+function clickListEvent(obj, name){
 	var objValue = obj.firstChild.nextSibling.firstChild.value;
-	
+	if ( objValue == undefined ){
+		$(obj).find('input[type="radio"]').prop('checked', true);
+	}
+	else{
+		$("input:radio[name="+name+"]:radio[value='"+objValue+"']").prop('checked', true);
+	}
 	for (var i = 0; i < obj.parentNode.children.length; i++) {
 		obj.parentNode.children[i].style.backgroundColor = 'transparent';
 	}
-	
-	$("input:radio[name="+id+"]:radio[value='"+objValue+"']").prop('checked', true);
 	obj.style.backgroundColor = '#F0F0D0';
 }
 
@@ -578,4 +581,12 @@ function logMaskCheckBox(value){
 
 function roundToTwo(num) {
     return +(Math.round(num + "e+2")  + "e-2");
+}
+
+// RGB 값 -> HEX 값으로 변환하는 함수
+function rgbToHex(rgb) {
+    var result = rgb.match(/\d+/g);  // rgb() 값에서 숫자만 추출
+    return "#" + ("0" + parseInt(result[0]).toString(16)).slice(-2) + 
+                 ("0" + parseInt(result[1]).toString(16)).slice(-2) + 
+                 ("0" + parseInt(result[2]).toString(16)).slice(-2);
 }

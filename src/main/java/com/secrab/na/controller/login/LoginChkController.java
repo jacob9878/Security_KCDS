@@ -205,7 +205,7 @@ public class LoginChkController {
 	            admUserVO.setVersion2(version2);
 	            
 	            //na pair mode 확인 1 : single, 2: pair
-	            int pairMode = userMapper.selNaPairMode();
+	            int pairMode = CommonUtil.getIntToIntDefault(userMapper.selNaPairMode(), ConstUtil.SINGLE_MODE);
 	            admUserVO.setNa_pairmode(pairMode);
 	            
 	            //na 프록시 버전
@@ -431,11 +431,9 @@ public class LoginChkController {
 						try (Connection connection = cdsDatasource.getConnection()) {
 							
 							// cds db에 있는 kcds_ip count를 체크한다.
-							int cdsDbKcdsIpCount = cdsServerInfoMapper.naSinlgeServerInfoAllCount();
+							int cdsDbKcdsIpCount = cdsServerInfoMapper.selServerKcdsIpCnt();
 							
 							if(cdsDbKcdsIpCount == 0) {
-								  //mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
-								//mav.setViewName("system/server_info");
 								mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
 							}
 						}catch(SQLNonTransientConnectionException e) {
@@ -447,8 +445,7 @@ public class LoginChkController {
 						}
 						
 						// na db에 있는 kcds_ip count를 체크한다.
-						int naDbKcdsIpCount = serverInfoMapper.selectKcdsIpAllCount();
-						
+						int naDbKcdsIpCount = serverInfoMapper.selectKcdsIpCnt();
 						if(naDbKcdsIpCount == 0) {
 							//mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
 							mav.setViewName("redirect:/serverInfo?"+encdeSessionID);

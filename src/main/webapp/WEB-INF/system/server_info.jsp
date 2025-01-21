@@ -1,961 +1,407 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/functions" prefix="fn"%>
 <%@ taglib prefix="navi" uri="/tld/navi.tld"%>
-
 <html>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-    <head>
-        <meta name="_csrf" content="${_csrf.token}"/>
-        <%@include file="/WEB-INF/includes/common.jsp"%>
-        <script src="/js/system/server_info.js"></script>
-        <script src="/js/system/cdsserver_info.js"></script>
-    </head>
-    <body>
-      	<c:if test="${not empty errorMessage}">
-	        <script type="text/javascript">
-	            alert("${errorMessage}");
-	        </script>
-    	</c:if>
-    	<div class="wrapper">
-    		<aside class="main-sidebar">
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<head>
+		<meta name="_csrf" content="${_csrf.token}"/>
+		<%@include file="/WEB-INF/includes/common.jsp"%>
+		<script>
+			var mode = ${mode};
+		</script>
+		<script src="/js/system/server_info.js"></script>
+	</head>
+	<body>
+		<div class="wrapper">
+			<aside class="main-sidebar">
 				<jsp:include page="/WEB-INF/includes/header.jsp" flush="false">
 					<jsp:param name="page" value="system"/>
 				</jsp:include>
 			</aside>
 			
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
-			
 			<div class="content-wrapper">
-				<section class="content-header">
+					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+					<input type="hidden" id="version_idx" name="version_idx" value="${httpListInfo.version_idx}"/>
+					<section class="content-header">
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-						    <li><a href="#"><span>/ 시스템 설정</span></a></li>
-						    <li><a href="#"><span>/ 서버 구성 관리</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN001}</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN042}</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
-						<div class="excelDiv tabDiv">
-							<input type="hidden" id="tabId" name="tabId"/>
-						</div>
 					</section>
 					
 					<section class="content">
-						<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-				    	<input type="hidden" id="cdsHighSingleCount" name="cdsHighSingleCount"  value="${cdsHighSingleServerInfo.count}"/>
-				    	<input type="hidden" id="cdsNormalSingleCount" name="cdsNormalSingleCount"  value="${cdsNormalSingleServerInfo.count}"/>
-						<div class="tableDiv">
-							<table class="table">
-								<tr>
-									<th>서버 구성</th>
-									<td>
-										<!-- 처음 등록할 때 한번 등록된 후 값을 변경할 수 없기 때문에 더이상 보여주지 않는다. -->
-										<select id="selectMode" name="selectMode" class="form-control">
-											<option value="0" <c:if test="${mode eq 0}">selected</c:if>>Single</option>
-											<option value="1" <c:if test="${mode eq 1}">selected</c:if>>Pair</option>
-										</select>
-									</td>			
-								</tr>
-							</table>
+						<div class="box-header">
+							<h3 class="box-title">${msgs.MN042}</h3>
+							<div class="excelDiv">
+								<span id="serverSaveBtn" class="iconBtn saveBtn" data-toggle="tooltip" data-placement="bottom" title="저장"></span>
+								<span id="serverSyncBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
+								<!-- <span id="httpExportBtn" class="iconBtn exportBtn" data-toggle="tooltip" data-placement="bottom" title="엑셀 다운로드"></span> -->
+	                			<!-- <span id="cvipImportBtn" class="importBtn"></span> -->
+							</div>
 						</div>
 						
-					
-						<ul class="nav menu-tab" id="menuTab">
-							<li class="nav-item active">
-								<a class="nav-link active" data-toggle="tab" href="#naserver">na</a>
-							</li>
-							<li class="nav-item">
-								<a class="nav-link" data-toggle="tab" href="#cdsserver">cds</a>
- 							</li>
-						</ul>
-						
-						<div class="box-body tab-pane fade show active in" id="naserver">
-								<div class="content" id="naSingleMode">
-									<form id="naSingleServerForm" commandName="naSingleServerInfo" action="serverInfo" method="POST">
-									<input type="hidden" id="naSingleCount" name="naSingleCount" value="${naSingleServerInfo.count}"/>
-										<div class="mt-10">
-									        <!-- <div class="btnDiv"> -->
-									        <div>
-									            <span id="serverInfoRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="bottom" title="등록"></span>
-											    <span id="serverInfoDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="bottom" title="삭제"></span>
-											    <span id="naSinglepolicySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="적용"></span>
-									        </div>
-									        
-									        <div class="listBox">
-									        	<div class="tableSubDiv">
-									        		<table class="table-bordered tableList" id="naSingleselectTable">
-									        			<colgroup>
-									        				<col width="1%" />
-									        				<col width="49%"/>
-									        				<col width="50%"/>
-									        			</colgroup>
-									        			<thead>
-									        				<tr id="tableTopTitle" class="topTitle3">
-									        					<th colspan="3">NaGuard High Security</th>
-									        				</tr>
-									        				<tr class="subTitle4">
-									        					<th width="1%">&nbsp;</th>
-									        					<th width="49%">ip</th>
-									        					<th width="50%">name</th>
-									        				</tr>
-									        			</thead>
-									        			<tbody>
-									        				 <c:choose>
-									        					<c:when test="${naSingleServerInfo.count eq 0 }">
-																	<!-- <tr>
-																		<td colspan="12" class="nosearch_row">등록된 서버 정보가 없습니다.</td>
-																	</tr> -->
+						<div class="box-body">
+	                       	<div class="content">
+	                       		<div class="tableDiv">
+	                       			<table class="table">
+										<tbody>
+											<tr>
+											    <th>모드</th>
+											    <td>
+													<select id="selectServerMode" name="selectServerMode" class="form-control">
+														<option value="0" <c:if test="${mode eq 0}">selected</c:if>>Single(싱글)</option>
+														<option value="1" <c:if test="${mode eq 1}">selected</c:if>>Pair(페어)</option>
+													</select>
+											    </td>
+											</tr>
+										</tbody>
+									</table>
+	                       		</div>
+	                       		<!-- NA-H -->
+	                          	 <div id="naH" class="mt-10 div_divisions_3">
+	                          		<div class="div_left_bottom"> <!-- leftListBox -->
+		                            	<div class="btnDiv">
+		                            		<span id="naHRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
+				                            <span id="naHDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
+		                          			<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+		                            	</div>
+		                          		<div class="rightToplistBox">
+		                          			<div class="page_count2">
+											  	<div class="total_box3">Total <c:out value="${naHInfoList.count}" /></div>
+											  	<input type="hidden" id="naHCnt" value="<c:out value="${naHInfoList.count}"/>">
+											</div>
+											
+											<div class="tableSubDiv8">
+												<table class="table-bordered tableList" id="naHTable">
+													<colgroup>
+														<col width="4%" />
+														<col width="16%" />
+														<col width="40%"/>
+														<col width="40%"/>
+													</colgroup>
+													<thead>
+														<tr id="tableTopTitle" class="topTitle">
+												          	<th colspan="10">
+												          		NA - H IP
+												          		<br>
+												          		<small>(NetworkApplication - High Security IP)</small>
+												          	</th>
+												        </tr>
+												        <tr class="subTitle">
+												          	<th width="4%">&nbsp;</th>
+												          	<th width="16%">NO</th>
+												          	<th width="40%">이름</th>
+												          	<th width="40%">IP</th>
+												        </tr>
+												      </thead>
+												      <tbody>
+														 <c:choose>
+															<c:when test="${naHInfoList.count eq 0 }">
+																<tr>
+																	<td colspan="4" class="nosearch_row">검색 결과가 없습니다.</td>
+																</tr>
+															</c:when>
+															<c:otherwise>
+																<c:set var="index" value="1"/>
+																<c:forEach var="naHList" items="${naHInfoList.kcdsIpList}" varStatus="naH" >
+																	<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectnaHListIdx")'>	
+																		<td class="hiddenRadio">
+																			<input type=radio class="hiddenRadio" name="selectnaHListIdx" value="${index}">
+																		</td>
+																		<td><c:out value="${index}" /></td>
+																		<td><input type="text" class="table-input input-name" name="naHName" value="${naHList.name}"></td>
+																		<td><input type="text" class="table-input input-ip" name="naHIp" value="${naHList.ip}"></td>
+																	</tr>
+																	<c:set var="index" value="${index+1}"/>
+																</c:forEach>
+															</c:otherwise>
+														</c:choose>
+													</tbody>
+												</table>
+											</div>
+		                          		</div>
+		                          	</div>
+	                          	</div>
+	                          	<!-- CDS-H -->
+	                          	<div id="cdsH" class="mt-10 div_divisions_3">
+	                          		<div class="div_right_top div_cvip_right_top" style="height: 15%;">
+		                            	<div class="btnDiv">
+		                            		<span id="cdsHRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
+				                            <span id="cdsHDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
+				                            <p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+		                            	</div>
+		                            	
+		                          		<div class="rightToplistBox">
+		                          			<div class="page_count2">
+											  	<div class="total_box3">Total <c:out value="${cdsHInfoList.count}" /></div>
+											  	<input type="hidden" id="cdsHCnt" value="<c:out value="${cdsHInfoList.count}" />">
+											</div>
+											
+											<div class="tableSubDiv8">
+												<table class="table-bordered tableList" id="cdsHTable">
+													<colgroup>
+														<col width="4%" />
+														<col width="16%" />
+														<col width="40%"/>
+														<col width="40%"/>
+													</colgroup>
+													<thead>
+														<tr id="tableTopTitle" class="topTitle">
+												          	<th colspan="10">
+												          		CDS - H IP
+												          		<br>
+												          		<small>(CrossDomainSolution - High Security IP)</small>
+												          	</th>
+												        </tr>
+												        <tr class="subTitle">
+												          	<th width="4%">&nbsp;</th>
+												          	<th width="16%">NO</th>
+												          	<th width="40%">이름</th>
+												          	<th width="40%">IP</th>
+												        </tr>
+												      </thead>
+												      <tbody>
+														<c:choose>
+															<c:when test="${cdsHInfoList.count eq 0 }">
+																<tr>
+																	<td colspan="4" class="nosearch_row">검색 결과가 없습니다.</td>
+																</tr>
+															</c:when>
+															<c:otherwise>
+																<c:set var="index" value="1"/>
+																<c:forEach var="cdsHList" items="${cdsHInfoList.kcdsIpList}" varStatus="naH" >
+																	<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectcdsHListIdx")'>
+																		<td class="hiddenRadio">
+																			<input type=radio class="hiddenRadio" name="selectcdsHListIdx" value="${index}">
+																		</td>	
+																		<td><c:out value="${index}" /></td>
+																		<td><input type="text" class="table-input input-name" name="cdsHName" value="${cdsHList.name}"></td>
+																		<td><input type="text" class="table-input input-ip" name="cdsHIp" value="${cdsHList.ip}"></td>
+																	</tr>
+																	<c:set var="index" value="${index+1}"/>
+																</c:forEach>
+															</c:otherwise>
+														</c:choose>
+													</tbody>
+												</table>
+											</div>
+		                          		</div>
+		                          	</div>
+	                          	</div>
+	                          	<!-- CDS-N -->
+	                          	<div id="cdsN" class="mt-10 div_divisions_3">
+	                          		<div class="div_right_top div_cvip_right_top" style="height: 15%;">
+		                            	<div class="btnDiv">
+		                            		<span id="cdsNRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
+				                            <span id="cdsNDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
+				                            <p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+		                            	</div>
+		                            	
+		                          		<div class="rightToplistBox">
+		                          			<div class="page_count2">
+											  	<div class="total_box3">Total <c:out value="${cdsNInfoList.count}" /></div>
+											  	<input type="hidden" id="cdsNCnt" value="<c:out value='${cdsNInfoList.count}' />">
+											</div>
+											
+											<div class="tableSubDiv8">
+												<table class="table-bordered tableList" id="cdsNTable">
+													<colgroup>
+														<col width="4%" />
+														<col width="16%" />
+														<col width="40%"/>
+														<col width="40%"/>
+													</colgroup>
+													<thead>
+														<tr id="tableTopTitle" class="topTitle">
+												          	<th colspan="10">
+												          		CDS - N IP
+												          		<br>
+												          		<small>(CrossDomainSolution - Normal Security IP)</small>
+												          	</th>
+												        </tr>
+												        <tr class="subTitle">
+												          	<th width="4%">&nbsp;</th>
+												          	<th width="16%">NO</th>
+												          	<th width="40%">이름</th>
+												          	<th width="40%">IP</th>
+												        </tr>
+												      </thead>
+												      <tbody>
+														<c:choose>
+															<c:when test="${cdsNInfoList.count eq 0 }">
+																<tr>
+																	<td colspan="4" class="nosearch_row">검색 결과가 없습니다.</td>
+																</tr>
+															</c:when>
+															<c:otherwise>
+																<c:set var="index" value="1"/>
+																<c:forEach var="cdsNList" items="${cdsNInfoList.kcdsIpList}" varStatus="naH" >
+																	<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectcdsNListIdx")'>	
+																		<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectcdsNListIdx" value="${index}"></td>
+																		<td><c:out value="${index}" /></td>
+																		<td><input type="text" class="table-input input-name" name="cdsNName" value="${cdsNList.name}"></td>
+																		<td><input type="text" class="table-input input-ip" name="cdsNIp" value="${cdsNList.ip}"></td>
+																	<c:set var="index" value="${index+1}"/>
+																</c:forEach>
+															</c:otherwise>
+														</c:choose>
+													</tbody>
+												</table>
+											</div>
+		                          		</div>
+		                          	</div>
+	                          	</div>
+	                          	<!-- NA-N -->
+	                          	<div id="naN" class="mt-10 div_divisions_4" style="display: none;">
+	                          		<div class="div_right_top div_cvip_right_top" style="height: 15%;">
+		                            	<div class="btnDiv">
+		                            		<span id="naNRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
+				                            <span id="naNDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
+				                            <p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+		                            	</div>
+		                            	
+		                          		<div class="rightToplistBox">
+		                          			<div class="page_count2">
+											  	<div class="total_box3">Total <c:out value="${naNInfoList.count}" /></div>
+											  	<input type="hidden" id="naNCnt" value="<c:out value='${naNInfoList.count}' />">
+											</div>
+											
+											<div class="tableSubDiv8">
+												<table class="table-bordered tableList" id="naNTable">
+													<colgroup>
+														<col width="4%" />
+														<col width="16%" />
+														<col width="40%"/>
+														<col width="40%"/>
+													</colgroup>
+													<thead>
+														<tr id="tableTopTitle" class="topTitle">
+												          	<th colspan="10">
+												          		NA - N IP
+												          		<br>
+												          		<small>(NetworkApplication - Normal Security IP)</small>
+												          	</th>
+												        </tr>
+												        <tr class="subTitle">
+												          	<th width="4%">&nbsp;</th>
+												          	<th width="16%">NO</th>
+												          	<th width="40%">이름</th>
+												          	<th width="40%">IP</th>
+												        </tr>
+												      </thead>
+												      <tbody>
+														<c:choose>
+																<c:when test="${naNInfoList.count eq 0 }">
+																	<tr>
+																		<td colspan="4" class="nosearch_row">검색 결과가 없습니다.</td>
+																	</tr>
 																</c:when>
 																<c:otherwise>
-																	<c:set var="index" value="${1 + naSingleServerInfo.count}"/>
-																	<c:forEach var="naSingleServerList" items="${naSingleServerInfo.cdsKcdsIpList}" varStatus="server" >
-																		<input type="hidden" id="naSingleDirect" name="naSingleDirect"/>
-																		<tr>
-																			<td class="hiddenRadio"><input type=radio id="selectNaSingleInfoIdx_${index}" class="hiddenRadio" name="naServerIdx" value="${index}"></td>
-																			<td><c:out value="${naSingleServerList.ip}"/></td>
-																			<td><c:out value="${naSingleServerList.name}"/></td>
-																		</tr>	
+																	<c:set var="index" value="1"/>
+																	<c:forEach var="naNList" items="${naNInfoList.kcdsIpList}" varStatus="naH" >
+																		<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent("selectnaNListIdx")'>	
+																			<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectnaNListIdx" value="${index}"></td>
+																			<td><c:out value="${index}" /></td>
+																			<td><input type="text" class="table-input input-name" name="naNName" value="${naNList.name}"></td>
+																		<td><input type="text" class="table-input input-ip" name="naNIp" value="${naNList.ip}"></td>
+																		</tr>
+																		<c:set var="index" value="${index+1}"/>
 																	</c:forEach>
 																</c:otherwise>
-									        				</c:choose>
-									        			</tbody>
-									        		</table>
-									        	</div>
-									        </div>
-									    </div>
-									    </form>
-									 </div>
-									<div class="content" id="naPairMode">
-										<form id="naPairServerForm" commandName="naPairServerInfo" action="serverInfo" method="POST">
-											<div class="mt-10 div-left">
-										        <div style="margin-top: 10px; margin-bottom: -35;">
-										            <span id="naPairHighServerInfoRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="bottom" title="등록"></span>
-												    <span id="naPairHighServerInfoDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="bottom" title="삭제"></span>
-												    <span id="naPairHighServerInfoSynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="적용"></span>
-										        </div>
-										        
-										        <div class="rightBottomlistBox">
-										        	<div class="tableSubDiv6">
-										        		<table class="table-bordered tableList" id="naPairHighselectTable">
-										        			<colgroup>
-										        				<col width="1%" />
-										        				<col width="25%"/>
-										        				<col width="24%"/>	
-										        			</colgroup>
-										        			<thead>
-										        				<tr id="tableTopTitle" class="topTitle3">
-										        					<th colspan="3">NA High Security</th>
-										        				</tr>
-										        				<tr class="subTitle4">
-										        					<th width="1%">&nbsp;</th>
-										        					<th width="25%">ip</th>
-										        					<th width="24%">name</th>
-										        				</tr>
-										        			</thead>
-										        			<tbody>
-										        				<c:choose>
-										        					<c:when test="${naHighPairServerInfo.count eq 0 }">
-																		<!-- <tr>
-																			<td colspan="12" class="nosearch_row">등록된 서버 정보가 없습니다.</td>
-																		</tr> -->
-																	</c:when>
-																	<c:otherwise>
-																		<c:set var="index" value="${1 + naHighPairServerInfo.count}"/>
-																		<c:forEach var="naHighPairServerInfo" items="${naHighPairServerInfo.cdsKcdsIpList}" varStatus="naPairHighserver" >
-																		<input type="hidden" id="naPairHighDirect" name="naPairHighDirect" value="${naHighPairServerInfo.direct}"/>
-																			<tr>
-																				<td class="hiddenRadio"><input type=radio id="selectNaHighPairInfoIdx" class="hiddenRadio" name="naPairHighServerIdx" value="${index}"></td>
-																				<td><c:out value="${naHighPairServerInfo.ip}"/></td>
-																				<td><c:out value="${naHighPairServerInfo.name}"/></td>
-																			</tr>	
-																		</c:forEach>
-																	</c:otherwise>
-									        					</c:choose>
-										        			</tbody>
-										        		</table>
-										        	</div>
-										        </div>
-									    </div>
-									    
-									
-										    <div class="mt-10 div-right">
-										    
-										        <div style="margin-top: 10px; margin-bottom: -35;">
-										            <span id="naNormalpairServerInfoRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="bottom" title="등록"></span>
-												    <span id="naNormalpairServerInfoDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="bottom" title="삭제"></span>
-												    <span id="naNormalpairServerInfoSynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="적용"></span>
-										        </div>
-										        
-										        <div class="rightToplistBox">
-										        	<div class="tableSubDiv6">
-										        		<table class="table-bordered tableList" id="naPairNormalselectTable">
-										        			<colgroup>
-										        				<col width="1%" />
-										        				<col width="25%"/>
-										        				<col width="24%"/>
-										        			</colgroup>
-										        			<thead>
-										        				<tr id="tableTopTitle" class="topTitle3">
-										        					<th colspan="3">NA Normal Security</th>
-										        				</tr>
-										        				<tr class="subTitle4">
-										        					<th width="1%">&nbsp;</th>
-										        					<th width="25%">ip</th>
-										        					<th width="24%">name</th>
-										        				</tr>
-										        			</thead>
-										        			<tbody>
-										        				<c:choose>
-											        					<c:when test="${naPairNormalServerInfoList.count eq 0 }">
-																			<!-- <tr>
-																				<td colspan="12" class="nosearch_row">등록된 서버 정보가 없습니다.</td>
-																			</tr> -->
-																		</c:when>
-																		<c:otherwise>
-																			<c:set var="index" value="${1 + naPairNormalServerInfoList.count}"/>
-																			<c:forEach var="naPairNormalServerInfo" items="${naPairNormalServerInfoList.cdsKcdsIpList}" varStatus="cdsHighserver" >
-																			<input type="hidden" id="naPairNormalDirect" name="naPairNormalDirect" value="${naPairNormalServerInfo.direct}"/>
-																				<tr>
-																					<td class="hiddenRadio"><input type=radio id="selectNaPairInfoIdx" class="hiddenRadio" name="naNormalPairServerIdx" value="${index}"></td>
-																					<td><c:out value="${naPairNormalServerInfo.ip}"/></td>
-																					<td><c:out value="${naPairNormalServerInfo.name}"/></td>
-																				</tr>	
-																			</c:forEach>
-																		</c:otherwise>
-										        					</c:choose>
-										        			</tbody>
-										        		</table>
-										        	</div>
-										        </div>
-										        </div>
-									</form>	
-								</div>      
-		          			</div>
-							<div class="box-body tab-pane fade" id="cdsserver">
-									<div class="content" id="cdsSingleMode">
-									<form id="cdsSingleServerForm" commandName="cdsSingleServerInfo" action="serverInfo" method="POST">
-									
-										<div class="mt-10 div-left">
-										        <div style="margin-top: 10px; margin-bottom: -35;">
-										            <span id="cdsHighSinlgeServerInfoRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="bottom" title="등록"></span>
-												    <span id="cdsHighSingleServerInfoDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="bottom" title="삭제"></span>
-												    <span id="cdsHighSinlgeServerInfoSynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="적용"></span>
-										        </div>
-										        
-										        <div class="rightBottomlistBox">
-										        	<div class="tableSubDiv6">
-										        		<table class="table-bordered tableList" id="cdsSingleHighselectTable">
-										        			<colgroup>
-										        				<col width="1%" />
-										        				<col width="25%"/>
-										        				<col width="24%"/>	
-										        			</colgroup>
-										        			<thead>
-										        				<tr id="tableTopTitle" class="topTitle3">
-										        					<th colspan="3">CDS High Security</th>
-										        				</tr>
-										        				<tr class="subTitle4">
-										        					<th width="1%">&nbsp;</th>
-										        					<th width="25%">ip</th>
-										        					<th width="24%">name</th>
-										        				</tr>
-										        			</thead>
-										        			<tbody>
-										        				<c:choose>
-										        					<c:when test="${cdsHighSingleServerInfo.count eq 0 }">
-																		<!-- <tr>
-																			<td colspan="12" class="nosearch_row">등록된 서버 정보가 없습니다.</td>
-																		</tr> -->
-																	</c:when>
-																	<c:otherwise>
-																		<c:set var="index" value="${1 + cdsHighSingleServerInfo.count}"/>
-																		<c:forEach var="cdsHighSingleServerList" items="${cdsHighSingleServerInfo.kcdsIpList}" varStatus="cdsHighserver" >
-																			<input type="hidden" id="cdsHighSingleDirect" name="cdsHighSingleDirect" value="${cdsHighSingleServerList.direct}">
-																			<tr>
-																				<td class="hiddenRadio"><input type=radio id="selectCdsHighSingleInfoIdx_${index}" class="hiddenRadio" name="cdsHighServerIdx" value="${index}"></td>
-																				<td><c:out value="${cdsHighSingleServerList.ip}"/></td>
-																				<td><c:out value="${cdsHighSingleServerList.name}"/></td>
-																			</tr>	
-																		</c:forEach>
-																	</c:otherwise>
-									        					</c:choose>
-										        			</tbody>
-										        		</table>
-										        	</div>
-										        </div>
-									    </div>
-									    
-									
-										    <div class="mt-10 div-right">
-										    
-										        <div style="margin-top: 10px; margin-bottom: -35;">
-										            <span id="cdsNormalServerInfoRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="bottom" title="등록"></span>
-												    <span id="cdsNormalSingleserverInfoDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="bottom" title="삭제"></span>
-												    <span id="cdsNormalSingleServerInfoSynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="적용"></span>
-										        </div>
-										        
-										        <div class="rightToplistBox">
-										        	<div class="tableSubDiv6">
-										        		<table class="table-bordered tableList" id="cdsSingleNormalselectTable">
-										        			<colgroup>
-										        				<col width="1%" />
-										        				<col width="25%"/>
-										        				<col width="24%"/>
-										        			</colgroup>
-										        			<thead>
-										        				<tr id="tableTopTitle" class="topTitle3">
-										        					<th colspan="3">CDS Normal Security</th>
-										        				</tr>
-										        				<tr class="subTitle4">
-										        					<th width="1%">&nbsp;</th>
-										        					<th width="25%">ip</th>
-										        					<th width="24%">name</th>
-										        				</tr>
-										        			</thead>
-										        			<tbody>
-										        				<c:choose>
-											        					<c:when test="${cdsNormalSingleServerInfo.count eq 0 }">
-																			<!-- <tr>
-																				<td colspan="12" class="nosearch_row">등록된 서버 정보가 없습니다.</td>
-																			</tr> -->
-																		</c:when>
-																		<c:otherwise>
-																			<c:set var="index" value="${1 + cdsNormalSingleServerInfo.count}"/>
-																			<c:forEach var="cdsNormalSingleServerList" items="${cdsNormalSingleServerInfo.kcdsIpList}" varStatus="cdsHighserver" >
-																				<tr>
-																					<td class="hiddenRadio"><input type=radio id="selectCdsNormalSingleInfoIdx_${index}" class="hiddenRadio" name="cdsNormalServerIdx" value="${index}"></td>
-																					<td><c:out value="${cdsNormalSingleServerList.ip}"/></td>
-																					<td><c:out value="${cdsNormalSingleServerList.name}"/></td>
-																				</tr>	
-																			</c:forEach>
-																		</c:otherwise>
-										        					</c:choose>
-										        			</tbody>
-										        		</table>
-										        	</div>
-										        </div>
-										        </div>
-
-									        </form>
-									       </div>
-									       
-									       <div class="content" id="cdsPairMode">
-									       <form id="cdsPairServerForm" commandName="cdsPairServerInfo" action="serverInfo" method="POST">
-									       
-									        <div class="mt-10 div-left">
-										        <div style="margin-top: 10px; margin-bottom: -35;">
-										            <span id="cdsHighPairServerInfoRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="bottom" title="등록"></span>
-												    <span id="cdsHighPairServerInfoDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="bottom" title="삭제"></span>
-												    <span id="cdsHighPairServerInfoSynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="적용"></span>
-										        </div>
-										        
-										        <div class="rightBottomlistBox">
-										        	<div class="tableSubDiv6">
-										        		<table class="table-bordered tableList" id="cdsPairHighselectTable">
-										        			<colgroup>
-										        				<col width="1%" />
-										        				<col width="25%"/>
-										        				<col width="24%"/>	
-										        			</colgroup>
-										        			<thead>
-										        				<tr id="tableTopTitle" class="topTitle3">
-										        					<th colspan="3">CDS High Security</th>
-										        				</tr>
-										        				<tr class="subTitle4">
-										        					<th width="1%">&nbsp;</th>
-										        					<th width="25%">ip</th>
-										        					<th width="24%">name</th>
-										        				</tr>
-										        			</thead>
-										        			<tbody>
-										        				<c:choose>
-										        					<c:when test="${cdsPairHighServerInfoList.count eq 0 }">
-																		<!-- <tr>
-																			<td colspan="12" class="nosearch_row">등록된 서버 정보가 없습니다.</td>
-																		</tr> -->
-																	</c:when>
-																	<c:otherwise>
-																		<c:set var="index" value="${1 + cdsPairHighServerInfoList.count}"/>
-																		<c:forEach var="cdsHighPairServerList" items="${cdsPairHighServerInfoList.kcdsIpList}" varStatus="cdsHighserver" >
-																		<input type="hidden" id="cdsPairHighDirect" name="cdsPairHighDirect" value="${cdsHighPairServerList.direct}"/>
-																			<tr>
-																				<td class="hiddenRadio"><input type=radio id="selectCdsHighPairInfoIdx_${index}" class="hiddenRadio" name="cdsPairHighServerIdx" value="${index}"></td>
-																				<td><c:out value="${cdsHighPairServerList.ip}"/></td>
-																				<td><c:out value="${cdsHighPairServerList.name}"/></td>
-																			</tr>	
-																		</c:forEach>
-																	</c:otherwise>
-									        					</c:choose>
-										        			</tbody>
-										        		</table>
-										        	</div>
-										        </div>
-									    </div>
-									    <div class="mt-10 div-right">
-									    
-									        <div style="margin-top: 10px; margin-bottom: -35;">
-									            <span id="cdsNormalPairServerInfoRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="bottom" title="등록"></span>
-											    <span id="cdsNormalPairServerPairInfoDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="bottom" title="삭제"></span>
-											    <span id="cdsNormalPairServerInfoSynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="적용"></span>
-									        </div>
-									        
-									        <div class="rightToplistBox">
-									        	<div class="tableSubDiv6">
-									        		<table class="table-bordered tableList" id="cdsPairNormalselectTable">
-									        			<colgroup>
-									        				<col width="1%" />
-									        				<col width="25%"/>
-									        				<col width="24%"/>
-									        			</colgroup>
-									        			<thead>
-									        				<tr id="tableTopTitle" class="topTitle3">
-									        					<th colspan="3">CDS Normal Security</th>
-									        				</tr>
-									        				<tr class="subTitle4">
-									        					<th width="1%">&nbsp;</th>
-									        					<th width="25%">ip</th>
-									        					<th width="24%">name</th>
-									        				</tr>
-									        			</thead>
-									        			<tbody>
-									        				<c:choose>
-										        					<c:when test="${cdsPairNormalServerInfoList.count eq 0 }">
-																		<!-- <tr>
-																			<td colspan="12" class="nosearch_row">등록된 서버 정보가 없습니다.</td>
-																		</tr> -->
-																	</c:when>
-																	<c:otherwise>
-																		<c:set var="index" value="${1 + cdsPairNormalServerInfoList.count}"/>
-																		<c:forEach var="cdsNormalPairServerList" items="${cdsPairNormalServerInfoList.kcdsIpList}" varStatus="cdsHighserver" >
-																			<tr>
-																				<td class="hiddenRadio"><input type=radio id="selectCdsNormalPairInfoIdx_${index}" class="hiddenRadio" name="cdsPairNormalServerIdx" value="${index}"></td>
-																				<td><c:out value="${cdsNormalPairServerList.ip}"/></td>
-																				<td><c:out value="${cdsNormalPairServerList.name}"/></td>
-																			</tr>	
-																		</c:forEach>
-																	</c:otherwise>
-									        					</c:choose>
-									        			</tbody>
-									        		</table>
-									        	</div>
-									        </div>
-									        </div>
-									        
-									        </form>
-									        </div>
-									    
-									 </div>   
-								</section> 
-							</div> 
-			  		</div>
-			
-					    
-
-		    
-		      <!-- 경고 Modal -->
-			  <div class="modal fade" id="serverPolicyWarnModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog2">
-				    <div class="modal-content">
-				      <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title3">알림</h4>
-				        <hr class="modal-hr"/>
-				      </div>
-				      <div class="modal-body">
-				      	<img class="modalImg" src="/img/img-notice_err.png" />
-				      	<p class="modalWarnMsg">정책을 선택하세요.</p>
-				      	<ul class="modalWarnSubMsgDiv">
-				      		<li class="modalWarnSubMsg">* 정책 삭제 시 정책이 선택되어야 합니다.</li>
-				      	</ul>
-				      	<hr class="modal-hr2"/>
-				      </div>
-				      <div class="modal-footer2">
-				        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>
-				      </div>
-				    </div>
-				  </div>
-				</div>
-				
-			  <!-- 적용 시 경고 Modal -->
-			  <div class="modal fade" id="serverPolicySyncWarnModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog2">
-				    <div class="modal-content">
-				      <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title3">알림</h4>
-				        <hr class="modal-hr"/>
-				      </div>
-				      <div class="modal-body">
-				      	<img class="modalImg" src="/img/img-notice_err.png" />
-				      	<p class="modalWarnMsg">정책을 등록해주세요.</p>
-				      	<ul class="modalWarnSubMsgDiv">
-				      		<li class="modalWarnSubMsg">* 정책 적용 시 적용 시킬 정책이 존재해야합니다.</li>
-				      	</ul>
-				      	<hr class="modal-hr2"/>
-				      </div>
-				      <div class="modal-footer2">
-				        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>
-				      </div>
-				    </div>
-				  </div>
-				</div>
-				
-				
-				
-				<!-- mode 변경 시 주의 Modal -->
-				<div class="modal fade" id="serverModeChangeModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog2">
-				    <div class="modal-content">
-				      <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title3">알림</h4>
-				        <hr class="modal-hr"/>
-				      </div>
-				      <div class="modal-body">
-				      	<img class="modalImg" src="/img/img-notice.png" />
-				      	<p class="modalDelMsg">모드를 변경하시겠습니까?</p>
-				      	<ul class="modalDelSubMsgDiv">
-				      		<li class="modalDelSubMsg">* 변경 시 모든 데이터가 초기화 됩니다.</li>
-				      	</ul>
-				      	<hr class="modal-hr2"/>
-				      </div>
-				      <div class="modal-footer2">
-				        <button type="button" class="btn btn-cancle" id="modeChangeCancle" data-dismiss="modal">취소</button>
-				        <button type="button" class="btn btn-default" id="modeChangeOk"data-dismiss="modal">확인</button>
-				      </div>
-				    </div>
-				  </div>
-				</div>
-				
-				
-				<!-- 삭제 Modal -->
-				<div class="modal fade" id="serverPolicyDelModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog2">
-				    <div class="modal-content">
-				      <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title3">알림</h4>
-				        <hr class="modal-hr"/>
-				      </div>
-				      <div class="modal-body">
-				      	<img class="modalImg" src="/img/img-notice.png" />
-				      	<p class="modalDelMsg">삭제하시겠습니까?</p>
-				      	<ul class="modalDelSubMsgDiv">
-				      		<li class="modalDelSubMsg">* 삭제한 정책(은/는) 복구하실 수 없습니다.</li>
-				      	</ul>
-				      	<hr class="modal-hr2"/>
-				      </div>
-				      <div class="modal-footer2">
-				        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-				        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalDeleteBtn()">확인</button>
-				      </div>
-				    </div>
-				  </div>
-				</div>
-				
-				<!-- NA SINLGE 등록/수정 Modal -->
-				<div class="modal fade" id="serverPolicyModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog modal-svrPolicy-dialog">
-				    <div class="modal-content">
-				      <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title">서버 정보 수정</h4>
-				        <hr class="modal-hr"/>
-				      </div>
-				      <div class="modal-body modal-svrPolicy-body">
-				        <ul>
-				        	<li>
-				        		<span class="madalSub">서버 IP</span>
-				        		<input class="form-control modalInput" type="text" id="modalServerPolicyIp" name="modalServerPolicyIp" />
-				        	</li>
-				        	<li>
-				        		<span class="madalSub">서버 이름</span>
-				        		<input class="form-control modalInput" type="text" id="modalServerPolicyName" name="modalServerPolicyName" />
-				        	</li>
-				        	
-				        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-				        	
-				        	<input class="form-control modalInput" type="hidden" id="modalSvrPolicyIdx" name="modalSvrPolicyIdx" />
-				        </ul>
-				      </div>
-				      <div class="modal-footer">
-				        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-				        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="naSingleserverPolicyModalRegistBtn()">적용</button>
-				      </div>
-				    </div>
-				  </div>
-				</div>
-				
-				
-				<!-- NA pair High server 등록/수정 Modal -->
-				<div class="modal fade" id="naPairHighServerRegModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog modal-svrPolicy-dialog">
-				    <div class="modal-content">
-				      <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title">서버 정보 수정</h4>
-				        <hr class="modal-hr"/>
-				      </div>
-				      <div class="modal-body modal-svrPolicy-body">
-				        <ul>
-				        	<li>
-				        		<span class="madalSub">High IP</span>
-				        		<input class="form-control modalInput" type="text" id="modalNaPairHighServerPolicyIp" name="modalNaPairHighServerPolicyIp" />
-				        	</li>
-				        	<li>
-				        		<span class="madalSub">High 서버이름</span>
-				        		<input class="form-control modalInput" type="text" id="modalNaPairHighServerPolicyName" name="modalNaPairHighServerPolicyName" />
-				        	</li>
-				        	
-				        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-				        	
-				        </ul>
-				      </div>
-				      <div class="modal-footer">
-				        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-				        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="naPairHighServerPolicyModalRegistBtn()">적용</button>
-				      </div>
-				    </div>
-				  </div>
-				</div>
-				
-				<!-- NA pair Normal server 등록/수정 Modal -->
-				<div class="modal fade" id="naPairNormalServerRegModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog modal-svrPolicy-dialog">
-				    <div class="modal-content">
-				      <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title">서버 정보 수정</h4>
-				        <hr class="modal-hr"/>
-				      </div>
-				      <div class="modal-body modal-svrPolicy-body">
-				        <ul>
-				        	<li>
-				        		<span class="madalSub">Normal IP</span>
-				        		<input class="form-control modalInput" type="text" id="modalNaPairNormalServerPolicyIp" name="modalNaPairNormalServerPolicyIp" />
-				        	</li>
-				        	<li>
-				        		<span class="madalSub">Normal 서버이름</span>
-				        		<input class="form-control modalInput" type="text" id="modalNaPairNormalServerPolicyName" name="modalNaNormalPairServerPolicyName" />
-				        	</li>
-				        	
-				        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-				        	
-				        </ul>
-				      </div>
-				      <div class="modal-footer">
-				        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-				        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="naPairNormalServerPolicyModalRegistBtn()">적용</button>
-				      </div>
-				    </div>
-				  </div>
-				</div>
-				
-				<!-- CDS HighSINLGE 등록/수정 Modal -->
-				<div class="modal fade" id="cdsHighServerPolicyModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog modal-svrPolicy-dialog">
-				    <div class="modal-content">
-				      <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title">서버 정보 등록</h4>
-				        <hr class="modal-hr"/>
-				      </div>
-				      <div class="modal-body modal-svrPolicy-body">
-				        <ul>
-				        	<li>
-				        		<span class="madalSub">High IP</span>
-				        		<input class="form-control modalInput" type="text" id="modalCdsServerPolicyIp" name="modalCdsServerPolicyIp" />
-				        	</li>
-				        	<li>
-				        		<span class="madalSub">High 서버이름</span>
-				        		<input class="form-control modalInput" type="text" id="modalCdsServerPolicyName" name="modalCdsServerPolicyName" />
-				        	</li>
-
-				        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-				        	
-				        </ul>
-				      </div>
-				      <div class="modal-footer">
-				        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-				        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="cdsHighSingleserverPolicyModalRegistBtn()">등록</button>
-				      </div>
-				    </div>
-				  </div>
-				</div>
-				
-				<!-- CDS NormalSINLGE 등록/수정 Modal -->
-				<div class="modal fade" id="cdsNormalServerPolicyModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog modal-svrPolicy-dialog">
-				    <div class="modal-content">
-				      <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title">서버 정보 수정</h4>
-				        <hr class="modal-hr"/>
-				      </div>
-				      <div class="modal-body modal-svrPolicy-body">
-				        <ul>
-
-				        	<li>
-				        		<span class="madalSub">Normal IP</span>
-				        		<input class="form-control modalInput" type="text" id="modalCdsNormalServerPolicyIp" name="modalCdsNormalServerPolicyIp" />
-				        	</li>
-				        	<li>
-				        		<span class="madalSub">Normal 서버이름</span>
-				        		<input class="form-control modalInput" type="text" id="modalCdsNormalServerPolicyName" name="modalCdsNormalServerPolicyName" />
-				        	</li>
-				        	
-				        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-				        	
-				        </ul>
-				      </div>
-				      <div class="modal-footer">
-				        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-				        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="cdsNormalSingleserverPolicyModalRegistBtn()">적용</button>
-				      </div>
-				    </div>
-				  </div>
-				</div>
-				
-				
-				<!-- CDS High Pair 등록/수정 Modal -->
-				<div class="modal fade" id="cdsHighPairServerPolicyModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog modal-svrPolicy-dialog">
-				    <div class="modal-content">
-				      <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title">서버 정보 수정</h4>
-				        <hr class="modal-hr"/>
-				      </div>
-				      <div class="modal-body modal-svrPolicy-body">
-				        <ul>
-				        	<li>
-				        		<span class="madalSub">High IP</span>
-				        		<input class="form-control modalInput" type="text" id="modalCdsHighPairServerPolicyIp" name="modalCdsHighPairServerPolicyIp" />
-				        	</li>
-				        	<li>
-				        		<span class="madalSub">High 서버이름</span>
-				        		<input class="form-control modalInput" type="text" id="modalCdsHighPairServerPolicyName" name="modalCdsHighPairServerPolicyName" />
-				        	</li>
-
-				        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-				        	
-				        </ul>
-				      </div>
-				      <div class="modal-footer">
-				        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-				        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="cdsHighPairserverPolicyModalRegistBtn()">적용</button>
-				      </div>
-				    </div>
-				  </div>
-				</div>
-				
-				<!-- CDS Normal Pair 등록/수정 Modal -->
-				<div class="modal fade" id="cdsNormalPiarServerPolicyModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog modal-svrPolicy-dialog">
-				    <div class="modal-content">
-				      <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title">서버 정보 수정</h4>
-				        <hr class="modal-hr"/>
-				      </div>
-				      <div class="modal-body modal-svrPolicy-body">
-				        <ul>
-
-				        	<li>
-				        		<span class="madalSub">Normal IP</span>
-				        		<input class="form-control modalInput" type="text" id="modalCdsNormalPairServerPolicyIp" name="modalCdsNormalPairServerPolicyIp" />
-				        	</li>
-				        	<li>
-				        		<span class="madalSub">Normal 서버이름</span>
-				        		<input class="form-control modalInput" type="text" id="modalCdsNormalPairServerPolicyName" name="modalCdsNormalPairServerPolicyName" />
-				        	</li>
-				        	
-				        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-				        	
-				        </ul>
-				      </div>
-				      <div class="modal-footer">
-				        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-				        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="cdsNormalPairserverPolicyModalRegistBtn()">적용</button>
-				      </div>
-				    </div>
-				  </div>
-				</div>
-				
-				<!-- na single 적용 Modal -->
-				<div class="modal fade" id="naSinlgeServerPolicySyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog2">
-				    <div class="modal-content">
-				     <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title3">알림</h4>
-				        <hr class="modal-hr"/>
-				     </div>
-				     <div class="modal-body">
-				      	<img class="modalImg" src="/img/img-notice_help.png" />
-				      	<p class="modalSyncMsg">적용하시겠습니까?</p>
-				      	<ul class="modalSyncSubMsgDiv">
-				      		<li class="modalSyncSubMsg">* 적용 전에는 정책이 반영되지 않습니다.</li>
-				      	</ul>
-				      	<hr class="modal-hr2"/>
-				     </div>
-				     <div class="modal-footer2">
-				       <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-				       <button type="button" class="btn btn-default" data-dismiss="modal" onclick="naSinglemodalSyncBtn()">확인</button>
-				     </div>
-				   </div>
-				</div>
+															</c:choose>
+													</tbody>
+												</table>
+											</div>
+		                          		</div>
+		                          	</div>
+	                          	</div>
+	                          	
+			                </div>
+			          	</div>
+					</section>
 			</div>
 			
-			<div class="modal fade" id="naPairHighServerPolicySyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog2">
-				    <div class="modal-content">
-				     <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title3">알림</h4>
-				        <hr class="modal-hr"/>
-				     </div>
-				     <div class="modal-body">
-				      	<img class="modalImg" src="/img/img-notice_help.png" />
-				      	<p class="modalSyncMsg">적용하시겠습니까?</p>
-				      	<ul class="modalSyncSubMsgDiv">
-				      		<li class="modalSyncSubMsg">* 적용 전에는 정책이 반영되지 않습니다.</li>
-				      	</ul>
-				      	<hr class="modal-hr2"/>
-				     </div>
-				     <div class="modal-footer2">
-				       <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-				       <button type="button" class="btn btn-default" data-dismiss="modal" onclick="naHighPairModalSyncBtn()">확인</button>
-				     </div>
-				   </div>
-				</div>
+			<!-- 모드 변경 Modal -->
+			<div class="modal fade" id="modeChangeModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog2">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title3">알림</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body">
+			      	<img class="modalImg" src="/img/img-notice.png" />
+			      	<p class="modalDelMsg">모드를 변경하시겠습니까?</p>
+			      	<ul class="modalDelSubMsgDiv">
+			      		<li class="modalDelSubMsg"> * 변경 시 기존 데이터가 모두 삭제되며 복원이 불가 합니다.</li>
+			      	</ul>
+			      	<hr class="modal-hr2"/>
+			      </div>
+			      <div class="modal-footer2">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal">확인</button>
+			      </div>
+			    </div>
+			  </div>
 			</div>
 			
-			
-			<div class="modal fade" id="naPairNormalServerPolicySyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog2">
-				    <div class="modal-content">
-				     <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title3">알림</h4>
-				        <hr class="modal-hr"/>
-				     </div>
-				     <div class="modal-body">
-				      	<img class="modalImg" src="/img/img-notice_help.png" />
-				      	<p class="modalSyncMsg">적용하시겠습니까?</p>
-				      	<ul class="modalSyncSubMsgDiv">
-				      		<li class="modalSyncSubMsg">* 적용 전에는 정책이 반영되지 않습니다.</li>
-				      	</ul>
-				      	<hr class="modal-hr2"/>
-				     </div>
-				     <div class="modal-footer2">
-				       <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-				       <button type="button" class="btn btn-default" data-dismiss="modal" onclick="naNormalPairModalSyncBtn()">확인</button>
-				     </div>
-				   </div>
-				</div>
+			<!-- 저장 Modal -->
+			<div class="modal fade" id="serverSaveModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog2">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title3">알림</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body">
+			      	<img class="modalImg" src="/img/img-notice.png" />
+			      	<p class="modalDelMsg">저장하시겠습니까?</p>
+			      	<ul class="modalDelSubMsgDiv">
+			      		<li class="modalDelSubMsg"> * 저장한 이후에는 복원이 불가 합니다. <br>동기화버튼 클릭후 저장 데이터가 서버에 반영됩니다.</li>
+			      	</ul>
+			      	<hr class="modal-hr2"/>
+			      </div>
+			      <div class="modal-footer2">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal">확인</button>
+			      </div>
+			    </div>
+			  </div>
 			</div>
 			
-			<!-- cds high single 적용 Modal -->
-				<div class="modal fade" id="cdsHighSinlgeServerPolicySyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog2">
-				    <div class="modal-content">
-				     <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title3">알림</h4>
-				        <hr class="modal-hr"/>
-				     </div>
-				     <div class="modal-body">
-				      	<img class="modalImg" src="/img/img-notice_help.png" />
-				      	<p class="modalSyncMsg">적용하시겠습니까?</p>
-				      	<ul class="modalSyncSubMsgDiv">
-				      		<li class="modalSyncSubMsg">* 적용 전에는 정책이 반영되지 않습니다.</li>
-				      	</ul>
-				      	<hr class="modal-hr2"/>
-				     </div>
-				     <div class="modal-footer2">
-				       <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-				       <button type="button" class="btn btn-default" data-dismiss="modal" onclick="cdsHighSinglemodalSyncBtn()">확인</button>
-				     </div>
-				   </div>
-				</div>
+			<!-- 동기화 Modal -->
+			<div class="modal fade" id="serverSyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-dialog2">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+			        <h4 class="modal-title3">알림</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body">
+			      	<img class="modalImg" src="/img/img-notice_help.png" />
+			      	<p class="modalSyncMsg">동기화하시겠습니까?</p>
+			      	<ul class="modalSyncSubMsgDiv">
+			      		<li class="modalSyncSubMsg">* 동기화 전에는 서버 구성 정책(이/가) 반영 되지 않습니다.</li>
+			      	</ul>
+			      	<hr class="modal-hr2"/>
+			      </div>
+			      <div class="modal-footer2">
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">확인</button>
+			      </div>
+			    </div>
+			  </div>
 			</div>
 			
-			<!-- cds normal single 적용 Modal -->
-				<div class="modal fade" id="cdsNormalSinlgeServerPolicySyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog2">
-				    <div class="modal-content">
-				     <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title3">알림</h4>
-				        <hr class="modal-hr"/>
-				     </div>
-				     <div class="modal-body">
-				      	<img class="modalImg" src="/img/img-notice_help.png" />
-				      	<p class="modalSyncMsg">적용하시겠습니까?</p>
-				      	<ul class="modalSyncSubMsgDiv">
-				      		<li class="modalSyncSubMsg">* 적용 전에는 정책이 반영되지 않습니다. </br> * 정책 적용 후엔 추가, 수정이 불가함으로 신중히 진행하시길 바랍니다.</li>
-				      	</ul>
-				      	<hr class="modal-hr2"/>
-				     </div>
-				     <div class="modal-footer2">
-				       <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-				       <button type="button" class="btn btn-default" data-dismiss="modal" onclick="cdsNormalSinglemodalSyncBtn()">확인</button>
-				     </div>
-				   </div>
-				</div>
-			</div>
-			
-			<!-- cds high pair 적용 Modal -->
-				<div class="modal fade" id="cdsHighPairServerPolicySyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog2">
-				    <div class="modal-content">
-				     <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title3">알림</h4>
-				        <hr class="modal-hr"/>
-				     </div>
-				     <div class="modal-body">
-				      	<img class="modalImg" src="/img/img-notice_help.png" />
-				      	<p class="modalSyncMsg">적용하시겠습니까?</p>
-				      	<ul class="modalSyncSubMsgDiv">
-				      		<li class="modalSyncSubMsg">* 적용 전에는 정책이 반영되지 않습니다.</li>
-				      	</ul>
-				      	<hr class="modal-hr2"/>
-				     </div>
-				     <div class="modal-footer2">
-				       <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-				       <button type="button" class="btn btn-default" data-dismiss="modal" onclick="cdsHighPairServerPolicySync()">확인</button>
-				     </div>
-				   </div>
-				</div>
-			</div>
-			
-			<!-- cds normal pair 적용 Modal -->
-				<div class="modal fade" id="cdsNormalPairServerPolicySyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
-				  <div class="modal-dialog2">
-				    <div class="modal-content">
-				     <div class="modal-header">
-				        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-				        <h4 class="modal-title3">알림</h4>
-				        <hr class="modal-hr"/>
-				     </div>
-				     <div class="modal-body">
-				      	<img class="modalImg" src="/img/img-notice_help.png" />
-				      	<p class="modalSyncMsg">적용하시겠습니까?</p>
-				      	<ul class="modalSyncSubMsgDiv">
-				      		<li class="modalSyncSubMsg">* 적용 전에는 정책이 반영되지 않습니다. </br> * 정책 적용 후엔 추가, 수정이 불가함으로 신중히 진행하시길 바랍니다.</li>
-				      	</ul>
-				      	<hr class="modal-hr2"/>
-				     </div>
-				     <div class="modal-footer2">
-				       <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-				       <button type="button" class="btn btn-default" data-dismiss="modal" onclick="cdsNormalPairemodalSyncBtn()">확인</button>
-				     </div>
-				   </div>
-				</div>
-			</div>
-	
-    </body>
+			<%@include file="/WEB-INF/includes/footer.jsp"%>
+		</div>
+	</body>
 </html>

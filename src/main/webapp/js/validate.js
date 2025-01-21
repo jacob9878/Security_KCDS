@@ -183,14 +183,12 @@ function lengthChk( value, min, max, required){
 		return retObj;
 	}
 	
-
 	//최소값 체크
 	if ( min !=undefined && value.length < min ){
 		retObj.ret=false;
 		retObj.msg+="[0](은/는) 최소 "+min+"자릿수";
 	}
 	
-	console.log("max : " + max);
 	//최대값 체크
 	if ( max !=0 && value.length > max ){
 		retObj.ret=false;
