@@ -27,6 +27,7 @@
 				<form id="admKeyForm" commandName="admKeyInfo" action="admKey" method="POST">	
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${admKeyListInfo.page}"/>
+					<input type="hidden" id="pairUseYn" value="${use_yn}"/>
 			
 					<section class="content-header">
 						<ol>
@@ -180,6 +181,11 @@
 							<p>약 1분 이상의 시간이 소요될 수 있습니다.</p>
 						</div>
 			        	
+			        	<div class="selectRestoreDiv" style="top: auto;">
+			      			<input type="checkbox" id="selectCheckCdsH" name="selectCds" value="1"><label for="selectCheckCdsH">CDS H</label>
+     						<input type="checkbox" id="selectCheckCdsN" name="selectCds" value="2"><label for="selectCheckCdsN">CDS N</label>
+			      		</div>
+			        	
 			        	<input class="form-control modalInput" type="hidden" id="modalAdmKeyCommand" name="modalAdmKeyCommand" />
 			        	<input class="form-control modalInput" type="hidden" id="modalAdmKeyMsg" name="modalAdmKeyMsg" />
 			        	<input type="hidden" id="RSAModulus" value="${RSAModulus}" />
@@ -210,6 +216,10 @@
 			      	<ul class="modalDelSubMsgDiv">
 			      		<li class="modalDelSubMsg">* 키 생성 후 동기화전까지 서비스 사용이 불가합니다.</li>
 			      	</ul>
+			      	<div class="selectRestoreDiv">
+			      		<input type="checkbox" id="selectCheckCdsH" name="selectCds" value="1"><label for="selectCheckCdsH">CDS H</label>
+     					<input type="checkbox" id="selectCheckCdsN" name="selectCds" value="2"><label for="selectCheckCdsN">CDS N</label>
+			      	</div>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">

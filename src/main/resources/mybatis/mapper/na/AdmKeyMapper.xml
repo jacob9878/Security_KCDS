@@ -15,4 +15,8 @@
 		WHERE code = 'key'
 		<if test="selectAdmKeyMsg > 0">AND msg LIKE CONCAT('%',#{selectAdmKeyMsg2},'%')</if>
 	</select>
+	
+	<select id="selectPairmodeUseYN" resultType="String">
+		SELECT use_yn FROM policy_config WHERE conf_key='PAIR_MODE'
+	</select>
 </mapper>

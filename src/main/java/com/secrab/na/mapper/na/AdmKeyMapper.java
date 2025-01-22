@@ -12,4 +12,5 @@ import com.secrab.na.vo.AdmKeyListVO;
 public interface AdmKeyMapper {
 	public List<AdmActionLogVO> selectAdmKey(AdmKeyListVO vo) throws Exception;
 	public int selectAdmKeyCnt(AdmKeyListVO vo) throws Exception;
+	public String selectPairmodeUseYN() throws Exception;
 }
