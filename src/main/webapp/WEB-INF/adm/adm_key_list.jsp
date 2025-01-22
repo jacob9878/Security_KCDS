@@ -181,7 +181,8 @@
 							<p>약 1분 이상의 시간이 소요될 수 있습니다.</p>
 						</div>
 			        	
-			        	<div class="selectRestoreDiv" style="top: auto;">
+			        	<div class="selectRestoreDiv" style="top: auto;left: 10px;">
+			        		<span class="admPswdMadalSub" style="margin-right: 10px;">* Server Type</span>
 			      			<input type="checkbox" id="selectCheckCdsH" name="selectCds" value="1"><label for="selectCheckCdsH">CDS H</label>
      						<input type="checkbox" id="selectCheckCdsN" name="selectCds" value="2"><label for="selectCheckCdsN">CDS N</label>
 			      		</div>
