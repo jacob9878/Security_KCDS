@@ -20,7 +20,7 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="integrityLogForm" commandName="integrityLogInfo" action="integrityLog" method="POST">
+				<form id="integrityLogForm" commandName="integrityLogInfo" action="integrityLog" method="POST" onsubmit="return false">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${integrityLogListInfo.page}"/>
 					<input type="hidden" id="errCode" name="errCode" value="${integrityLogListInfo.errCode}"/>

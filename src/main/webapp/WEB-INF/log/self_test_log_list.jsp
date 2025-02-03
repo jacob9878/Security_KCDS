@@ -20,7 +20,7 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="selfTestLogForm" commandName="selfTestLogInfo" action="selfTestLog" method="POST">
+				<form id="selfTestLogForm" commandName="selfTestLogInfo" action="selfTestLog" method="POST" onsubmit="return false">
 				<form:checkbox path="/SelfTestLog"/>
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${selfTestLogListInfo.page}"/>

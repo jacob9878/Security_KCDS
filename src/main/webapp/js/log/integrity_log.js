@@ -36,15 +36,16 @@ $(function() {
 
 function search() {
 	var form = document.getElementById("integrityLogForm");
-
+	form.action = "/integrityLog";
+	$("#integrityLogForm").attr("onsubmit", "return true");
 	form.submit();
-
 	return false;
 }
 
 function goPage(page) {
 	var form = document.getElementById("integrityLogForm");
-	
+	form.action = "/integrityLog";
+	$("#integrityLogForm").attr("onsubmit", "return true");
 	document.getElementById("page").value = page;
 	
 	form.submit();
@@ -52,7 +53,7 @@ function goPage(page) {
 
 function doExcel() {
 	var form = document.getElementById("integrityLogForm");
-	
+	$("#integrityLogForm").attr("onsubmit", "return true");
 	form.action = "/integrityLogExcel";
 	
 	form.submit();

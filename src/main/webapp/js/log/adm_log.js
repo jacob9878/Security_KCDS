@@ -45,26 +45,24 @@ $(function() {
 
 function search() {
 	var form = document.getElementById("admLogForm");
-
+	form.action = "/admLog";
+	$("#admLogForm").attr("onsubmit", "return true");
 	form.submit();
-
 	return false;
 }
 
 function goPage(page) {
 	var form = document.getElementById("admLogForm");
-	
+	form.action = "/admLog";
+	$("#admLogForm").attr("onsubmit", "return true");
 	document.getElementById("page").value = page;
-	
 	form.submit();
 }
 
 function doExcel() {
 	var form = document.getElementById("admLogForm");
-	
 	form.action = "/admLogExcel";
-	
+	$("#admLogForm").attr("onsubmit", "return true");
 	form.submit();
-
 	return false;
 }

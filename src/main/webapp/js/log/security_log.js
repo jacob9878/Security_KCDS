@@ -42,33 +42,28 @@ $(function() {
 
 function search() {
 	var form = document.getElementById("securityLogForm");
-
+	form.action = "/securityLog";
+	$("#securityLogForm").attr("onsubmit", "return true");
 	checkboxValue();
-	
 	form.submit();
-
 	return false;
 }
 
 function goPage(page) {
 	var form = document.getElementById("securityLogForm");
-	
+	form.action = "/securityLog";
+	$("#securityLogForm").attr("onsubmit", "return true");
 	document.getElementById("page").value = page;
-	
 	checkboxValue();
-	
 	form.submit();
 }
 
 function doExcel() {
 	var form = document.getElementById("securityLogForm");
-	
 	form.action = "/securityLogExcel";
-	
+	$("#securityLogForm").attr("onsubmit", "return true");
 	checkboxValue();
-	
 	form.submit();
-
 	return false;
 }
 

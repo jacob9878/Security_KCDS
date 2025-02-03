@@ -20,7 +20,7 @@
          <%@ include file="/WEB-INF/includes/info.jsp" %>
          
          <div class="content-wrapper">
-            <form id="systemLogForm" commandName="systemLogInfo" action="systemLog" method="POST">
+            <form id="systemLogForm" commandName="systemLogInfo" action="systemLog" method="POST"  onsubmit="return false">
             <form:checkbox path="/systemLog"/>
                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
                <input type="hidden" id="page" name="page" value="${systemLogListInfo.page}"/>

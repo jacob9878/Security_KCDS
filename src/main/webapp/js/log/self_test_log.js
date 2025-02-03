@@ -25,6 +25,7 @@ $(function() {
 		var form = document.getElementById("selfTestLogForm");
 		
 		document.getElementById("page").value = page;
+		$("#selfTestLogForm").attr("onsubmit", "return true");
 		
 		form.submit();
 	});
@@ -36,7 +37,8 @@ $(function() {
 
 function search() {
 	var form = document.getElementById("selfTestLogForm");
-	
+	form.action = "/selfTestLog";
+	$("#selfTestLogForm").attr("onsubmit", "return true");
 	form.submit();
 
 	return false;
@@ -44,7 +46,8 @@ function search() {
 
 function goPage(page) {
 	var form = document.getElementById("selfTestLogForm");
-	
+	form.action = "/selfTestLog";
+	$("#selfTestLogForm").attr("onsubmit", "return true");
 	document.getElementById("page").value = page;
 	
 	form.submit();

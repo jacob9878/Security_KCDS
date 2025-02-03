@@ -20,7 +20,7 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="securityLogForm" commandName="securityLogInfo" action="securityLog" method="POST">
+				<form id="securityLogForm" commandName="securityLogInfo" action="securityLog" method="POST" onsubmit="return false">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${securityLogListInfo.page}"/>
 					<input type="hidden" id="selectSecurityLogType" name="selectSecurityLogType" value="${securityLogListInfo.selectSecurityLogType}"/>

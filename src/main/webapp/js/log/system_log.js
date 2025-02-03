@@ -90,13 +90,12 @@ $(function() {
 });
 
 function search() {
-   var form = document.getElementById("systemLogForm");
-
-   logTypeCheckboxValue();
-   logLevelCheckboxValue();
-   form.submit();
-
-   return false;
+	var form = document.getElementById("systemLogForm");
+	logTypeCheckboxValue();
+	logLevelCheckboxValue();
+	$("#systemLogForm").attr("onsubmit", "return true");
+	form.submit();
+	return false;
 }
 
 function goPage(page) {
