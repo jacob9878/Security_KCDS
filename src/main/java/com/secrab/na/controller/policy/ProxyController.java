@@ -9,11 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -41,13 +36,11 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.cds.CdsCodeMapper;
 import com.secrab.na.mapper.cds.ProxyMapper;
 import com.secrab.na.mapper.na.LogMapper;
-import com.secrab.na.mapper.na.ProxyConfigMapper;
-import com.secrab.na.vo.ConfigProxyVO;
-import com.secrab.na.vo.ProxyListVO;
-import com.secrab.na.elastic.ElasticUtil;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConstUtil;
@@ -57,7 +50,14 @@ import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.CodeVO;
+import com.secrab.na.vo.ConfigProxyVO;
 import com.secrab.na.vo.ElasticLogVO;
+import com.secrab.na.vo.ProxyListVO;
+
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 
 @Controller
@@ -71,8 +71,8 @@ public class ProxyController {
 	@Autowired
 	private CdsCodeMapper cdsCodeMapper;
 	
-	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
-	ProxyConfigMapper proxyConfigMapper;
+	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
+	ServerInfoMapper serverInfoMapper;
 	
 	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
@@ -257,7 +257,7 @@ public class ProxyController {
 				strResult = "conn_fail";
 				outResult = "conn_fail";
 			} else {
-				String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+				String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
 				
 				String in = SocketUtil.syncRequest(1022, "db refresh config_proxy\n", ip);
 				String out = SocketUtil.syncRequest(1023, "db refresh config_proxy\n", ip);

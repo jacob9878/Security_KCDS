@@ -41,14 +41,14 @@ public class NaRootDBConfig {
         
         Properties dsProperties = new Properties();
         dsProperties.setProperty("sslMode", "trust");
-        dsProperties.setProperty("useSsl", "true");
-        dsProperties.setProperty("trustServerCertificate", "true");
-        dsProperties.setProperty("disableSslHostnameVerification", "true");
+//        dsProperties.setProperty("useSsl", "true");
+//        dsProperties.setProperty("trustServerCertificate", "true");
+//        dsProperties.setProperty("disableSslHostnameVerification", "true");
   
 		com.zaxxer.hikari.HikariDataSource dataSource = new com.zaxxer.hikari.HikariDataSource();
 		dataSource.setDriverClassName("org.mariadb.jdbc.Driver");
-		dataSource.setUsername(config.get("user"));
-        dataSource.setPassword(config.get("password"));
+		dataSource.setUsername("root");
+        dataSource.setPassword("");
         dataSource.setDataSourceProperties(dsProperties);
         dataSource.setJdbcUrl(url);
 		return dataSource;

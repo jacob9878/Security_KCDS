@@ -31,6 +31,7 @@ import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.AdmPolicyMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
@@ -84,6 +85,9 @@ public class ServerStateController {
 	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
 	ProxyConfigMapper proxyConfigMapper;
 	
+	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
+	ServerInfoMapper serverInfoMapper;
+	
 	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
 	
@@ -93,7 +97,7 @@ public class ServerStateController {
 		//String naPairmode = (String) data.get("naPairmode");
 
 		//cds ip
-		String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+		String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 		
 		//임계 값, 포화 값
 		int logPercent = admPolicyMapper.selectLogDiskPercent("log_disk_percent");
@@ -123,7 +127,7 @@ public class ServerStateController {
 		map.put("naOutMemory", naOutMemory);
 		
 		map.put("elastic", getElasticDisk("localhost"));
-		map.put("cdsElastic", getElasticDisk(ip));
+		map.put("cdsElastic", getElasticDisk(cds_ip));
 		
 		map.put("logPercent", logPercent);
 		map.put("logMaxPercent", logMaxPercent);
@@ -188,7 +192,7 @@ public class ServerStateController {
 		String outResult = "fail";
 		
 		if(server < 2) { //cds
-			String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+			String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 			
 			inResult = SocketUtil.handleRequest(1022, ip);
 			outResult = SocketUtil.handleRequest(1023, ip);
@@ -210,7 +214,7 @@ public class ServerStateController {
 					.type(ConstUtil.ELS_TPYE_MENUAL).code(outCode)
 					.message(msg).module("kcds_web").build());
 		} else {
-			String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+			String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 			
 			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 			//pair_mode 적용
@@ -639,7 +643,7 @@ public class ServerStateController {
 		int server = (Integer)data.get("server"); // 1: cds_in / 2:na_in / 4: cds_out / 5: na_out\
 		String msg = (String) data.get("msg");
 		String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
-		String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+		String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 		String info = "";
 		String result = "fail";
 		String serverName = "";

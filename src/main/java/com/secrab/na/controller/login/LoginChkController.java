@@ -216,14 +216,14 @@ public class LoginChkController {
 	            naProxyVerH = (naProxyVerH.equals("unknown")) ? naProxyVerH : "v"+naProxyVerH;
 	            
 	            //cds 프록시 버전
-	            String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
-	            AdmUserVO inVerVO = CommonService.getInProxyVersion(ip, ConstUtil.CDS);
-	            AdmUserVO outVerVO = CommonService.getOutProxyVersion(ip, ConstUtil.CDS);
+	            String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
+	            AdmUserVO inVerVO = CommonService.getInProxyVersion(cds_ip, ConstUtil.CDS);
+	            AdmUserVO outVerVO = CommonService.getOutProxyVersion(cds_ip, ConstUtil.CDS);
 	            
 	            
 	            // pairMode인 경우 cds_Hip 1033번으로 통신함
 	            if(pairMode > 0) {
-	            	AdmUserVO naOutVerVO = CommonService.getOutProxyVersion(ip,ConstUtil.NA);
+	            	AdmUserVO naOutVerVO = CommonService.getOutProxyVersion(cds_ip,ConstUtil.NA);
 	            	
 	            	String naProxyVerN = naOutVerVO.getProxy_n_ver();
 	            	naProxyVerN = (naProxyVerN.equals("unknown")) ? naProxyVerN : "v"+naProxyVerN;

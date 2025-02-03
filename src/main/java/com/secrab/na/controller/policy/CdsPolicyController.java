@@ -53,6 +53,7 @@ import com.secrab.na.mapper.na.FilterIpMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.vo.CdsPolicyListVO;
 import com.secrab.na.vo.CdsPolicyVO;
@@ -105,8 +106,8 @@ public class CdsPolicyController {
 	@Autowired
 	private CdsCodeMapper cdsCodeMapper;
 	
-	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
-	ProxyConfigMapper proxyConfigMapper;
+	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
+	ServerInfoMapper serverInfoMapper;
 	
 	@Resource(name="com.secrab.na.mapper.na.MenuMapper")
 	MenuMapper menuMapper;
@@ -472,7 +473,7 @@ public class CdsPolicyController {
 				strResult = "conn_fail";
 				outResult = "conn_fail";
 			} else {
-				String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+				String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;;
 				
 				String in = SocketUtil.syncRequest(1022, "db refresh policy\n", ip);
 				String out = SocketUtil.syncRequest(1023, "db refresh policy\n", ip);

@@ -11,14 +11,10 @@ import java.util.Properties;
 
 import javax.sql.DataSource;
 
-import jakarta.annotation.Resource;
-
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.mybatis.spring.annotation.MapperScan;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.ApplicationContext;
@@ -26,8 +22,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
-
 import com.secrab.na.util.ConfigUtil;
+
+import jakarta.annotation.Resource;
 
 
 @Configuration
@@ -48,7 +45,10 @@ public class CdsDBConfig {
     	
         String url = null;
         
-        String sql = "SELECT value FROM proxy_config WHERE pkey = 'cds_ip'";
+        String sql = "SELECT"
+        		+ "			SUBSTRING_INDEX(ip, ',', 1) as cds_ip"
+        		+ "		FROM kcds_ip"
+        		+ "		WHERE direct = 1";
         ResultSet rs = null;
         String cdsIp = "";
         try (Connection connection = datasource.getConnection()){
@@ -56,7 +56,7 @@ public class CdsDBConfig {
         	rs = statement.executeQuery(sql);
         	
         	while (rs.next()) {
-        		cdsIp = rs.getString("value");
+        		cdsIp = rs.getString("cds_ip");
 			}
         	statement.close();
 		} catch (Exception e) {
@@ -92,6 +92,47 @@ public class CdsDBConfig {
         
 		return dataSource;
     }
+	
+    public DataSource cdsDatasource(String cdsIp) throws UnknownHostException {
+		
+    	String database = "cds";
+    	
+    	HashMap<String, String> config = ConfigUtil.getConfigData("mysql");
+    	
+        String url = null;
+        String[] hostList = cdsIp.split(",");
+        //서버 ip형식 체크
+        InetAddress[] Adress = InetAddress.getAllByName(hostList[0]);
+        for (InetAddress inetAddress : Adress) {
+        	if(inetAddress instanceof Inet6Address) {
+        		url = "jdbc:mariadb://address=(protocol=tcp)(host="+inetAddress.getHostAddress()+")(port="+config.get("port")+")/"+database;
+        		break;
+        	}
+        	else if(url == null)
+        		url = "jdbc:mariadb://"+inetAddress.getHostAddress()+":"+config.get("port")+"/"+database+"?characterEncoding=UTF-8&serverTimezone=UTC";
+        }
+        
+        //ssl set
+        Properties dsProperties = new Properties();
+        dsProperties.setProperty("sslMode", "trust");
+        // mtls 적용
+        dsProperties.setProperty("keyStore", config.get("ssl-p12"));
+        dsProperties.setProperty("keyStorePassword", config.get("ssl-password"));
+        dsProperties.setProperty("keyStoreType", "PKCS12");
+        
+		com.zaxxer.hikari.HikariDataSource dataSource = new com.zaxxer.hikari.HikariDataSource();
+		dataSource.setDriverClassName("org.mariadb.jdbc.Driver");
+		dataSource.setUsername(config.get("user"));
+        dataSource.setPassword(config.get("password"));
+        dataSource.setDataSourceProperties(dsProperties);
+        dataSource.setJdbcUrl(url);
+        
+		return dataSource;
+    }
+    
+    public void setDatasource(DataSource datasource) {
+		this.datasource = datasource;
+	}
     
     @Bean(name="cdsSqlSessionFactory")
     public SqlSessionFactory cdsSqlSessionFactory(@Qualifier("cdsDatasource") DataSource cdsDatasource, ApplicationContext applicationContext) throws Exception{

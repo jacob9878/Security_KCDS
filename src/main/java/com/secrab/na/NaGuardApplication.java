@@ -5,9 +5,6 @@ import java.sql.Statement;
 
 import javax.sql.DataSource;
 
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpSessionListener;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,15 +15,19 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.secrab.na.util.MultiThreadUtil;
-import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.scheduler.Scheduler;
 import com.secrab.na.scheduler.SchedulerRunner;
 import com.secrab.na.session.SessionConfig;
+import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.MultiThreadUtil;
+import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpSessionListener;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -48,6 +49,9 @@ public class NaGuardApplication implements CommandLineRunner{
 	
 	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
 	ProxyConfigMapper proxyConfigMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
+	ServerInfoMapper serverInfoMapper;
 	
 	@Autowired
     @Resource(name = "datasource")
@@ -92,7 +96,7 @@ public class NaGuardApplication implements CommandLineRunner{
           int pairMode = 0;
           try {
         	  
-        	ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+        	ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
           	//naIp = CommonUtil.getHostAddr("localhost");
           	naIp = proxyConfigMapper.selectProxyConfigValue("na_ip");
 

@@ -34,7 +34,10 @@ public class CdsRootDBConfig {
         HashMap<String, String> config = ConfigUtil.getConfigData("mysql");
         String url = null;
         
-        String sql = "SELECT value FROM proxy_config WHERE pkey = 'cds_ip'";
+        String sql = "SELECT"
+        		+ "			SUBSTRING_INDEX(ip, ',', 1) as cds_ip"
+        		+ "		FROM kcds_ip"
+        		+ "		WHERE direct = 1";
         ResultSet rs = null;
         String cdsIp = "";
         try (Connection connection = datasource.getConnection()){
@@ -42,7 +45,7 @@ public class CdsRootDBConfig {
         	rs = statement.executeQuery(sql);
         	
         	while (rs.next()) {
-        		cdsIp = rs.getString("value");
+        		cdsIp = rs.getString("cds_ip");
 			}
         	statement.close();
 		} catch (Exception e) {
