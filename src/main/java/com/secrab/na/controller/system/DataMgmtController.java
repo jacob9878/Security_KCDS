@@ -19,11 +19,6 @@ import java.util.Map;
 
 import javax.sql.DataSource;
 
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
@@ -43,7 +38,7 @@ import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.DataMgmtMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
-import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
@@ -60,6 +55,11 @@ import com.secrab.na.vo.DataMgmtListVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.ReturnVO;
+
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 
 @Controller
@@ -84,8 +84,8 @@ public class DataMgmtController {
 	@Resource(name="com.secrab.na.mapper.na.DataMgmtMapper")
 	DataMgmtMapper dataMgmtMapper;
 	
-	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
-	ProxyConfigMapper proxyConfigMapper;
+	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
+	ServerInfoMapper serverInfoMapper;
 	
 	@Resource(name="com.secrab.na.mapper.na.MenuMapper")
 	MenuMapper menuMapper;
@@ -287,7 +287,7 @@ public class DataMgmtController {
                             try {
                                 logger.info("Mysql conf change H Start ");
                                 
-                                String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+                                String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
                                 String inInfo = SocketUtil.syncRequest(1022, "config modify mysql.conf client password "+pswd+"\n", ip);
                                 
                                 if(inInfo == "error") {
@@ -349,7 +349,7 @@ public class DataMgmtController {
 				int PORT = Integer.parseInt(map.get("port"));
 				String ID = map.get("user");
 				String PW = map.get("password");
-				String CDSIP = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+				String CDSIP = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
 				
 				if(PW.equals(pswd)) {
 					//이전 패스워드 검사
@@ -460,7 +460,7 @@ public class DataMgmtController {
 				String ID = map.get("user");
 				String PW = map.get("password");
 				
-				String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+				String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
 				
 				HOST = (server < 2) ? ip : HOST; 
 				

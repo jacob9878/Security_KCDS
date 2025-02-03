@@ -14,8 +14,6 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
-import jakarta.annotation.Resource;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,17 +28,19 @@ import com.secrab.na.mapper.cds.CdsCodeMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MessageMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
-import com.secrab.na.util.MultiThreadUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmPolicyVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MessagesVO;
 import com.secrab.na.vo.SnapshotVO;
+
+import jakarta.annotation.Resource;
 
 
 @Component
@@ -68,6 +68,9 @@ public class Scheduler {
 	 
 	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
 	ProxyConfigMapper proxyConfigMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
+	ServerInfoMapper serverInfoMapper;
 	 
 	@Resource(name="com.secrab.na.mapper.cds.CdsCodeMapper")
 	CdsCodeMapper cdsCodeMapper;
@@ -121,7 +124,7 @@ public class Scheduler {
 		    	//CDS IP set
 		    	String ip = "";
 				try {
-					ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+					ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 				} catch (Exception e1) {
 					logger.error(e1.getMessage());
 				}
@@ -499,7 +502,7 @@ public class Scheduler {
 			} else {
 				//NA Pairmode default : 0, N 존재 시 : 1
 				int pairMode = userMapper.selNaPairMode();
-				String cds_ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+				String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
 				String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 				
 				inInfo = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_HW_STATUS, na_ip, ConstUtil.CONNECT_FAIL_CNT0);

@@ -280,11 +280,15 @@ public class ConfigUtil {
 	 */
 	public static String encryptSEEDCBC(String str) throws Exception {
 		byte[] enc = KISA_SEED_CBC.SEED_CBC_Encrypt(KEY, IV, str.getBytes(CHARSET), 0, str.getBytes(CHARSET).length); 
-		System.out.println(stringToHex0x(enc));
+		//System.out.println(stringToHex0x(enc));
 	    return Base64.encode(enc);
 	}
 	
 	public static void main(String[] args) {
-		
+		try {
+			System.out.println(encryptSEEDCBC("test"));
+		} catch (Exception e) {
+			e.printStackTrace();
+		} 
 	}
 }

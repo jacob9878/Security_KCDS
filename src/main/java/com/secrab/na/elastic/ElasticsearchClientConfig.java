@@ -134,7 +134,10 @@ public class ElasticsearchClientConfig {
     	HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
     	HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
     	
-    	String sql = "SELECT value FROM proxy_config WHERE pkey = 'cds_ip'";
+    	String sql = "SELECT"
+        		+ "			SUBSTRING_INDEX(ip, ',', 1) as cds_ip"
+        		+ "		FROM kcds_ip"
+        		+ "		WHERE direct = 1";
         ResultSet rs = null;
         String cdsIp = "";
         try (Connection connection = datasource.getConnection()){
@@ -142,7 +145,7 @@ public class ElasticsearchClientConfig {
         	rs = statement.executeQuery(sql);
         	
         	while (rs.next()) {
-        		cdsIp = rs.getString("value");
+        		cdsIp = rs.getString("cds_ip");
 			}
         	statement.close();
         	

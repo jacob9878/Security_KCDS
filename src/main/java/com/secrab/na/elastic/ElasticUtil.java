@@ -63,7 +63,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.PreserializedJson;
@@ -112,8 +112,8 @@ public class ElasticUtil {
     @Resource(name = "datasource")
     private DataSource datasource;
 	
-	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
-	ProxyConfigMapper proxyConfigMapper;
+	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
+	ServerInfoMapper serverInfoMapper;
 	
 	@Value("${na.database.name}")
 	private String database;
@@ -1021,7 +1021,7 @@ public class ElasticUtil {
         HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
 		try {
 			NA_HOST = map.get("host");
-			CDS_HOST = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+			CDS_HOST = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 		} catch (Exception e1) {
 			logger.error(e1.getMessage());
 		}
@@ -1232,7 +1232,7 @@ public class ElasticUtil {
         HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
 		try {
 			NA_HOST = map.get("host");
-			CDS_HOST = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+			CDS_HOST = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 		} catch (Exception e1) {
 			logger.error(e1.getMessage());
 		}

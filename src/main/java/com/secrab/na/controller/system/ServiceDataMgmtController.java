@@ -5,11 +5,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,9 +23,11 @@ import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
+import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
@@ -42,6 +39,11 @@ import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.ReturnVO;
 import com.secrab.na.vo.ServiceDataMgmtListVO;
 import com.secrab.na.vo.ServiceDataMgmtVO;
+
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 
 @Controller
@@ -56,6 +58,9 @@ public class ServiceDataMgmtController {
 	
 	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
 	ProxyConfigMapper proxyConfigMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
+	ServerInfoMapper serverInfoMapper;
 	
 	@Resource(name="com.secrab.na.mapper.na.CodeMapper")
 	CodeMapper codeMapper;
@@ -123,7 +128,7 @@ public class ServiceDataMgmtController {
 						int serverType = vo.getSelectServiceDataMgmtType();
 						int serverDomain = vo.getSelectServiceDataMgmtDomain();
 						
-						String cds_ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+						String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
 						String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
 						String svrStrArr[] = {"범용보안통제서버", "체계연동통제서버"};
 						String domainStrArr[] = {"H", "N"};
