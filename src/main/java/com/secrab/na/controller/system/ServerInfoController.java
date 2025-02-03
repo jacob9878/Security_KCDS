@@ -1,6 +1,8 @@
 package com.secrab.na.controller.system;
 
 import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +22,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 
+import com.secrab.na.CdsDBConfig;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.cds.CdsServerInfoMapper;
 import com.secrab.na.mapper.na.LogMapper;
@@ -27,6 +30,7 @@ import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
+import com.secrab.na.scheduler.SchedulerRunner;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
@@ -78,6 +82,10 @@ public class ServerInfoController {
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
+
+	@Autowired
+	SchedulerRunner runner;
+	
 	/**
 	 * Search Data
 	 * @param req
@@ -101,72 +109,73 @@ public class ServerInfoController {
 	    int menuLevel = 0;
 		MenuVO menuVO = new MenuVO();
 		ModelAndView mav = new ModelAndView();
-		AdmUserVO userVO2 = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		
-			logger.info("KcdsIp Session ID Check Start");
-
-				if (sessionChk.equals("OK")) {
-						AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-				    	mav.setViewName(sessionChk);
-				    	menuVO.setUrl("/serverInfo");
-						menuLevel = menuMapper.chkUserAuth(menuVO);
-						
-						if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
-						    mav.setViewName("system/server_info");
-						    // 데이터 조회 Start
-						    int mode = CommonUtil.getIntToIntDefault(userMapper.selNaPairMode(), ConstUtil.SINGLE_MODE) ;
-						    // CDS H 정보
-						    List<KcdsIpVO> cdsHList =  serverInfoMapper.selectKcdsIpDirect(ConstUtil.LOC_H);
-						    cdsHVo.setKcdsIpList(cdsHList);
-						    cdsHVo.setCount(cdsHList.size());
-							// CDS N 정보
-						    List<KcdsIpVO> cdsNList =  serverInfoMapper.selectKcdsIpDirect(ConstUtil.LOC_N);
-						    cdsNVo.setKcdsIpList(cdsNList);
-						    cdsNVo.setCount(cdsNList.size());
-						    
-						    //CDS DB에 접속하여 NA 정보 불러오기
-						    try (Connection connection = cdsDatasource.getConnection()) {
-							    // NA H 정보
-							    List<KcdsIpVO> naHList =  cdsServerInfoMapper.selectKcdsIpDirect(ConstUtil.LOC_H);
-							    naHVo.setKcdsIpList(naHList);
-							    naHVo.setCount(naHList.size());
-							    
-							    if ( mode == ConstUtil.PAIR_MODE ) {
-							    	// NA N 정보
-								    List<KcdsIpVO> naNList =  cdsServerInfoMapper.selectKcdsIpDirect(ConstUtil.LOC_N);
-								    naNVo.setKcdsIpList(naNList);
-								    naNVo.setCount(naNList.size());
-							    }
-						    }catch (Exception e) {
-						    	naHVo.setCount(0);
-						    	naNVo.setCount(0);
-						    	logger.error("cds connection fail."+e.getMessage());
-							}
-						    
-						    req.getSession().setAttribute("mode",mode);
-						    mav.addObject("naHInfoList", naHVo);
-						    mav.addObject("cdsHInfoList", cdsHVo);
-						    mav.addObject("cdsNInfoList", cdsNVo);
-						    mav.addObject("naNInfoList", naNVo);
-						    logger.info("kcdsList End");
+		logger.info("KcdsIp Session ID Check Start");
+		if (sessionChk.equals("OK")) {
+		    	mav.setViewName(sessionChk);
+		    	menuVO.setUrl("/serverInfo");
+				menuLevel = menuMapper.chkUserAuth(menuVO);
+				
+				if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
+				    mav.setViewName("system/server_info");
+				    // 데이터 조회 Start
+				    int mode = CommonUtil.getIntToIntDefault(userMapper.selNaPairMode(), ConstUtil.SINGLE_MODE) ;
+				    // CDS H 정보
+				    List<KcdsIpVO> cdsHList =  serverInfoMapper.selectKcdsIpDirect(ConstUtil.LOC_H);
+				    cdsHVo.setKcdsIpList(cdsHList);
+				    cdsHVo.setCount(cdsHList.size());
+					// CDS N 정보
+				    List<KcdsIpVO> cdsNList =  serverInfoMapper.selectKcdsIpDirect(ConstUtil.LOC_N);
+				    cdsNVo.setKcdsIpList(cdsNList);
+				    cdsNVo.setCount(cdsNList.size());
+				    
+				    //CDS DB에 접속하여 NA 정보 불러오기
+				    try (Connection connection = cdsDatasource.getConnection()) {
+					    // NA H 정보
+					    List<KcdsIpVO> naHList =  cdsServerInfoMapper.selectKcdsIpDirect(ConstUtil.LOC_H);
+					    naHVo.setKcdsIpList(naHList);
+					    naHVo.setCount(naHList.size());
+					    
+					    if ( mode == ConstUtil.PAIR_MODE ) {
+					    	// NA N 정보
+						    List<KcdsIpVO> naNList =  cdsServerInfoMapper.selectKcdsIpDirect(ConstUtil.LOC_N);
+						    naNVo.setKcdsIpList(naNList);
+						    naNVo.setCount(naNList.size());
+					    }
+				    }catch (Exception e) {
+				    	naHVo.setCount(0);
+				    	naNVo.setCount(0);
+				    	logger.error("cds connection fail."+e.getMessage());
 					}
-				}
-				else {
-					if(sessionChk.equals("duplicate")) {
-						//사용자 세션 삭제
-				    	userMapper.delAdmSession(userVO2.getId());
-				    	
-				    	ReturnVO retVO = new ReturnVO();
-						SessionConfig.removeSession(req.getSession().getId());
-		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
-		    			req.getSession().setAttribute("ret", retVO);
-		    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO2.getId(), userVO2.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
-						req.getSession().removeAttribute("user");
-						mav.setViewName("login/duplicate");
-					} else {
-						mav.setViewName(sessionChk);
-					}
-				}
+				    
+				    req.getSession().setAttribute("mode",mode);
+				    mav.addObject("naHInfoList", naHVo);
+				    mav.addObject("cdsHInfoList", cdsHVo);
+				    mav.addObject("cdsNInfoList", cdsNVo);
+				    mav.addObject("naNInfoList", naNVo);
+				    userVO.setNa_pairmode(mode);
+					httpSession.setAttribute(SessionConfig.USER_INFO_KEY,  userVO);
+				    SessionConfig.setSessionid(httpSession.getId(), httpSession);
+				    logger.info("kcdsList End");
+			}
+		}
+		else {
+			if(sessionChk.equals("duplicate")) {
+				//사용자 세션 삭제
+		    	userMapper.delAdmSession(userVO.getId());
+		    	
+		    	ReturnVO retVO = new ReturnVO();
+				SessionConfig.removeSession(req.getSession().getId());
+    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
+    			req.getSession().setAttribute("ret", retVO);
+    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), userVO.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
+				req.getSession().removeAttribute("user");
+				mav.setViewName("login/duplicate");
+			} else {
+				mav.setViewName(sessionChk);
+			}
+		}
 	    return mav;
 	}
 	
@@ -192,11 +201,13 @@ public class ServerInfoController {
 		try {
 			logger.info("Kcds ip Insert Start");
 			
+			String cdsIps = "localhost";
 			//CDS -H 저장
 			logger.info("Kcds ip Insert CDS-H");
 			Map<String, Object> dataMap = new HashMap<>();
 			if (kcdsIps.get("cdsHData") instanceof Map) {
 				dataMap =(Map<String, Object>) kcdsIps.get("cdsHData");
+				cdsIps = dataMap.get("ip").toString();
 			    serverInfoMapper.delServerInfo(dataMap);
 			    serverInfoMapper.insServerInfo(dataMap);
 			}
@@ -216,14 +227,22 @@ public class ServerInfoController {
 				msg = "error : map change fail";
 				retMap.put("msg", msg);
 			}
-		    
-		    try (Connection connection = cdsDatasource.getConnection()) {
+			
+		    try (Connection connection = new CdsDBConfig().cdsDatasource(cdsIps).getConnection()) {
 		    	logger.info("Kcds ip Insert NA-H");
 		    	dataMap.clear();
 				if (kcdsIps.get("naHData") instanceof Map) {
 					dataMap =(Map<String, Object>) kcdsIps.get("naHData");
-				    cdsServerInfoMapper.delServerInfo(dataMap);
-				    cdsServerInfoMapper.insServerInfo(dataMap);
+					Statement statement = connection.createStatement();
+		            statement.addBatch("DELETE FROM kcds_ip WHERE mode = "+dataMap.get("mode").toString()+" AND direct ="+dataMap.get("direct").toString());
+		            statement.addBatch("INSERT INTO kcds_ip"
+				            		+ "		(mode, direct, `ip`, name, ins_date, upd_date)"
+				            		+ "		VALUES "
+				            		+ "		("+dataMap.get("mode").toString()+", "+dataMap.get("direct").toString()+", '"
+				            		+ dataMap.get("ip").toString()+"', '"+dataMap.get("name").toString()+"', now(), now())");
+		            statement.executeBatch();
+		            statement.clearBatch();
+		            statement.close();
 				}
 				else {
 					msg = "error : map change fail";
@@ -236,30 +255,36 @@ public class ServerInfoController {
 					dataMap =(Map<String, Object>) kcdsIps.get("naNData");
 					if ( Integer.parseInt(dataMap.get("mode").toString()) == ConstUtil.PAIR_MODE ) {
 						logger.info("Kcds ip Insert NA-N");
-					    cdsServerInfoMapper.delServerInfo(dataMap);
-					    cdsServerInfoMapper.insServerInfo(dataMap);
+						Statement statement = connection.createStatement();
+			            statement.addBatch("DELETE FROM kcds_ip WHERE mode = "+dataMap.get("mode").toString()+" AND direct ="+dataMap.get("direct").toString());
+			            statement.addBatch("INSERT INTO kcds_ip"
+					            		+ "		(mode, direct, `ip`, name, ins_date, upd_date)"
+					            		+ "		VALUES "
+					            		+ "		("+dataMap.get("mode").toString()+", "+dataMap.get("direct").toString()+", '"
+					            		+ dataMap.get("ip").toString()+"', '"+dataMap.get("name").toString()+"', now(), now())");
+			            statement.executeBatch();
+			            statement.clearBatch();
+			            statement.close();
 					}
 				}
 				else {
 					msg = "error : map change fail";
 					retMap.put("msg", msg);
 				}
+				strResult = "success";
 		    }catch (Exception e) {
 		    	msg = "Fail to save Na";
 				logger.error("Kcds Ip NA DB insert cds ip Err " + e);
 		    	retMap.put("msg", msg);
 			}
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
-			
-			strResult = "success";
 			retMap.put("result", strResult);
 		} catch (Exception e) {
 	    	msg = "Fail to save CDS";
 			logger.error("Kcds Ip NA DB insert cds ip Err " + e);
 			retMap.put("msg", msg);
 		}
-		
-		logger.info("Kcds Ip Mode change End");
+		logger.info("Kcds ip Insert End");
 		
 		return retMap;
 	}
@@ -321,13 +346,20 @@ public class ServerInfoController {
 		String msg = (String) kcdsIp.get("msg");
 		String strResult = "fail";
 		Map<String, Object> retMap= new HashMap<>();
+		String na_ip = CommonUtil.getStringDefault(proxyConfigMapper.selectProxyConfigValue("na_ip"), "localhost");
+		String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 		
 		try {
 			logger.info("Sync Kcds Ip Start");
 			int naCnt=0, cdsCnt=0;
 			cdsCnt = serverInfoMapper.selectKcdsIpCnt();
-			try (Connection connection = cdsDatasource.getConnection()) {
-				naCnt = cdsServerInfoMapper.selServerKcdsIpCnt();
+			try (Connection connection = new CdsDBConfig().cdsDatasource(cds_ip).getConnection()) {
+				Statement statement = connection.createStatement();
+				ResultSet rs = statement.executeQuery("select count(*) as cnt from kcds_ip");
+				while (rs.next()) {
+					naCnt = rs.getInt("cnt");
+				}
+	            statement.close();
 			}catch(Exception e) {
 				logger.error("Sync Kcds ip cnt Err " + e);
 				msg = "Fail to Sync. Cause : Can't get Counts!";
@@ -338,8 +370,6 @@ public class ServerInfoController {
 				msg = "Fail to Sync. Cause :  Please click the save button and synchronize.\n저장버튼 클릭 후 동기화 해주시기 바랍니다.";
 			}
 			else {
-				String na_ip = CommonUtil.getStringDefault(proxyConfigMapper.selectProxyConfigValue("na_ip"), "localhost");
-				String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 				int mode = CommonUtil.getStringtoIntDefault(kcdsIp.get("mode").toString(), ConstUtil.SINGLE_MODE);
 				logger.info("Kcds ip Sync Start Mode("+mode+")");
 				
@@ -387,7 +417,7 @@ public class ServerInfoController {
 			logger.error("Sync Kcds Ip Err " + e);
 			msg = e.getMessage();
 		}
-		
+		runner.restartScheduler();
 		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
 		retMap.put("result", strResult);
 		retMap.put("msg", msg);

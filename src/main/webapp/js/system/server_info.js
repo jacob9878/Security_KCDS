@@ -155,10 +155,9 @@ $(function() {
 				success: function(responseData) {
 					var myJObject = eval(responseData);
 				    var result = myJObject.result;
-				    var message = myJObject.message;
+				    var message = myJObject.msg;
 				   	if(result == "success"){
 				   		alert("저장에 성공하였습니다.");
-				   		window.location.reload();
 				   	} else {
 				   		alert("저장에 실패하였습니다. \n cause : "+message);
 				   	}
@@ -191,15 +190,24 @@ $(function() {
 			data: JSON.stringify(data),
 			error: function(e){
 				console.log("delete err : "+e.responseText);
-				alert("저장에 실패하였습니다.");
+				alert("동기화에 실패하였습니다.");
 			},
 			success: function(responseData) {
 				var myJObject = eval(responseData);
 			    var result = myJObject.result;
 			    var message = myJObject.msg;
 			   	if(result == "success"){
-			   		alert("동기화에 성공하였습니다.");
-			   		window.location.reload();
+			   		alert("동기화에 성공하였습니다. 서비스를 재기동 합니다.");
+			   		//로그아웃
+					var form = $('<form></form>');
+				    form.attr('action', "/login/logout");
+				    form.attr('method', 'post');
+				    form.appendTo('body');
+				    var idx = $("<input type='hidden' value='restart' name='key'>");
+				    var csrf = $("<input type='hidden' name='${_csrf.parameterName}' value='${_csrf.token}'>");
+				    form.append(idx);
+				    form.append(csrf);
+				    form.submit();
 			   	} else {
 			   		alert("동기화에 실패하였습니다. \n"+message);
 			   	}
