@@ -218,8 +218,8 @@
 			      		<li class="modalDelSubMsg">* 키 생성 후 동기화전까지 서비스 사용이 불가합니다.</li>
 			      	</ul>
 			      	<div class="selectRestoreDiv">
-			      		<input type="checkbox" id="selectCheckCdsH" name="selectCds" value="1"><label for="selectCheckCdsH">CDS H</label>
-     					<input type="checkbox" id="selectCheckCdsN" name="selectCds" value="2"><label for="selectCheckCdsN">CDS N</label>
+			      		<input type="checkbox" id="selectCheckCreateCdsH" name="selectCds" value="1"><label for="selectCheckCreateCdsH">CDS H</label>
+     					<input type="checkbox" id="selectCheckCreateCdsN" name="selectCds" value="2"><label for="selectCheckCreateCdsN">CDS N</label>
 			      	</div>
 			      	<hr class="modal-hr2"/>
 			      </div>
