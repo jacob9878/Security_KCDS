@@ -628,9 +628,6 @@ function modalRegistBtn(){
 	 
 	var retObj = nullChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-		
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
 		
@@ -640,9 +637,6 @@ function modalRegistBtn(){
 	//유효성 검사
 	retObj = validChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-        
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
 		
@@ -668,7 +662,9 @@ function modalRegistBtn(){
 			    
 			   	if(result == "success"){
 			   		alert("등록에 성공하였습니다.");
-			   		window.location.reload();
+			   		search();
+			   		$('#cdsPolicyModal').modal('hide');
+			   		
 			   	} else {
 			   		alert("등록에 실패하였습니다.");
 			   	}
@@ -692,7 +688,8 @@ function modalRegistBtn(){
 			    
 			   	if(result == "success"){
 			   		alert("수정에 성공하였습니다.");
-			   		window.location.reload();
+			   		search();
+			   		$('#cdsPolicyModal').modal('hide');
 			   	} else {
 			   		alert("수정에 실패하였습니다.");
 			   	}
