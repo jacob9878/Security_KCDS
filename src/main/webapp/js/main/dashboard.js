@@ -1361,7 +1361,8 @@ function modalRestartBtn(){
 		}
 		
 		var dataObj = {
-			server: chkValue
+			server: chkValue,
+			msg:msg
 		}
 		
 		$.ajax({
