@@ -552,7 +552,7 @@
 			        		<span class="madalSub">* 반입</span>
 			        		<select class="form-control modalInput modalInput10" id="modalPolicyFlowIn" name="modalPolicyFlowIn">
 			        			<option value="">선택</option>
-							  	<option value="1">Accpet</option>
+							  	<option value="1">Accept</option>
 							  	<option value="2">Block</option>
 							  	<option value="3">Protocol</option>
 			        		</select>
@@ -565,7 +565,7 @@
 			        		<span class="madalSub">* 반출</span>
 			        		<select class="form-control modalInput modalInput10" id="modalPolicyFlowOut" name="modalPolicyFlowOut">
 			        			<option value="">선택</option>
-							  	<option value="1">Accpet</option>
+							  	<option value="1">Accept</option>
 							  	<option value="2">Block</option>
 							  	<option value="3">Protocol</option>
 			        		</select>
@@ -595,11 +595,11 @@
 			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyProxyPort" name="modalPolicyProxyPort" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub"> 목적지 IP</span>
+			        		<span class="madalSub">* 목적지 IP</span>
 			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyDIp" name="modalPolicyDIp" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub"> 목적지 PORT</span>
+			        		<span class="madalSub">* 목적지 PORT</span>
 			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyDport" name="modalPolicyDport" />
 			        	</li>
 			        	<li>
@@ -611,7 +611,6 @@
 			        	</li>
 			        	<li>
 			        	 <p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-			        	<!-- <input class="form-control modalInput" type="hidden" id="modalPolicyLogMode" name="modalPolicyLogMode" /> -->
 			        	<input class="form-control modalInput" type="hidden" id="modalPolicyDemand" name="modalPolicyDemand" />
 			        	<input class="form-control modalInput" type="hidden" id="modalPolicyState" name="modalPolicyState" />
 			        	</li>
