@@ -731,7 +731,15 @@ function modalSyncBtn(){
 			
 			if(result == "success"){
 				alert("동기화 요청에 성공하였습니다.");
-				search();
+				var tabId = $("#tabId").val();
+				if(tabId=="#naproxy"){
+					svrSearch();
+				} 
+				else if (tabId=="#naIpMac"){
+					naIpMacSearch();
+				}else {
+					search();
+				}
 			} else {
 				alert("동기화 요청에 실패하였습니다. Result >> "+result);
 			}
