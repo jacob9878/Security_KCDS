@@ -28,6 +28,7 @@ $(function() {
 	
 	//전체 키내보내기 버튼
 	$("#admKeyExportBtn").unbind("click").bind("click",function(){
+		$('input:checkbox[name=selectCds]').prop("checked", false);
 		modalClear();
 		
 		// 싱글 모드 인지 페어모드인지 체크
@@ -46,6 +47,7 @@ $(function() {
 	
 	//전체 키가져오기 버튼
 	$("#admKeyImportBtn").unbind("click").bind("click",function(){
+		$('input:checkbox[name=selectCds]').prop("checked", false);
 		modalClear();
 		// 싱글 모드 인지 페어모드인지 체크
 		if($('#pairUseYn').val() == 1){
@@ -63,6 +65,7 @@ $(function() {
 	
 	//USB 키수령
 	$("#admKeyIssueBtn").unbind("click").bind("click",function(){
+		$('input:checkbox[name=selectCds]').prop("checked", false);
 		modalClear();
 		
 		// 싱글 모드 인지 페어모드인지 체크
@@ -164,6 +167,7 @@ $(function() {
 	
 	//키생성
 	$("#admKeyGenerateBtn").click(function(){
+		$('input:checkbox[name=selectCds]').prop("checked", false);
 		// 싱글 모드 인지 페어모드인지 체크
 		if($('#pairUseYn').val() == 1){
 			$('.selectRestoreDiv').show();
