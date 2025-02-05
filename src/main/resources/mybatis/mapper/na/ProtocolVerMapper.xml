@@ -100,5 +100,6 @@
 	<select id="chkProcotolVer" parameterType="ProtocolVersionVO" resultType="int">
 		SELECT count(*) FROM protocol_version
 		WHERE version = #{version}
+		<if test="version_idx != '' and version_idx != null">AND version_idx != #{version_idx}</if>
 	</select>
 </mapper>

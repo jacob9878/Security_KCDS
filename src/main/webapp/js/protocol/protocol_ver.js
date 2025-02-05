@@ -127,9 +127,11 @@ $(function() {
 	//중복확인 버튼
 	$(".modalChkBtn").click(function(){
 		var version = $("#modalProtocolVer").val();
+		var version_idx = $("#modalProtocolVerIdx").val();
 		
 		var dataObj = {
-				version: version
+				version: version,
+				version_idx : version_idx
 		}
 		
 		if (version != ""){
