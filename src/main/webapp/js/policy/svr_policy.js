@@ -106,7 +106,7 @@ $(function() {
 				$.each(keyListData, function(i){
 					$(".modalSvrKeyTable > tbody").append("<tr>"+
 															"<td>"+
-															"<input type=radio id='selectSvrPolicyKeyCode' name='selectSvrPolicyKeyCode' value='"+keyListData[i].key_code+"'/>"+
+															"<input type=radio name='selectSvrPolicyKeyCode' value='"+keyListData[i].key_code+"'/>"+
 															"</td>"+
 															"<td>"+keyListData[i].msg_code+"</td>"+
 														"</tr>");
@@ -117,6 +117,14 @@ $(function() {
 				$(".modalSvrKeyDiv").show();
 			}
 		});
+	});
+	
+	//Key 선택
+	$("#modalSvrKeySelectBtn").click(function(){
+		var selKey = $(":input:radio[name=selectSvrPolicyKeyCode]:checked").val();
+		$('#modalSvrPolicyKey').val(selKey);
+		$(".modalSvrKeyDiv").hide();
+		$(".modal-svrPolicy-dialog").css({"width": "500px"});
 	});
 });
 
@@ -287,14 +295,4 @@ function modalSvrDeleteBtn(){
 		   	}
 		}
 	});
-}
-
-//Key 선택
-function modalSvrKeySelectBtn(){
-	var selKey = $(":input:radio[name=selectSvrPolicyKeyCode]:checked").val();
-	
-	$('#modalSvrPolicyKey').val(selKey);
-	
-	$(".modalSvrKeyDiv").hide();
-	$(".modal-svrPolicy-dialog").css({"width": "500px"});
 }
