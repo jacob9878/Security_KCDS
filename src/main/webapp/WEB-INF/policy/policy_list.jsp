@@ -465,10 +465,10 @@
 																<td class="hiddenRadio"><input type=radio id="selectNaIpMacIndex" class="hiddenRadio" name="selectNaIpMacIndex" value="${naIpMacList.idx}"></td>
 																<td><c:out value="${naIpMacIndex}" /></td>
 																<c:if test="${naIpMacList.direct eq '2'}">
-																	<td>N</td>
+																	<td class="colorTdN">N</td>
 																</c:if>
 																<c:if test="${naIpMacList.direct eq '1'}">
-																	<td>H</td>
+																	<td class="colorTdH">H</td>
 																</c:if>
 																<td><c:out value="${naIpMacList.memo}" /></td>
 																<td><c:out value="${naIpMacList.s_ip}" /></td>
@@ -822,7 +822,7 @@
 								</table>
 			        		</div>
 			        		
-			        		<button type="button" class="btn modalChkBtn" id="modalSvrKeySelectBtn" onclick="modalSvrKeySelectBtn()">선택</button>
+			        		<button type="button" class="btn modalChkBtn" id="modalSvrKeySelectBtn">선택</button>
 			        		<input class="form-control modalInput" type="hidden" id="modalSvrKeySelectCode" name="modalSvrKeySelectCode" />
 			        	</li>
 			        	

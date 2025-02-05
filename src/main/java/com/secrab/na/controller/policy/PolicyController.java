@@ -206,7 +206,7 @@ public class PolicyController {
 						
 						logger.info("naIpMacList Start");
 						int naIpMacTotalCount = filterSrcMapper.selectFilterSrcCnt(naIpMacVO);
-						int naIpMacTotalPages = (svrPolicyTotalCount % naIpMacVO.getNaIpMacListCount()) > 0 ? (naIpMacTotalCount / naIpMacVO.getNaIpMacListCount()) + 1 : (naIpMacTotalCount / naIpMacVO.getNaIpMacListCount());
+						int naIpMacTotalPages = (naIpMacTotalCount % naIpMacVO.getNaIpMacListCount()) > 0 ? (naIpMacTotalCount / naIpMacVO.getNaIpMacListCount()) + 1 : (naIpMacTotalCount / naIpMacVO.getNaIpMacListCount());
 						
 						if ( naIpMacTotalPages < naIpMacVO.getPages() ) {
 							naIpMacVO.setNaIpMacPage(1);
