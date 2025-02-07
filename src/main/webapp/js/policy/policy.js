@@ -824,7 +824,6 @@ function policyDetailsModalRegistBtn() {
 //모달 초기화
 function modalClear(){
 	mode = 0;
-	
 	$(".modal-title").text("정책 등록");
 	$("#modalRegistBtn").text("등록");
 	$(".modalPolicyNoDiv").css("display","none");
@@ -858,6 +857,7 @@ function modalClear(){
 	$('#modalPolicyDemand').val("");
 	$('#modalPolicyState').val("");
 	
+	// Proxy설정 초기화
 	$('#modalSvrPolicyNo').val("");
 	$('#modalSvrPolicyNo').attr('disabled', false);
 	$('#modalSvrPolicyKey').val("");
@@ -875,4 +875,11 @@ function modalClear(){
 	
 	$(".modalSvrKeyDiv").hide();
 	$(".modal-svrPolicy-dialog").css({"width": "500px"});
+	
+	//ip / mac 초기화
+	$("#modalIpMacDirect").val("");
+	$("#modalIpMacUse").prop("checked", true);
+	$("#modalIpMacMemo").val("");
+	$("#modalIpMacSIp").val("");
+	$("#modalIpMacSMac").val("");
 }

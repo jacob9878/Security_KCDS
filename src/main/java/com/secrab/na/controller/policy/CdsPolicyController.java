@@ -468,24 +468,17 @@ public class CdsPolicyController {
 		
 		try {
 			logger.info("CDS Policy Sync Start");
+			String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 			
-			if (os.contains("win")) { 
-				strResult = "conn_fail";
-				outResult = "conn_fail";
-			} else {
-				String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;;
-				
-				String in = SocketUtil.syncRequest(1022, "db refresh policy\n", ip);
-				String out = SocketUtil.syncRequest(1023, "db refresh policy\n", ip);
-				
-				JSONParser jsonParser = new JSONParser();
-				JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
-				JSONObject outJsonObject = (JSONObject) jsonParser.parse(out);
-				
-				strResult = inJsonObject.get("result").toString();
-				outResult = outJsonObject.get("result").toString();
-			}
+			String in = SocketUtil.syncRequest(1022, "db refresh policy\n", ip);
+			String outcds = SocketUtil.syncRequest(1023, "db refresh policy\n", ip);
 			
+			JSONParser jsonParser = new JSONParser();
+			JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
+			JSONObject outJsonObject = (JSONObject) jsonParser.parse(outcds);
+			
+			strResult = inJsonObject.get("result").toString();
+			outResult = outJsonObject.get("result").toString();
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
 			
 			JSONObject jsonObj = new JSONObject();
