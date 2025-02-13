@@ -41,6 +41,7 @@ import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.cds.IpmacMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConstUtil;
@@ -75,6 +76,9 @@ public class IpmacController {
 	
 	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
+	ServerInfoMapper serverInfoMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
@@ -279,7 +283,8 @@ public class IpmacController {
 		try {
 			logger.info("ipmacNetList Start");
 			
-			String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+			//String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+			String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 			
 			// H:1, N:2
 			if(location > 1) {
