@@ -148,7 +148,7 @@ function proxyModalRegistBtn(){
 	
 	var chkValue = 0;
 	
-	if($('input:checkbox[id="logMask"]:checked').length > 0){
+	if($('input:checkbox[id="logMask"]:checked').length > 0 ){
 		if($('input[name="logMaskINFO"]').is(":checked")) {
 			chkValue += Number($('input:checkbox[name="logMaskINFO"]').val());
 			logMask_text += " INFO";
@@ -167,6 +167,13 @@ function proxyModalRegistBtn(){
 		}
 		
 		log_mask = chkValue;
+	}else if(value == "" && $('input:checkbox[id="logMask"]:checked').length == 0){
+		event.stopPropagation();
+        event.preventDefault();
+		$(".modalWarnText").show();
+		$(".modalWarnText > span").text("value를 " +msgs.DI007);
+		
+		return;
 	}
 	
 	if(name=="log_mask" && (value == "" || value == null)){
