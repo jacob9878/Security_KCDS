@@ -311,7 +311,7 @@ function proxyModalRegistBtn(){
 		    
 		   	if(result == "success"){
 		   		alert("수정에 성공하였습니다.");
-		   		window.location.reload();
+		   		proxySearch();
 		   	} else {
 		   		alert("수정에 실패하였습니다.");
 		   	}

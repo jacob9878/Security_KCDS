@@ -240,7 +240,7 @@ public class IpmacController {
 				strResult = "conn_fail";
 				outResult = "conn_fail";
 			} else {
-				String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+				String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
 				
 				String in = SocketUtil.syncRequest(1022, "db refresh ipmac\n", ip);
 				String out = SocketUtil.syncRequest(1023, "db refresh ipmac\n", ip);
