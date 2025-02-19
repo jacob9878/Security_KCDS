@@ -16,7 +16,7 @@ $(function() {
 		},
 		success: function(result){
 			//select box 초기화
-			$("#selectAdmLogDist").find("option").remove().end().append("<option value=''>전체</option>");
+			$("#selectAdmLogDist").find("option").remove().end().append("<option value=''>"+ msgs.TX033 + "</option>");
 			
 			var codeData = result.codeList;
 			var selectVer = $("#selectAdmLogDistValue").val();

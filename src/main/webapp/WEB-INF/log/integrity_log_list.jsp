@@ -28,8 +28,8 @@
 					<section class="content-header">
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-						    <li><a href="#"><span>/ 감사 로그관리</span></a></li>
-						    <li><a href="#"><span>/ 무결성 검증 로그</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN005}</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN017}</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -37,9 +37,9 @@
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">무결성 검증 로그</h3>
+							<h3 class="box-title">${msgs.MN017}</h3>
 							<div class="excelDiv">
-	                			<span id="integrityLogExportBtn" class="iconBtn exportBtn" onclick="doExcel()" data-toggle="tooltip" data-placement="bottom" title="엑셀 다운로드"></span>
+	                			<span id="integrityLogExportBtn" class="iconBtn exportBtn" onclick="doExcel()" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX012}"></span>
 							</div>
 						</div>
 						
@@ -49,37 +49,37 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
-												<th>구분</th>
+												<th>${msgs.DI009}</th>
 											    <td>
 													<select id="selectIntegrityLogServer" name="selectIntegrityLogServer" class="form-control">
-													  <option value="1" <c:if test="${integrityLogListInfo.selectIntegrityLogServer eq 1}">selected</c:if>>범용보안통제서버</option>
-													  <option value="2" <c:if test="${integrityLogListInfo.selectIntegrityLogServer eq 2}">selected</c:if>>체계연동통제서버</option>
+													  <option value="1" <c:if test="${integrityLogListInfo.selectIntegrityLogServer eq 1}">selected</c:if>>${msgs.MN034}</option>
+													  <option value="2" <c:if test="${integrityLogListInfo.selectIntegrityLogServer eq 2}">selected</c:if>>${msgs.MN035}</option>
 													</select>
 											    </td>
-												<th>등록일시</th>
+												<th>${msgs.TX020}</th>
 											    <td><input class="form-control form-control3" type="text" id="reservation" name="selectIntegrityLogDate" value="${integrityLogListInfo.selectIntegrityLogDate}" /></td>
-											    <th>요청자</th>
+											    <th>${msgs.TX037}</th>
 											    <td>
 													<select id="selectIntegrityLogReq" name="selectIntegrityLogReq" class="form-control">
-													  <option value="-1">전체</option>
-													  <option value="1" <c:if test="${integrityLogListInfo.selectIntegrityLogReq eq 1}">selected</c:if>>자동</option>
-													  <option value="2" <c:if test="${integrityLogListInfo.selectIntegrityLogReq eq 2}">selected</c:if>>수동</option>
+													  <option value="-1">${msgs.TX033}</option>
+													  <option value="1" <c:if test="${integrityLogListInfo.selectIntegrityLogReq eq 1}">selected</c:if>>${msgs.TX067}</option>
+													  <option value="2" <c:if test="${integrityLogListInfo.selectIntegrityLogReq eq 2}">selected</c:if>>${msgs.TX068}</option>
 													</select>
 											    </td>
-											    <th>상태코드</th>
+											    <th>${msgs.TX035}</th>
 											    <td>
 													<select id="selectIntegrityLogStatus" name="selectIntegrityLogStatus" class="form-control">
-													  <option value="-1">전체</option>
-													  <option value="1" <c:if test="${integrityLogListInfo.selectIntegrityLogStatus eq 1}">selected</c:if>>성공</option>
-													  <option value="2" <c:if test="${integrityLogListInfo.selectIntegrityLogStatus eq 2}">selected</c:if>>실패</option>
+													  <option value="-1">${msgs.TX033}</option>
+													  <option value="1" <c:if test="${integrityLogListInfo.selectIntegrityLogStatus eq 1}">selected</c:if>>${msgs.TX004}</option>
+													  <option value="2" <c:if test="${integrityLogListInfo.selectIntegrityLogStatus eq 2}">selected</c:if>>${msgs.TX005}</option>
 													</select>
 											    </td>
 											</tr>
 											<tr>
-												<th>도메인</th>
+												<th>${msgs.TX038}</th>
 											    <td>
 													<select id="selectIntegrityLogLocation" name="selectIntegrityLogLocation" class="form-control">
-													  <option value="-1">전체</option>
+													  <option value="-1">${msgs.TX033}</option>
 													  <option value="1" <c:if test="${integrityLogListInfo.selectIntegrityLogLocation eq 1}">selected</c:if>>H</option>
 													  <option value="2" <c:if test="${integrityLogListInfo.selectIntegrityLogLocation eq 2}">selected</c:if>>N</option>
 													</select>
@@ -89,19 +89,19 @@
 									</table>
 		                       	
 		                       		<div class="search_btn">
-										<button class="btn" onclick="search()">검색</button>
+										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
 	                       		</div>
 		                       	
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
-	                            		<span id="integrityLogChkBtn" class="iconBtn startBtn sendStartBtn" data-toggle="tooltip" data-placement="right" title="무결성 수동검사"></span>
-	                            		<div class="integrityLodingDiv" style="display: none;"><div class="loader"></div><p>무결성 수동검사가 진행중입니다. 잠시만 기다려주세요.</p></div>
+	                            		<span id="integrityLogChkBtn" class="iconBtn startBtn sendStartBtn" data-toggle="tooltip" data-placement="right" title="${msgs.TX069}"></span>
+	                            		<div class="integrityLodingDiv" style="display: none;"><div class="loader"></div><p>${msgs.DI011}</p></div>
 	                            	</div>
 	                            
 	                          		<div class="listBox">
 	                          			<div class="page_count">
-										  	<div class="total_box">Total <c:out value="${integrityLogListInfo.count}" /></div>
+										  	<div class="total_box">${msgs.TX033} <c:out value="${integrityLogListInfo.count}" /></div>
 										  	
 										  	<select class="page_box" id="pageNumList" name="listCount">
 												<option value="10" <c:out value="${integrityLogListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
@@ -126,21 +126,21 @@
 												</colgroup>
 												<thead>
 											          <tr class="title">
-											            <th width="4%">No</th>
-											            <th width="6%">Node</th>
-											            <th width="4%">도메인</th>
-											            <th width="4%">요청자</th>
-											            <th width="4%">상태코드</th>
-											            <th width="20%">메시지</th>
-											            <th width="15%">파일명</th>
-											            <th width="10%">등록일시</th>
+											            <th width="4%">${msgs.TX042}</th>
+											            <th width="6%">${msgs.TX065}</th>
+											            <th width="4%">${msgs.TX038}</th>
+											            <th width="4%">${msgs.TX037}</th>
+											            <th width="4%">${msgs.TX035}</th>
+											            <th width="20%">${msgs.TX066}</th>
+											            <th width="15%">${msgs.TX070}</th>
+											            <th width="10%">${msgs.TX020}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
 												<c:choose>
 													<c:when test="${integrityLogListInfo.count eq 0 }">
 														<tr>
-															<td colspan="8" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="8" class="nosearch_row">${msgs.TX022}</td>
 														</tr>
 													</c:when>
 													<c:otherwise>
@@ -172,10 +172,10 @@
 																</c:choose>
 																<c:choose>
 																	<c:when test="${integrityLogList.type eq 1}">
-																		<td>자동</td>
+																		<td>${msgs.TX067}</td>
 																	</c:when>
 																	<c:when test="${integrityLogList.type eq 2}">
-																		<td>수동</td>
+																		<td>${msgs.TX068}</td>
 																	</c:when>
 																	<c:when test="${integrityLogList.type eq -1}">
 																		<td></td>
@@ -186,10 +186,10 @@
 																</c:choose>
 																<c:choose>
 																	<c:when test="${integrityLogList.code eq 1}">
-																		<td>성공</td>
+																		<td>${msgs.TX004}</td>
 																	</c:when>
 																	<c:when test="${integrityLogList.code eq 2}">
-																		<td>실패</td>
+																		<td>${msgs.TX005}</td>
 																	</c:when>
 																	<c:when test="${integrityLogList.code eq -1}">
 																		<td></td>
@@ -216,8 +216,8 @@
 													<navi:pager totalCnt="${integrityLogListInfo.count}" pg="${integrityLogListInfo.page}"
 														groupSize="${integrityLogListInfo.listCount}" pagingSize="10"
 														jsFuncNm="goPage"
-														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+														prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+														nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 														styleNo="1" />
 												</div>
 											</c:if>
@@ -236,19 +236,19 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice_err.png" />
-			      	<p class="modalWarnMsg">Elasticsearch의 상태를 확인하세요.</p>
+			      	<p class="modalWarnMsg">${msgs.LO023}</p>
 			      	<ul class="modalWarnSubMsgDiv">
-			      		<li class="modalWarnSubMsg">* Elasticsearch와 연결이 실패하였습니다.</li>
+			      		<li class="modalWarnSubMsg">${msgs.LO024}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>
+			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -265,9 +265,9 @@
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice.png" />
-			      	<p class="modalInitMsg">무결성 수동 검사를 진행하시겠습니까?</p>
+			      	<p class="modalInitMsg">${msgs.DI012}</p>
 			      	<ul class="modalInitSubMsgDiv">
-			      		<li class="modalDelSubMsg">* 무결성 수동 검사를 진행합니다.</li>
+			      		<li class="modalDelSubMsg">${msgs.DI013}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>

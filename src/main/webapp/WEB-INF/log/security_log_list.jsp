@@ -29,8 +29,8 @@
 					<section class="content-header">
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-						    <li><a href="#"><span>/ 감사 로그관리</span></a></li>
-						    <li><a href="#"><span>/ 보안 통제 로그</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN005}</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN020}</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -38,9 +38,9 @@
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">보안 통제 로그</h3>
+							<h3 class="box-title">${msgs.MN020}</h3>
 							<div class="excelDiv">
-								<span id="securityLogExportBtn" class="iconBtn exportBtn" onclick="doExcel()" data-toggle="tooltip" data-placement="bottom" title="엑셀 다운로드"></span>
+								<span id="securityLogExportBtn" class="iconBtn exportBtn" onclick="doExcel()" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX012}"></span>
 							</div>
 						</div>
 						
@@ -50,74 +50,74 @@
 	                       			<table class="table securityLogTable">
 										<tbody>
 											<tr>
-												<th class="securityLogTh">구분</th>
+												<th class="securityLogTh">${msgs.DI009}</th>
 											    <td>
 													<select id="selectSecurityLogServer" name="selectSecurityLogServer" class="form-control form-control5">
-													  <option value="1" <c:if test="${securityLogListInfo.selectSecurityLogServer eq 1}">selected</c:if>>범용보안통제서버</option>
-													  <option value="2" <c:if test="${securityLogListInfo.selectSecurityLogServer eq 2}">selected</c:if>>체계연동통제서버</option>
+													  <option value="1" <c:if test="${securityLogListInfo.selectSecurityLogServer eq 1}">selected</c:if>>${msgs.MN034}</option>
+													  <option value="2" <c:if test="${securityLogListInfo.selectSecurityLogServer eq 2}">selected</c:if>>${msgs.MN035}</option>
 													</select>
 											    </td>
-											    <th class="securityLogTh">접속 방향</th>
+											    <th class="securityLogTh">${msgs.TX071}</th>
 											    <td>
 													<select id="selectSecurityLogLocation" name="selectSecurityLogLocation" class="form-control form-control5">
-														<option value="-1">전체</option>
+														<option value="-1">${msgs.TX033}</option>
 													  	<option value="1" <c:if test="${securityLogListInfo.selectSecurityLogLocation eq 1}">selected</c:if>>H->N</option>
 													  	<option value="2" <c:if test="${securityLogListInfo.selectSecurityLogLocation eq 2}">selected</c:if>>N->H</option>
 													</select>
 											    </td>
-											    <th class="securityLogTh">Type</th>
+											    <th class="securityLogTh">${msgs.DI010}</th>
 											    <td>
-													<div class="form-control form-control2" id="selectSecurityLogTypeGrp">
+													<div class="form-control form-control2" id="selectSecurityLogTypeGrp" style="width: 556px;">
 									        			<div class="selectSecurityLogTypeDiv">
-										        			<input type="checkbox" id="all" name="securityLogType" data-toggle="checkbox" value="0" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '0')}">checked="checked"</c:if>>all</input>
+										        			<input type="checkbox" id="all" name="securityLogType" data-toggle="checkbox" value="0" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '0')}">checked="checked"</c:if>>${msgs.TX036}</input>
 										        		</div>
 									        			<div class="selectSecurityLogTypeDiv">
-										        			<input type="checkbox" id="general" name="securityLogType" data-toggle="checkbox" value="1" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '1')}">checked="checked"</c:if>>general</input>
+										        			<input type="checkbox" id="general" name="securityLogType" data-toggle="checkbox" value="1" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '1')}">checked="checked"</c:if>>${msgs.TX057}</input>
 										        		</div>
 									        			<div class="selectSecurityLogTypeDiv">
-										        			<input type="checkbox" id="unauthorized_access" name="securityLogType" data-toggle="checkbox" value="2" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '2')}">checked="checked"</c:if>>unauthorized access</input>
+										        			<input type="checkbox" id="unauthorized_access" name="securityLogType" data-toggle="checkbox" value="2" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '2')}">checked="checked"</c:if>>${msgs.TX072}</input>
 										        		</div>
 									        			<div class="selectSecurityLogTypeDiv">
-										        			<input type="checkbox" id="accept" name="securityLogType" data-toggle="checkbox" value="3" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '3')}">checked="checked"</c:if>>accept</input>
+										        			<input type="checkbox" id="accept" name="securityLogType" data-toggle="checkbox" value="3" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '3')}">checked="checked"</c:if>>${msgs.TX073}</input>
 										        		</div>
 									        			<div class="selectSecurityLogTypeDiv">
-										        			<input type="checkbox" id="establish" name="securityLogType" data-toggle="checkbox" value="4" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '4')}">checked="checked"</c:if>>establish</input>
+										        			<input type="checkbox" id="establish" name="securityLogType" data-toggle="checkbox" value="4" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '4')}">checked="checked"</c:if>>${msgs.TX074}</input>
 										        		</div>
 									        			<div class="selectSecurityLogTypeDiv">
-										        			<input type="checkbox" id="packet" name="securityLogType" data-toggle="checkbox" value="5" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '5')}">checked="checked"</c:if>>packet</input>
+										        			<input type="checkbox" id="packet" name="securityLogType" data-toggle="checkbox" value="5" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '5')}">checked="checked"</c:if>>${msgs.TX064}</input>
 										        		</div>
 									        			<div class="selectSecurityLogTypeDiv">
-										        			<input type="checkbox" id="disconnect" name="securityLogType" data-toggle="checkbox" value="6" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '6')}">checked="checked"</c:if>>disconnect</input>
+										        			<input type="checkbox" id="disconnect" name="securityLogType" data-toggle="checkbox" value="6" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '6')}">checked="checked"</c:if>>${msgs.TX075}</input>
 										        		</div>
 									        		</div>
 											    </td>
-											    <th class="securityLogTh">등록일시</th>
+											    <th class="securityLogTh">${msgs.TX020}</th>
 											    <td><input class="form-control form-control3" type="text" id="reservation" name="selectSecurityLogDate" value="${securityLogListInfo.selectSecurityLogDate}"></td>
 											</tr>
 											<tr>
-												<th class="securityLogTh">세션 ID</th>
+												<th class="securityLogTh">${msgs.TX076}</th>
 											    <td><input class="form-control form-control5" type="text" id="selectSecurityLogSessionId" name="selectSecurityLogSessionId" value="${securityLogListInfo.selectSecurityLogSessionId}" ></td>
-												<th class="securityLogTh">출발지 IP</th>
+												<th class="securityLogTh">${msgs.TX077}</th>
 											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogSrcIp" name="selectSecurityLogSrcIp" value="${securityLogListInfo.selectSecurityLogSrcIp}" ></td>
-												<th class="securityLogTh">중계 PORT</th>
+												<th class="securityLogTh">${msgs.TX078}</th>
 											    <td><input class="form-control form-control5" type="text" id="selectSecurityLogSrcPort" name="selectSecurityLogSrcPort" value="${securityLogListInfo.selectSecurityLogSrcPort}" ></td>
-												<th class="securityLogTh">목적지 IP</th>
+												<th class="securityLogTh">${msgs.TX079}</th>
 											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogDstIp" name="selectSecurityLogDstIp" value="${securityLogListInfo.selectSecurityLogDstIp}" ></td>
-												<th class="securityLogTh">목적지 PORT</th>
+												<th class="securityLogTh">${msgs.TX080}</th>
 											    <td><input class="form-control form-control5" type="text" id="selectSecurityLogDstPort" name="selectSecurityLogDstPort" value="${securityLogListInfo.selectSecurityLogDstPort}" ></td>
 											</tr>
 										</tbody>
 									</table>
 		                       	
 		                       		<div class="search_btn">
-										<button class="btn" onclick="search()">검색</button>
+										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
 	                       		</div>
 		                       	
 	                            <div class="mt-10">
 	                          		<div class="listBox">
 	                          			<div class="page_count">
-										  	<div class="total_box">Total <c:out value="${securityLogListInfo.count}" /></div>
+										  	<div class="total_box">${msgs.TX033} <c:out value="${securityLogListInfo.count}" /></div>
 										  	
 										  	<select class="page_box" id="pageNumList" name="listCount">
 												<option value="10" <c:out value="${securityLogListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
@@ -152,31 +152,31 @@
 												<thead>
 											          <tr class="title">
 											            <th width="3%">No</th>
-											            <th width="4%">접속 방향</th>
-											            <th width="4%">Node</th>
-											            <th width="4%">Type</th>
-											            <th width="4%">Code</th>
-											            <th width="4%">세션 ID</th>
-											            <th width="4%">권한</th>
-											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 2}"><th width="4%">반입</th></c:if>
-											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 1}"><th width="4%">출발지<br/>프로토콜</th></c:if>
-											            <th width="10%">출발지 IP</th>
-											            <th width="6%">중계 PORT</th>
-											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 2}"><th width="4%">반출</th></c:if>
-											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 1}"><th width="4%">목적지<br/>프로토콜</th></c:if>
-											            <th width="10%">목적지 IP</th>
-											            <th width="6%">목적지 PORT</th>
-											            <th width="4%">송신 bytes</th>
-											            <th width="4%">수신 bytes</th>
-											            <th width="12%">메세지</th>
-											            <th width="10%">등록일시</th>
+											            <th width="4%">${msgs.TX071}</th>
+											            <th width="4%">${msgs.TX065}</th>
+											            <th width="4%">${msgs.DI010}</th>
+											            <th width="4%">${msgs.TX081}</th>
+											            <th width="4%">${msgs.TX076}</th>
+											            <th width="4%">${msgs.TX082}</th>
+											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 2}"><th width="4%">${msgs.TX083}</th></c:if>
+											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 1}"><th width="4%">${msgs.TX084}</th></c:if>
+											            <th width="10%">${msgs.TX077}</th>
+											            <th width="6%">${msgs.TX078}</th>
+											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 2}"><th width="4%">${msgs.TX085}</th></c:if>
+											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 1}"><th width="4%">${msgs.TX086}</th></c:if>
+											            <th width="10%">${msgs.TX079}</th>
+											            <th width="6%">${msgs.TX080}</th>
+											            <th width="4%">${msgs.TX087}</th>
+											            <th width="4%">${msgs.TX088}</th>
+											            <th width="12%">${msgs.TX066}</th>
+											            <th width="10%">${msgs.TX020}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
 												<c:choose>
 													<c:when test="${securityLogListInfo.count eq 0 }">
 														<tr>
-															<td colspan="16" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="16" class="nosearch_row">${msgs.TX022}</td>
 														</tr>
 													</c:when>
 													<c:otherwise>
@@ -208,22 +208,22 @@
 																</c:choose>
 																<c:choose>
 																	<c:when test="${securityLogList.type eq 1}">
-																		<td>general</td>
+																		<td>${msgs.TX057}</td>
 																	</c:when>
 																	<c:when test="${securityLogList.type eq 2}">
-																		<td>unauthorized access</td>
+																		<td>${msgs.TX072}</td>
 																	</c:when>
 																	<c:when test="${securityLogList.type eq 3}">
-																		<td>accept</td>
+																		<td>${msgs.TX073}</td>
 																	</c:when>
 																	<c:when test="${securityLogList.type eq 4}">
-																		<td>establish</td>
+																		<td>${msgs.TX074}</td>
 																	</c:when>
 																	<c:when test="${securityLogList.type eq 5}">
-																		<td>packet</td>
+																		<td>${msgs.TX064}</td>
 																	</c:when>
 																	<c:when test="${securityLogList.type eq 6}">
-																		<td>disconnect</td>
+																		<td>${msgs.TX075}</td>
 																	</c:when>
 																	<c:when test="${securityLogList.type eq -1}">
 																		<td></td>
@@ -234,22 +234,22 @@
 																</c:choose>
 																<c:choose>
 																	<c:when test="${securityLogList.type eq 1 and securityLogList.code eq 0}">
-																		<td>Normal</td>
+																		<td>${msgs.TX089}</td>
 																	</c:when>
 																	<c:when test="${securityLogList.type eq 1 and securityLogList.code eq 2}">
-																		<td>L7 Protocol</td>
+																		<td>${msgs.TX090}</td>
 																	</c:when>
 																	<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 0}">
-																		<td>Normal</td>
+																		<td>${msgs.TX089}</td>
 																	</c:when>
 																	<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 1}">
-																		<td>IP</td>
+																		<td>${msgs.TX034}</td>
 																	</c:when>
 																	<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 2}">
-																		<td>MAC</td>
+																		<td>${msgs.TX091}</td>
 																	</c:when>
 																	<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 4}">
-																		<td>Threat</td>
+																		<td>${msgs.TX092}</td>
 																	</c:when>
 																	<c:when test="${securityLogList.code eq -1}">
 																		<td></td>
@@ -268,13 +268,13 @@
 																</c:choose>
 																<c:choose>
 																	<c:when test="${securityLogList.permission eq 3}">
-																		<td>송수신</td>
+																		<td>${msgs.TX093}</td>
 																	</c:when>
 																	<c:when test="${securityLogList.permission eq 2}">
-																		<td>수신</td>
+																		<td>${msgs.TX094}</td>
 																	</c:when>
 																	<c:when test="${securityLogList.permission eq 1}">
-																		<td>송신</td>
+																		<td>${msgs.TX095}</td>
 																	</c:when>
 																	<c:when test="${securityLogList.permission eq -1}">
 																		<td></td>
@@ -368,8 +368,8 @@
 													<navi:pager totalCnt="${securityLogListInfo.count}" pg="${securityLogListInfo.page}"
 														groupSize="${securityLogListInfo.listCount}" pagingSize="10"
 														jsFuncNm="goPage"
-														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+														prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+														nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 														styleNo="1" />
 												</div>
 											</c:if>
@@ -388,19 +388,19 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice_err.png" />
-			      	<p class="modalWarnMsg">Elasticsearch의 상태를 확인하세요.</p>
+			      	<p class="modalWarnMsg">${msgs.LO023}</p>
 			      	<ul class="modalWarnSubMsgDiv">
-			      		<li class="modalWarnSubMsg">* Elasticsearch와 연결이 실패하였습니다.</li>
+			      		<li class="modalWarnSubMsg">${msgs.LO024}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>
+			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>

@@ -27,8 +27,8 @@
 					<section class="content-header">
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-						    <li><a href="#"><span>/ 감사 로그관리</span></a></li>
-						    <li><a href="#"><span>/ 관리자 접속 이력 로그</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN005}</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN021}</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -36,9 +36,9 @@
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">관리자 접속 이력 로그</h3>
+							<h3 class="box-title">${msgs.MN021}</h3>
 							<div class="excelDiv">
-								<span id="admLogExportBtn" class="iconBtn exportBtn" onclick="doExcel()" data-toggle="tooltip" data-placement="bottom" title="엑셀 다운로드"></span>
+								<span id="admLogExportBtn" class="iconBtn exportBtn" onclick="doExcel()" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX012}"></span>
 							</div>
 						</div>
 						
@@ -48,13 +48,13 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
-												<th>등록일시</th>
+												<th>${msgs.TX020}</th>
 											    <td><input type="text" class="form-control form-control3" id="reservation" name="selectAdmLogDate" value="${admLogListInfo.selectAdmLogDate}" /></td>
-												<th>ID</th>
+												<th>${msgs.TX001}</th>
 											    <td><input class="form-control" type="text" id="selectAdmLogId" name="selectAdmLogId" value="${admLogListInfo.selectAdmLogId}" /></td>
-												<th>접속 IP</th>
+												<th>${msgs.TX097}</th>
 											    <td><input class="form-control" type="text" id="selectAdmLogIp" name="selectAdmLogIp" value="${admLogListInfo.selectAdmLogIp}" /></td>
-											    <th>Type</th>
+											    <th>${msgs.DI010}</th>
 											    <td>
 													<select id="selectAdmLogDist" name="selectAdmLogDist" class="form-control form-control4"></select>
 											    </td>
@@ -65,14 +65,14 @@
 									</table>
 		                       	
 		                       		<div class="search_btn">
-										<button class="btn" onclick="search()">검색</button>
+										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
 	                       		</div>
 		                       	
 	                            <div class="mt-10">
 	                          		<div class="listBox">
 	                          			<div class="page_count">
-										  	<div class="total_box">Total <c:out value="${admLogListInfo.count}" /></div>
+										  	<div class="total_box">${msgs.TX033} <c:out value="${admLogListInfo.count}" /></div>
 										  	
 										  	<select class="page_box" id="pageNumList" name="listCount">
 												<option value="10" <c:out value="${admLogListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
@@ -96,18 +96,18 @@
 												<thead>
 											          <tr class="title">
 											            <th width="4%">No</th>
-											            <th width="10%">ID</th>
-											            <th width="10%">접속 IP</th>
-											            <th width="10%">Type</th>
-											            <th width="20%">메세지</th>
-											            <th width="10%">등록일시</th>
+											            <th width="10%">${msgs.TX001}</th>
+											            <th width="10%">${msgs.TX0097}</th>
+											            <th width="10%">${msgs.DI010}</th>
+											            <th width="20%">${msgs.TX066}</th>
+											            <th width="10%">${msgs.TX020}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
 												<c:choose>
 													<c:when test="${admLogListInfo.count eq 0 }">
 														<tr>
-															<td colspan="6" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="6" class="nosearch_row">${msgs.TX022}</td>
 														</tr>
 													</c:when>
 													<c:otherwise>
@@ -135,8 +135,8 @@
 													<navi:pager totalCnt="${admLogListInfo.count}" pg="${admLogListInfo.page}"
 														groupSize="${admLogListInfo.listCount}" pagingSize="10"
 														jsFuncNm="goPage"
-														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+														prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+														nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 														styleNo="1" />
 												</div>
 											</c:if>

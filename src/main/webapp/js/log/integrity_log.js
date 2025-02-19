@@ -9,8 +9,8 @@ $(function() {
 	var errCode = $("#errCode").val();
 	
 	if(errCode == 500){
-		$(".modalWarnMsg").text("Elasticsearch의 상태를 확인하세요.");
-		$(".modalWarnSubMsg").text("* Elasticsearch와 연결이 실패하였습니다.");
+		$(".modalWarnMsg").text(msgs.LO023);
+		$(".modalWarnSubMsg").text(msgs.LO024);
 		
 		$('#integrityLogWarnModal').modal('show');
 	}
@@ -93,11 +93,12 @@ function modalProcessChkBtn(){
 					outResult = myJObject.outResult;
 				
 				if ( result==outResult && result == "ok" ){
-					alert("무결성 검증 수동검사 성공.");
+					alert(msgs.TX069+" "+msgs.TX004);
 				} else if ( result==outResult && result == "ng" ){
-					alert("무결성 검증 수동검사 성공.\n ※ 파일해시값이 다른파일이 검출되었습니다.\n ※ 로그를 확인해주세요.");
+					//alert("무결성 검증 수동검사 성공.\n ※ 파일해시값이 다른파일이 검출되었습니다.\n ※ 로그를 확인해주세요.");
+					alert(msgs.TX069+" "+ msgs.TX004 + "\n" + msgs.DI014 + "\n" + msgs.DI015);
 				} else {
-					alert("무결성 검증 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason > H : "+result+" / N : "+outResult);
+					alert(msgs.TX069+" "+msgs.TX005 + "\n" + msgs.DI016 + "Reason > H : "+ result +" / N : "+outResult);
 				}
 				
 				$(".integrityLodingDiv").hide();
@@ -107,11 +108,12 @@ function modalProcessChkBtn(){
 				var result = myJObject.result;
 				
 				if ( result == "ok" ){
-					alert("무결성 검증 수동검사 성공.");
+					alert(msgs.TX069+" "+msgs.TX004);
 				} else if ( result == "ng" ){
-					alert("무결성 검증 수동검사 성공.\n ※ 파일해시값이 다른파일이 검출되었습니다.\n ※ 로그를 확인해주세요.");
+					//alert("무결성 검증 수동검사 성공.\n ※ 파일해시값이 다른파일이 검출되었습니다.\n ※ 로그를 확인해주세요.");
+					alert(msgs.TX069+" "+ msgs.TX004 + "\n" + msgs.DI014 + "\n" + msgs.DI015);
 				} else{
-					alert("무결성 검증 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason>"+result);
+					alert(msgs.TX069+" "+ msgs.TX005 + "\n" + msgs.DI016 + "Reason>"+result);
 				}
 			}
 			search();

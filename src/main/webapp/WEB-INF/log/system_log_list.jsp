@@ -31,8 +31,8 @@
                <section class="content-header">
                   <ol>
                      <li><a href="#"><img src="/img/icon-home.png"/></a></li>
-                      <li><a href="#"><span>/ 감사 로그관리</span></a></li>
-                      <li><a href="#"><span>/ 시스템 로그</span></a></li>
+                      <li><a href="#"><span>/ ${msgs.MN005}</span></a></li>
+                      <li><a href="#"><span>/ ${msgs.MN018}</span></a></li>
                   </ol>
                   
                   <div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -40,9 +40,9 @@
                
                <section class="content">
                   <div class="box-header">
-                     <h3 class="box-title">시스템 로그</h3>
+                     <h3 class="box-title">${msgs.MN018}</h3>
                      <div class="excelDiv">
-                            <span id="systemLogExportBtn" class="iconBtn exportBtn" onclick="doExcel()" data-toggle="tooltip" data-placement="bottom" title="엑셀 다운로드"></span>
+                            <span id="systemLogExportBtn" class="iconBtn exportBtn" onclick="doExcel()" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX012}"></span>
                      </div>
                   </div>
                   
@@ -53,66 +53,66 @@
                                    <table class="table">
                               <tbody>
                                  <tr>
-                                     <th>구분</th>
+                                     <th>${msgs.DI009}</th>
                                      <td>
                                        <select id="selectSystemLogServer" name="selectSystemLogServer" class="form-control">
-                                         <option value="1" <c:if test="${systemLogListInfo.selectSystemLogServer eq 1}">selected</c:if>>범용보안통제서버</option>
-                                         <option value="2" <c:if test="${systemLogListInfo.selectSystemLogServer eq 2}">selected</c:if>>체계연동통제서버</option>
+                                         <option value="1" <c:if test="${systemLogListInfo.selectSystemLogServer eq 1}">selected</c:if>>${msgs.MN034}</option>
+                                         <option value="2" <c:if test="${systemLogListInfo.selectSystemLogServer eq 2}">selected</c:if>>${msgs.MN035}</option>
                                        </select>
                                      </td>
-                                     <th>등록일시</th>
+                                     <th>${msgs.TX020}</th>
                                      <td><input class="form-control form-control3" type="text" id="reservation" name="selectSystemLogDate" value="${systemLogListInfo.selectSystemLogDate}"></td>
                                      <!-- 2024-02-26 추가 -->
-                                    <th>도메인</th>
+                                    <th>${msgs.TX038}</th>
                                      <td>
                                        <select id="selectSystemLogLocation" name="selectSystemLogLocation" class="form-control">
-                                         <option value="-1">전체</option>
+                                         <option value="-1">${msgs.TX036}</option>
                                          <option value="1" <c:if test="${systemLogListInfo.selectSystemLogLocation eq 1}">selected</c:if>>H (High Security Domain)</option>
                                          <option value="2" <c:if test="${systemLogListInfo.selectSystemLogLocation eq 2}">selected</c:if>>N (Normal Security Domain)</option>
                                        </select>
                                      </td>
-                                     <th>Type</th>
+                                     <th>${msgs.DI010}</th>
                                               <td>
                                                   <div class="form-control" id="selectSystemLogTypeGrp">
                                                      <div class="selectSystemLogTypeDiv">
-                                                           <input type="checkbox" id="all" data-toggle="checkbox" value="0"  <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"> <c:if test="${type =='0'}">checked="checked"</c:if> </c:forEach>>All</input>
+                                                           <input type="checkbox" id="all" data-toggle="checkbox" value="0"  <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"> <c:if test="${type =='0'}">checked="checked"</c:if> </c:forEach>>${msgs.TX036}</input>
                                                      </div>
                                                   <div class="selectSystemLogTypeDiv">
-                                                           <input type="checkbox" id="general" name="systemLogType" data-toggle="checkbox" value="1" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"><c:if test="${type =='0'|| type=='1'}">checked="checked"</c:if></c:forEach>>General</input>
+                                                           <input type="checkbox" id="general" name="systemLogType" data-toggle="checkbox" value="1" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"><c:if test="${type =='0'|| type=='1'}">checked="checked"</c:if></c:forEach>>${msgs.TX057}</input>
                                                   </div>
                                                   <div class="selectSystemLogTypeDiv">
-                                                        <input type="checkbox" id="start" name="systemLogType" data-toggle="checkbox" value="2" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"><c:if test="${type =='0'|| type=='2'}">checked="checked"</c:if></c:forEach>>Start</input>
+                                                        <input type="checkbox" id="start" name="systemLogType" data-toggle="checkbox" value="2" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"><c:if test="${type =='0'|| type=='2'}">checked="checked"</c:if></c:forEach>>${msgs.TX055}</input>
                                                   </div>
                                                   <div class="selectSystemLogTypeDiv">
-                                                        <input type="checkbox" id="stop" name="systemLogType" data-toggle="checkbox" value="3" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"><c:if test="${type =='0'|| type=='3'}">checked="checked"</c:if></c:forEach>>Stop</input>
+                                                        <input type="checkbox" id="stop" name="systemLogType" data-toggle="checkbox" value="3" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"><c:if test="${type =='0'|| type=='3'}">checked="checked"</c:if></c:forEach>>${msgs.TX056}</input>
                                                   </div>
                                                </div>
                                            </td>
-                                     <th>Module</th>
+                                     <th>${msgs.TX058}</th>
                                      <td><input class="form-control" type="text" id="selectSystemLogModule" name="selectSystemLogModule" value="${systemLogListInfo.selectSystemLogModule}" ></td>
-                                    <th>Level</th>
+                                    <th>${msgs.TX059}</th>
                                      <td>
                                         <div class="form-control form-control7" id="selectSystemLogLevelGrp">
                                            <div class="selectSystemLogLevelDiv">
-                                              <input type="checkbox" id="level_all" data-toggle="checkbox" value="0" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level"> <c:if test="${level =='0'}">checked="checked"</c:if> </c:forEach>>전체</input> 
+                                              <input type="checkbox" id="level_all" data-toggle="checkbox" value="0" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level"> <c:if test="${level =='0'}">checked="checked"</c:if> </c:forEach>>${msgs.TX036}</input> 
                                            </div>
                                            <div class="selectSystemLogLevelDiv">
                                               <input type="checkbox" id="info" name="systemLogLevel" data-toggle="checkbox" value="1" 
                                               <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level"> 
                                              	 <c:if test="${level =='0' || level == '1'}">checked="checked"</c:if> 
-                                              </c:forEach>>Info</input>
+                                              </c:forEach>>${msgs.TX060}</input>
                                            </div>
                                            <div class="selectSystemLogLevelDiv">
-                                              <input type="checkbox" id="debug" name="systemLogLevel" data-toggle="checkbox" value="2" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level"> <c:if test="${level =='0' || level == '2'}">checked="checked"</c:if> </c:forEach>>Debug</input>
+                                              <input type="checkbox" id="debug" name="systemLogLevel" data-toggle="checkbox" value="2" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level"> <c:if test="${level =='0' || level == '2'}">checked="checked"</c:if> </c:forEach>>${msgs.TX061}</input>
                                            </div>
                                            <div class="selectSystemLogLevelDiv">
-                                              <input type="checkbox" id="warning" name="systemLogLevel" data-toggle="checkbox" value="4" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level"> <c:if test="${level =='0' || level == '4'}">checked="checked"</c:if> </c:forEach>>Warning</input>
+                                              <input type="checkbox" id="warning" name="systemLogLevel" data-toggle="checkbox" value="4" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level"> <c:if test="${level =='0' || level == '4'}">checked="checked"</c:if> </c:forEach>>${msgs.TX062}</input>
                                            </div>
                                            <div class="selectSystemLogLevelDiv">
-                                              <input type="checkbox" id="error" name="systemLogLevel" data-toggle="checkbox" value="8" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level"> <c:if test="${level =='0' || level == '8'}">checked="checked"</c:if> </c:forEach>>Error</input>
+                                              <input type="checkbox" id="error" name="systemLogLevel" data-toggle="checkbox" value="8" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level"> <c:if test="${level =='0' || level == '8'}">checked="checked"</c:if> </c:forEach>>${msgs.TX063}</input>
                                            </div>
                                            <div class="selectSystemLogLevelDiv">
-                                              <input type="checkbox" id="packet" name="systemLogLevel" data-toggle="checkbox" value="16" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level"> <c:if test="${level =='0' || level == '16'}">checked="checked"</c:if> </c:forEach>>Packet</input>
+                                              <input type="checkbox" id="packet" name="systemLogLevel" data-toggle="checkbox" value="16" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level"> <c:if test="${level =='0' || level == '16'}">checked="checked"</c:if> </c:forEach>>${msgs.TX064}</input>
                                            </div>
                                        </div>
                                      </td>
@@ -121,7 +121,7 @@
                            </table>
                                 
                                    <div class="search_btn">
-                              <button class="btn" onclick="search()">검색</button>
+                              <button class="btn" onclick="search()">${msgs.TX031}</button>
                            </div>
                                 </div>
                                 <!-- 검색 영역 end -->
@@ -129,7 +129,7 @@
                                <div class="mt-10">
                                    <div class="listBox">
                                       <div class="page_count">
-                                   <div class="total_box">Total <c:out value="${systemLogListInfo.count}" /></div>
+                                   <div class="total_box">${msgs.TX033} <c:out value="${systemLogListInfo.count}" /></div>
                                    
                                    <select class="page_box" id="pageNumList" name="listCount">
                                       <option value="10" <c:out value="${systemLogListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
@@ -154,21 +154,21 @@
                                     </colgroup>
                                     <thead>
                                            <tr class="title">
-                                             <th width="4%">No</th>
-                                             <th width="6%">Level</th>
-                                             <th width="6%">Node</th>
-                                             <th width="6%">도메인</th>
-                                             <th width="6%">Type</th>
-                                             <th>메세지</th>
-                                             <th width="10%">Module</th>
-                                             <th width="10%">등록일시</th>
+                                             <th width="4%">${msgs.TX042}</th>
+                                             <th width="6%">${msgs.TX059}</th>
+                                             <th width="6%">${msgs.TX065}</th>
+                                             <th width="6%">${msgs.TX038}</th>
+                                             <th width="6%">${msgs.DI010}</th>
+                                             <th>${msgs.TX066}</th>
+                                             <th width="10%">${msgs.TX058}</th>
+                                             <th width="10%">${msgs.TX020}</th>
                                            </tr>
                                        </thead>
                                        <tbody>
                                     <c:choose>
                                        <c:when test="${systemLogListInfo.count eq 0 }">
                                           <tr>
-                                             <td colspan="8" class="nosearch_row">검색 결과가 없습니다.</td>
+                                             <td colspan="8" class="nosearch_row">${msgs.TX022}</td>
                                           </tr>
                                        </c:when>
                                        <c:otherwise>
@@ -178,19 +178,19 @@
                                                 <td><c:out value="${index}" /></td>
                                                 <c:choose>
                                                    <c:when test="${systemLogList.level eq 1}">
-                                                      <td>INFO</td>
+                                                      <td>${msgs.TX060}</td>
                                                    </c:when>
                                                    <c:when test="${systemLogList.level eq 2}">
-                                                      <td>DEBUG</td>
+                                                      <td>${msgs.TX061}</td>
                                                    </c:when>
                                                    <c:when test="${systemLogList.level eq 4}">
-                                                      <td>WARNING</td>
+                                                      <td>${msgs.TX062}</td>
                                                    </c:when>
                                                    <c:when test="${systemLogList.level eq 8}">
-                                                      <td>ERROR</td>
+                                                      <td>${msgs.TX063}</td>
                                                    </c:when>
                                                    <c:when test="${systemLogList.level eq 16}">
-                                                      <td>PACKET</td>
+                                                      <td>${msgs.TX064}</td>
                                                    </c:when>
                                                    <c:when test="${systemLogList.level eq -1}">
                                                       <td></td>
@@ -223,13 +223,13 @@
                                                 </c:choose>
                                                 <c:choose>
                                                    <c:when test="${systemLogList.type eq 1}">
-                                                      <td>General</td>
+                                                      <td>${msgs.TX057}</td>
                                                    </c:when>
                                                    <c:when test="${systemLogList.type eq 2}">
-                                                      <td>Start</td>
+                                                      <td>${msgs.TX055}</td>
                                                    </c:when>
                                                    <c:when test="${systemLogList.type eq 3}">
-                                                      <td>Stop</td>
+                                                      <td>${msgs.TX056}</td>
                                                    </c:when>
                                                    <c:when test="${systemLogList.type eq -1}">
                                                       <td></td>
@@ -256,8 +256,8 @@
                                        <navi:pager totalCnt="${systemLogListInfo.count}" pg="${systemLogListInfo.page}"
                                           groupSize="${systemLogListInfo.listCount}" pagingSize="10"
                                           jsFuncNm="goPage"
-                                          prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-                                          nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+                                          prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+                                          nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
                                           styleNo="1" />
                                     </div>
                                  </c:if>
@@ -276,19 +276,19 @@
              <div class="modal-content">
                <div class="modal-header">
                  <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-                 <h4 class="modal-title3">알림</h4>
+                 <h4 class="modal-title3">${msgs.DI001}</h4>
                  <hr class="modal-hr"/>
                </div>
                <div class="modal-body">
                   <img class="modalImg" src="/img/img-notice_err.png" />
-                  <p class="modalWarnMsg">Elasticsearch의 상태를 확인하세요.</p>
+                  <p class="modalWarnMsg">${msgs.LO023}</p>
                   <ul class="modalWarnSubMsgDiv">
-                     <li class="modalWarnSubMsg">* Elasticsearch와 연결이 실패하였습니다.</li>
+                     <li class="modalWarnSubMsg">${msgs.LO024}</li>
                   </ul>
                   <hr class="modal-hr2"/>
                </div>
                <div class="modal-footer2">
-                 <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>
+                 <button type="button" class="btn btn-warn-modal" data-dismiss="modal">${msgs.DI002}</button>
                </div>
              </div>
            </div>

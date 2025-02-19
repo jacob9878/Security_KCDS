@@ -341,7 +341,7 @@ public class SystemLogController {
  			Row row = sheet.createRow(0);
 
  			// Cell 생성
- 			String [] colNames = { "구분", "Level", "Node", "도메인", "Type", "메세지", "Module", "등록일시" };
+ 			String [] colNames = { MsgUtil.getCodeMsg("DI009"),MsgUtil.getCodeMsg("TX059"), MsgUtil.getCodeMsg("TX065"), MsgUtil.getCodeMsg("TX038"), MsgUtil.getCodeMsg("DI010"), MsgUtil.getCodeMsg("TX066"), MsgUtil.getCodeMsg("TX058"), MsgUtil.getCodeMsg("TX020") };
  			for (int i = 0; i < colNames.length; i++) {
  				Cell cell = row.createCell(i);
  				cell.setCellValue(colNames[i]);
@@ -411,7 +411,7 @@ public class SystemLogController {
 					Cell cell = row.createCell(j);
 					
 					if(j==0) {
-						cell.setCellValue("검색 결과가 없습니다.");	
+						cell.setCellValue(MsgUtil.getCodeMsg("TX022"));	
 					}
 					
 					cell.setCellStyle(cellStyle);

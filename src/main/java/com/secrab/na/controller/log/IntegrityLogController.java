@@ -508,9 +508,9 @@ public class IntegrityLogController {
 					
 					cell = row.createCell(4);
 					if (vo.getCode() == 1 ) {
-			        	cell.setCellValue("성공");
+			        	cell.setCellValue(MsgUtil.getCodeMsg("TX004"));
 			        } else if(vo.getCode() == 2) {
-			        	cell.setCellValue("실패");
+			        	cell.setCellValue(MsgUtil.getCodeMsg("TX005"));
 			        } else {
 			        	cell.setCellValue(vo.getCode());	
 			        }
@@ -536,7 +536,7 @@ public class IntegrityLogController {
 					Cell cell = row.createCell(j);
 					
 					if(j==0) {
-						cell.setCellValue("검색 결과가 없습니다.");	
+						cell.setCellValue(MsgUtil.getCodeMsg("TX022"));	
 					}
 					
 					cell.setCellStyle(cellStyle);

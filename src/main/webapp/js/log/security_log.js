@@ -9,8 +9,8 @@ $(function() {
 	var errCode = $("#errCode").val();
 	
 	if(errCode == 500){
-		$(".modalWarnMsg").text("Elasticsearch의 상태를 확인하세요.");
-		$(".modalWarnSubMsg").text("* Elasticsearch와 연결이 실패하였습니다.");
+		$(".modalWarnMsg").text(msgs.LO023);
+		$(".modalWarnSubMsg").text(msgs.LO024);
 		
 		$('#securityLogWarnModal').modal('show');
 	}

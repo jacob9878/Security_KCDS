@@ -27,8 +27,8 @@
 					<section class="content-header">
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-						    <li><a href="#"><span>/ 감사 로그관리</span></a></li>
-						    <li><a href="#"><span>/ 설치 및 업데이트 로그</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN005}</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN030}</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -36,7 +36,7 @@
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">설치 및 업데이트 로그</h3>
+							<h3 class="box-title">${msgs.MN030}</h3>
 							<div class="excelDiv">
 								<!-- <span id="installLogExportBtn" class="iconBtn exportBtn" onclick="doExcel()" data-toggle="tooltip" data-placement="bottom" title="엑셀 다운로드"></span> -->
 							</div>
@@ -48,12 +48,12 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
-											    <th>Level</th>
+											    <th>${msgs.MN059}</th>
 											    <td>
 													<select id="selectInstallLogLevel" name="selectInstallLogLevel" class="form-control">
-														<option value="All">전체</option>
-														<option value="I" <c:if test="${installLogListInfo.selectInstallLogLevel eq 'I'}">selected</c:if>>Info</option>
-														<option value="E" <c:if test="${installLogListInfo.selectInstallLogLevel eq 'E'}">selected</c:if>>Error</option>
+														<option value="All">${msgs.TX033}</option>
+														<option value="I" <c:if test="${installLogListInfo.selectInstallLogLevel eq 'I'}">selected</c:if>>${msgs.MN060}</option>
+														<option value="E" <c:if test="${installLogListInfo.selectInstallLogLevel eq 'E'}">selected</c:if>>${msgs.MN063}</option>
 													</select>
 											    </td>
 											</tr>
@@ -61,14 +61,14 @@
 									</table>
 		                       	
 		                       		<div class="search_btn">
-										<button class="btn" onclick="search()">검색</button>
+										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
 	                       		</div>
 	                       	
 	                            <div class="mt-10">
 	                          		<div class="listBox">
 	                          			<div class="page_count">
-										  	<div class="total_box installLog_total">Total <c:out value="${installLogListInfo.count}" /></div>
+										  	<div class="total_box installLog_total">${msgs.TX033} <c:out value="${installLogListInfo.count}" /></div>
 										  	
 										  	<%-- <select class="page_box" id="pageNumList" name="listCount">
 												<option value="10" <c:out value="${installLogListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
@@ -90,16 +90,16 @@
 												<thead>
 											          <tr class="title">
 											            <th width="4%">No</th>
-											            <th width="20%">Level</th>
-											            <th>메세지</th>
-											            <th width="20%">등록일시</th>
+											            <th width="20%">${msgs.TX059}</th>
+											            <th>${msgs.TX066}</th>
+											            <th width="20%">${msgs.TX020}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
 												<c:choose>
 													<c:when test="${installLogListInfo.count eq 0 }">
 														<tr>
-															<td colspan="4" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="4" class="nosearch_row">${msgs.TX022}</td>
 														</tr>
 													</c:when>
 													<c:otherwise>

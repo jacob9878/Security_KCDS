@@ -9,8 +9,8 @@ $(function() {
 	var errCode = $("#errCode").val();
 	
 	if(errCode == 500){
-		$(".modalWarnMsg").text("Elasticsearch의 상태를 확인하세요.");
-		$(".modalWarnSubMsg").text("* Elasticsearch와 연결이 실패하였습니다.");
+		$(".modalWarnMsg").text(msgs.LO023);
+		$(".modalWarnSubMsg").text(msgs.LO024);
 		
 		$('#selfTestLogWarnModal').modal('show');
 	} 
@@ -80,7 +80,7 @@ function modalProcessChkBtn(){
 		data: JSON.stringify(dataObj),
 		dataType: "json",
 		error: function(e){
-			alert("프로세스 수동 검사에 실패하였습니다.");
+			alert(msgs.DI018);
 			console.log("getProcessStatus err : "+e.responseText);
 		},
 		success: function(responseData) {
@@ -89,9 +89,10 @@ function modalProcessChkBtn(){
 					outResult = responseData.outResult;
 				
 				if ( inResult==outResult && inResult == "success" ){
-					alert("프로세스 수동검사 성공.");
+					alert(msgs.TX096+msgs.AL001);
 				} else {
-					alert("프로세스 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason > H : "+inResult+" / N : "+outResult);
+					//alert("프로세스 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason > H : "+inResult+" / N : "+outResult);
+					alert(msgs.TX096+msgs.AL001 + "\n" + msgs.DI016+"Reason > H : "+inResult+" / N : "+outResult);
 				}
 			} else{
 				var inResult = responseData.inResult;
@@ -100,15 +101,15 @@ function modalProcessChkBtn(){
 					var outResult = responseData.outResult;
 					
 					if ( inResult==outResult && inResult == "success" ){
-						alert("프로세스 수동검사 성공.");
+						alert(msgs.TX096+msgs.AL001);
 					} else {
-						alert("프로세스 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason > H : "+inResult+" / N : "+outResult);
+						alert(msgs.TX096+msgs.AL001 + "\n" + msgs.DI016+"Reason > H : "+inResult+" / N : "+outResult);
 					}
 				} else {
 					if ( inResult == "success" ){
-						alert("프로세스 수동검사 성공.");
+						alert(msgs.TX096+msgs.AL001);
 					} else {
-						alert("프로세스 수동검사 실패.\n ※ 프로세스를 확인해주세요."+"Reason > H : "+inResult);
+						alert(msgs.TX096+msgs.AL001 + "\n" + msgs.DI016+"Reason > H : "+inResult);
 					}
 				}
 			}
