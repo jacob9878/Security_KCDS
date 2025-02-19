@@ -315,29 +315,37 @@ public class SocketUtil {
 		String rpcResult = "fail";
 		
 		TTransport transport = null;
-		
+        String storePasswd = "";
+        connTimeout = 1000; //ms
+          
 		try {
 			HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
-	        
+			String trustStore = jksconfig.get("trustStore");
 			//SSLTransportParameters 설정
 			TSSLTransportParameters params = new TSSLTransportParameters();
 			
-			params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"), null, "PKCS#12");
+			params.setTrustStore(trustStore,storePasswd, null, "PKCS12");
 
 			// Thrift Transport 설정
-            transport = TSSLTransportFactory.getClientSocket(addr, port, 1000, params);
+            transport = TSSLTransportFactory.getClientSocket(addr, port, connTimeout, params);
             
-            TProtocol protocol = new TBinaryProtocol(transport);
-            
-            protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
-
-            Proxy2Comm.Client prox2Comm = new Proxy2Comm.Client(protocol);
-            
-            switch(msg) {
-            	case "JsonFmtSchemaCheck\n" : rpcResult = prox2Comm.JsonFmtSchemaCheck(json, jsonSchema);
-            	break;
-            	case "JsonFmtProtocolVersionCheck\n" : rpcResult = prox2Comm.JsonFmtProtocolVersionCheck(json, version_idx);
-            	break;
+            if ( transport != null && transport.isOpen()) {
+	            TProtocol protocol = new TBinaryProtocol(transport);
+	            
+	            protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
+	
+	            Proxy2Comm.Client prox2Comm = new Proxy2Comm.Client(protocol);
+	            
+	            switch(msg) {
+	            	case "JsonFmtSchemaCheck\n" : rpcResult = prox2Comm.JsonFmtSchemaCheck(json, jsonSchema);
+	            	break;
+	            	case "JsonFmtProtocolVersionCheck\n" : rpcResult = prox2Comm.JsonFmtProtocolVersionCheck(json, version_idx);
+	            	break;
+	            }
+            }
+            else {
+            	logger.error("Can't open scoket!");
+    			rpcResult = "error";
             }
             
 		}catch (TException x) {

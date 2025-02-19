@@ -451,8 +451,20 @@ public class JsonSchemaController {
 				String msg = "";
 				
 				logger.info(jsonSchemaData.toString());
+				String schema = (jsonSchemaData.get("json_schema_data") == null ? "" : jsonSchemaData.get("json_schema_data").toString());
 				// 사용할 기능 객체의 메서드 호출(스키마 검증 결과 값)
-				if(!jsonSchemaData.get("json_schema_data").toString().equals("") || jsonSchemaData.get("json_schema_data").toString() != null){	
+				if( schema.equals("") || schema.trim().length() == 0){	
+					msg = "JsonFmtProtocolVersionCheck\n";
+					String validateResult =  CommonUtil.getStringDefault(SocketUtil.naJsonFmtChk(1022, msg, na_ip, jsonSchemaData.get("json_data").toString(),"", jsonSchemaData.get("schema_version_idx").toString()), "error: RPC Error!");
+					logger.info("validateResult : {}", validateResult);
+					if(validateResult.contains("ok")) {
+						map.put("result", "success");
+					}else {
+						map.put("result", "fail");
+						map.put("failReson", validateResult);
+					}
+		
+				}else {
 					msg = "JsonFmtSchemaCheck\n";
 					String validateSchemaResult = SocketUtil.naJsonFmtChk(1022, msg, na_ip, jsonSchemaData.get("json_data").toString(), jsonSchemaData.get("json_schema_data").toString(), "");
 					logger.info("validateSchemaResult : {}", validateSchemaResult);
@@ -463,24 +475,16 @@ public class JsonSchemaController {
 						map.put("result", "fail");
 						map.put("failReson", validateSchemaResult);
 					}
-		
-				}else {
-					msg = "JsonFmtProtocolVersionCheck\n";
-					String validateResult =  SocketUtil.naJsonFmtChk(1022, msg, na_ip, jsonSchemaData.get("json_data").toString(),"", jsonSchemaData.get("version_idx").toString());
-					logger.info("validateResult : {}", validateResult);
-					if(validateResult.contains("ok")) {
-						map.put("result", "success");
-					}else {
-						map.put("result", "fail");
-						map.put("failReson", validateResult);
-					}
 				}
 			}catch(NumberFormatException e){
 		    	e.printStackTrace();
+				map.put("result", "fail");
+				map.put("failReson", "NumberFormatException");
 		    } catch (Exception e) {
-				// TODO Auto-generated catch block
 		    	logger.info("error : " + e.getMessage());
 				e.printStackTrace();
+				map.put("result", "fail");
+				map.put("failReson", e.getMessage());
 			}
 			return map;
 		}
