@@ -219,7 +219,7 @@ public class LoginChkController {
 	            String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
 	            AdmUserVO inVerVO = CommonService.getInProxyVersion(cds_ip, ConstUtil.CDS);
 	            AdmUserVO outVerVO = CommonService.getOutProxyVersion(cds_ip, ConstUtil.CDS);
-	            
+				ElasticUtil.setCDS_HOST(cds_ip);
 	            
 	            // pairMode인 경우 cds_Hip 1033번으로 통신함
 	            if(pairMode > 0) {

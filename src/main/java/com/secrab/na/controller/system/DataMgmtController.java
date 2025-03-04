@@ -1,9 +1,6 @@
 package com.secrab.na.controller.system;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
 import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -19,7 +16,6 @@ import java.util.Map;
 
 import javax.sql.DataSource;
 
-import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
@@ -65,7 +61,6 @@ import jakarta.servlet.http.HttpSession;
 @Controller
 public class DataMgmtController {
 	private static Logger logger = LoggerFactory.getLogger(DataMgmtController.class);
-	private static String os = System.getProperty("os.name").toLowerCase();
 	
 	@Autowired
 	UserSessionChk userSessionChk;
@@ -247,14 +242,15 @@ public class DataMgmtController {
 	}
 	
 	@RequestMapping(value={"/dataMgmtProcess"}, method=RequestMethod.POST)
-	public ModelAndView datMgmtProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> dataMgmt, HttpSession httpSession) throws Exception {
+	public @ResponseBody HashMap<String, String> datMgmtProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> dataMgmt, 
+												   HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String command = (String) dataMgmt.get("command");
 		String pswd = (String) dataMgmt.get("pswd");
 		String msg = (String) dataMgmt.get("msg");
-		String strResult = "fail";
-		String inResult = "fail";
+		HashMap<String, String> retMap = new HashMap<String, String>();
+		retMap.put("result","fail");
 		
 		try {
 			logger.info("dataMgmtProcess Start");
@@ -270,7 +266,7 @@ public class DataMgmtController {
 				String rollbackSql = "SET PASSWORD FOR 'secrab'@'%' = PASSWORD('"+beforePswd+"')";
 				
 				if(beforePswd.equals(pswd)) {
-					strResult = "error";
+					retMap.replace("result","error");
 				} else {
 					//cds db
 					try (Connection connection = cdsRootDatasource.getConnection()) {
@@ -282,7 +278,7 @@ public class DataMgmtController {
 			            statement.close();
 			         
 			            if(updCnt.length > 0) {
-			            	strResult = ConfigUtil.setConfigData(pswd, command);
+			            	retMap.replace("result",ConfigUtil.setConfigData(pswd, command));
 			            	
                             try {
                                 logger.info("Mysql conf change H Start ");
@@ -296,9 +292,7 @@ public class DataMgmtController {
                                 
                                 JSONParser inJsonParser = new JSONParser();
                                 JSONObject inJsonObject = (JSONObject) inJsonParser.parse(inInfo);
-                                inResult = inJsonObject.get("result").toString();
-                                
-                                if(inResult.equals("ok")) {
+                                if(inJsonObject.get("result").toString().equals("ok")) {
                                 	//na db
                                 	logger.info("Mysql conf change NA Start ");
                                 	
@@ -310,7 +304,7 @@ public class DataMgmtController {
                 			            naStatement.close();
                 			            
                 			            if(naUpdCnt.length > 0) {
-                			            	strResult = ConfigUtil.setConfigData(pswd, command);
+                			            	retMap.replace("result", ConfigUtil.setConfigData(pswd, command));
                 			            }
                 			            else {
                 			            	naStatement.addBatch(rollbackSql);
@@ -347,21 +341,15 @@ public class DataMgmtController {
 				HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
 				String HOST = map.get("host");
 				int PORT = Integer.parseInt(map.get("port"));
-				String ID = map.get("user");
 				String PW = map.get("password");
 				String CDSIP = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
 				
 				if(PW.equals(pswd)) {
 					//이전 패스워드 검사
-					strResult = "error";
+					retMap.replace("result","error");
 				} else {
-					logger.info("Elastic getElasticDisk :>> " +HOST+":"+PORT+"/"+CDSIP+":"+PORT);
-					
-					Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl  -X POST --insecure -u "+ID+":"+PW+" 'https://"+CDSIP+":"+PORT+"/_security/user/_password' -H 'Content-Type: application/json' -d'{ \"password\" : \""+pswd+"\"}'"});
-					BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
-					String jsonData = input.readLine();
-					
-					if(jsonData.trim().equals("{}")) {
+					logger.info("Elastic changeElsPswd :>> " +HOST+":"+PORT+"/"+CDSIP+":"+PORT);
+					if(elasticUtils.changeUserPassword(pswd, ConstUtil.CDS)) {
 						try {
 							logger.info("Elastic conf change H Start ");
 							
@@ -373,163 +361,77 @@ public class DataMgmtController {
 							
 							JSONParser inJsonParser = new JSONParser();
 							JSONObject inJsonObject = (JSONObject) inJsonParser.parse(inInfo);
-							inResult = inJsonObject.get("result").toString();
-							
-							if(inResult.equals("ok")) {
+							if(inJsonObject.get("result").toString().equals("ok")) {
 								logger.info("Elastic conf change NA Start ");
-								
-								Process naP = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl  -X POST --insecure -u "+ID+":"+PW+" 'https://"+HOST+":"+PORT+"/_security/user/_password' -H 'Content-Type: application/json' -d'{ \"password\" : \""+pswd+"\"}'"});
-								BufferedReader naInput = new BufferedReader(new InputStreamReader(naP.getInputStream()));
-								String naJsonData = naInput.readLine();
-								if(naJsonData.trim().equals("{}")) {
+								if(elasticUtils.changeUserPassword(pswd, ConstUtil.NA)) {
 									//na es
-									strResult = ConfigUtil.setConfigData(pswd, command);
+									retMap.replace("result",ConfigUtil.setConfigData(pswd, command));
+								}
+								else {
+									logger.error("Elastic change NA failed ");
 								}
 								logger.info("Elastic conf change NA End ");
 								
 							} else {
 								String ret = SocketUtil.syncRequest(1022, "config modify elastic.conf * password "+PW+"\n", CDSIP);
-								
 								JSONObject retObj = (JSONObject) inJsonParser.parse(ret);
 								ret = retObj.get("result").toString();
 								
 								if ( ret.equals("ok")) {
-									Process p2 = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl  -X POST --insecure -u "+ID+":"+pswd+" 'https://"+CDSIP+":"+PORT+"/_security/user/_password' -H 'Content-Type: application/json' -d'{ \"password\" : \""+PW+"\"}'"});
-									BufferedReader input2 = new BufferedReader(new InputStreamReader(p2.getInputStream()));
-									String jsonData2 = input2.readLine();
-									logger.info("restore result (1) : "+jsonData2);
+									elasticUtils.changeUserPassword(PW, ConstUtil.CDS);
+									retMap.put("msg", "cause : na password change fail then rollback cds");
 								}
 							}
 							
 							logger.info("Elastic conf change H End ");
 							
 						} catch (Exception e) {
-							e.printStackTrace();
+							retMap.put("msg", "/ cause : "+e.getMessage());
 						}
 					}
 					else {
-						Process p3 = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl  -X POST --insecure -u "+ID+":"+pswd+" 'https://"+CDSIP+":"+PORT+"/_security/user/_password' -H 'Content-Type: application/json' -d'{ \"password\" : \""+PW+"\"}'"});
-						BufferedReader input3 = new BufferedReader(new InputStreamReader(p3.getInputStream()));
-						String jsonData3 = input3.readLine();
-						logger.info("restore result (2) : "+jsonData3);
+						retMap.put("msg", "/ cause : CDS Change Password fail");
+						logger.info("restore result (2) : "+elasticUtils.changeUserPassword(PW, ConstUtil.CDS));
 					}
 				}
 			}
-			
-			msg += " : "+strResult;
+			msg += " : "+retMap;
 		} catch (Exception e) {
-			msg += " : "+strResult;
+			retMap.put("msg", e.getMessage());
 			logger.error("dataMgmtProcess Err " + e);
 		}
 		
 		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Data", msg));
-		logger.info("dataMgmtProcess result >> "+strResult);
-		
-		JSONObject jsonObj = new JSONObject();
-		jsonObj.put("result", strResult);
-		
-		PrintWriter out = res.getWriter(); 
-		out.print(jsonObj.toJSONString());
-		out.flush();
-		out.close();
-		
 		logger.info("dataMgmtProcess End");
-		
-		return new ModelAndView("system/data_mgmt_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/dataRestore"}, method=RequestMethod.POST)
-	public ModelAndView dataRestoreProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> dataMgmt, HttpSession httpSession) throws Exception {
+	public @ResponseBody HashMap<String, String> dataRestoreProcess (HttpServletRequest req, HttpServletResponse res, 
+													  @RequestBody Map<String, Object> dataMgmt, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String strResult = "fail";
+		HashMap<String, String> strResult = new HashMap<>();
 		String msg = (String) dataMgmt.get("msg");
 		int server = (int) dataMgmt.get("server"); // cds :1 , na :2, all :3
 		AdmUserVO userLogVO = new AdmUserVO();
 		
 		try {
 			logger.info("ElasticSearch Data Restore Start");
-			
-			//로그 복구
-			if (os.contains("win")) { 
-				strResult = "fail";
-			} else {
-				HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
-				String HOST = map.get("host");
-				int PORT = Integer.parseInt(map.get("port"));
-				String ID = map.get("user");
-				String PW = map.get("password");
-				
-				String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
-				
-				HOST = (server < 2) ? ip : HOST; 
-				
-				strResult = elasticDataRestore(HOST, PORT, ID, PW);
-				
-				if(server > 2 && strResult.equals("success")) { //all
-					strResult = elasticDataRestore(ip, PORT, ID, PW);
-				}
+			if(server == 3 ) { //all
+				strResult = elasticUtils.elasticDataRestore(ConstUtil.NA);
+				strResult = elasticUtils.elasticDataRestore(ConstUtil.CDS);
 			}
-			
+			else {
+				strResult = elasticUtils.elasticDataRestore(server);
+			}
 			userLogVO.setId((String) dataMgmt.get("id"));
-			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Data", msg+strResult));
-			
-			JSONObject retObj = new JSONObject();
-			retObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(retObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("ElasticSearch Data Restore Err " + e);
 		}
 		
 		logger.info("ElasticSearch Data Restore End");
-		
-		return new ModelAndView("system/data_mgmt_list");
-	}
-	
-	public String elasticDataRestore(String HOST, int PORT, String ID, String PW) throws IOException {
-		String strResult = "fail";
-		
-		logger.info("Elastic getElasticDisk :>> " +HOST+":"+PORT);
-		
-		Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" 'https://"+HOST+":"+PORT+"/_snapshot/secrab_backup/*'", "| grep snapshot"});
-		BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
-		
-		String jsonData = input.readLine();
-		
-		if(!(jsonData == null || jsonData.trim().isEmpty())) {
-			try {
-				JSONParser jsonParse = new JSONParser();
-				
-				JSONObject jsonObj = (JSONObject) jsonParse.parse(jsonData); 
-				JSONArray array = (JSONArray) jsonObj.get("snapshots");
-				
-				JSONObject jsonObj2 = (JSONObject) array.get(0);
-				String snapshotName = (String) jsonObj2.get("snapshot");
-				
-				Process p2 = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" -X DELETE 'https://"+HOST+":"+PORT+"/_data_stream/*?expand_wildcards=all'"});
-				input = new BufferedReader(new InputStreamReader(p2.getInputStream()));
-				String jsonData2 = input.readLine();
-				System.out.println("datastream del>>>>> "+jsonData2.toString());
-				
-				Process p3 = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" -X DELETE 'https://"+HOST+":"+PORT+"/*?expand_wildcards=all'"});
-				input = new BufferedReader(new InputStreamReader(p3.getInputStream()));
-				
-				String jsonData3 = input.readLine();
-				System.out.println("index del>>>>> "+jsonData3.toString());
-				
-				elasticUtils.snapshotRestore("secrab_backup", snapshotName);
-				
-				strResult = "success";
-				
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		}
 		
 		return strResult;
 	}

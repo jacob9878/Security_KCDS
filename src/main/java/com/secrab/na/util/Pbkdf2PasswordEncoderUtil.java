@@ -14,6 +14,8 @@ import javax.crypto.spec.PBEKeySpec;
 
 import org.springframework.security.crypto.codec.Utf8;
 
+import com.secrab.na.elastic.ElasticUtil;
+import com.secrab.na.vo.SystemLogVO;
 
 public class Pbkdf2PasswordEncoderUtil {
 	private static final SecureRandom random = new SecureRandom();
@@ -35,7 +37,8 @@ public class Pbkdf2PasswordEncoderUtil {
 				ran = SecureRandom.getInstance("DRBG");
 				secretkey = Double.toString(ran.nextDouble());
 			} catch (NoSuchAlgorithmException e) {
-				insertElaLog(e.getMessage());
+				ElasticUtil esUtil = new ElasticUtil();
+				esUtil.insertSystemLogs(SystemLogVO.builder().code(0).level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H).type(1).message(e.getMessage()).build());
 			}
 			
 			//web.conf insert
@@ -113,36 +116,7 @@ public class Pbkdf2PasswordEncoderUtil {
 		return toReturn;
 	}
 	
-	public static void insertElaLog(String msg) throws IOException {
-		HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
-		String HOST = map.get("host");
-		int PORT = Integer.parseInt(map.get("port"));
-		String ID = map.get("user");
-		String PW = map.get("password");
-		
-		Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" 'https://"+HOST+":"+PORT+"/secrab-system/_doc?pretty\" -H 'Content-Type: application/json; charset=utf-8' -d '{ \"level\":1, \"node\":1, \"location\":1, \"type\":1,\"code\":0,\"message\": \""+msg+"\" }'"});
-	}
-	
 	public static void main(String[] args) {
-//		for (String algorithm : algorithms) {
-//		  System.out.println(algorithm);
-//		}
-//
-//		final String defaultAlgorithm = new SecureRandom().getAlgorithm();
-//
-//		System.out.println("default: " + defaultAlgorithm);
-		
-//		System.out.println(new SecureRandom().toString());
-//		
-//		SecureRandom ran;
-//		try {
-//			ran = SecureRandom.getInstanceStrong();
-//			System.out.printf("%.5f  ", ran.nextDouble());
-//		} catch (NoSuchAlgorithmException e) {
-//			// TODO Auto-generated catch block
-//			e.printStackTrace();
-//		}
-		
 	    String rawPassword = "test";
 
 	    String encString = encode(rawPassword);
@@ -152,6 +126,5 @@ public class Pbkdf2PasswordEncoderUtil {
 	    System.out.println(encString2);
 	    System.out.println(matches(rawPassword, encString));
 	    System.out.println(matches(rawPassword, encString2));
-	   // System.out.println(matches(rawPassword, "luc1DS73v64AOMGaXN1h9Z09z7ZRh1CDngDdv7wMgdS1gJs4RThn7x98cNH2kc/O"));
 	}
 }

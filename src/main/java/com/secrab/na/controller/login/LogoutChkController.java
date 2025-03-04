@@ -1,9 +1,5 @@
 package com.secrab.na.controller.login;
 
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -20,6 +16,10 @@ import com.secrab.na.util.MsgUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.ReturnVO;
+
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class LogoutChkController {
@@ -60,7 +60,6 @@ public class LogoutChkController {
 				retVO.setError("");
 				break; 
 		}
-		
 		redirectAttributes.addFlashAttribute("ret", retVO);
 		
 		//로그아웃 이력 기록
@@ -77,7 +76,7 @@ public class LogoutChkController {
 		
 		if(key.equals("restart")) {
 			System.out.println("============ WEB service restart ============");
-			Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "systemctl restart kcds-web"});
+			Runtime.getRuntime().exec(new String[] {"sh", "-c", "systemctl restart kcds-web"});
 		}
 		
 		return mav;

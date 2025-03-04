@@ -181,12 +181,11 @@ function dataMgmtPswdChkModalBtn(){
 		dataType: "json",
 		data: JSON.stringify(dataObj),
 		error: function(e){
-			alert("admKeyConn err : "+e.responseText);
+			alert("dataMgmtProcess err : "+e.responseText);
 			window.location.reload();
 		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-			var result = myJObject.result;
+		success: function(res) {
+			var result = res.result;
 			
 			if ( result == "success" ){
 				alert(msg+"에 성공하였습니다.");
@@ -205,8 +204,7 @@ function dataMgmtPswdChkModalBtn(){
 			} else if (result == "error" ){
 				alert("이전에 사용하신 Password(은/는) 사용이 불가합니다.");
 			} else {
-				alert(msg+"에 실패하였습니다.");
-				window.location.reload();
+				alert(msg+"에 실패하였습니다."+res.msg);
 			}
 		}
 	});
@@ -246,9 +244,7 @@ function modalRestoreBtn(){
 				alert("ElasticSearch Data 복구에 실패하였습니다.");
 			},
 			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			    
+			    var result = responseData.result;
 			   	if(result == "success"){
 			   		alert("ElasticSearch Data 복구에 성공하였습니다.");
 			   		window.location.reload();

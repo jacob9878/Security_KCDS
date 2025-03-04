@@ -187,7 +187,7 @@ function dataMgmtPswdChkModalBtn(){
 		dataType: "json",
 		data: JSON.stringify(dataObj),
 		error: function(e){
-			alert("admKeyConn err : "+e.responseText);
+			alert("backup err : "+e.responseText);
 			window.location.reload();
 		},
 		success: function(responseData) {

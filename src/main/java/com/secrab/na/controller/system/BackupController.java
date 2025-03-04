@@ -1,8 +1,6 @@
 package com.secrab.na.controller.system;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -10,17 +8,9 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.SecureRandom;
 import java.security.spec.RSAPublicKeySpec;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-
-import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -32,9 +22,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.secrab.na.util.MsgUtil;
-import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
-import com.secrab.na.vo.ReturnVO;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.DataMgmtMapper;
 import com.secrab.na.mapper.na.LogMapper;
@@ -42,20 +29,26 @@ import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
-import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
+import com.secrab.na.util.MsgUtil;
+import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.DataMgmtListVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
+import com.secrab.na.vo.ReturnVO;
+
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 
 @Controller
 public class BackupController {
 	private static Logger logger = LoggerFactory.getLogger(BackupController.class);
-	private static String os = System.getProperty("os.name").toLowerCase();
 	
 	@Autowired
 	UserSessionChk userSessionChk;
@@ -166,46 +159,15 @@ public class BackupController {
 					 
 						req.setAttribute("RSAModulus", publicKeyModulus); 
 						req.setAttribute("RSAExponent", publicKeyExponent);
-						
 						mav.addObject("dataMgmtListInfo", vo);
 						
-						
-						//test
-						String HOST = "127.0.0.1";
-						int PORT = 1026;
-						String ID = "elastic"; 
-						String PW = "korea212$"; 
-						
-						HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
-						HOST = map.get("host");
-						PORT = Integer.parseInt(map.get("port"));
-						ID = map.get("user");
-						PW = map.get("password");
-						
-						logger.info("Elastic getElasticDisk :>> " +HOST+":"+PORT);
-						
-						Process p2 = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" 'https://"+HOST+":"+PORT+"/_snapshot/secrab_backup/*'"});
-						
-						BufferedReader input2 = new BufferedReader(new InputStreamReader(p2.getInputStream()));
-						
-						String jsonData2 = input2.readLine();
-						
-						System.out.println("====================");
-						System.out.println(jsonData2);
-						
-						if(!(jsonData2 == null || jsonData2.trim().isEmpty())) {
-							try {
-								JSONParser jsonParse = new JSONParser();
-								
-								JSONObject jsonObj = (JSONObject) jsonParse.parse(jsonData2);
-								
-								System.out.println("Obj :::: "+jsonObj);
-								
-							} catch (Exception e) {
-								e.printStackTrace();
-							}
+						ElasticUtil elsUtil = new ElasticUtil();
+						if ( elsUtil.snapshotBackup(ConstUtil.NA)) {
+							logger.info("make snapsot!");
 						}
-						
+						else {
+							logger.error("make snapsot fail");
+						}
 						logger.info("dataMgmtList End");
 					} else {
 						mav.setViewName("error/405");

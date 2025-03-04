@@ -272,6 +272,7 @@ public class ServerInfoController {
 					retMap.put("msg", msg);
 				}
 				strResult = "success";
+				ElasticUtil.setCDS_HOST(cdsIps);
 		    }catch (Exception e) {
 		    	msg = "Fail to save Na";
 				logger.error("Kcds Ip NA DB insert cds ip Err " + e);

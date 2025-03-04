@@ -8,11 +8,6 @@ import java.net.UnknownHostException;
 import java.util.HashMap;
 import java.util.Map;
 
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
@@ -34,7 +29,6 @@ import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.CommonUtil;
-import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MultiThreadUtil;
 import com.secrab.na.util.SocketUtil;
@@ -42,6 +36,10 @@ import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.ElasticLogVO;
 
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 
 
@@ -94,11 +92,6 @@ public class ServerStateController {
 	@RequestMapping(value={"/getSessionCount"}, method= {RequestMethod.POST})
 	public @ResponseBody Map<String, Object> getSessionCount (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data) throws Exception {
 		Map<String, Object> map = new HashMap<>();
-		//String naPairmode = (String) data.get("naPairmode");
-
-		//cds ip
-		String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
-		
 		//임계 값, 포화 값
 		int logPercent = admPolicyMapper.selectLogDiskPercent("log_disk_percent");
 		int logMaxPercent = admPolicyMapper.selectLogDiskPercent("log_disk_max_percent");
@@ -126,8 +119,8 @@ public class ServerStateController {
 		map.put("naOutDisk", naOutDisk);
 		map.put("naOutMemory", naOutMemory);
 		
-		map.put("elastic", getElasticDisk("localhost"));
-		map.put("cdsElastic", getElasticDisk(cds_ip));
+		map.put("elastic", getElasticDisk(ConstUtil.NA));
+		map.put("cdsElastic", getElasticDisk(ConstUtil.CDS));
 		
 		map.put("logPercent", logPercent);
 		map.put("logMaxPercent", logMaxPercent);
@@ -249,54 +242,26 @@ public class ServerStateController {
 		return map;
 	}
 	
-	public static StringBuilder getElasticDisk(String ip) throws UnknownHostException {
+	/**
+	 * Get elasticsearch disk use percent
+	 * @param ip
+	 * @return
+	 * @throws UnknownHostException
+	 */
+	public static StringBuilder getElasticDisk(int server) throws UnknownHostException {
 		String used = "0";
 		StringBuilder result = new StringBuilder();
-
-		String HOST = "127.0.0.1";
-		int PORT = 1026;
-		String ID = "elastic"; 
-		String PW = "Korea212$"; 
-		
-		try {
-			if (os.contains("win")) { 
-				result.append(used);
-			} else {
-				HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
-				HOST = ip;
-				PORT = Integer.parseInt(map.get("port"));
-				ID = map.get("user");
-				PW = map.get("password");
-				
-				//logger.info("Elastic getElasticDisk :>> " +HOST+":"+PORT);
-				
-				Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "curl --insecure -u "+ID+":"+PW+" 'https://"+HOST+":"+PORT+"/_cat/allocation?v&format=json'"});
-				BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
-				
-				String jsonData = input.readLine();
-				
-				if(!(jsonData == null || jsonData.trim().isEmpty())) {
-					try {
-						JSONParser jsonParse = new JSONParser();
-						
-						JSONArray array = (JSONArray) jsonParse.parse(jsonData);
-						
-						JSONObject jsonObj = (JSONObject) array.get(0); 
-						
-						used = (String) jsonObj.get("disk.percent");
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
-				}
-				
-				result.append(used);
+		ElasticUtil elsUtil = new ElasticUtil();
+		String data = elsUtil.getElasticDisk(server).toString();
+		if(!(data == null || data.trim().isEmpty())) {
+			try {
+				String[] disks = data.split("/");
+				used = disks[3];
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
-		} catch (IOException e) {
-			e.printStackTrace();
 		}
-		
-		//logger.info("Elastic >> " +result);
-		
+		result.append(used);		
 		return result;
 	}
 	
@@ -516,10 +481,6 @@ public class ServerStateController {
 		logger.info("Status >> " +result);
 		
 		return result;
-	}
-	
-	public static StringBuilder getNaElasticDisk() {
-		return ElasticUtil.getElasticDisk("");
 	}
 	
 	//내부 세션 접속 현황

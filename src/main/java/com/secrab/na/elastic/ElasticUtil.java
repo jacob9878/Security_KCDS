@@ -9,6 +9,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.net.Authenticator;
+import java.net.ConnectException;
 import java.net.PasswordAuthentication;
 import java.net.URL;
 import java.net.UnknownHostException;
@@ -66,6 +67,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
+import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.PreserializedJson;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.DBBackupListVO;
@@ -75,17 +77,27 @@ import com.secrab.na.vo.SecurityLogListVO;
 import com.secrab.na.vo.SystemLogVO;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
+import co.elastic.clients.elasticsearch._types.Bytes;
+import co.elastic.clients.elasticsearch._types.Conflicts;
+import co.elastic.clients.elasticsearch._types.ElasticsearchException;
+import co.elastic.clients.elasticsearch._types.ExpandWildcard;
 import co.elastic.clients.elasticsearch._types.FieldSort;
+import co.elastic.clients.elasticsearch._types.Refresh;
 import co.elastic.clients.elasticsearch._types.SortOrder;
+import co.elastic.clients.elasticsearch.cat.AllocationResponse;
 import co.elastic.clients.elasticsearch.core.BulkRequest;
 import co.elastic.clients.elasticsearch.core.BulkResponse;
+import co.elastic.clients.elasticsearch.core.DeleteByQueryResponse;
 import co.elastic.clients.elasticsearch.core.IndexRequest;
 import co.elastic.clients.elasticsearch.core.IndexResponse;
 import co.elastic.clients.elasticsearch.core.SearchResponse;
 import co.elastic.clients.elasticsearch.core.bulk.BulkResponseItem;
 import co.elastic.clients.elasticsearch.core.search.Hit;
-import co.elastic.clients.elasticsearch.snapshot.RestoreRequest;
-import co.elastic.clients.elasticsearch.snapshot.RestoreResponse;
+import co.elastic.clients.elasticsearch.indices.DeleteDataStreamResponse;
+import co.elastic.clients.elasticsearch.indices.DeleteIndexResponse;
+import co.elastic.clients.elasticsearch.snapshot.CreateSnapshotResponse;
+import co.elastic.clients.elasticsearch.snapshot.GetSnapshotResponse;
+import co.elastic.clients.json.JsonData;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
 import co.elastic.clients.transport.ElasticsearchTransport;
 import co.elastic.clients.transport.rest_client.RestClientTransport;
@@ -114,6 +126,10 @@ public class ElasticUtil {
 	
 	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
 	ServerInfoMapper serverInfoMapper;
+	
+	public static void setCDS_HOST(String cDS_HOST) {
+		CDS_HOST = cDS_HOST;
+	}
 	
 	@Value("${na.database.name}")
 	private String database;
@@ -241,48 +257,103 @@ public class ElasticUtil {
 		
 		return retDate;
 	}
-	
 	/**
-	 * 로그 삭제.
+	 * delete logs
 	 * @param index
-	 * @throws IOException 
+	 * @param days
+	 * @param cnt
+	 * @param server
+	 * @return
+	 * @throws IOException
 	 */
-	public int deleteLogs(String index, int days, int cnt, String server) throws IOException {
-		int ret = 0;
-		String host = NA_HOST;
-		if(!server.equals("")) {
-			host = server;
-    	}
-		Process p = Runtime.getRuntime().exec(new String[] 
-				{"sh", "-c", "curl --insecure -u "
-				+ID+":"+PW+"--key \"/opt/secrab/ssfs/cert/secrab-client.key\" "
-				+ "--cert \"/opt/secrab/ssfs/cert/secrab-client.cert\" -X POST 'https://"+host+":"+PORT+"/"+index
-				+"/_delete_by_query' -H 'Content-Type: application/json' -d' "
-				+ "{ \"sort\" : [ { \"timestamp\" : \"asc\" } ], "
-				+ "\"query\": { \"range\": { \"timestamp\": { \"lte\": \"now-"+days+"d\" } } }, "
-				+ "\"max_docs\" : "+cnt+"}'"});
+	public int deleteLogs(String index, int days, int cnt, int server) throws IOException {
+		int ret=0;
+		long macCnt = Long.valueOf(cnt);
 		
-		BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
-		
-		String jsonData = input.readLine();
-		
-		if(!(jsonData == null || jsonData.trim().isEmpty())) {
-			try {
-				JSONParser jsonParse = new JSONParser();
-				
-				JSONObject jsonObj = (JSONObject) jsonParse.parse(jsonData); 
-				
-				String test = jsonObj.get("deleted").toString();
-				
-				ret = Integer.parseInt(test);
-				
-				logger.info("log delete >>>>>>>>>>>>"+ret);
-				
-			} catch (ParseException e) {
-				e.printStackTrace();
+		try {
+			// 계정 설정 
+	        client = getClient(server);
+	        List<String> sort = new ArrayList<>();
+	        sort.add("{\"timestamp\":\"asc\"}");
+	        List<String> indexs = new ArrayList<>();
+	        indexs.add(index);
+	        DeleteByQueryResponse delRes;
+	        if ( cnt > 0 ) {
+	        	delRes = client.deleteByQuery(dq -> dq.index(indexs).conflicts(Conflicts.Proceed).sort(sort)
+	        								.query(q -> q.range(r-> r.field("timestamp").lte(JsonData.of("now-"+days+"d")))));
+	        }
+	        else {
+	        	delRes = client.deleteByQuery(dq -> dq.index(indexs).conflicts(Conflicts.Proceed).maxDocs(macCnt).sort(sort)
+						.query(q -> q.range(r-> r.field("timestamp").lte(JsonData.of("now-"+days+"d")))));
+	        }
+			ret = delRes.total().intValue();
+		} catch (Exception e) {
+			if(e.getMessage().contains("index_not_found_exception")) { //인덱스 없음
+				logger.info(index+" index_not_found");
+			} else { //연결 실패
+				logger.error(e.getMessage());
 			}
 		}
+		finally {
+	    	  client._transport().close();
+	      }
 		return ret;
+	}
+	
+	/**
+	 * ElasticSaech Tls 접속 요청
+	 * @param type
+	 * @return
+	 */
+	public ElasticsearchClient getClient(int type) {
+		final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
+		credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
+		ElasticsearchTransport transport = null;
+		HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
+		try {
+			String host = (type==ConstUtil.CDS) ? CDS_HOST : NA_HOST;
+			KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
+           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
+           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
+           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
+           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
+           
+           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
+
+	    		public X509Certificate[] getAcceptedIssuers() {
+	    			return null;
+	    		}
+
+	    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
+	    		}
+
+	    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
+	    	} };
+            sslContext = SSLContext.getInstance("SSL");
+			sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
+			
+
+			// client 설정 
+			RestClient restClient = RestClient.builder( 
+					new HttpHost(host, PORT, "https"))
+					.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider)
+					.setSSLContext(sslContext).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)).build(); 
+			
+	        ObjectMapper mapper = new ObjectMapper()
+	                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+	                .registerModule(new JavaTimeModule());
+	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
+		} catch (KeyManagementException e) {
+			e.printStackTrace();
+		} catch (NoSuchAlgorithmException e) {
+			e.printStackTrace();
+		} catch (KeyStoreException e) {
+			e.printStackTrace();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return new ElasticsearchClient(transport);
 	}
 	
 	/**
@@ -865,88 +936,9 @@ public class ElasticUtil {
 	 * @param index
 	 * @throws IOException 
 	 */
-	public String snapshotRestore(String repo, String snapshot) throws IOException {
+	public String snapshotRestore(int server, String repo, String snapshot) throws IOException {
 	    String ret = "success";
-	      
-		logger.info("Elasticsearch INFO :: Connect Host : "+NA_HOST+"/ Port : "+PORT);
-	
-		// 계정 설정 
-		final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
-		credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
-		
-		ElasticsearchTransport transport = null;
-		
-		HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
-		try {
-			KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
-           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
-           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
-           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
-           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
-           
-           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
-
-	    		public X509Certificate[] getAcceptedIssuers() {
-	    			return null;
-	    		}
-
-	    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
-	    		}
-
-	    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
-	    	} };
-            sslContext = SSLContext.getInstance("SSL");
-			sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
-		} catch (KeyManagementException e) {
-			e.printStackTrace();
-		} catch (NoSuchAlgorithmException e) {
-			e.printStackTrace();
-		} catch (KeyStoreException e) {
-			e.printStackTrace();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		
-		// client 설정 
-		RestClient restClient = RestClient.builder( 
-				new HttpHost(NA_HOST, PORT, "https"))
-				.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider).setSSLContext(sslContext).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)).build(); 
-		
-        ObjectMapper mapper = new ObjectMapper()
-                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-                .registerModule(new JavaTimeModule());
-
-        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
-        
-        client = new ElasticsearchClient(transport);
-      
-        RestoreRequest restoreRequest = RestoreRequest.of(r -> r
-				.snapshot(snapshot)
-				.repository(repo)
-				.indices("*")
-				.includeGlobalState(true)); 
-        
-	      try {
-	    	  RestoreResponse restoreResponse = client.snapshot().restore(restoreRequest);
-	          logger.info(restoreResponse.toString());
-	      } catch (Exception e) {
-	          if(e.getMessage().contains("index_not_found_exception")) { //인덱스 없음
-	             ret = "-2";
-	          } else { //연결 실패
-	             ret = "-1";
-	          }
-	      }
-	      finally {
-	    	 try {
-	    		 if ( transport != null ) transport.close();
-	    	 }
-	    	 catch (Exception e) {
-	    		 logger.info(e.getMessage());
-			}
-	    	 
-		}
-
+        client = getClient(server);
 	    return ret; 
 	}
 	/**
@@ -954,53 +946,45 @@ public class ElasticUtil {
 	 * @param ip
 	 * @return
 	 */
-	public static StringBuilder getElasticDisk(String ip) {
+	public StringBuilder getElasticDisk(int server) {
 		String used = "0GB";
 		String avail = "0GB";
 		String total = "0GB";
+		String percent = "0";
 		StringBuilder result = new StringBuilder();
-		
-		HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
-		String host = (ip.equals("")) ? map.get("host") : ip;
-		
-		logger.info("Elastic getElasticDisk :>> " +host+":"+PORT);
-		
+        client = getClient(server);
+        
 		try {
-			Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", 
-					"curl --insecure -u "+ID+":"+PW+" --key \"/opt/secrab/ssfs/cert/secrab-client.key\" "
-					+ "--cert \"/opt/secrab/ssfs/cert/secrab-client.cert\" 'https://"+host+":"+PORT+"/_cat/allocation?v&format=json'"});
-			BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
+	        AllocationResponse res = client.cat().allocation(fn->fn.bytes(Bytes.MegaBytes));
+	        used = res.valueBody().get(0).diskUsed();
+			used = used.toUpperCase();
 			
-			String jsonData = input.readLine();
+			avail = res.valueBody().get(0).diskAvail();
+			avail = avail.toUpperCase();
 			
-			if(!(jsonData == null || jsonData.trim().isEmpty())) {
-				try {
-					JSONParser jsonParse = new JSONParser();
-					
-					JSONArray array = (JSONArray) jsonParse.parse(jsonData);
-					
-					JSONObject jsonObj = (JSONObject) array.get(0); 
-					
-					used = (String) jsonObj.get("disk.used");
-					used = used.toUpperCase();
-					
-					avail = (String) jsonObj.get("disk.avail");
-					avail = avail.toUpperCase();
-					
-					total = (String) jsonObj.get("disk.total");
-					total = total.toUpperCase();
-				} catch (ParseException e) {
-					e.printStackTrace();
-				}
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
+			total = res.valueBody().get(0).diskTotal();
+			total = total.toUpperCase();
+			
+			percent = res.valueBody().get(0).diskPercent();
+			percent = percent.toUpperCase();
+			
+		} catch (ConnectException e) {
+        	logger.error("getElasticDisk : "+e.getMessage());
 		}
-		
-		result.append(used+"/"+avail+"/"+total);
-		
+        catch (Exception e) {
+			logger.error("getElasticDisk : "+e.getMessage());
+		}
+		finally {
+			try {
+				 if ( client._transport() != null ) {
+					 client._transport().close();
+				 }
+			} catch (IOException e) {
+				logger.error(e.getMessage());
+			}
+		}
+		result.append(used+"/"+avail+"/"+total+"/"+percent);
 		logger.info("Elastic >> " +result);
-		
 		return result;
 	}
 	/**
@@ -1444,4 +1428,140 @@ public class ElasticUtil {
 	    return total;
 	}
 	
+	/**
+	 * snapshot backup
+	 * @param repo
+	 * @param snapshot
+	 * @return
+	 * @throws IOException
+	 */
+	public boolean snapshotBackup(int server) throws IOException {
+		boolean ret = false;
+        client = getClient(server);
+		try {
+			CreateSnapshotResponse restoreResponse = client.snapshot().create(c->c.repository("secrab_backup").repository("*"));
+			ret = restoreResponse.accepted();
+			logger.info(restoreResponse.toString());
+		} catch (Exception e) {
+			logger.error(e.getMessage());
+		}
+		finally {
+			client._transport().close();
+		}
+	    return ret; 
+	}
+	
+	/**
+	 * change elasticsearch password
+	 * @param password
+	 * @param server
+	 * @return
+	 */
+	public boolean changeUserPassword(String password, int server) {
+		boolean ret = false;
+        client = getClient(server);
+        try {
+        	client.security().changePassword(req->req.username(ID).password(password).refresh(Refresh.True));
+        	ret = true;
+		}
+        catch (ConnectException e) {
+        	logger.error("changeUserPassword : "+e.getMessage());
+		}
+        catch (Exception e) {
+			if ( e.getMessage().contains("failed") ) {
+				logger.error("changeUserPassword : "+e.getMessage());
+			}
+			else {
+				ret = true;
+			}
+		}
+		finally {
+			try {
+				 if ( client._transport() != null ) {
+					 client._transport().close();
+				 }
+			} catch (IOException e) {
+				logger.error(e.getMessage());
+			}
+		}
+       
+       return ret;
+	}
+	
+	/**
+	 * ElasticSearch 백업데이터 복구
+	 * @param server
+	 * @return
+	 * @throws IOException
+	 */
+	public HashMap<String, String> elasticDataRestore(int server) throws IOException {
+		HashMap<String, String> ret = new HashMap<>();
+		ret.put("result", "fail");
+		String repository = "secrab_backup";
+        client = getClient(server);
+        try {
+        	GetSnapshotResponse res = client.snapshot().get(sn->sn.repository(repository).snapshot("*").verbose(false));
+        	if ( res.snapshots().size() > 0) {
+        		String restoreSnapshot = res.snapshots().get(0).snapshot();
+            	logger.info("restoreSnapshot :: "+restoreSnapshot);
+            	
+            	//index > DataStream deleted
+            	DeleteDataStreamResponse delRes = client.indices().deleteDataStream(req -> req.name("*").expandWildcards(ExpandWildcard.All));
+            	if (delRes.acknowledged()) {
+            		// index deleted
+            		DeleteIndexResponse delRes2 = client.indices().delete(req -> req.index("*").expandWildcards(ExpandWildcard.All));
+            		if (delRes2.acknowledged()) {
+            			// restore
+            			client.snapshot().restore(r -> r
+            					.snapshot(restoreSnapshot)
+            					.repository(repository)
+            					.indices("*")
+            					.includeGlobalState(true));
+            			
+        				ret.replace("result", "success");
+                		ret.put("msg", "Restore snapshot ok. restore snapshout = "+restoreSnapshot);
+                	}
+            		else {
+            			ret.put("msg", "Init Elasticsearch Index fail / Reason : "+delRes2.toString());
+            		}
+            	}
+            	else {
+            		ret.put("msg", "Init Elasticsearch Index/* fail / Reason : "+delRes.toString());
+            	}
+        	}
+        	else {
+        		ret.replace("result", "Warnning");
+        		ret.put("msg", "The data you backed up does not exist.");
+        	}
+		}
+        catch (IOException e) {
+			logger.error("elasticDataRestore : IOException cause : "+e.getCause());
+			logger.error("elasticDataRestore : IOException : "+e.getMessage());
+		}
+        catch (ElasticsearchException e) {
+			logger.error("elasticDataRestore : ElasticsearchException cause : "+e.getCause());
+			logger.error("elasticDataRestore : ElasticsearchException : "+e.getMessage());
+		}
+        catch (Exception e) {
+			logger.error("elasticDataRestore : Exception cause : "+e.getCause());
+			logger.error("elasticDataRestore : Exception : "+e.getMessage());
+			if ( e.getMessage().trim().contains("RestoreResponse.snapshot")) {
+				ret.replace("result", "success");
+        		ret.put("msg", "Restore snapshot ok.");
+			}
+			else {
+				ret.put("msg", "Error : "+ e.getMessage());
+			}
+		}
+		finally {
+			try {
+				 if ( client._transport() != null ) {
+					 client._transport().close();
+				 }
+			} catch (IOException e) {
+				logger.error(e.getMessage());
+			}
+		}
+        return ret;
+	}
 }

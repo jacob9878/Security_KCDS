@@ -5,13 +5,13 @@ import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -134,7 +134,7 @@ public class Scheduler {
 		    		logCheck(logCycleDays, ip);
 		    	}
 				
-				double persent = getElsPercents("");
+				double persent = getElsPercents(ConstUtil.NA);
 		    	logger.info("========> NA-Guard log Els Persent : "+persent+ "/ log Disk Percent : "+logDiskMaxPercent);
 		    	
 		    	//디스크 임계 도달시 로그 기록 na
@@ -150,7 +150,7 @@ public class Scheduler {
 		    		logDeleteByDisk(logDiskDownPercent, logFullDays, logDiskCnt, "");
 		    	}
 		    	
-		    	double cdsPersent = getElsPercents(ip);
+		    	double cdsPersent = getElsPercents(ConstUtil.CDS);
 		    	logger.info("========> CDS-Guard log Els Persent : "+cdsPersent+ "/ log Disk Percent : "+logDiskMaxPercent);
 		    	
 		    	//디스크 임계 도달시 로그 기록 cds
@@ -202,13 +202,13 @@ public class Scheduler {
 		logger.info("logcheck cycle >>> "+logCycleNum+logCycleType);
 		
 		if(logCycleType.equals("hour")) {
-			return new PeriodicTrigger(logCycleNum, TimeUnit.HOURS);	
+			return new PeriodicTrigger(Duration.ofHours(logCycleNum));
 		}
 		else if (logCycleType.equals("minutes")) {
-			return new PeriodicTrigger(logCycleNum, TimeUnit.MINUTES);
+			return new PeriodicTrigger(Duration.ofMinutes(logCycleNum));
 		}
 		else {
-			return new PeriodicTrigger(logCycleNum, TimeUnit.DAYS);
+			return new PeriodicTrigger(Duration.ofDays(logCycleNum));
 		}
 		
     }
@@ -234,17 +234,17 @@ public class Scheduler {
             
     		//엘라스틱서치 로그 삭제
             //na-guard
-    		intergrityCnt += elasticUtils.deleteLogs(ConstUtil.ES_INTEGRITY, logCycleDays, 0, "");
-	    	systemCnt += elasticUtils.deleteLogs(ConstUtil.ES_SYSTEM, logCycleDays, 0, "");
-	    	processCnt += elasticUtils.deleteLogs(ConstUtil.ES_PROCESS, logCycleDays, 0, "");
-	    	connCnt += elasticUtils.deleteLogs(ConstUtil.ES_CONNECTION, logCycleDays, 0, "");
-	    	backupCnt += elasticUtils.deleteLogs(ConstUtil.ES_DBBACKUP, logCycleDays, 0, "");
+    		intergrityCnt += elasticUtils.deleteLogs(ConstUtil.ES_INTEGRITY, logCycleDays, 0, ConstUtil.NA);
+	    	systemCnt += elasticUtils.deleteLogs(ConstUtil.ES_SYSTEM, logCycleDays, 0, ConstUtil.NA);
+	    	processCnt += elasticUtils.deleteLogs(ConstUtil.ES_PROCESS, logCycleDays, 0, ConstUtil.NA);
+	    	connCnt += elasticUtils.deleteLogs(ConstUtil.ES_CONNECTION, logCycleDays, 0, ConstUtil.NA);
+	    	backupCnt += elasticUtils.deleteLogs(ConstUtil.ES_DBBACKUP, logCycleDays, 0, ConstUtil.NA);
 	    	//cds-guard
-	    	cdsIntergrityCnt += elasticUtils.deleteLogs(ConstUtil.ES_INTEGRITY, logCycleDays, 0, server);
-	    	cdsSystemCnt += elasticUtils.deleteLogs(ConstUtil.ES_SYSTEM, logCycleDays, 0, server);
-	    	cdsProcessCnt += elasticUtils.deleteLogs(ConstUtil.ES_PROCESS, logCycleDays, 0, server);
-	    	cdsConnCnt += elasticUtils.deleteLogs(ConstUtil.ES_CONNECTION, logCycleDays, 0, server);
-	    	cdsBackupCnt += elasticUtils.deleteLogs(ConstUtil.ES_DBBACKUP, logCycleDays, 0, server);
+	    	cdsIntergrityCnt += elasticUtils.deleteLogs(ConstUtil.ES_INTEGRITY, logCycleDays, 0, ConstUtil.CDS);
+	    	cdsSystemCnt += elasticUtils.deleteLogs(ConstUtil.ES_SYSTEM, logCycleDays, 0, ConstUtil.CDS);
+	    	cdsProcessCnt += elasticUtils.deleteLogs(ConstUtil.ES_PROCESS, logCycleDays, 0, ConstUtil.CDS);
+	    	cdsConnCnt += elasticUtils.deleteLogs(ConstUtil.ES_CONNECTION, logCycleDays, 0, ConstUtil.CDS);
+	    	cdsBackupCnt += elasticUtils.deleteLogs(ConstUtil.ES_DBBACKUP, logCycleDays, 0, ConstUtil.CDS);
 	    	
     		
 	    	//관리자 이력 삭제
@@ -252,7 +252,7 @@ public class Scheduler {
         	admVO.setDel_cnt(0);
     		cnt = logMapper.selAdmActionLogDaysCnt(admVO);
         	if ( cnt == 0 ) {
-        		System.out.println("==================>Log is None");
+        		logger.info("==================>Adm Log is None");
         	}
 			else {
 				logMapper.delAdmActionLog(admVO);
@@ -287,10 +287,11 @@ public class Scheduler {
         Calendar cal = Calendar.getInstance();
         cal.setTime(new Date());
 		cal.add(Calendar.DATE, -logFullDays);
+		int type = (server == "") ? ConstUtil.NA : ConstUtil.CDS;
 		
 		// 디스크 포화게이지가 설정된 포화기준과 동일하거나 큰경우
 		while(true) {
-			elsPercent = getElsPercents(server);
+			elsPercent = getElsPercents(type);
 			logger.info("========> Els disk Used :"+elsPercent+"% /log disk down percent : "+min_percents+"%");
 			SnapshotVO snapVO;
 			if ( elsPercent >= min_percents ) { //안전 게이지까지 떨어지는 지 확인.
@@ -306,11 +307,11 @@ public class Scheduler {
     					elasticService.snapshotDel(snapVO.getSnapshot(), server);
     				} else {
     					//엘라스틱서치 로그 삭제.
-    	    	    	intergrityCnt += elasticUtils.deleteLogs(ConstUtil.ES_INTEGRITY, logFullDays,  delCnt, server);
-    	    	    	systemCnt += elasticUtils.deleteLogs(ConstUtil.ES_SYSTEM, logFullDays, delCnt, server);
-    	    	    	processCnt += elasticUtils.deleteLogs(ConstUtil.ES_PROCESS, logFullDays, delCnt, server);
-    	    	    	connCnt += elasticUtils.deleteLogs(ConstUtil.ES_CONNECTION, logFullDays, delCnt, server);
-    	    	    	backupCnt += elasticUtils.deleteLogs(ConstUtil.ES_DBBACKUP, logFullDays, delCnt, server);
+    	    	    	intergrityCnt += elasticUtils.deleteLogs(ConstUtil.ES_INTEGRITY, logFullDays,  delCnt, type);
+    	    	    	systemCnt += elasticUtils.deleteLogs(ConstUtil.ES_SYSTEM, logFullDays, delCnt, type);
+    	    	    	processCnt += elasticUtils.deleteLogs(ConstUtil.ES_PROCESS, logFullDays, delCnt, type);
+    	    	    	connCnt += elasticUtils.deleteLogs(ConstUtil.ES_CONNECTION, logFullDays, delCnt, type);
+    	    	    	backupCnt += elasticUtils.deleteLogs(ConstUtil.ES_DBBACKUP, logFullDays, delCnt, type);
     	    	    	
     	            	admVO.setIns_date(format.format(cal.getTime()));
     	            	admVO.setDel_cnt(delCnt);
@@ -350,10 +351,10 @@ public class Scheduler {
      * 디스크 총량 및 사용량 체크
      * @return
      */
-    public static double getElsPercents(String server) {
-	
-    	String[] strElsDisk = ElasticUtil.getElasticDisk(server).toString().split("/"); 
-		double elsPercents = 0; 
+    public static double getElsPercents(int server) {
+    	ElasticUtil elsUtil = new ElasticUtil();
+    	String[] strElsDisk = elsUtil.getElasticDisk(server).toString().split("/"); 
+		double elsPercents = 0;
 		double elsUsed = CommonUtil.stringDiskToDouble(strElsDisk[0]);
 		double elsTotal = CommonUtil.stringDiskToDouble(strElsDisk[2]);
 		if( elsUsed!= 0 && elsTotal != 0) { 
@@ -491,48 +492,42 @@ public class Scheduler {
      */
     private void checkProcess() {
     	logger.info("NA-Guard Process Status Check Start ");
-    	String os = System.getProperty("os.name").toLowerCase();
     	String inInfo ="", outInfo = "";
         int inResult = 2, outResult = 2;
-        int result = 0;
         
         try {
-			if (os.contains("win")) { 
-				result = 1;
-			} else {
-				//NA Pairmode default : 0, N 존재 시 : 1
-				int pairMode = userMapper.selNaPairMode();
-				String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
-				String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
-				
-				inInfo = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_HW_STATUS, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
-				if(inInfo != "error") {
-					inResult = 1;
+			//NA Pairmode default : 0, N 존재 시 : 1
+			int pairMode = userMapper.selNaPairMode();
+			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
+			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+			
+			inInfo = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_HW_STATUS, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
+			if(inInfo != "error") {
+				inResult = 1;
+			}
+			
+			if(pairMode > 0) {
+				outInfo = SocketUtil.nasyncRequest(1033, ConstUtil.RPC_HW_STATUS, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
+				if(outInfo != "error") {
+					outResult = 1;
 				}
 				
-				if(pairMode > 0) {
-					outInfo = SocketUtil.nasyncRequest(1033, ConstUtil.RPC_HW_STATUS, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
-					if(outInfo != "error") {
-						outResult = 1;
-					}
-					
-					if (inResult == 1 && outResult == 1 ) {
-						logger.info("Process Status Check Result OK:  "+inResult+"/"+outResult);
-						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), "");
-						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), "");
-					} else {
-						logger.warn("Process Status Check Result Error:  "+inResult+"/"+outResult);
-						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), "");
-						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(2).type(ConstUtil.GENERAL).code(outResult).module(MODULE1).build(), "");
-					}
+				if (inResult == 1 && outResult == 1 ) {
+					logger.info("Process Status Check Result OK:  "+inResult+"/"+outResult);
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), "");
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), "");
 				} else {
-					if (inResult == 1) {
-						logger.info("Process Status Check Result OK:  "+inResult);
-						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), "");
-					} else {
-						logger.warn("Process Status Check Result Error:  "+inResult);
-						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), "");
-					}
+					logger.warn("Process Status Check Result Error:  "+inResult+"/"+outResult);
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), "");
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(2).type(ConstUtil.GENERAL).code(outResult).module(MODULE1).build(), "");
+				}
+			} else {
+				if (inResult == 1) {
+					logger.info("Process Status Check Result OK:  "+inResult);
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), "");
+				} else {
+					logger.warn("Process Status Check Result Error:  "+inResult);
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), "");
 				}
 			}
 		} catch (IOException e) {
@@ -546,35 +541,28 @@ public class Scheduler {
 	    
     private void checkCdsProcess(String ip) {
     	logger.info("CDS-Guard Process Status Check Start ");
-    	String os = System.getProperty("os.name").toLowerCase();
     	String inInfo ="", outInfo = "";
     	int inResult = 2, outResult = 2;
-    	int result = 0;
-        
     	try {
-    		if (os.contains("win")) { 
-    			result = 1;
-            } else {
-            	inInfo = SocketUtil.syncRequest(1022, "si hwstat\n", ip);
-            	if(inInfo != "error") {
-            		inResult = 1;
-            	}
-               
-            	outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
-            	if(outInfo != "error") {
-            		outResult = 1;
-            	}
-               
-            	if (inResult == 1 && outResult == 1 ) {
-            		logger.info("Process Status Check Result OK:  "+inResult+"/"+outResult);
-            		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), ip);
-            		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), ip);
-            	} else {
-            		logger.warn("Process Status Check Result Error:  "+inResult+"/"+outResult);
-            		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), ip);
-            		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(2).type(ConstUtil.GENERAL).code(outResult).module(MODULE1).build(), ip);
-            	}
-            }
+
+        	inInfo = SocketUtil.syncRequest(1022, "si hwstat\n", ip);
+        	if(inInfo != "error") {
+        		inResult = 1;
+        	}
+        	outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
+        	if(outInfo != "error") {
+        		outResult = 1;
+        	}
+           
+        	if (inResult == 1 && outResult == 1 ) {
+        		logger.info("Process Status Check Result OK:  "+inResult+"/"+outResult);
+        		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), ip);
+        		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), ip);
+        	} else {
+        		logger.warn("Process Status Check Result Error:  "+inResult+"/"+outResult);
+        		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), ip);
+        		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(2).type(ConstUtil.GENERAL).code(outResult).module(MODULE1).build(), ip);
+        	}
     	} catch (IOException e) {
     		e.printStackTrace();
     	}
