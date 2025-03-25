@@ -7,21 +7,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.sound.sampled.Port;
-
-import org.apache.catalina.mapper.Mapper;
-import org.apache.thrift.TException;
-import org.apache.thrift.protocol.TBinaryProtocol;
-import org.apache.thrift.protocol.TMultiplexedProtocol;
-import org.apache.thrift.protocol.TProtocol;
-import org.apache.thrift.transport.TSSLTransportFactory;
-import org.apache.thrift.transport.TSSLTransportFactory.TSSLTransportParameters;
-import org.apache.thrift.transport.TTransport;
 import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -51,29 +40,21 @@ import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
-import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
-import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
-import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.JsonTypeSchemaListVO;
 import com.secrab.na.vo.JsonTypeSchemaVO;
-import com.secrab.na.vo.JsonTypeUriListVO;
 import com.secrab.na.vo.JsonTypeUriVO;
-import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.ProtocolVersionVO;
-import com.secrab.na.vo.ReturnVO;
 
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
-import na_proxy2.Calculator;
-import na_proxy2.Proxy2Comm;
 
 @Controller
 public class JsonSchemaController {

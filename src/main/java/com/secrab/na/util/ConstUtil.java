@@ -74,4 +74,11 @@ public class ConstUtil {
 	public static final int CONNECT_FAIL_CNT0 = 0;
 	public static final int CONNECT_FAIL_CNT4 = 4;
 	
+//	public static final String CERT_DIR = "/opt/secrab/ssfs/cert/";
+	public static final String CERT_DIR = "D:/workspace/cert/";
+	public static final String CLIENT_CERT = "secrab-client.cert";
+	public static final String CLIENT_KEY = "secrab-client.key";
+	public static final String SERVER_CERT = "secrab-server.cert";
+	public static final String SERVER_KEY = "secrab-server.key";
+	public static final String CA_CERT = "secrab-ca.cert";
 }

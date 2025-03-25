@@ -132,7 +132,7 @@ public class MenuController {
 						vo.setCount(nTotalCount);
 						vo.setPages(nTotalPages);
 						
-						logger.info("menuList in GET : "+menuList);
+						logger.debug("menuList in GET : "+menuList);
 						
 						mav.addObject("menuInfo", vo);
 						
@@ -206,8 +206,6 @@ public class MenuController {
 			
 			JSONObject jsonObj = new JSONObject();
 			jsonObj.put("result", strResult);
-			
-			
 			PrintWriter out = res.getWriter(); 
 			out.print(jsonObj.toJSONString());
 			out.flush();

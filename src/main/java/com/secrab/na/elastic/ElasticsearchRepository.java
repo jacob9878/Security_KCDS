@@ -795,8 +795,8 @@ public class ElasticsearchRepository {
 				.snapshot(snapName)
 				);
 		
+		@SuppressWarnings("unused")
 		DeleteSnapshotResponse snapRes;
-
 		if(server.equals("")) {
 			snapRes = client.snapshot().delete(snapReq);
         } else {

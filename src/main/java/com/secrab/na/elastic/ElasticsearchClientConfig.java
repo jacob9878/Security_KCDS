@@ -1,24 +1,11 @@
 package com.secrab.na.elastic;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.InputStream;
 import java.net.UnknownHostException;
-import java.security.KeyManagementException;
-import java.security.KeyStore;
-import java.security.KeyStoreException;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
-import java.security.cert.X509Certificate;
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.HashMap;
 
-import javax.net.ssl.KeyManagerFactory;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
 import javax.sql.DataSource;
 
 import org.apache.http.HttpHost;
@@ -40,6 +27,7 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
+import com.secrab.na.util.CustomSSLSocketFactory;
 
 import co.elastic.clients.elasticsearch.ElasticsearchClient;
 import co.elastic.clients.json.jackson.JacksonJsonpMapper;
@@ -55,7 +43,6 @@ public class ElasticsearchClientConfig {
 	private static int PORT = 1026;
 	private static String ID = "elastic"; 
 	private static String PW = "korea212$";
-	private SSLContext sslContext;
 	
 	@Autowired
     @Resource(name = "datasource")
@@ -65,7 +52,6 @@ public class ElasticsearchClientConfig {
 	@Primary
     ElasticsearchClient getJavaApiClient() {
     	HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
-    	HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
 		try {
 			HOST = CommonUtil.getHostAddr(map.get("host"));
 		} catch (UnknownHostException e) {
@@ -78,42 +64,13 @@ public class ElasticsearchClientConfig {
 		
 		final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
 		credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
-		try {
-			KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
-           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
-           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
-           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
-           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
-           
-           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
-
-	    		public X509Certificate[] getAcceptedIssuers() {
-	    			return null;
-	    		}
-
-	    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
-	    		}
-
-	    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
-	    	} };
-            sslContext = SSLContext.getInstance("SSL");
-			sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
-		} catch (KeyManagementException e) {
-			e.printStackTrace();
-		} catch (NoSuchAlgorithmException e) {
-			e.printStackTrace();
-		} catch (KeyStoreException e) {
-			e.printStackTrace();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
 		
 		// client 설정 
 		RestClient restClient = RestClient.builder( 
 				new HttpHost(HOST, PORT, "https"))
 				.setHttpClientConfigCallback(httpClientBuilder -> 
 					httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider)
-						.setSSLContext(sslContext)
+						.setSSLContext(CustomSSLSocketFactory.getContext())
 						.setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE))
 				.build(); 
 		
@@ -132,8 +89,6 @@ public class ElasticsearchClientConfig {
 	@Bean
     ElasticsearchClient getCDSJavaApiClient() {
     	HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
-    	HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
-    	
     	String sql = "SELECT"
         		+ "			SUBSTRING_INDEX(ip, ',', 1) as cds_ip"
         		+ "		FROM kcds_ip"
@@ -162,39 +117,11 @@ public class ElasticsearchClientConfig {
     	final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
     	credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
     	
-    	try {
-    		KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
-            InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
-            keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
-            KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
-            kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
-            TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
-
- 	    		public X509Certificate[] getAcceptedIssuers() {
- 	    			return null;
- 	    		}
-
- 	    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
- 	    		}
-
- 	    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
- 	    	} };
-            sslContext = SSLContext.getInstance("SSL");
- 			sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
-    	} catch (KeyManagementException e) {
-    		e.printStackTrace();
-    	} catch (NoSuchAlgorithmException e) {
-    		e.printStackTrace();
-    	} catch (KeyStoreException e) {
-    		e.printStackTrace();
-    	}catch (Exception e) {
-    		e.printStackTrace();
-		}
-    	
     	// client 설정 
     	RestClient restClient = RestClient.builder( 
     			new HttpHost(HOST, PORT, "https"))
-    			.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider).setSSLContext(sslContext).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)).build(); 
+    			.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider)
+    					.setSSLContext(CustomSSLSocketFactory.getContext()).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)).build(); 
     	
     	ObjectMapper mapper = new ObjectMapper()
     			.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)

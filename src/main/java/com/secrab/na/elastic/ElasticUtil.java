@@ -3,9 +3,7 @@ package com.secrab.na.elastic;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.net.Authenticator;
@@ -16,12 +14,6 @@ import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.security.KeyManagementException;
-import java.security.KeyStore;
-import java.security.KeyStoreException;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
-import java.security.cert.X509Certificate;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -35,11 +27,7 @@ import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
-import javax.net.ssl.KeyManagerFactory;
-import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSession;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
 import javax.sql.DataSource;
 
 import org.apache.http.HttpHost;
@@ -68,6 +56,7 @@ import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
+import com.secrab.na.util.CustomSSLSocketFactory;
 import com.secrab.na.util.PreserializedJson;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.DBBackupListVO;
@@ -113,10 +102,6 @@ public class ElasticUtil {
 	private static String ID = "elastic"; 
 	private static String PW = "Korea212$"; 
 	private static String CDS_HOST = "127.0.0.1";
-	private SSLContext sslContext;
-
-	private static int LOC_CDS = 1;
-	//private static int LOC_NA = 2;
 	
 	ElasticsearchClient client;
 	
@@ -127,8 +112,8 @@ public class ElasticUtil {
 	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
 	ServerInfoMapper serverInfoMapper;
 	
-	public static void setCDS_HOST(String cDS_HOST) {
-		CDS_HOST = cDS_HOST;
+	public static void setCDS_HOST(String cdsHost) {
+		CDS_HOST = cdsHost;
 	}
 	
 	@Value("${na.database.name}")
@@ -150,6 +135,36 @@ public class ElasticUtil {
 	}
 	
 	/**
+	 * ElasticSaech Client 설정 / TLS 인증 설정
+	 * @param type
+	 * @return
+	 */
+	public ElasticsearchClient getClient(int type) {
+		final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
+		credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
+		ElasticsearchTransport transport = null;
+		try {
+			String host = (type==ConstUtil.CDS) ? CDS_HOST : NA_HOST;
+			logger.info("Elastic getClient :>> " +host+":"+PORT);
+
+			// client 설정 
+			RestClient restClient = RestClient.builder( 
+					new HttpHost(host, PORT, "https"))
+					.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider)
+					.setSSLContext(CustomSSLSocketFactory.getContext()).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)).build(); 
+			
+	        ObjectMapper mapper = new ObjectMapper()
+	                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+	                .registerModule(new JavaTimeModule());
+	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return new ElasticsearchClient(transport);
+	}
+	
+	/**
 	 * 가장 오래된 로그 일시 확인
 	 * @param index
 	 * @return
@@ -160,57 +175,10 @@ public class ElasticUtil {
 		Date retDate = new Date();
 		SimpleDateFormat dateformat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.S");
 		dateformat.setTimeZone(TimeZone.getTimeZone("GMT"));
-		ElasticsearchTransport transport = null;
-		logger.info("Elastic getElasticDisk :>> " +NA_HOST+":"+PORT);
 
 		try {
-			// 계정 설정 
-			final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
-			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
-			HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
-			try {
-				KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
-	           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
-	           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
-	           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
-	           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
-	           
-	           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
-
-		    		public X509Certificate[] getAcceptedIssuers() {
-		    			return null;
-		    		}
-
-		    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
-		    		}
-
-		    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
-		    	} };
-	            sslContext = SSLContext.getInstance("SSL");
-				sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
-			} catch (KeyManagementException e) {
-				e.printStackTrace();
-			} catch (NoSuchAlgorithmException e) {
-				e.printStackTrace();
-			} catch (KeyStoreException e) {
-				e.printStackTrace();
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-			// client 설정 
-			RestClient restClient = RestClient.builder( 
-					new HttpHost(NA_HOST, PORT, "https"))
-					.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider).setSSLContext(sslContext).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)).build(); 
-			
-	        ObjectMapper mapper = new ObjectMapper()
-	                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-	                .registerModule(new JavaTimeModule());
-
-	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
-	        
-	        client = new ElasticsearchClient(transport);
-	        
+			logger.info("Start getLastLogDate");
+			client = getClient(ConstUtil.NA);
 	        SearchResponse<Object> response = client.search(s -> s
 	        	    .trackTotalHits(h -> h.enabled(Boolean.TRUE))
 	        	    .size(1) 
@@ -248,7 +216,7 @@ public class ElasticUtil {
 		}
 		finally {
 	    	 try {
-	    		 if ( transport != null ) transport.close();
+	    		 if ( client._transport() != null ) client._transport().close();
 	    	 }
 	    	 catch (Exception e) {
 	    		 logger.info(e.getMessage());
@@ -269,8 +237,8 @@ public class ElasticUtil {
 	public int deleteLogs(String index, int days, int cnt, int server) throws IOException {
 		int ret=0;
 		long macCnt = Long.valueOf(cnt);
-		
 		try {
+			logger.info("Start deleteLogs");
 			// 계정 설정 
 	        client = getClient(server);
 	        List<String> sort = new ArrayList<>();
@@ -301,128 +269,21 @@ public class ElasticUtil {
 	}
 	
 	/**
-	 * ElasticSaech Tls 접속 요청
-	 * @param type
-	 * @return
-	 */
-	public ElasticsearchClient getClient(int type) {
-		final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
-		credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
-		ElasticsearchTransport transport = null;
-		HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
-		try {
-			String host = (type==ConstUtil.CDS) ? CDS_HOST : NA_HOST;
-			KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
-           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
-           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
-           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
-           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
-           
-           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
-
-	    		public X509Certificate[] getAcceptedIssuers() {
-	    			return null;
-	    		}
-
-	    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
-	    		}
-
-	    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
-	    	} };
-            sslContext = SSLContext.getInstance("SSL");
-			sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
-			
-
-			// client 설정 
-			RestClient restClient = RestClient.builder( 
-					new HttpHost(host, PORT, "https"))
-					.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider)
-					.setSSLContext(sslContext).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)).build(); 
-			
-	        ObjectMapper mapper = new ObjectMapper()
-	                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-	                .registerModule(new JavaTimeModule());
-	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
-		} catch (KeyManagementException e) {
-			e.printStackTrace();
-		} catch (NoSuchAlgorithmException e) {
-			e.printStackTrace();
-		} catch (KeyStoreException e) {
-			e.printStackTrace();
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-		return new ElasticsearchClient(transport);
-	}
-	
-	/**
 	 * 로그 등록
 	 * @param index
 	 * @throws IOException 
 	 */
 	public void insertAdmLogs(AdmActionLogVO vo) throws IOException {
-		String index = "secrab-history";
-		ElasticsearchTransport transport = null;
 		try {
-			logger.info("Elasticsearch INFO :: Connect Host : "+NA_HOST+"/ Port : "+PORT);
-			
-			// 계정 설정 
-			final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
-			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
-			HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
-			try {
-				KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
-	           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
-	           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
-	           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
-	           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
-	           
-	           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
-
-		    		public X509Certificate[] getAcceptedIssuers() {
-		    			return null;
-		    		}
-
-		    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
-		    		}
-
-		    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
-		    	} };
-	            sslContext = SSLContext.getInstance("SSL");
-				sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
-			} catch (KeyManagementException e) {
-				e.printStackTrace();
-			} catch (NoSuchAlgorithmException e) {
-				e.printStackTrace();
-			} catch (KeyStoreException e) {
-				e.printStackTrace();
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-			// client 설정 
-			RestClient restClient = RestClient.builder( 
-					new HttpHost(NA_HOST, PORT, "https"))
-					.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider).setSSLContext(sslContext).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)).build(); 
-			
-	        ObjectMapper mapper = new ObjectMapper()
-	                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-	                .registerModule(new JavaTimeModule());
-
-	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
-	        
-	        client = new ElasticsearchClient(transport);
-	        
-			String test = "{\"type\": \"1\", \"account\": \""+vo.getAdm_id()+"\", \"src_ip\": \""+vo.getAdm_ip()+"\", \"code\": \""+vo.getCode()+"\", \"message\": \""+vo.getMsg()+"\"}";
-	        
+			logger.info("Start insertAdmLogs");
+	        client = getClient(ConstUtil.NA);
+			String data = "{\"type\": \"1\", \"account\": \""+vo.getAdm_id()+"\", \"src_ip\": \""+vo.getAdm_ip()+
+						   "\", \"code\": \""+vo.getCode()+"\", \"message\": \""+vo.getMsg()+"\"}";
 			IndexRequest<?> request = IndexRequest.of(i -> i
-			    .index(index)
-			    .document(new PreserializedJson(test))
+			    .index("secrab-history")
+			    .document(new PreserializedJson(data))
 			);
-
 			IndexResponse response = client.index(request);
-				
 			logger.info("Elasticsearch :: "+response.result());
 		}
 		catch (Exception e) { 
@@ -435,7 +296,7 @@ public class ElasticUtil {
 		}
 		finally {
 	    	 try {
-	    		 if ( transport != null ) transport.close();
+	    		 if ( client._transport() != null ) client._transport().close();
 	    	 }
 	    	 catch (Exception e) {
 	    		 logger.info(e.getMessage());
@@ -449,66 +310,13 @@ public class ElasticUtil {
 	 * @throws IOException 
 	 */
 	public void insertSystemLogs(SystemLogVO systemLogVO) throws IOException {
-		String index = "secrab-system";
-		
-		ElasticsearchTransport transport = null;
-		
 		try {
-			logger.info("Elasticsearch INFO :: Connect Host : "+NA_HOST+"/ Port : "+PORT);
-			
-			// 계정 설정 
-			final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
-			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
-			HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
-			try {
-				KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
-	           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
-	           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
-	           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
-	           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
-	           
-	           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
-
-		    		public X509Certificate[] getAcceptedIssuers() {
-		    			return null;
-		    		}
-
-		    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
-		    		}
-
-		    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
-		    	} };
-	            sslContext = SSLContext.getInstance("SSL");
-				sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
-			} catch (KeyManagementException e) {
-				e.printStackTrace();
-			} catch (NoSuchAlgorithmException e) {
-				e.printStackTrace();
-			} catch (KeyStoreException e) {
-				e.printStackTrace();
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-			
-			// client 설정 
-			RestClient restClient = RestClient.builder( 
-					new HttpHost(NA_HOST, PORT, "https"))
-					.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider).setSSLContext(sslContext).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)).build(); 
-			
-	        ObjectMapper mapper = new ObjectMapper()
-	                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-	                .registerModule(new JavaTimeModule());
-
-	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
-	        
-	        client = new ElasticsearchClient(transport);
-	        
-			String test = "{\"level\": \""+systemLogVO.getLevel()+"\", \"node\": \""+systemLogVO.getNode()+"\", \"location\": \""+systemLogVO.getLocation()+"\", \"type\": \""+systemLogVO.getType()+"\", \"code\": \""+systemLogVO.getCode()+"\", \"message\": \""+systemLogVO.getMessage()+"\", \"module\": \""+systemLogVO.getModule()+"\"}";
-	        
+			logger.info("Start insertSystemLogs");
+			client = getClient(ConstUtil.NA);
+			String data = "{\"level\": \""+systemLogVO.getLevel()+"\", \"node\": \""+systemLogVO.getNode()+"\", \"location\": \""+systemLogVO.getLocation()+"\", \"type\": \""+systemLogVO.getType()+"\", \"code\": \""+systemLogVO.getCode()+"\", \"message\": \""+systemLogVO.getMessage()+"\", \"module\": \""+systemLogVO.getModule()+"\"}";
 			IndexRequest<?> request = IndexRequest.of(i -> i
-			    .index(index)
-			    .document(new PreserializedJson(test))
+			    .index("secrab-system")
+			    .document(new PreserializedJson(data))
 			);
 
 			IndexResponse response = client.index(request);
@@ -525,7 +333,7 @@ public class ElasticUtil {
 		}
 		finally {
 			try {
-	    		 if ( transport != null) transport.close();
+	    		 if ( client._transport() != null) client._transport().close();
 	    	 }
 	    	 catch (Exception e) {
 	    		 logger.info(e.getMessage());
@@ -540,63 +348,13 @@ public class ElasticUtil {
 	 */
 	public void insertElsLogs(ElasticLogVO elasticLogVO, String server) throws IOException {
 		
-        ElasticsearchTransport transport = null;
 		try {
-			String host = NA_HOST;
+			int serverType = ConstUtil.NA;
 			if (!server.equals("")) {
-				host = server;
+				serverType = ConstUtil.CDS;
 			}
-			
-			logger.info("Elasticsearch INFO :: Connect Host : "+NA_HOST+"/ Port : "+PORT);
-			
-			// 계정 설정 
-			final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
-			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
-			
-			HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
-			try {
-				KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
-	           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
-	           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
-	           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
-	           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
-	           
-	           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
-
-		    		public X509Certificate[] getAcceptedIssuers() {
-		    			return null;
-		    		}
-
-		    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
-		    		}
-
-		    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
-		    	} };
-	            sslContext = SSLContext.getInstance("SSL");
-				sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
-			} catch (KeyManagementException e) {
-				e.printStackTrace();
-			} catch (NoSuchAlgorithmException e) {
-				e.printStackTrace();
-			} catch (KeyStoreException e) {
-				e.printStackTrace();
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-			
-			// client 설정 
-			RestClient restClient = RestClient.builder( 
-					new HttpHost(host, PORT, "https"))
-					.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider).setSSLContext(sslContext).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)).build(); 
-			
-	        ObjectMapper mapper = new ObjectMapper()
-	                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-	                .registerModule(new JavaTimeModule());
-	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
-	        
-	        client = new ElasticsearchClient(transport);
-	        
+			logger.info("Start insertElsLogs");
+			client = getClient(serverType);
 	        String jsonData = "{\"level\": \""+elasticLogVO.getLevel()+
 	        				  "\", \"node\": \""+elasticLogVO.getNode()+
 	        				  "\", \"location\": \""+elasticLogVO.getLocation()+
@@ -609,9 +367,7 @@ public class ElasticUtil {
 			    .index(elasticLogVO.getIndexs())
 			    .document(new PreserializedJson(jsonData))
 			);
-
 			IndexResponse response = client.index(request);
-				
 			logger.info("Elasticsearch :: "+response.result());
 		}
 		catch (JsonParsingException e) {
@@ -626,7 +382,7 @@ public class ElasticUtil {
 		}
 		finally {
 			try {
-	    		 if ( transport != null) transport.close();
+	    		 if ( client._transport() != null) client._transport().close();
 	    	 }
 	    	 catch (Exception e) {
 	    		 logger.info(e.getMessage());
@@ -640,73 +396,21 @@ public class ElasticUtil {
 	 * @throws IOException 
 	 */
 	public String insertDBData(List<String> dbList, String server) throws IOException {
-		String index = "secrab-dbbackup";
 		String result = "fail";
-		String host = NA_HOST;
-		
-		ElasticsearchTransport transport = null;
 		
 		try {
-			host = (server.equals("")) ? NA_HOST : server;
-			
-			logger.info("Elasticsearch INFO :: Connect Host : "+host+"/ Port : "+PORT);
-			
-			// 계정 설정 
-			final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
-			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
-			
-			HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
-			try {
-				KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
-	           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
-	           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
-	           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
-	           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
-	           
-	           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
-
-		    		public X509Certificate[] getAcceptedIssuers() {
-		    			return null;
-		    		}
-
-		    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
-		    		}
-
-		    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
-		    	} };
-	            sslContext = SSLContext.getInstance("SSL");
-				sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
-			} catch (KeyManagementException e) {
-				e.printStackTrace();
-			} catch (NoSuchAlgorithmException e) {
-				e.printStackTrace();
-			} catch (KeyStoreException e) {
-				e.printStackTrace();
-			} catch (Exception e) {
-				e.printStackTrace();
+			int serverType = ConstUtil.NA;
+			if (!server.equals("")) {
+				serverType = ConstUtil.CDS;
 			}
-			
-			// client 설정 
-			RestClient restClient = RestClient.builder( 
-					new HttpHost(host, PORT, "https"))
-					.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider).setSSLContext(sslContext).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)).build(); 
-			
-	        ObjectMapper mapper = new ObjectMapper()
-	                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-	                .registerModule(new JavaTimeModule());
-
-	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
-	        
-	        client = new ElasticsearchClient(transport);
-	        
+			logger.info("Start insertDBData");
+			client = getClient(serverType);
 	        HashMap<String, String> config = ConfigUtil.getConfigData("mysql");
 	        ArrayList<DBBackupVO> bulkList = new ArrayList<DBBackupVO>();
-			
 			//전체 Table 백업
 	        for(String table: dbList) {
 				DBBackupVO dataVO = new DBBackupVO();
-				dataVO.setIndexName(index);
+				dataVO.setIndexName(ConstUtil.ES_DBBACKUP);
 				dataVO.setTypeName("_doc");
 				
 				logger.info("Insert Tables 2 >>"+table);
@@ -754,7 +458,7 @@ public class ElasticUtil {
 						for (DBBackupVO data : bulkList) {
 						    br.operations(op -> op           
 						        .index(idx -> idx            
-						            .index(index)       
+						            .index(ConstUtil.ES_DBBACKUP)       
 						            .id(data.getIndexName()).id(data.getId())
 						            .document(data.getJsonMap())
 						        )
@@ -790,7 +494,7 @@ public class ElasticUtil {
 		}
 		finally {
 			try {
-	    		 if ( transport != null) transport.close();
+	    		 if ( client._transport() != null) client._transport().close();
 	    	 }
 	    	 catch (Exception e) {
 	    		 logger.info(e.getMessage());
@@ -799,6 +503,7 @@ public class ElasticUtil {
 		
 		return result;
 	}
+	
 	/**
 	 * DB백업 일자 확인
 	 * @param index
@@ -807,60 +512,9 @@ public class ElasticUtil {
 	 */
 	public String searchDBBackupDate(String index) throws IOException {
 
-		ElasticsearchTransport transport = null;
-		
 		try {
 			logger.info("Elasticsearch INFO :: Connect Host : "+NA_HOST+"/ Port : "+PORT);
-			
-			// 계정 설정 
-			final CredentialsProvider credentialsProvider = new BasicCredentialsProvider(); 
-			credentialsProvider.setCredentials(AuthScope.ANY, new UsernamePasswordCredentials(ID, PW));
-			
-			HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
-			try {
-				KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
-	           InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
-	           keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
-	           KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
-	           kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
-	           
-	           TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
-
-		    		public X509Certificate[] getAcceptedIssuers() {
-		    			return null;
-		    		}
-
-		    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
-		    		}
-
-		    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
-		    	} };
-	            sslContext = SSLContext.getInstance("SSL");
-				sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
-			} catch (KeyManagementException e) {
-				e.printStackTrace();
-			} catch (NoSuchAlgorithmException e) {
-				e.printStackTrace();
-			} catch (KeyStoreException e) {
-				e.printStackTrace();
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-			
-			// client 설정 
-			RestClient restClient = RestClient.builder( 
-					new HttpHost(NA_HOST, PORT, "https"))
-					.setHttpClientConfigCallback(httpClientBuilder -> httpClientBuilder.setDefaultCredentialsProvider(credentialsProvider).setSSLContext(sslContext).setSSLHostnameVerifier(NoopHostnameVerifier.INSTANCE)).build(); 
-			
-	        ObjectMapper mapper = new ObjectMapper()
-	                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-	                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-	                .registerModule(new JavaTimeModule());
-
-	        transport = new RestClientTransport(restClient, new JacksonJsonpMapper(mapper));
-	        
-	        client = new ElasticsearchClient(transport);
-			
+			client = getClient(ConstUtil.NA);
 		} catch (Exception e) { 
 			logger.error(e.getMessage()); 
 		}
@@ -921,7 +575,7 @@ public class ElasticUtil {
 		}
 		finally {
 			try {
-	    		 if ( transport != null) transport.close();
+	    		 if ( client._transport() != null) client._transport().close();
 	    	 }
 	    	 catch (Exception e) {
 	    		 logger.info(e.getMessage());
@@ -931,16 +585,6 @@ public class ElasticUtil {
 		return date; 
 	}
 	
-	/**
-	 * 로그 복구 
-	 * @param index
-	 * @throws IOException 
-	 */
-	public String snapshotRestore(int server, String repo, String snapshot) throws IOException {
-	    String ret = "success";
-        client = getClient(server);
-	    return ret; 
-	}
 	/**
 	 * Elasticsearch 디스크 사용량 체크
 	 * @param ip
@@ -969,10 +613,10 @@ public class ElasticUtil {
 			percent = percent.toUpperCase();
 			
 		} catch (ConnectException e) {
-        	logger.error("getElasticDisk : "+e.getMessage());
+        	logger.error("getElasticDisk1 : "+e.getMessage());
 		}
         catch (Exception e) {
-			logger.error("getElasticDisk : "+e.getMessage());
+			logger.error("getElasticDisk2 : "+e.getMessage());
 		}
 		finally {
 			try {
@@ -984,7 +628,7 @@ public class ElasticUtil {
 			}
 		}
 		result.append(used+"/"+avail+"/"+total+"/"+percent);
-		logger.info("Elastic >> " +result);
+		logger.debug("getElasticDisk >> " +result);
 		return result;
 	}
 	/**
@@ -1010,7 +654,7 @@ public class ElasticUtil {
 			logger.error(e1.getMessage());
 		}
 		
-		if ( server == LOC_CDS ) {
+		if ( server == ConstUtil.CDS ) {
 			connUrl = "https://"+CDS_HOST+":"+PORT+"/"+index+"/_search?pretty";	
 		}
 		else {
@@ -1140,21 +784,7 @@ public class ElasticUtil {
 		
 		
 	    try {
-	    	TrustManager[] trustAllCerts = new TrustManager[] { new X509TrustManager() {
-
-	    		public X509Certificate[] getAcceptedIssuers() {
-	    			return null;
-	    		}
-
-	    		public void checkClientTrusted(X509Certificate[] certs, String authType) {}
-
-	    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
-
-	    	} };
-
-	    	SSLContext sc = SSLContext.getInstance("SSL");
-	    	sc.init(null, trustAllCerts, new SecureRandom());
-	    	HttpsURLConnection.setDefaultSSLSocketFactory(sc.getSocketFactory());
+	    	HttpsURLConnection.setDefaultSSLSocketFactory(CustomSSLSocketFactory.getContext().getSocketFactory());
 	    	HttpsURLConnection conn = (HttpsURLConnection) new URL(connUrl).openConnection();
 	    	conn.setHostnameVerifier(new HostnameVerifier() {
 				
@@ -1213,7 +843,6 @@ public class ElasticUtil {
         SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
 		
         HashMap<String, String> map = ConfigUtil.getConfigData("elastic");
-        HashMap<String, String> keyMap = ConfigUtil.getConfigData("mysql");
 		try {
 			NA_HOST = map.get("host");
 			CDS_HOST = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
@@ -1221,7 +850,7 @@ public class ElasticUtil {
 			logger.error(e1.getMessage());
 		}
 		
-		if ( server == LOC_CDS ) {
+		if ( server == ConstUtil.CDS ) {
 			connUrl = "https://"+CDS_HOST+":"+PORT+"/"+index+"/_search?pretty";	
 		}
 		else {
@@ -1362,25 +991,7 @@ public class ElasticUtil {
 		searchData.put("from", pageStart);
 		
 	    try {
-	    	KeyStore keystore = KeyStore.getInstance(KeyStore.getDefaultType());
-            InputStream clientCertStream = new FileInputStream(new File(keyMap.get("ssl-p12")));
-            keystore.load(clientCertStream, keyMap.get("ssl-password").toCharArray());
-            KeyManagerFactory kmf =KeyManagerFactory.getInstance("SunX509");
-            kmf.init(keystore, keyMap.get("ssl-password").toCharArray());
-            TrustManager[] trustManagerFactory = new TrustManager[] { new X509TrustManager() {
-
- 	    		public X509Certificate[] getAcceptedIssuers() {
- 	    			return null;
- 	    		}
-
- 	    		public void checkClientTrusted(X509Certificate[] certs, String authType) {
- 	    		}
-
- 	    		public void checkServerTrusted(X509Certificate[] certs, String authType) {}
- 	    	} };
-            sslContext = SSLContext.getInstance("SSL");
- 			sslContext.init(kmf.getKeyManagers(), trustManagerFactory, new SecureRandom());
-	    	HttpsURLConnection.setDefaultSSLSocketFactory(sslContext.getSocketFactory());
+	    	HttpsURLConnection.setDefaultSSLSocketFactory(CustomSSLSocketFactory.getContext().getSocketFactory());
 	    	HttpsURLConnection conn = (HttpsURLConnection) new URL(connUrl).openConnection();
 	    	conn.setHostnameVerifier(new HostnameVerifier() {
 				@Override
@@ -1414,7 +1025,6 @@ public class ElasticUtil {
 				JSONObject totalObj =  (JSONObject) jsonParse.parse(hitsObj.get("total").toString());
 				
 				total = Integer.parseInt(totalObj.get("value").toString());
-				//logger.info("Total >>>>>>>>>> "+totalObj.get("value").toString());
 	    	}
 	    	else {
 		    	logger.info("Res Code ::::::::::: "+conn.getResponseCode());
@@ -1439,7 +1049,7 @@ public class ElasticUtil {
 		boolean ret = false;
         client = getClient(server);
 		try {
-			CreateSnapshotResponse restoreResponse = client.snapshot().create(c->c.repository("secrab_backup").repository("*"));
+			CreateSnapshotResponse restoreResponse = client.snapshot().create(c->c.repository(ConstUtil.ES_DBBACKUP).repository("*"));
 			ret = restoreResponse.accepted();
 			logger.info(restoreResponse.toString());
 		} catch (Exception e) {
@@ -1497,10 +1107,9 @@ public class ElasticUtil {
 	public HashMap<String, String> elasticDataRestore(int server) throws IOException {
 		HashMap<String, String> ret = new HashMap<>();
 		ret.put("result", "fail");
-		String repository = "secrab_backup";
         client = getClient(server);
         try {
-        	GetSnapshotResponse res = client.snapshot().get(sn->sn.repository(repository).snapshot("*").verbose(false));
+        	GetSnapshotResponse res = client.snapshot().get(sn->sn.repository(ConstUtil.ES_DBBACKUP).snapshot("*").verbose(false));
         	if ( res.snapshots().size() > 0) {
         		String restoreSnapshot = res.snapshots().get(0).snapshot();
             	logger.info("restoreSnapshot :: "+restoreSnapshot);
@@ -1514,7 +1123,7 @@ public class ElasticUtil {
             			// restore
             			client.snapshot().restore(r -> r
             					.snapshot(restoreSnapshot)
-            					.repository(repository)
+            					.repository(ConstUtil.ES_DBBACKUP)
             					.indices("*")
             					.includeGlobalState(true));
             			

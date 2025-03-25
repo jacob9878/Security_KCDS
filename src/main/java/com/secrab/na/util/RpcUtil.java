@@ -6,8 +6,6 @@ import org.apache.thrift.TException;
 import org.apache.thrift.protocol.TBinaryProtocol;
 import org.apache.thrift.protocol.TMultiplexedProtocol;
 import org.apache.thrift.protocol.TProtocol;
-import org.apache.thrift.transport.TSSLTransportFactory;
-import org.apache.thrift.transport.TSSLTransportFactory.TSSLTransportParameters;
 import org.apache.thrift.transport.TTransport;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,14 +37,6 @@ public class RpcUtil {
 		}
 		
 		TTransport transport = null;
-         
-        HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
-          
-        String trustStore = jksconfig.get("trustStore");
-        String storePasswd = "";
-          
-        TSSLTransportParameters params = new TSSLTransportParameters();
-        params.setTrustStore(trustStore, storePasswd, null, "PKCS12");
         int connTimeout = 5000; //ms
         String ret = "";
         
@@ -55,7 +45,7 @@ public class RpcUtil {
             
             while ( failCnt < 5 ) {
 	            if(transport == null || !transport.isOpen()) {
-	               transport =TSSLTransportFactory.getClientSocket(addr, port, connTimeout, params);
+	               transport =TSSLTransportFactory.getClientSocket(addr, port, connTimeout);
 	            }else {
 	               TProtocol protocol = new TBinaryProtocol(transport);
 	               protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");

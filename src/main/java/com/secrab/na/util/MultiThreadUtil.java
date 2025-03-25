@@ -5,26 +5,17 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.UnknownHostException;
-import java.security.KeyManagementException;
-import java.security.NoSuchAlgorithmException;
-import java.security.cert.CertificateException;
-import java.security.cert.X509Certificate;
 import java.util.HashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
 
 import org.apache.thrift.TException;
 import org.apache.thrift.protocol.TBinaryProtocol;
 import org.apache.thrift.protocol.TMultiplexedProtocol;
 import org.apache.thrift.protocol.TProtocol;
-import org.apache.thrift.transport.TSSLTransportFactory;
-import org.apache.thrift.transport.TSSLTransportFactory.TSSLTransportParameters;
 import org.apache.thrift.transport.TTransport;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
@@ -32,9 +23,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import na_proxy2.Proxy2Comm;
-
-//import ch.qos.logback.classic.Logger;
-
 
 public class MultiThreadUtil {
 	
@@ -85,18 +73,6 @@ public class MultiThreadUtil {
 			StringBuilder sb = new StringBuilder();
 			String [] msgs = {"si hwstat\n"};
 			
-				TrustManager[] tm = new TrustManager[] {new X509TrustManager() {
-					@Override
-					public X509Certificate[] getAcceptedIssuers() {
-						return null;
-					}
-					
-					@Override
-					public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-					
-					@Override
-					public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-				}};
 					SSLSocket sslSocket = null;
 					while(true) {
 						try {
@@ -111,9 +87,7 @@ public class MultiThreadUtil {
 										e.printStackTrace();
 									}
 		                         }
-								SSLContext sc = SSLContext.getInstance("SSL");
-								sc.init(null, tm, new java.security.SecureRandom());
-								SSLSocketFactory sslSocketFactory = sc.getSocketFactory();
+								SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
 								sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
 								sslSocket.setSoTimeout(connTimeout);
 								sslSocket.startHandshake();
@@ -146,10 +120,6 @@ public class MultiThreadUtil {
 									}
 								} 
 							}
-						} catch (NoSuchAlgorithmException e) {
-							logger.debug("Error NoSuchAlgorithmException.");
-						} catch (KeyManagementException e) {
-							logger.debug("Error KeyManagementException.");
 						} catch (IOException e) {
 							if ( sslSocket!= null) {
 								try {
@@ -178,18 +148,7 @@ public class MultiThreadUtil {
 		
 		 TTransport transport = null;
 		 try {
-         	
-             HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
-             
-             String trustStore = jksconfig.get("trustStore");
-             
-             String storePasswd = jksconfig.get("password");
-             
-             TSSLTransportParameters params = new TSSLTransportParameters();
-             
-             params.setTrustStore(trustStore, storePasswd, null, "PKCS12");
-
-             transport = TSSLTransportFactory.getClientSocket(addr, port, 1000, params);
+             transport = TSSLTransportFactory.getClientSocket(addr, port, 1000);
              
              TProtocol protocol = new TBinaryProtocol(transport);
              
@@ -214,7 +173,6 @@ public class MultiThreadUtil {
          } catch (NumberFormatException e) {
              e.printStackTrace();
          } catch (ParseException e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
 		} finally {
              if (transport != null) {
@@ -228,15 +186,7 @@ public class MultiThreadUtil {
               int failCnt=0; // 재접속 요청 시간 통제 최대 10초 대기
             
               TTransport transport = null;
-               
-              HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
-                
-              String trustStore = jksconfig.get("trustStore");
-                
-              String storePasswd = jksconfig.get("password");
-                
-              TSSLTransportParameters params = new TSSLTransportParameters();
-              params.setTrustStore(trustStore, storePasswd, null, "PKCS12");
+              String addr2="192.168.0.102";
                 
               while(true) {
                  try {
@@ -246,7 +196,7 @@ public class MultiThreadUtil {
                             failCnt = ( failCnt > 10 ? 10 : failCnt);
                             Thread.sleep(1000 * failCnt);
                          } 
-                         transport = TSSLTransportFactory.getClientSocket(addr, port, connTimeout, params);
+                         transport = TSSLTransportFactory.getClientSocket(addr2, port, connTimeout);
                       }else {
                          TProtocol protocol = new TBinaryProtocol(transport);
                          
@@ -334,24 +284,7 @@ public class MultiThreadUtil {
 		
 		Thread thread = new Thread(() -> {
 	    	try {
-				TrustManager[] tm = new TrustManager[] {new X509TrustManager() {
-					@Override
-					public X509Certificate[] getAcceptedIssuers() {
-						return null;
-					}
-					
-					@Override
-					public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-					
-					@Override
-					public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-				}};
-				
-				SSLContext sc = SSLContext.getInstance("SSL");
-				sc.init(null, tm, new java.security.SecureRandom());
-				
-				SSLSocketFactory sslSocketFactory = sc.getSocketFactory();
-				
+				SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
 				SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
 				sslSocket.setSoTimeout(connTimeout);
 				sslSocket.startHandshake();

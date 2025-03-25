@@ -21,6 +21,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import com.secrab.na.util.ConfigUtil;
+import com.zaxxer.hikari.HikariDataSource;
 
 @Configuration
 public class CdsRootDBConfig {
@@ -67,12 +68,10 @@ public class CdsRootDBConfig {
         
         
         Properties dsProperties = new Properties();
-        dsProperties.setProperty("sslMode", "trust");
-        dsProperties.setProperty("useSsl", "true");
-        dsProperties.setProperty("trustServerCertificate", "true");
-        dsProperties.setProperty("disableSslHostnameVerification", "true");
-  
-		com.zaxxer.hikari.HikariDataSource dataSource = new com.zaxxer.hikari.HikariDataSource();
+        dsProperties.setProperty("sslMode", "verify-ca");
+        dsProperties.setProperty("tlsSocketType", "Custom");
+
+        HikariDataSource dataSource = new HikariDataSource();
 		dataSource.setDriverClassName("org.mariadb.jdbc.Driver");
 		dataSource.setUsername(config.get("user"));
         dataSource.setPassword(config.get("password"));

@@ -4,37 +4,24 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
-import java.net.InetSocketAddress;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 
-import java.security.cert.CertificateException;
-import java.security.cert.X509Certificate;
-import java.util.HashMap;
-
-import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
 
-import org.apache.thrift.transport.TSSLTransportFactory.TSSLTransportParameters;
-import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
-
-import org.apache.thrift.transport.TTransport;
 import org.apache.thrift.TException;
 import org.apache.thrift.protocol.TBinaryProtocol;
 import org.apache.thrift.protocol.TMultiplexedProtocol;
 import org.apache.thrift.protocol.TProtocol;
-import org.apache.thrift.transport.TSSLTransportFactory;
+import org.apache.thrift.transport.TTransport;
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
 
 import na_proxy2.Proxy2Comm;
-
-
 
 @Controller
 public class SocketUtil {
@@ -48,30 +35,11 @@ public class SocketUtil {
 		
 		try {
 			logger.debug("INFO :: Connect IP : "+addr+"/ Port : "+port);
-			
-			TrustManager[] tm = new TrustManager[] {new X509TrustManager() {
-				@Override
-				public X509Certificate[] getAcceptedIssuers() {
-					return null;
-				}
-				
-				@Override
-				public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-				
-				@Override
-				public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-			}};
-			
-			SSLContext sc = SSLContext.getInstance("SSL");
-			sc.init(null, tm, new java.security.SecureRandom());
-			
-			SSLSocketFactory sslSocketFactory = sc.getSocketFactory();
-			
+			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
 			SSLSocket sslSocket = (SSLSocket ) sslSocketFactory.createSocket(addr, port);
 			sslSocket.startHandshake();
 			
 			sockResult = "success";
-						
 			//logger.info("Socket Result :: "+sockResult);
 			sslSocket.close();
 		} catch (IOException e) {
@@ -93,17 +61,8 @@ public class SocketUtil {
 		
 		TTransport transport = null;
 		try {
-			
-			HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
-			
-			//SSLTransportParameters 설정
-			TSSLTransportParameters params = new TSSLTransportParameters();
-			
-			params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"), null, "PKCS12");
-			
 			// Thrift Transport 설정
-            transport = TSSLTransportFactory.getClientSocket(addr, port, 0, params);
-            
+            transport = TSSLTransportFactory.getClientSocket(addr, port, 0);
             TProtocol protocol = new TBinaryProtocol(transport);
             
             protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
@@ -162,38 +121,9 @@ public class SocketUtil {
 		
 		try {
 			logger.info("INFO :: Connect IP : "+addr+"/ Port : "+port);
-			
-			TrustManager[] tm = new TrustManager[] {new X509TrustManager() {
-				@Override
-				public X509Certificate[] getAcceptedIssuers() {
-					return null;
-				}
-				
-				@Override
-				public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-				
-				@Override
-				public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-			}};
-			
-			 InetSocketAddress socketAddress;
-	         try{
-	            socketAddress = new InetSocketAddress(addr, port);
-	            if(socketAddress.isUnresolved()) {
-	                 throw new UnknownHostException("Unable to resolve host: " + addr);
-	              }
-	        }catch(UnknownHostException e) {
-	             System.err.println("socketTest Err : Unknown host " + addr);
-	              return "error";
-	        }
-			
-			SSLContext sc = SSLContext.getInstance("SSL");
-			sc.init(null, tm, new java.security.SecureRandom());
-			
-			SSLSocketFactory sslSocketFactory = sc.getSocketFactory();
-			
-			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket();
-			sslSocket.connect(socketAddress, connTimeout);
+
+			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
+			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
 			sslSocket.setSoTimeout(connTimeout);
 			sslSocket.startHandshake();
 			
@@ -245,39 +175,9 @@ public class SocketUtil {
 		
 		try {
 			logger.info("INFO :: Connect IP : "+addr+"/ Port : "+port);
-			
-			TrustManager[] tm = new TrustManager[] {new X509TrustManager() {
-				@Override
-				public X509Certificate[] getAcceptedIssuers() {
-					return null;
-				}
-				
-				@Override
-				public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-				
-				@Override
-				public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-			}};
-			
-			 InetSocketAddress socketAddress;
-	         try{
-	            socketAddress = new InetSocketAddress(addr, port);
-	            if(socketAddress.isUnresolved()) {
-	                 throw new UnknownHostException("Unable to resolve host: " + addr);
-	              }
-	        }catch(UnknownHostException e) {
-	             logger.error("socketTest Err : Unknown host " + addr);
-	              return "error";
-	        }
-			
-			SSLContext sc = SSLContext.getInstance("SSL");
-			sc.init(null, tm, new java.security.SecureRandom());
-			
-			SSLSocketFactory sslSocketFactory = sc.getSocketFactory();
-			
-			//SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
-			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket();
-			sslSocket.connect(socketAddress, connTimeout);
+
+			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
+			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
 			sslSocket.setSoTimeout(connTimeout);
 			sslSocket.startHandshake();
 			
@@ -315,19 +215,11 @@ public class SocketUtil {
 		String rpcResult = "fail";
 		
 		TTransport transport = null;
-        String storePasswd = "";
         connTimeout = 1000; //ms
           
 		try {
-			HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
-			String trustStore = jksconfig.get("trustStore");
-			//SSLTransportParameters 설정
-			TSSLTransportParameters params = new TSSLTransportParameters();
-			
-			params.setTrustStore(trustStore,storePasswd, null, "PKCS12");
-
 			// Thrift Transport 설정
-            transport = TSSLTransportFactory.getClientSocket(addr, port, connTimeout, params);
+            transport = TSSLTransportFactory.getClientSocket(addr, port, connTimeout);
             
             if ( transport != null && transport.isOpen()) {
 	            TProtocol protocol = new TBinaryProtocol(transport);
@@ -373,16 +265,8 @@ public class SocketUtil {
 		if ( addr == null ) {
 			addr = "localhost";
 		}
-		
+		addr = "192.168.0.102";
 		TTransport transport = null;
-         
-        HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
-          
-        String trustStore = jksconfig.get("trustStore");
-        String storePasswd = "";
-          
-        TSSLTransportParameters params = new TSSLTransportParameters();
-        params.setTrustStore(trustStore, storePasswd, null, "PKCS12");
         connTimeout = 1000; //ms
         String ret = "";
         
@@ -391,7 +275,7 @@ public class SocketUtil {
             
             while ( failCnt < 5 ) {
 	            if(transport == null || !transport.isOpen()) {
-	               transport =TSSLTransportFactory.getClientSocket(addr, port, connTimeout, params);
+	               transport =TSSLTransportFactory.getClientSocket(addr, port, connTimeout);
 	            }else {
 	               TProtocol protocol = new TBinaryProtocol(transport);
 	               protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
@@ -471,25 +355,7 @@ public class SocketUtil {
 		
 		try {
 			logger.debug("INFO :: Connect IP : "+addr+"/ Port : "+port);
-			
-			TrustManager[] tm = new TrustManager[] {new X509TrustManager() {
-				@Override
-				public X509Certificate[] getAcceptedIssuers() {
-					return null;
-				}
-				
-				@Override
-				public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-				
-				@Override
-				public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {}
-			}};
-			
-			SSLContext sc = SSLContext.getInstance("SSL");
-			sc.init(null, tm, new java.security.SecureRandom());
-			
-			SSLSocketFactory sslSocketFactory = sc.getSocketFactory();
-			
+			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
 			SSLSocket sslSocket = (SSLSocket ) sslSocketFactory.createSocket(addr, port);
 			sslSocket.setSoTimeout(1000);
 			sslSocket.startHandshake();
@@ -527,20 +393,12 @@ public class SocketUtil {
 	}
 	
 	public static String nasyncRequestTest(int port, String addr) throws UnknownHostException {
-		//HashMap<String, String> config = ConfigUtil.getConfigData("web", "rpcServer");
+		
 		String rpcResult = "fail";
 		TTransport transport = null;
 		try {
-		
-		HashMap<String, String> jksconfig = ConfigUtil.getConfigData("web", "jksConfig");
-        
-		//SSLTransportParameters 설정
-		TSSLTransportParameters params = new TSSLTransportParameters();
-		
-		params.setTrustStore(jksconfig.get("trustStore"),jksconfig.get("password"), null, "PKCS12");
-		
 		// Thrift Transport 설정
-        transport = TSSLTransportFactory.getClientSocket(addr, port, 1000, params);
+        transport = TSSLTransportFactory.getClientSocket(addr, port, 1000);
         
         TProtocol protocol = new TBinaryProtocol(transport);
         
