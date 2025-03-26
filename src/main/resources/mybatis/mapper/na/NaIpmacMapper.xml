@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.NaIpmacMapper">
+	<select id="selectPolicyIpMac" resultType="IpmacVO">
+		SELECT
+			pi.idx,
+			pi.direct as location,
+			pi.ip,
+			fs.s_mac as mac,
+			pi.use_yn as enabled,
+			pi.label
+		FROM policy_ip as pi
+		LEFT JOIN filter_src as fs
+		ON fs.s_ip = pi.ip
+		WHERE 1=1
+		<if test="selectIpMacDomain > 0">AND pi.direct = #{selectIpMacDomain}</if>
+		<if test="selectIpMacEnabled > 0">AND pi.use_yn = #{selectIpMacEnabled}</if>
+		<if test="selectIpmacIp != '' and selectIpmacIp != null">AND pi.ip like CONCAT('%',#{selectIpmacIp},'%')</if>
+		<if test="selectIpmacMAC != '' and selectIpmacMAC != null">AND fs.s_mac like CONCAT('%',#{selectIpmacMAC},'%')</if>
+		ORDER BY pi.ip
+		LIMIT #{pageIndex}, #{listCount}
+	</select>
+	
+	<select id="selectPolicyIpMacCnt" resultType="int">
+		SELECT count(*) 
+		FROM policy_ip as pi
+		LEFT JOIN filter_src as fs
+		ON fs.s_ip = pi.ip
+		WHERE 1=1
+		<if test="selectIpMacDomain > 0">AND pi.direct = #{selectIpMacDomain}</if>
+		<if test="selectIpMacEnabled > 0">AND pi.use_yn = #{selectIpMacEnabled}</if>
+		<if test="selectIpmacIp != '' and selectIpmacIp != null">AND pi.ip like CONCAT('%',#{selectIpmacIp},'%')</if>
+		<if test="selectIpmacMAC != '' and selectIpmacMAC != null">AND fs.s_mac like CONCAT('%',#{selectIpmacMAC},'%')</if>
+	</select>
+	
+	<select id="selectNaIpMac" resultType="IpmacVO">
+		SELECT
+			idx,
+			direct as location,
+			s_ip as ip,
+			s_mac as mac,
+			use_yn as enabled,
+			memo as label
+		FROM filter_src
+		WHERE 1=1
+		<if test="selectNaIpMacDomain > 0">AND direct = #{selectNaIpMacDomain}</if>
+		<if test="selectNaIpMacEnabled > 0">AND use_yn = #{selectNaIpMacEnabled}</if>
+		<if test="selectNaIpMacIp != '' and selectNaIpMacIp != null">AND s_ip like CONCAT('%',#{selectNaIpMacIp},'%')</if>
+		<if test="selectNaIpMacMAC != '' and selectNaIpMacMAC != null">AND s_mac like CONCAT('%',#{selectNaIpMacMAC},'%')</if>
+		ORDER BY s_ip
+		LIMIT #{naPageIndex}, #{naListCount}
+	</select>
+	
+	<select id="selectNaIpMacCnt" resultType="int">
+		SELECT count(*) 
+		FROM filter_src
+		WHERE 1=1
+		<if test="selectNaIpMacDomain > 0">AND direct = #{selectNaIpMacDomain}</if>
+		<if test="selectNaIpMacEnabled > 0">AND use_yn = #{selectNaIpMacEnabled}</if>
+		<if test="selectNaIpMacIp != '' and selectNaIpMacIp != null">AND s_ip like CONCAT('%',#{selectNaIpMacIp},'%')</if>
+		<if test="selectNaIpMacMAC != '' and selectNaIpMacMAC != null">AND s_mac like CONCAT('%',#{selectNaIpMacMAC},'%')</if>
+	</select>
+	
+	<select id="selectPolicyIpMacModifyView" resultType="IpmacVO">
+		SELECT
+			pi.idx,
+			pi.direct as location,
+			pi.ip,
+			fs.s_mac as mac,
+			pi.use_yn as enabled,
+			pi.label
+		FROM policy_ip as pi
+		LEFT JOIN filter_src as fs
+		ON fs.s_ip = pi.ip
+		WHERE 1=1
+		<if test="idx > 0">AND pi.idx = #{idx}</if>
+	</select>
+	
+	<select id="selectnaIpMacModifyView" resultType="IpmacVO">
+		SELECT
+			idx,
+			direct as location,
+			s_ip,
+			s_mac as mac,
+			use_yn as enabled,
+			memo as label
+		FROM filter_src
+		WHERE 1=1
+		<if test="idx > 0">AND idx = #{idx}</if>
+	</select>
+	
+	<select id="selectMaxIdx" resultType="int">
+		SELECT
+		     IF ( pi.idx > fs.idx, pi.idx, fs.idx) as idx
+		FROM 
+		( SELECT MAX(idx) as idx FROM policy_ip) as pi,
+		( SELECT MAX(idx) as idx FROM filter_src) as fs
+	</select>
+	
+	<select id="insNaPolicyIp" parameterType="IpmacVO">
+		INSERT INTO policy_ip
+		(idx, use_yn, direct, label, ip, ins_date) 
+		VALUES 
+		(#{idx}, #{enabled}, #{location}, #{label}, #{ip}, now())
+	</select>
+	
+	<select id="updNaPolicyIp" parameterType="IpmacVO">
+		UPDATE policy_ip
+		SET use_yn=#{enabled}, direct=#{location}, label=#{label}, ip=#{ip}, upd_date=now()
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="insUpdFilterSrc" parameterType="IpmacVO">
+		INSERT INTO filter_src
+		(idx, use_yn, direct, memo, s_ip, s_mac, ins_date) 
+		VALUES 
+		(#{idx}, #{enabled}, #{location}, #{label}, #{ip}, #{mac}, now())
+		ON DUPLICATE KEY UPDATE
+		use_yn = #{enabled}, direct = #{location}, memo = #{label}, s_ip = #{ip}, s_mac = #{mac}, upd_date=now()
+	</select>
+	
+	<select id="delNaPolicyIp" parameterType="IpmacVO">
+		DELETE FROM policy_ip WHERE idx = #{idx}
+	</select>
+	
+	<select id="delFilterSrc" parameterType="IpmacVO">
+		DELETE FROM filter_src WHERE idx = #{idx}
+	</select>
+</mapper>

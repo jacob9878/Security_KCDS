@@ -145,7 +145,7 @@ function mouseOutListRow(obj) {
     }
 }
 
-function clickListEventHN(obj, id){
+function clickListEventHN(obj, name){
 	var objValue = obj.firstChild.nextSibling.firstChild.value;
 	
 	for (var i = 0; i < obj.parentNode.children.length; i++) {
@@ -156,7 +156,7 @@ function clickListEventHN(obj, id){
 		} 
 	}
 	
-	$("input:radio[name="+id+"]:radio[value='"+objValue+"']").prop('checked', true);
+	$("input:radio[name="+name+"]:radio[value='"+objValue+"']").prop('checked', true);
 
 	if(obj.getElementsByClassName("colorTdH").length > 0) {
 		obj.style.backgroundColor = '#ede7d7';

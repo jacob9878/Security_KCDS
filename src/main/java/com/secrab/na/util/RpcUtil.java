@@ -21,7 +21,7 @@ public class RpcUtil {
 	private static Logger logger = LoggerFactory.getLogger(RpcUtil.class);
 	
 	public HashMap<String, String> getRpcResult(int type, String addr) {
-		return getRpcResult( type, addr, 1022);
+		return getRpcResult( type, addr, ConstUtil.CONN_H_PORT);
 	}
 	
 	@SuppressWarnings({ "resource", "unchecked" })
@@ -115,5 +115,91 @@ public class RpcUtil {
         logger.info("Rpc result : "+result.get("result"));
         logger.info("transport process end!!");
         return result;
+	}
+	
+	public String getRpcResultStr(int type, String addr) {
+		return getRpcResultStr(type, addr, ConstUtil.CONN_H_PORT);
+	}
+	
+	@SuppressWarnings({ "resource" })
+	public String getRpcResultStr(int type, String addr, int port) {
+		
+		int failCnt=0; 
+		if ( addr == null ) {
+			addr = "localhost";
+		}
+		
+		TTransport transport = null;
+        int connTimeout = 5000; //ms
+        String ret = "fail";
+        
+        try {
+            logger.info("transport process start!!");
+            
+            while ( failCnt < 5 ) {
+	            if(transport == null || !transport.isOpen()) {
+	               transport =TSSLTransportFactory.getClientSocket(addr, port, connTimeout);
+	            }else {
+	               TProtocol protocol = new TBinaryProtocol(transport);
+	               protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
+	               
+	               Proxy2Comm.Client prox2Comm = new Proxy2Comm.Client(protocol);
+	               
+	               switch (type) {
+					case ConstUtil.RPC_HW_STATUS: {
+						ret = prox2Comm.HeartBeat().trim();
+						break;
+					}
+					case ConstUtil.RPC_CONNECTION: {
+						ret = prox2Comm.Connection().trim();
+						break;		
+					}
+					case ConstUtil.RPC_INTEGRITY: {
+						ret = prox2Comm.Integrity("0").trim();
+						break;
+					}
+					case ConstUtil.RPC_POLICY: {
+						ret = prox2Comm.ReloadPolicy().trim();
+						break;
+					}
+					case ConstUtil.RPC_STOP: {
+						ret = prox2Comm.Stop().trim();
+						break;
+					}
+					case ConstUtil.RPC_RESTART: {
+						ret = prox2Comm.ReStart().trim();
+						break;
+					}
+					case ConstUtil.RPC_VERSION: {
+						ret = prox2Comm.Version().trim();
+						break;
+					}
+					case ConstUtil.RPC_NETNEIGH: {
+						ret = prox2Comm.SysinfoNetNeigh().trim();
+						break;
+					}
+					default:
+						logger.error("Unexpected value: " + type);
+						throw new IllegalArgumentException("Unexpected value: " + type);
+					}
+	               break;
+	            }
+            	Thread.sleep(1000);
+            }
+        } catch (TException e) {
+        	logger.error("TException : " + e.getMessage()+", cause : " + e.getCause());
+        } catch (NumberFormatException e) {
+        	logger.error("NumberFormatException : " + e.getMessage()+", cause : " + e.getCause());
+        } catch (Exception e) {
+        	logger.error("InterruptedException : " + e.getMessage()+", cause : " + e.getCause());
+         }
+        finally {
+        	if ( transport != null ) {
+        		transport.close();
+        	}
+		}
+        logger.info("Rpc result : "+ret);
+        logger.info("transport process end!!");
+        return ret;
 	}
 }

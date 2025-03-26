@@ -652,6 +652,14 @@ li.treeview.focus > a > .tree_drop {
 .form-control10 {
 	width: 205px;
 }
+
+.form-control11 {
+	width: 80px;
+}
+
+.form-control12 {
+	width: 135px;
+}
 .selectSystemLogTypeDiv, .selectSecurityLogTypeDiv, .selectSelfTestLogTypeDiv, .selectSystemLogLevelDiv{
 	display: inline-block;
 	margin-right: 5px;
@@ -857,7 +865,7 @@ li.treeview.focus > a > .tree_drop {
 	top: 10;
 }
 .tabDiv {
-	top: 75;
+	top: 72;
 }
 .hiddenRadio {
 	width: 10px;
@@ -2331,6 +2339,11 @@ p.top_na {
 	width: 142.5px;
 	vertical-align: middle;
 }
+
+.modalInput15 {
+	width: 240px;
+}
+
 .modalJsonSchemaTextarea {			/* [프로토콜 설정 > JSON 관리] 화면의 'Json 관리' 탭에서 'Json Schema 등록' 버튼 클릭 시 'Json Data(Textarea)' 영역 */
 	display: inline-block;
 	vertical-align: middle;
@@ -2454,7 +2467,7 @@ p.top_na {
 .modal-footer2 .btn-cancle {
 	margin-left: 234px;
 }
-.modal-svrPolicy-dialog .modal-footer {
+.modal-svrPolicy-dialog .modal-ipmac-dialog .modal-footer {
 	padding-right: 35px;
 }
 .modalChkBtn, .modalChkBtn2 {
@@ -2510,14 +2523,14 @@ p.top_na {
 	width: 200px;
     margin-left: 119px;	
 }
-.modal-policy-body > ul, .modal-svrPolicy-body > ul, .modal-adm-body > ul, .modal-menu-body > ul {
+.modal-policy-body > ul, .modal-svrPolicy-body > ul, .modal-ipmac-body > ul, .modal-adm-body > ul, .modal-menu-body > ul {
 	padding: 0;
 	display: inline-block;
 }
-.modal-svrPolicy-body > ul:nth-child(1) {
+.modal-svrPolicy-body > ul:nth-child(1), .modal-ipmac-body > ul:nth-child(1){
 	padding-left: 23px;
 }
-.modal-svrPolicy-body > ul {
+.modal-svrPolicy-body > ul, .modal-ipmac-body > ul {
 	padding-left: 10px;
 }
 .modalallowDiv {

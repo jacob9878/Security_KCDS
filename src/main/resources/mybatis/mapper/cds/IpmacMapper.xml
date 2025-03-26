@@ -6,7 +6,11 @@
 		SELECT * FROM ipmac
 		WHERE 1=1
 		<if test="selectIpmacAllow > 0">AND location = #{selectIpmacAllow}</if>
+		<if test="selectCdsIpMacDomain > 0">AND location = #{selectCdsIpMacDomain}</if>
+		<if test="selectCdsIpMacEnabled > 0">AND enabled = #{selectCdsIpMacEnabled}</if>
 		<if test="selectIpmacIp != '' and selectIpmacIp != null">AND ip like CONCAT('%',#{selectIpmacIp},'%')</if>
+		<if test="selectCdsIpMacIp != '' and selectCdsIpMacIp != null">AND ip like CONCAT('%',#{selectCdsIpMacIp},'%')</if>
+		<if test="selectCdsIpMacMAC != '' and selectCdsIpMacMAC != null">AND mac like CONCAT('%',#{selectCdsIpMacMAC},'%')</if>
 		LIMIT #{ipmacPageIndex}, #{ipmacListCount}
 	</select>
 	
@@ -14,7 +18,11 @@
 		SELECT count(*) FROM ipmac
 		WHERE 1=1
 		<if test="selectIpmacAllow > 0">AND location = #{selectIpmacAllow}</if>
+		<if test="selectCdsIpMacDomain > 0">AND location = #{selectCdsIpMacDomain}</if>
+		<if test="selectCdsIpMacEnabled > 0">AND enabled = #{selectCdsIpMacEnabled}</if>
 		<if test="selectIpmacIp != '' and selectIpmacIp != null">AND ip like CONCAT('%',#{selectIpmacIp},'%')</if>
+		<if test="selectCdsIpMacIp != '' and selectCdsIpMacIp != null">AND ip like CONCAT('%',#{selectCdsIpMacIp},'%')</if>
+		<if test="selectCdsIpMacMAC != '' and selectCdsIpMacMAC != null">AND mac like CONCAT('%',#{selectCdsIpMacMAC},'%')</if>
 	</select>
 
 	<select id="insIpmac" parameterType="IpmacVO">
@@ -37,5 +45,18 @@
 	
 	<select id="delIpmac" parameterType="IpmacVO">
 		DELETE FROM ipmac WHERE idx = #{idx}
+	</select>
+	
+	<select id="selectMaxIdx" resultType="int">
+		SELECT MAX(idx) FROM ipmac
+	</select>
+	
+	<select id="insUpdIpmac" parameterType="IpmacVO">
+		INSERT INTO ipmac
+		(idx, enabled, location, label, ip, mac) 
+		VALUES 
+		(#{idx}, #{enabled}, #{location}, #{label}, #{ip}, #{mac})
+		ON DUPLICATE KEY UPDATE
+		enabled = #{enabled}, location = #{location}, label = #{label}, ip = #{ip}, mac = #{mac}
 	</select>
 </mapper>

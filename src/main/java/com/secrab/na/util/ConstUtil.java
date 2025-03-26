@@ -81,4 +81,9 @@ public class ConstUtil {
 	public static final String SERVER_CERT = "secrab-server.cert";
 	public static final String SERVER_KEY = "secrab-server.key";
 	public static final String CA_CERT = "secrab-ca.cert";
+	
+	
+	//socket connect port
+	public static final int CONN_H_PORT=1022;
+	public static final int CONN_N_PORT=1023;
 }

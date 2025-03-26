@@ -18,4 +18,7 @@ public interface IpmacMapper {
 	public void uptIpmac(Map<String, Object> ipmac) throws Exception;
 	public void delIpmac(Map<String, Object> ipmac) throws Exception;
 	public List<IpmacVO> selectIpmacxcel(IpmacListVO vo) throws Exception;
+	
+	public void insUpdIpmac(Map<String, Object> ipMac) throws Exception;
+	public int selectMaxIdx()throws Exception;
 }
