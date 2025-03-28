@@ -10,13 +10,12 @@ import lombok.ToString;
 
 @Getter@Setter
 @ToString
-@Alias("ProxyConfigListVO")
-public class ProxyConfigListVO {
-	private List<ProxyConfigVO> proxyConfigList;
-	//private String filterLanguage;
+@Alias("CommonConfigProxyListVO")
+public class CommonConfigProxyListVO {
+	private List<CommonConfigProxyVO> proxyConfigList;
 	
-	private String inputProxyConfigKey;
-	private int selectProxyConfigUse;
+	private String commonInputProxyConfigKey;
+	private int selectCommonProxyLocation;
 	
 	/* 현재 페이지 */
 	private int page = 1;
@@ -28,4 +27,5 @@ public class ProxyConfigListVO {
 	private int pages = 0;
 	/* 현재 페이지 시작점 */
 	private int pageIndex = 0;
+	
 }

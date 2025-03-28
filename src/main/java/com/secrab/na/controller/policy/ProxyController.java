@@ -179,38 +179,6 @@ public class ProxyController {
 		
 		return proxyList;
 	}
-	
-	@RequestMapping(value={"/proxyModify"}, method=RequestMethod.POST)
-	public ModelAndView proxyModifyProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy, HttpSession httpSession) throws Exception {
-		String sourceIP = CommonUtil.getIp(req);
-		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String msg = (String) proxy.get("msg");
-		String strResult = "fail";
-		
-		try {
-			logger.info("Proxy Modify Start");
-			
-			proxyMapper.uptProxy(proxy);
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
-			
-			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-		} catch (Exception e) {
-			logger.error("Proxy Modify Err " + e);
-		}
-		
-		logger.info("Proxy Modify End");
-		
-		return new ModelAndView("policy/cds_policy_list");
-	}
-	
 	@RequestMapping(value={"/proxyDelete"}, method=RequestMethod.POST)
 	public ModelAndView proxyDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);

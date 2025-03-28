@@ -25,6 +25,7 @@ public interface CodeMapper {
 	public List<CodeVO> selectPolicyCodeKey(CodeVO vo) throws Exception;
 	public List<CodeVO> selectPolicyCodeList(String grp_name) throws Exception;
 	public List<CodeVO> selectLogProtocolCodeList(String grp_name) throws Exception;
+	public List<CodeVO> selectProxyCodeList(String grp_name)throws Exception;
 	
 	public List<CodeVO> selectKmtfCurdList(String grp_name) throws Exception;
 	public List<CodeVO> selectKmtfModeList(String grp_name) throws Exception;

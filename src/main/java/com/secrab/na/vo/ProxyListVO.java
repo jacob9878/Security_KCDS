@@ -15,6 +15,7 @@ public class ProxyListVO {
 	private List<CodeVO> logMaskList;
 	//private String filterLanguage;
 	
+	private String inputProxyConfigKey;
 	private int selectProxyLocation = 0;
 	private String selectProxyName;
 

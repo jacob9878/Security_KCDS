@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.ProxyConfigMapper">
+	<select id="selectProxyConfig" resultType="NaConfigProxyVO">
+		SELECT * FROM config_proxy
+		WHERE 1=1
+		<if test="selectLocation > 0">AND location = #{selectLocation}</if>
+		<if test="inputProxyConfigKey != '' and inputProxyConfigKey != null">AND pkey like CONCAT('%',#{inputProxyConfigKey},'%')</if>
+		ORDER BY idx
+		LIMIT #{naPageIndex}, #{naListCount}
+	</select>
+	
+	<select id="selectProxyConfigCnt" resultType="int">
+		SELECT count(*) FROM config_proxy
+		WHERE 1=1
+		<if test="selectLocation > 0">AND location = #{selectLocation}</if>
+		<if test="inputProxyConfigKey != '' and inputProxyConfigKey != null">AND pkey like CONCAT('%',#{inputProxyConfigKey},'%')</if>
+	</select>
+	
+	<select id="selectCommonProxyConfigCnt" resultType="int">
+		SELECT count(*) FROM config_proxy
+		WHERE 1=1
+		<if test="selectCommonProxyLocation > 0">AND location = #{selectCommonProxyLocation}</if>
+		<if test="commonInputProxyConfigKey != '' and commonInputProxyConfigKey != null">AND pkey like CONCAT('%',#{commonInputProxyConfigKey},'%')</if>
+	</select>
+	
+	<select id="selectCommonProxyConfig" resultType="CommonConfigProxyVO">
+		SELECT * FROM config_proxy
+		WHERE 1=1
+		<if test="selectCommonProxyLocation > 0">AND location = #{selectCommonProxyLocation}</if>
+		<if test="commonInputProxyConfigKey != '' and commonInputProxyConfigKey != null">AND pkey like CONCAT('%',#{commonInputProxyConfigKey},'%')</if>
+		ORDER BY idx
+		LIMIT #{pageIndex}, #{listCount}
+	</select>
+	
+	
+	<select id="uptProxyConfig" parameterType="NaConfigProxyVO">
+		UPDATE config_proxy SET
+		value = #{value}, upd_date =now()
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="initPassword" resultType="String">
+		SELECT value FROM config_proxy p WHERE pkey = 'default_pswd'
+	</select>
+	
+	<select id="selectLogDiskPercent" resultType="int" parameterType="String">
+		SELECT value FROM config_proxy
+		WHERE pkey = #{pkey}
+	</select>
+	
+	<select id="selectPswdLength" resultType="int">
+		SELECT value FROM config_proxy
+		WHERE pkey = 'pswd_length'
+	</select>
+	
+	<select id="selectProxyConfigModifyView" resultType="NaConfigProxyVO" parameterType="NaConfigProxyVO">
+		SELECT * FROM config_proxy
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="selectProxyConfigValue" resultType="String" parameterType="String">
+		SELECT value FROM config_proxy
+		WHERE pkey = #{pkey}
+	</select>
+</mapper>

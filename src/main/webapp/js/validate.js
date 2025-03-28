@@ -50,7 +50,7 @@ var NO_PATTERN = /^([1-9]{1})+$|^([0-9]{1}[0-9]$|^[0-9]{1}[0-9]{1}[0-9]$|^[0-9]{
 var TYPE_PATTERN = /^[A-Za-z0-9\,\~\s\_]+$/;
 var TEL_PATTERN = /^[0-9/-]+$/;
 var PSWDLEN_PATTERN = /(9)|[1-9][0-9]/;
-var YN_PATTERN = /^[YN]{1}$/;
+var YN_PATTERN = /^[0-1]{1}$/;
 //-1,1~999,999,999
 var NUM_PATTERN = /^(-1|[1-9])([0-9]{0,8})$/;
 //0~63

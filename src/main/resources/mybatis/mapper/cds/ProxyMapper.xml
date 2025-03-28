@@ -6,7 +6,7 @@
 		SELECT * FROM config_proxy
 		WHERE 1=1
 		<if test="selectProxyLocation > 0">AND location = #{selectProxyLocation}</if>
-		<if test="selectProxyName != '' and selectProxyName != null">AND name like CONCAT('%',#{selectProxyName},'%')</if>
+		<if test="inputProxyConfigKey != '' and inputProxyConfigKey != null">AND name like CONCAT('%',#{inputProxyConfigKey},'%')</if>
 		LIMIT #{proxyPageIndex}, #{proxyListCount}
 	</select>
 	
@@ -31,7 +31,7 @@
 	
 	<select id="uptProxy" parameterType="ConfigProxyVO">
 		UPDATE config_proxy SET
-		location = #{location}, name = #{name}, value = #{value}, description = #{description}
+		value = #{value}
 		WHERE idx = #{idx}
 	</select>
 	

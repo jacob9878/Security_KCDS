@@ -15,5 +15,7 @@ public class ConfigProxyVO {
 	private int location;
 	private String name;
 	private String value;
+	private String filter;
 	private String description;
+	private String upd_date;
 }
