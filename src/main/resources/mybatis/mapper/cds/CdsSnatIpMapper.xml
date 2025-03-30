@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.cds.CdsSnatIpMapper">
+	<select id="selectCdsSnatIp" resultType="CdsSnatIpVO">
+		SELECT * FROM snat_ip
+		WHERE 1=1
+		<if test="selectCdsSnatIpLocation > 0">AND location = #{selectCdsSnatIpLocation}</if>
+		<if test="selectCdsSnatIpEnable != '' and selectCdsSnatIpEnable != null">AND enabled like CONCAT('%',#{selectCdsSnatIpEnable},'%')</if>
+		<if test="inputCdsSourceIp != '' and inputCdsSourceIp != null">AND org_ip like CONCAT('%',#{inputCdsSourceIp},'%')</if>
+		<if test="inputCdsNATIp != '' and inputCdsNATIp != null">AND nat_ip like CONCAT('%',#{inputCdsNATIp},'%')</if>
+		<if test="inputCdsName != '' and inputCdsName != null">AND label like CONCAT('%',#{inputCdsName},'%')</if>
+		ORDER BY idx
+		LIMIT #{cdsPageIndex}, #{cdsListCount}
+	</select>
+	
+	<select id="selectCdsSnatIpCnt" resultType="int">
+		SELECT count(*) FROM snat_ip
+		WHERE 1=1
+		<if test="selectCdsSnatIpLocation > 0">AND location = #{selectCdsSnatIpLocation}</if>
+		<if test="selectCdsSnatIpEnable != '' and selectCdsSnatIpEnable != null">AND enabled like CONCAT('%',#{selectCdsSnatIpEnable},'%')</if>
+		<if test="inputCdsSourceIp != '' and inputCdsSourceIp != null">AND org_ip like CONCAT('%',#{inputCdsSourceIp},'%')</if>
+		<if test="inputCdsNATIp != '' and inputCdsNATIp != null">AND nat_ip like CONCAT('%',#{inputCdsNATIp},'%')</if>
+		<if test="inputCdsName != '' and inputCdsName != null">AND label like CONCAT('%',#{inputCdsName},'%')</if>
+	</select>
+	
+	<select id="insCdsSnatIp" parameterType="CdsSnatIpVO">
+		INSERT INTO snat_ip
+		(enabled, location, label, org_ip, nat_ip)
+		VALUES
+		(#{enabled}, #{location}, #{label}, #{org_ip}, #{nat_ip})
+	</select>
+	
+	<select id="selectCdsSnatIpModifyView" resultType="CdsSnatIpVO" parameterType="CdsSnatIpVO">
+		SELECT * FROM snat_ip
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="cdsSnatIpModify" parameterType="CdsSnatIpVO">
+		UPDATE snat_ip SET
+		location = #{location}, enabled = #{enabled}, label = #{label}, org_ip = #{org_ip}, nat_ip = #{nat_ip}
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="cdsDelSnatIp" parameterType="int">
+		DELETE FROM snat_ip 
+		WHERE idx = #{idx}
+	</select>
+	
+</mapper>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.SnatIpMapper">
+	<select id="selectSnatIp" resultType="SnatIpVO">
+		SELECT * FROM snat_ip
+		WHERE 1=1
+		<if test="selectSnatIpLocation > 0">AND location = #{selectSnatIpLocation}</if>
+		<if test="selectSnatIpEnable != '' and selectSnatIpEnable != null">AND enabled like CONCAT('%',#{selectSnatIpEnable},'%')</if>
+		<if test="inputSourceIp != '' and inputSourceIp != null">AND org_ip like CONCAT('%',#{inputSourceIp},'%')</if>
+		<if test="inputNATIp != '' and inputNATIp != null">AND nat_ip like CONCAT('%',#{inputNATIp},'%')</if>
+		<if test="inputName != '' and inputName != null">AND label like CONCAT('%',#{inputName},'%')</if>
+		ORDER BY idx
+		LIMIT #{pageIndex}, #{listCount}
+	</select>
+	
+	<select id="selectSnatCnt" resultType="int">
+		SELECT count(*) FROM snat_ip
+		WHERE 1=1
+		<if test="selectSnatIpLocation > 0">AND location = #{selectSnatIpLocation}</if>
+		<if test="selectSnatIpEnable != '' and selectSnatIpEnable != null">AND enabled like CONCAT('%',#{selectSnatIpEnable},'%')</if>
+		<if test="inputSourceIp != '' and inputSourceIp != null">AND org_ip like CONCAT('%',#{inputSourceIp},'%')</if>
+		<if test="inputNATIp != '' and inputNATIp != null">AND nat_ip like CONCAT('%',#{inputNATIp},'%')</if>
+		<if test="inputName != '' and inputName != null">AND label like CONCAT('%',#{inputName},'%')</if>
+		ORDER BY idx
+	</select>
+	
+	<select id="selectNaSnatIp" resultType="NaSnatIpVO">
+		SELECT * FROM snat_ip
+		WHERE 1=1
+		<if test="selectNaSnatIpLocation > 0">AND location = #{selectNaSnatIpLocation}</if>
+		<if test="selectNaSnatIpEnable != '' and selectNaSnatIpEnable != null">AND enabled like CONCAT('%',#{selectNaSnatIpEnable},'%')</if>
+		<if test="inputNaSourceIp != '' and inputNaSourceIp != null">AND org_ip like CONCAT('%',#{inputNaSourceIp},'%')</if>
+		<if test="inputNaNATIp != '' and inputNaNATIp != null">AND nat_ip like CONCAT('%',#{inputNaNATIp},'%')</if>
+		<if test="inputNaName != '' and inputNaName != null">AND label like CONCAT('%',#{inputNaName},'%')</if>
+		ORDER BY idx
+		LIMIT #{naPageIndex}, #{naListCount}
+	</select>
+	
+	<select id="selectNaSnatCnt" resultType="int">
+		SELECT count(*) FROM snat_ip
+		WHERE 1=1
+		<if test="selectNaSnatIpLocation > 0">AND location = #{selectNaSnatIpLocation}</if>
+		<if test="selectNaSnatIpEnable != '' and selectNaSnatIpEnable != null">AND enabled like CONCAT('%',#{selectNaSnatIpEnable},'%')</if>
+		<if test="inputNaSourceIp != '' and inputNaSourceIp != null">AND org_ip like CONCAT('%',#{inputNaSourceIp},'%')</if>
+		<if test="inputNaNATIp != '' and inputNaNATIp != null">AND nat_ip like CONCAT('%',#{inputNaNATIp},'%')</if>
+		<if test="inputNaName != '' and inputNaName != null">AND label like CONCAT('%',#{inputNaName},'%')</if>
+	</select>
+	
+	<select id="insNaSnatIp" parameterType="NaSnatIpVO">
+		INSERT INTO snat_ip
+		(enabled, location, label, org_ip, nat_ip)
+		VALUES
+		(#{enabled}, #{location}, #{label}, #{org_ip}, #{nat_ip})
+	</select>
+	
+	<select id="selectSnatIpModifyView" resultType="SnatIpVO" parameterType="SnatIpVO">
+		SELECT * FROM snat_ip
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="snatIpModify" parameterType="SnatIpVO">
+		UPDATE snat_ip SET
+		location = #{location}, enabled = #{enabled}, label = #{label}, org_ip = #{org_ip}, nat_ip = #{nat_ip}
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="delSnatIp" parameterType="int">
+		DELETE FROM snat_ip 
+		WHERE idx = #{idx}
+	</select>
+</mapper>

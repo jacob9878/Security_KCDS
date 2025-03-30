@@ -135,8 +135,6 @@ function nasearch() {
 
 	var selectTab = $('#tabId').val();
 		
-	console.log("tabId : " + selectTab);
-		
 	document.getElementById('naProxyConfigTab').value = selectTab;
 	
 	form.submit();
