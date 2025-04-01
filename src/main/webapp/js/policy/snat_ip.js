@@ -247,7 +247,7 @@ function modalRegistBtn(){
 						type: "POST",
 						cache: false,
 						dataType: "json",
-						data: JSON.stringify(dataObj1),
+						data: JSON.stringify(dataObj),
 						error: function(e){
 							console.log("snatModify err : "+e.responseText);
 							alert(msgs.TX008 + msgs.AL002)
