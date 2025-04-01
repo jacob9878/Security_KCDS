@@ -21,7 +21,7 @@ public class RpcUtil {
 	private static Logger logger = LoggerFactory.getLogger(RpcUtil.class);
 	
 	public HashMap<String, String> getRpcResult(int type, String addr) {
-		return getRpcResult( type, addr, ConstUtil.CONN_H_PORT);
+		return getRpcResult( type, addr, ConstUtil.CONN_IN_H_PORT);
 	}
 	
 	@SuppressWarnings({ "resource", "unchecked" })
@@ -118,7 +118,7 @@ public class RpcUtil {
 	}
 	
 	public String getRpcResultStr(int type, String addr) {
-		return getRpcResultStr(type, addr, ConstUtil.CONN_H_PORT);
+		return getRpcResultStr(type, addr, ConstUtil.CONN_IN_H_PORT);
 	}
 	
 	@SuppressWarnings({ "resource" })

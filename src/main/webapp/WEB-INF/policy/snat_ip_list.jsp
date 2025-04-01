@@ -507,7 +507,7 @@
 			        		<input class="form-control modalInput" type="text" id="modalLabel"/>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* source-IP</span>
+			        		<span class="madalSub">* Source-IP</span>
 			        		<input class="form-control modalInput" type="text" id="modalSourceIp" name="modalSourceIp" />
 			        	</li>
 			        	<li>

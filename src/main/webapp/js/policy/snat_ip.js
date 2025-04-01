@@ -82,7 +82,7 @@ $(function() {
 		
 		if(!idx) {
 			$(".modalWarnMsg").text("snat-ip를 선택하세요.");
-			$(".modalWarnSubMsg").text("* snat-ip 수정 시 snat-ip가 선택되어야 합니다.");
+			$(".modalWarnSubMsg").text("* SNAT-IP 수정 시 snat-ip가 선택되어야 합니다.");
 			
 			$('#snatIpWarnModal').modal('show');	
 		}else{
@@ -96,7 +96,7 @@ $(function() {
 				},
 				success: function(data) {
 					reg_mode = 1;
-					$(".modal-title").text("snat-ip 수정");
+					$(".modal-title").text("SNAT-IP 수정");
 					$("#modalRegistBtn").text("수정");
 					
 					$("#modalSelectLocation").val(data[0].location);
@@ -118,8 +118,8 @@ $(function() {
 		//필수 값 체크
 		var idx = $(":input:radio[name=selectSnatIpIdx]:checked").val();
 		if(!idx){
-			$(".modalWarnMsg").text("snat-ip 정보를 선택하세요.");
-			$(".modalWarnSubMsg").text("* snat-ip 정보 삭제 시 정책이 선택되어야 합니다.");
+			$(".modalWarnMsg").text("SNAT-IP 정보를 선택하세요.");
+			$(".modalWarnSubMsg").text("* SNAT-IP 정보 삭제 시 정책이 선택되어야 합니다.");
 			$("#snatIpWarnModal").modal('show');
 		} else{
 			$('#snatDelModal .btn-default').removeAttr("onclick");
@@ -173,8 +173,8 @@ function modalRegistBtn(){
 	var objArr = [
 		{ key : "NUM", value : location, min:1, max:2, text:"도메인"},
 		{ key : "TEXT", value : label, max:8, text:"이름"},
-		{ key : "IPV46_PATTERN", value : org_ip, min:1, max:9, text:"source-ip"},
-		{ key : "IPV46_PATTERN", value : nat_ip, min:1, max:32, text:"nat-ip"}
+		{ key : "IPV46_PATTERN", value : org_ip, min:1, max:32, text:"Source-ip"},
+		{ key : "IPV46_PATTERN", value : nat_ip, min:1, max:32, text:"NAT-IP"}
 	 ];
 	 
 	 var retObj = nullChk(objArr);
