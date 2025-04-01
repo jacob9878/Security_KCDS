@@ -188,6 +188,17 @@ function modalRegistBtn(){
 		return;
 	}
 	
+	retObj = validChk(objArr);
+	if (!retObj.ret){
+		event.stopPropagation();
+        event.preventDefault();
+        
+		$(".modalWarnText").show();
+		$(".modalWarnText > span").text(retObj.msg);
+		
+		return;
+    }
+	
 	//등록
 	if(reg_mode < 1) {
 		$.ajax({
