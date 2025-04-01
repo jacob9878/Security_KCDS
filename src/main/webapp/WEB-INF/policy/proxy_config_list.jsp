@@ -26,7 +26,7 @@
 					<ol>
 						<li><a href="#"><img src="/img/icon-home.png"/></a></li>
 						<li><a href="#"><span>/ 정책 설정</span></a></li>
-						<li><a href="#"><span>/ proxy 관리</span></a></li>
+						<li><a href="#"><span>/ PROXY 관리</span></a></li>
 					</ol>
 						
 					<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -35,7 +35,7 @@
 				<section class="content">
 					<ul class="nav menu-tab">
 						 <li class="nav-item active">
-						   <a class="nav-link active" data-toggle="tab" href="#commonproxy">공통 관리</a>
+						   <a class="nav-link active" data-toggle="tab" href="#commonproxy">PROXY 관리</a>
 						 </li>
 						 <c:if test="${userlevel eq 999}">
 							 <li class="nav-item">

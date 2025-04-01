@@ -141,7 +141,7 @@ $(function() {
 								$('#naUseYNPattern').hide();
 								$('#modalProxyConfigLogMask').hide();
 								$('#modalProxyConfigValue').show();
-								$('#modalProxyValue').val(data[0].value);
+								$('#modalProxyConfigValue').val(data[0].value);
 							}
 							$('#modalNaProxyIdx').val(proxyConfigKey);
 							$('#modalProxyConfigNote').val(data[0].note);
@@ -393,8 +393,7 @@ function naModalRegistBtn(){
 		{ key : "TEXT", value : value, min:1, max:255, text:"value" },
 	 ];
 	
-	if(pkey == "log_mask"){
-	} else if (pkey == "integrity_schedule"){
+	if (pkey == "integrity_schedule"){
 		var objArr = [
 			{ key : "NUM", value : value, range:true, min:2, max:4, text:"value" }
 		 ];
@@ -412,7 +411,7 @@ function naModalRegistBtn(){
 	    }
 	} else if (pkey == "integrity_precision") {
 		var objArr = [
-			{ key : "NUM_0_1", value : value, range:true, min:1, max:1, text:"value" }
+			{ key : "NUM_0_1", value : value, range:true, min:0, max:1, text:"value" }
 		 ];
 		
 		//유효성 검사
@@ -536,17 +535,7 @@ function naModalRegistBtn(){
 			var myJObject = eval(responseData);
 		    var result = myJObject.result;
 		    
-		   	if(result == "success"){
-		   		alert("수정에 성공하였습니다.");
-		   		nasearch();
-		   	} else {
-		   		alert("수정에 실패하였습니다.");
-		   	}
-		}
-		});	
-		
-		
-		$.ajax({
+		   	$.ajax({
 			contentType: "application/json; charset=utf-8",
 			url: "/proxyModify",
 			type: "POST",
@@ -562,11 +551,13 @@ function naModalRegistBtn(){
 		    var result = myJObject.result;
 		    
 		   	if(result == "success"){
-		   		alert("cds 수정에 성공하였습니다.");
+		   		alert("수정에 성공하였습니다.");
 		   		nasearch();
 		   	} else {
-		   		alert("cds 수정에 실패하였습니다.");
+		   		alert("수정에 실패하였습니다.");
 		   	}
+		}
+		});	
 		}
 		});	
 	}
