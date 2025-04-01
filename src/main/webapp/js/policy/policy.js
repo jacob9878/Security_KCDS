@@ -83,7 +83,6 @@ $(function() {
 				grp: "protocol",
 				grp_name: l4Protocol
 			}
-			console.log(dataObj)
 			$.ajax({
 				url: "/getCodeLists",
 				contentType: "application/json",
@@ -559,8 +558,10 @@ function modalDeleteBtn(){
 
 //동기화 모달
 function modalSyncBtn(){
+	var tabId = $("#tabId").val();
 	var msg = "체계연동통제서버 정책 동기화 요청";
 	var dataObj = {
+			tabId : tabId,
 			msg: msg
 	}
 	$.ajax({
@@ -580,15 +581,7 @@ function modalSyncBtn(){
 			
 			if(result == "success"){
 				alert("동기화 요청에 성공하였습니다.");
-				var tabId = $("#tabId").val();
-				if(tabId=="#naproxy"){
-					svrSearch();
-				} 
-				else if (tabId=="#naIpMac"){
-					naIpMacSearch();
-				}else {
-					search();
-				}
+				search();
 			} else {
 				alert("동기화 요청에 실패하였습니다. Result >> "+result);
 			}

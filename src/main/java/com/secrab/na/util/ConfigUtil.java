@@ -24,16 +24,12 @@ import com.secrab.na.crypt.KISA_SEED_CBC;
  */
 public class ConfigUtil {
 
-	private static String MYSQL_FILE_NAME = "/opt/secrab/ssfs/config/mysql.conf";
-	private static String ELASTIC_FILE_NAME = "/opt/secrab/ssfs/config/elastic.conf";
-	private static String NAPROXY_FILE_NAME = "/opt/secrab/ssfs/config/na-proxy.conf";
-	private static String NASUD_FILE_NAME = "/opt/secrab/ssfs/config/na-sud.conf";
-	private static String WEB_FILE_NAME = "/opt/secrab/ssfs/config/web.conf";
-//	private static String MYSQL_FILE_NAME = "D:\\workspace\\conf\\mysql.conf";
-//	private static String ELASTIC_FILE_NAME = "D:\\workspace\\conf\\elastic.conf";
-//	private static String NAPROXY_FILE_NAME = "D:\\workspace\\conf\\na-proxy.conf";
-//	private static String NASUD_FILE_NAME = "D:\\workspace\\conf\\na-sud.conf";
-//	private static String WEB_FILE_NAME = "D:\\workspace\\conf\\web.conf";
+	private static String MYSQL_FILE_NAME = ConstUtil.CONFIG_DIR+"\\mysql.conf";
+	private static String ELASTIC_FILE_NAME = ConstUtil.CONFIG_DIR+"\\elastic.conf";
+	@SuppressWarnings("unused")
+	private static String NAPROXY_FILE_NAME = ConstUtil.CONFIG_DIR+"\\na-proxy.conf";
+	private static String NASUD_FILE_NAME = ConstUtil.CONFIG_DIR+"\\na-sud.conf";
+	private static String WEB_FILE_NAME = ConstUtil.CONFIG_DIR+"\\web.conf";
 	
 	private static String CHARSET ="utf-8";
 	private static byte[] KEY ="secrab$korea212$".getBytes(Charset.forName(CHARSET));
@@ -45,6 +41,11 @@ public class ConfigUtil {
 	 */
 	public static HashMap<String, String> getConfigData(String type) {
 		return getConfigData(type, null);
+	}
+	
+	public static String getConfigDataValue(String type, String keyword) {
+		HashMap<String, String> data =readFile(getPath(type), keyword);
+		return data.get(keyword);
 	}
 	
 	public static HashMap<String, String> getConfigData(String type, String keyword) {
@@ -141,7 +142,7 @@ public class ConfigUtil {
             } while(!line.contains("password"));
 
 			//2. 삭제하고자 하는 데이터는 건너뛰기
-			String delData = br.readLine();
+			br.readLine();
 			dummy += ("password="+pswd+"\n" );
 			
 			//3. 삭제하고자 하는 position 이후부터 dummy에 저장
@@ -183,10 +184,10 @@ public class ConfigUtil {
 			}
 
 			//2. 삭제하고자 하는 데이터는 건너뛰기
-			String delData = br.readLine();
+			br.readLine();
             dummy += ("group_id="+index+"\n" ); 
             
-            delData = br.readLine();
+            br.readLine();
 			dummy += ("password="+pswd+"\n" );
 			
 			//3. 삭제하고자 하는 position 이후부터 dummy에 저장

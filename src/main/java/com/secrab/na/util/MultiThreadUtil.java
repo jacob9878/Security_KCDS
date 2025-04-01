@@ -161,6 +161,11 @@ public class MultiThreadUtil {
 //						}
 //					}
 					logger.error("Error IOException.(mode : "+mode+")"+e.getMessage());
+		            try {
+						Thread.sleep(10000);
+					} catch (InterruptedException e1) {
+						e1.printStackTrace();
+					}
 				}
 				catch (Exception e) {
 //					if ( sslSocket!= null) {

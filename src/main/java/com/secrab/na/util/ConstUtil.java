@@ -1,5 +1,8 @@
 package com.secrab.na.util;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class ConstUtil {
 	
 	/** 성공 */
@@ -78,8 +81,10 @@ public class ConstUtil {
 	public static final int CONNECT_FAIL_CNT0 = 0;
 	public static final int CONNECT_FAIL_CNT4 = 4;
 	
-	public static final String CERT_DIR = "/opt/secrab/ssfs/cert/";
-//	public static final String CERT_DIR = "D:/workspace/cert/";
+//	public static final String CERT_DIR = "/opt/secrab/ssfs/cert/";
+	public static final String CERT_DIR = "D:/workspace/cert/";
+//	public static final String CONFIG_DIR = "/opt/secrab/ssfs/config/";
+	public static final String CONFIG_DIR = "D:/workspace/conf/";
 	public static final String CLIENT_CERT = "secrab-client.cert";
 	public static final String CLIENT_KEY = "secrab-client.key";
 	public static final String SERVER_CERT = "secrab-server.cert";
@@ -88,8 +93,25 @@ public class ConstUtil {
 	
 	
 	//socket connect port
-	public static final int CONN_H_PORT=1022;
-	public static final int CONN_N_PORT=1023;
+	public static final int CONN_IN_H_PORT=1022;
+	public static final int CONN_IN_N_PORT=1023;
+	
+	public static final Map<String, String> Commead = new HashMap<String, String>() {
+		private static final long serialVersionUID = 1L;
+
+	{
+		put("db", "db refresh [0]\n");
+		put("db_all", "db refresh all\n"); 
+		put("db_policy", "db refresh policy\n");
+         put("ver", "ver\n");
+         put("key", "sk [0]");
+         put("hw", "si hwstat\n");
+         put("restart", "restart\n");
+         put("integrity", "integrity check\n");
+         put("integrity", "si netneigh\n");
+         put("integrity", "config modify [0] [1] [2] [3]\n");
+     }};
+	
 	
 	//src_options
 	public static final int SRC_OPTION_VACCIN=1;
@@ -117,4 +139,12 @@ public class ConstUtil {
 	public static final int CDS_PROTOCOL_SCTP=3;
 	public static final int CDS_PROTOCOL_KCDS=151;
 	public static final int CDS_PROTOCOL_SIGNAL=241;
+	
+	public static String getCommand(String key, String ...strings) {
+		String ret = Commead.get(key);
+		for (int i = 0; i < strings.length; i++) {
+			ret = ret.replace("["+i+"]", strings[i]);
+		}
+		return ret;
+	}
 }
