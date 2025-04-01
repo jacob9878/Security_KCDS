@@ -780,7 +780,7 @@ public class PolicyController {
 			if ( !policy.get("tabId").toString().equals("#naPolicy")) {
 				socketRet =SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
 				if ( socketRet.contains("ok") ) {
-					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
+					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, command, cds_ip);
 				}else {
 					 strResult = "ReloadPolicy config : Fail CDS (H)";
 				}
@@ -790,12 +790,12 @@ public class PolicyController {
 			if (policy.get("tabId").toString() != "#cdsPolicy") {
 				logger.info("Policy Sync Start Mode("+userVO.getNa_pairmode()+")");
 				if ( socketRet.contains("ok") || policy.get("tabId").toString().equals("#naPolicy")) {
-					String reloadPolicy = SocketUtil.nasyncRequest(1022,ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONNECT_FAIL_CNT0);
+					String reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_H_PORT,ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONNECT_FAIL_CNT0);
 					if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
 						 strResult = "ReloadPolicy config : Fail NA (H)";
 					}else {
 			               if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE ) {
-			            	   reloadPolicy = SocketUtil.nasyncRequest(1033,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
+			            	   reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
 			            	   if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
 			            		   strResult = "ReloadPolicy config : fail (N)";
 			            	   }

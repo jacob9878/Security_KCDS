@@ -224,7 +224,7 @@ public class ServerStateController {
 					.message(msg).module("kcds_web").build());
 			
 			if (naPairmode.equals("1")) {
-				outResult = SocketUtil.nahandleRequest(1033, ip);
+				outResult = SocketUtil.nahandleRequest(ConstUtil.CONN_IN_N_PORT, ip);
 				int outCode = (outResult.equals("success")) ? 1 : 2;
 				map.put("outResult", outResult);
 				
@@ -421,7 +421,7 @@ public class ServerStateController {
 			if (os.contains("win")) { 
 				outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
 			} else {
-				outInfo = SocketUtil.nasyncRequest(1033, ConstUtil.RPC_SWSTATUS, ip, ConstUtil.CONNECT_FAIL_CNT0);				
+				outInfo = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.RPC_SWSTATUS, ip, ConstUtil.CONNECT_FAIL_CNT0);				
 			}
 				
 			if(outInfo == "error") {
@@ -550,7 +550,7 @@ public class ServerStateController {
 		outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
 		
 		if (naPairmode.equals("1")) {
-			naOutInfo = SocketUtil.nasyncRequest(1033, ConstUtil.RPC_HW_STATUS, ip, ConstUtil.CONNECT_FAIL_CNT0);
+			naOutInfo = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.RPC_HW_STATUS, ip, ConstUtil.CONNECT_FAIL_CNT0);
 		}
 
 		if(outInfo == "error") {
@@ -631,13 +631,13 @@ public class ServerStateController {
 				break;
 			case 5:
 				serverName = "체계연동통제서버 N";
-				info = SocketUtil.nasyncRequest(1033, ConstUtil.RPC_RESTART, ip, ConstUtil.CONNECT_FAIL_CNT4);
+				info = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.RPC_RESTART, ip, ConstUtil.CONNECT_FAIL_CNT4);
 				break;
 			case 6:
 				serverName = "범용보안통제서버 N / 체계연동통제서버 N";
 				info = SocketUtil.syncRequest(1023, "restart\n", ip);
 				result = info;
-				info = SocketUtil.nasyncRequest(1033, ConstUtil.RPC_RESTART, ip, ConstUtil.CONNECT_FAIL_CNT4);
+				info = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.RPC_RESTART, ip, ConstUtil.CONNECT_FAIL_CNT4);
 				info = (result.equals(info)) ? info : "fail";
 				break;
 		}

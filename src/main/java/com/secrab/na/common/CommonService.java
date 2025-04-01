@@ -154,10 +154,9 @@ public class CommonService {
 		
 			// naN 서버인지 cds 서버 구분
 			if(type > ConstUtil.CDS) {
-				verInfo = SocketUtil.nasyncRequest(1033, ConstUtil.RPC_VERSION, ip, ConstUtil.CONNECT_FAIL_CNT4);
+				verInfo = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.RPC_VERSION, ip, ConstUtil.CONNECT_FAIL_CNT4);
 			}else {
-		
-				verInfo = SocketUtil.syncRequest(1023, "ver\n", ip);
+				verInfo = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, "ver\n", ip);
 			}
 				
 			if(verInfo.equals("error")) {
@@ -202,7 +201,7 @@ public class CommonService {
 		
 		logger.info("getOutProxyVersion Start");
 		
-		verInfo = SocketUtil.nasyncRequest(1033, ConstUtil.RPC_VERSION, ip, ConstUtil.CONNECT_FAIL_CNT4);
+		verInfo = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.RPC_VERSION, ip, ConstUtil.CONNECT_FAIL_CNT4);
 			
 		if(verInfo.equals("error")) {
 			verInfo = failStr;
