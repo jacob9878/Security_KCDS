@@ -24,12 +24,12 @@ import com.secrab.na.crypt.KISA_SEED_CBC;
  */
 public class ConfigUtil {
 
-	private static String MYSQL_FILE_NAME = ConstUtil.CONFIG_DIR+"\\mysql.conf";
-	private static String ELASTIC_FILE_NAME = ConstUtil.CONFIG_DIR+"\\elastic.conf";
+	private static String MYSQL_FILE_NAME = ConstUtil.CONFIG_DIR+"mysql.conf";
+	private static String ELASTIC_FILE_NAME = ConstUtil.CONFIG_DIR+"elastic.conf";
 	@SuppressWarnings("unused")
-	private static String NAPROXY_FILE_NAME = ConstUtil.CONFIG_DIR+"\\na-proxy.conf";
-	private static String NASUD_FILE_NAME = ConstUtil.CONFIG_DIR+"\\na-sud.conf";
-	private static String WEB_FILE_NAME = ConstUtil.CONFIG_DIR+"\\web.conf";
+	private static String NAPROXY_FILE_NAME = ConstUtil.CONFIG_DIR+"na-proxy.conf";
+	private static String NASUD_FILE_NAME = ConstUtil.CONFIG_DIR+"na-sud.conf";
+	private static String WEB_FILE_NAME = ConstUtil.CONFIG_DIR+"web.conf";
 	
 	private static String CHARSET ="utf-8";
 	private static byte[] KEY ="secrab$korea212$".getBytes(Charset.forName(CHARSET));

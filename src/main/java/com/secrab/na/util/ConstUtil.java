@@ -81,10 +81,10 @@ public class ConstUtil {
 	public static final int CONNECT_FAIL_CNT0 = 0;
 	public static final int CONNECT_FAIL_CNT4 = 4;
 	
-//	public static final String CERT_DIR = "/opt/secrab/ssfs/cert/";
-	public static final String CERT_DIR = "D:/workspace/cert/";
-//	public static final String CONFIG_DIR = "/opt/secrab/ssfs/config/";
-	public static final String CONFIG_DIR = "D:/workspace/conf/";
+	public static final String CERT_DIR = "/opt/secrab/ssfs/cert/";
+//	public static final String CERT_DIR = "D:/workspace/cert/";
+	public static final String CONFIG_DIR = "/opt/secrab/ssfs/config/";
+//	public static final String CONFIG_DIR = "D:/workspace/conf/";
 	public static final String CLIENT_CERT = "secrab-client.cert";
 	public static final String CLIENT_KEY = "secrab-client.key";
 	public static final String SERVER_CERT = "secrab-server.cert";
