@@ -52,7 +52,7 @@
 											    <th>프로토콜</th>
 											    <td>
 											    	<select id="selectL4Protocol" name="selectL4Protocol" class="form-control form-control11 l4Selectbox">
-													  <option value="0">전체</option>
+													  <option value="">전체</option>
 													  	<c:forEach var="l4Options" items="${protocolVerListInfo.l4ProtocolCodeList}" varStatus="l4Opt" >
 													  		<option value="<c:out value="${l4Options.msg_code}" />" <c:if test="${l4Options.msg_code == protocolVerListInfo.selectL4Protocol}">selected</c:if>><c:out value="${l4Options.msg_code}" /></option>
 									        			</c:forEach>
@@ -60,7 +60,7 @@
 												</td>
 												<td>
 													<select id="selectL7Protocol" name="selectL7Protocol" class="form-control form-control12 l7Selectbox">
-													  <option value="0">전체</option>
+													  <option value="">전체</option>
 													  <c:forEach var="l7Options" items="${protocolVerListInfo.l7ProtocolCodeList}" varStatus="l7Opt" >
 													  		<option value="<c:out value="${l7Options.msg_code}" />" <c:if test="${l7Options.msg_code == protocolVerListInfo.selectL7Protocol}">selected</c:if>><c:out value="${l7Options.msg_code}" /></option>
 									        			</c:forEach>

@@ -378,6 +378,9 @@ $(function() {
 		if ( location == "" ){
 			$(".modalWarnText").show();
 			$(".modalWarnText > span").text("접속방향을 선택해주세요.");
+			$(".modal-cdsPolicy-dialog").css({"width": "545px"});
+			$("#modalDetailShowBtn").show();
+			$(".modalIpDiv").hide();
 			return;
 		}
 		else{
@@ -406,7 +409,6 @@ $(function() {
 				} else {
 				    selected = selected.split(",");
 				}
-				console.log(selected);
 				$(".modal-cdsPolicy-dialog").css({"width": "850px"});
 				$("#selectSrcTable > tbody").find("tr").remove();
 				

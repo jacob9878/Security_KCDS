@@ -10,6 +10,7 @@
 		FROM protocol_version
 		WHERE 1=1
 		AND version_idx > 2
+		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND protocol like CONCAT(#{selectL4Protocol},'%')</if>
 		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND protocol like CONCAT(#{selectL4Protocol},'%',#{selectL7Protocol},'%')</if>
 		<if test="selectProtocolVerUse > 0">AND use_yn = #{selectProtocolVerUse}</if>
 		ORDER BY version_idx
@@ -20,6 +21,7 @@
 		SELECT count(*) FROM protocol_version
 		WHERE 1=1
 		AND version_idx > 2
+		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND protocol like CONCAT(#{selectL4Protocol},'%')</if>
 		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND protocol like CONCAT(#{selectL4Protocol},'%',#{selectL7Protocol},'%')</if>
 		<if test="selectProtocolVerUse > 0">AND use_yn = #{selectProtocolVerUse}</if>
 	</select>
