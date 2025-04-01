@@ -177,8 +177,6 @@ public class SnatIpController {
 						// 현재 페이지 시작점
 						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 						
-						logger.info("pageIndex : " + vo.getPageIndex()+ ", page : " + vo.getPage());
-						
 						List<SnatIpVO> snatIpList = snatIpMapper.selectSnatIp(vo);
 						
 						vo.setSnatIpList(snatIpList);
@@ -198,8 +196,6 @@ public class SnatIpController {
 						navo.setNaSnatIpList(naSnatIpList);
 						navo.setNaCount(naSTotalCount);
 						navo.setNaPages(naSTotalPages);
-						
-						logger.info("naSnatIp : " + naSnatIpList.toString());
 						
 						//DB Conn Test
 						try (Connection connection = cdsDatasource.getConnection()) {
