@@ -39,10 +39,10 @@
 						 </li>
 						 <c:if test="${userlevel eq 999}">
 							 <li class="nav-item">
-							   <a class="nav-link" data-toggle="tab" href="#nasnatip">NA 관리</a>
+							   <a class="nav-link" data-toggle="tab" href="#nasnatip">${msgs.MN035}</a>
 							 </li>
 							 <li class="nav-item">
-							   <a class="nav-link" data-toggle="tab" href="#cdssnatip">CDS 관리</a>
+							   <a class="nav-link" data-toggle="tab" href="#cdssnatip">${msgs.MN034}</a>
 							 </li>
 						 </c:if>
 					</ul>
