@@ -510,7 +510,7 @@
 			</div>
 			
 			<!-- 동기화 Modal -->
-			<div class="modal fade" id="policySyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			<div class="modal fade" id="policyIpMacSyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
 			  <div class="modal-dialog2">
 			    <div class="modal-content">
 			      <div class="modal-header">
@@ -528,7 +528,7 @@
 			      </div>
 			      <div class="modal-footer2">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">${msgs.DI002}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" id="modalSyncOkBtn">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -564,7 +564,7 @@
 			        	<li>
 			        		<span class="madalSub">* ${msgs.TX034}</span>
 			        		<input class="form-control modalInput modalInput2" type="text" id="modalIpMacIp" name="modalIpMacIp" />
-			        		<button type="button" class="btn modalChkBtn" id="modalIpMacMacBtn">검색</button>
+			        		<button type="button" class="btn modalChkBtn" id="modalIpMacMacBtn">${msgs.TX031}</button>
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* ${msgs.TX091}</span>

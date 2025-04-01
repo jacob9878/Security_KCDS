@@ -103,9 +103,6 @@ $(function() {
 				complete: function() {
 					$(".modalWarnText").hide();
 					$(".modalWarnText > span").text("");
-					$(".modalIpmacTable > tbody").append("<tr><td><input type=radio id='selectIpmacNetListIdx' name='selectIpmacNetListIdx' value='"+1+"'/></td><td>"+"192.168.0.1"+"</td><td>00:00:00:00:00:00</td></tr>");
-					$(".modalIpmacTable > tbody").append("<tr><td><input type=radio id='selectIpmacNetListIdx' name='selectIpmacNetListIdx' value='"+2+"'/></td><td>"+"192.168.1.1"+"</td><td>00:00:00:00:00:00</td></tr>");
-					$(".modalIpmacTable > tbody").append("<tr><td><input type=radio id='selectIpmacNetListIdx' name='selectIpmacNetListIdx' value='"+3+"'/></td><td>"+"192.168.2.1"+"</td><td>00:00:00:00:00:00</td></tr>");
 					$(".modal-ipmac-dialog").css({"width": "804px"});
 					$(".modalIpmacDiv").show();
 				}
@@ -331,6 +328,43 @@ $(function() {
 			   	} else {
 			   		alert(msgs.TX010+msgs.AL002);
 			   	}
+			}
+		});
+	});
+	//동기화 버튼
+	$("#policySynctBtn").click(function(){
+		$("#policyIpMacSyncModal").modal('show');
+	});
+	
+	//동기화 확인 버튼
+	$("#modalSyncOkBtn").click(function(){
+		var tabId = $("#tabId").val();
+		var msg = msgs.MN016+" "+msgs.TX011+msgs.TX054+"/"+tabId;
+		var dataObj = {
+				tabId : tabId,
+				msg: msg
+		}
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/policIpMacSync",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("policySync err : "+e.responseText);
+				alert(msgs.TX011+msgs.AL002);
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+				var result = myJObject.result;
+				
+				if(result == "success"){
+					alert(msgs.TX011+msgs.AL001);
+					search();
+				} else {
+					alert(msgs.TX011+msgs.AL002+result);
+				}
 			}
 		});
 	});

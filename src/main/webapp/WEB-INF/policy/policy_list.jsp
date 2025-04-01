@@ -24,8 +24,8 @@
 				<section class="content-header">
 					<ol>
 						<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-					    <li><a href="#"><span>/ 정책 설정</span></a></li>
-					    <li><a href="#"><span>/ 정책 관리</span></a></li>
+					    <li><a href="#"><span>/ ${msgs.MN004}</span></a></li>
+					    <li><a href="#"><span>/ ${msgs.MN011}</span></a></li>
 					</ol>
 					
 					<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -34,14 +34,16 @@
 				<section class="content">
 					<ul class="nav menu-tab">
 					  <li class="nav-item active">
-					    <a id="tabcommonPolicy" class="nav-link active" data-toggle="tab" href="#commonPolicy">정책 관리</a>
+					    <a id="tabcommonPolicy" class="nav-link active" data-toggle="tab" href="#commonPolicy">${msgs.MN011}</a>
 					  </li>
-					  <li class="nav-item">
-					    <a id="tabnaPolicy" class="nav-link" data-toggle="tab" href="#naPolicy">NA 관리</a>
-					  </li>
-					  <li class="nav-item">
-					    <a id="tabcdsPolicy" class="nav-link" data-toggle="tab" href="#cdsPolicy">CDS 관리</a>
-					  </li>
+					  <c:if test="${userlevel eq 999}">
+						  <li class="nav-item">
+						    <a id="tabnaPolicy" class="nav-link" data-toggle="tab" href="#naPolicy">${msgs.MN035}</a>
+						  </li>
+						  <li class="nav-item">
+						    <a id="tabcdsPolicy" class="nav-link" data-toggle="tab" href="#cdsPolicy">${msgs.MN034}</a>
+						  </li>
+					  </c:if>
 					</ul>
 			
 					<div class="excelDiv tabDiv">
@@ -65,7 +67,7 @@
 											    <th>접속 방향</th>
 											    <td>
 													<select id="selectPolicyDirect" name="selectPolicyDirect" class="form-control">
-														<option value="0">전체</option>
+														<option value="0">${msgs.TX036}</option>
 													  	<option value="1" <c:if test="${policyListInfo.selectPolicyDirect eq 1}">selected</c:if>>H->N</option>
 													  	<option value="2" <c:if test="${policyListInfo.selectPolicyDirect eq 2}">selected</c:if>>N->H</option>
 													</select>
@@ -73,7 +75,7 @@
 											    <th>사용여부</th>
 											    <td>
 											    	<select id="selectPolicyUse" name="selectPolicyUse" class="form-control">
-													  <option value="0">전체</option>
+													  <option value="0">${msgs.TX036}</option>
 													  <option value="2" <c:if test="${policyListInfo.selectPolicyUse eq 2}">selected</c:if>>미사용</option>
 													  <option value="1" <c:if test="${policyListInfo.selectPolicyUse eq 1}">selected</c:if>>사용</option>
 													</select>
@@ -81,7 +83,7 @@
 											    <th>프로토콜<c:out value="${policyListInfo.selectL7Protocol}" /></th>
 											    <td>
 											    	<select id="selectL4Protocol" name="selectL4Protocol" class="form-control form-control11 l4Selectbox">
-													  <option value="">전체</option>
+													  <option value="">${msgs.TX036}</option>
 													  	<c:forEach var="l4Options" items="${policyListInfo.l4ProtocolList}" varStatus="l4Opt" >
 													  		<option value="<c:out value="${l4Options.msg_code}" />"
 													  		<c:if test="${policyListInfo.selectL4Protocol eq l4Options.msg_code}">selected</c:if>>
@@ -91,7 +93,7 @@
 												</td>
 												<td>
 													<select id="selectL7Protocol" name="selectL7Protocol" class="form-control form-control12 l7Selectbox">
-													  <option value="">전체</option>
+													  <option value="">${msgs.TX036}</option>
 													 	 <c:forEach var="l7Options" items="${policyListInfo.l7ProtocolList}" varStatus="l7Opt" >
 													  		<option value="<c:out value="${l7Options.key_code}" />"
 													  		<c:if test="${policyListInfo.selectL7Protocol eq l7Options.key_code}">selected</c:if>>
@@ -114,15 +116,15 @@
 									</table>
 		                       	
 		                       		<div class="search_btn">
-										<button class="btn" onclick="search()">검색</button>
+										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
 	                       		</div>
 		                       	
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
-	                            		<span id="policyRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
-			                            <span id="policyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
-			                            <span id="policyDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
+	                            		<span id="policyRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX008}"></span>
+			                            <span id="policyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
+			                            <span id="policyDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
@@ -184,7 +186,7 @@
 												<c:choose>
 													<c:when test="${policyListInfo.count eq 0 }">
 														<tr>
-															<td colspan="12" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="12" class="nosearch_row">${msgs.TX022}</td>
 														</tr>
 													</c:when>
 													<c:otherwise>
@@ -243,8 +245,8 @@
 													<navi:pager totalCnt="${policyListInfo.count}" pg="${policyListInfo.page}"
 														groupSize="${policyListInfo.listCount}" pagingSize="10"
 														jsFuncNm="goPage"
-														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+														prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+														nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 														styleNo="1" />
 												</div>
 											</c:if>
@@ -270,7 +272,7 @@
 											    <th>접속 방향</th>
 											    <td>
 													<select id="selectNaPolicyDirect" name="selectPolicyDirect" class="form-control">
-														<option value="0">전체</option>
+														<option value="0">${msgs.TX036}</option>
 													  	<option value="1" <c:if test="${policyListInfo.selectPolicyDirect eq 1}">selected</c:if>>H->N</option>
 													  	<option value="2" <c:if test="${policyListInfo.selectPolicyDirect eq 2}">selected</c:if>>N->H</option>
 													</select>
@@ -278,7 +280,7 @@
 											    <th>사용여부</th>
 											    <td>
 											    	<select id="selectNaPolicyUse" name="selectPolicyUse" class="form-control">
-													  <option value="0">전체</option>
+													  <option value="0">${msgs.TX036}</option>
 													  <option value="2" <c:if test="${policyListInfo.selectPolicyUse eq 2}">selected</c:if>>미사용</option>
 													  <option value="1" <c:if test="${policyListInfo.selectPolicyUse eq 1}">selected</c:if>>사용</option>
 													</select>
@@ -286,7 +288,7 @@
 											    <th>프로토콜<c:out value="${policyListInfo.selectL4Protocol}" /></th>
 											    <td>
 											    	<select id="selectNaL4Protocol" name="selectL4Protocol" class="form-control form-control11 l4Selectbox">
-													  <option value="">전체</option>
+													  <option value="">${msgs.TX036}</option>
 													  	<c:forEach var="l4Options" items="${policyListInfo.l4ProtocolList}" varStatus="l4Opt" >
 													  		<option value="<c:out value="${l4Options.msg_code}" />"
 													  		<c:if test="${policyListInfo.selectL4Protocol eq l4Options.msg_code}">selected</c:if>>
@@ -296,7 +298,7 @@
 												</td>
 												<td>
 													<select id="selectNaL7Protocol" name="selectL7Protocol" class="form-control form-control12 l7Selectbox">
-													  <option value="">전체</option>
+													  <option value="">${msgs.TX036}</option>
 													   <c:forEach var="l7Options" items="${policyListInfo.l7ProtocolList}" varStatus="l7Opt" >
 													  		<option value="<c:out value="${l7Options.key_code}" />"
 													  		<c:if test="${policyListInfo.selectL7Protocol eq l7Options.key_code}">selected</c:if>>
@@ -319,15 +321,15 @@
 									</table>
 		                       	
 		                       		<div class="search_btn">
-										<button class="btn" onclick="search()">검색</button>
+										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
 	                       		</div>
 		                       	
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
-	                            		<span id="naPolicyRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
-			                            <span id="naPolicyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
-			                            <span id="naPolicyDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
+	                            		<span id="naPolicyRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX008}"></span>
+			                            <span id="naPolicyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
+			                            <span id="naPolicyDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
@@ -389,7 +391,7 @@
 												<c:choose>
 													<c:when test="${policyListInfo.naCount eq 0 }">
 														<tr>
-															<td colspan="12" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="12" class="nosearch_row">${msgs.TX022}</td>
 														</tr>
 													</c:when>
 													<c:otherwise>
@@ -448,8 +450,8 @@
 													<navi:pager totalCnt="${policyListInfo.naCount}" pg="${policyListInfo.naPage}"
 														groupSize="${policyListInfo.naListCount}" pagingSize="10"
 														jsFuncNm="goPage"
-														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+														prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+														nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 														styleNo="1" />
 												</div>
 											</c:if>
@@ -475,7 +477,7 @@
 											    <th>접속 방향</th>
 											    <td>
 													<select id="selectCdsPolicyDirect" name="selectPolicyDirect" class="form-control">
-														<option value="0">전체</option>
+														<option value="0">${msgs.TX036}</option>
 													  	<option value="1" <c:if test="${policyListInfo.selectPolicyDirect eq 1}">selected</c:if>>H->N</option>
 													  	<option value="2" <c:if test="${policyListInfo.selectPolicyDirect eq 2}">selected</c:if>>N->H</option>
 													</select>
@@ -483,9 +485,9 @@
 											    <th>사용여부</th>
 											    <td>
 											    	<select id="selectCdsPolicyUse" name="selectPolicyUse" class="form-control">
-													  <option value="0">전체</option>
-													  <option value="2" <c:if test="${policyListInfo.selectPolicyUse eq 2}">selected</c:if>>미사용</option>
-													  <option value="1" <c:if test="${policyListInfo.selectPolicyUse eq 1}">selected</c:if>>사용</option>
+													  <option value="0">${msgs.TX036}</option>
+													  <option value="2" <c:if test="${policyListInfo.selectPolicyUse eq 2}">selected</c:if>>${msgs.TX099}</option>
+													  <option value="1" <c:if test="${policyListInfo.selectPolicyUse eq 1}">selected</c:if>>${msgs.TX098}</option>
 													</select>
 											    </td>
 											    <th>프로토콜</th>
@@ -521,22 +523,19 @@
 											    <th>목적지 PORT</th>
 											    <td><input class="form-control" type="text" id="selectPolicyDstPort" name="selectPolicyDstPort" value="${policyListInfo.selectPolicyDstPort}" /></td>
 											</tr>
-											<tr>
-											*출발지와 목적지를 함께 검색 할 수 없습니다.
-											</tr>
 										</tbody>
 									</table>
 		                       	
 		                       		<div class="search_btn">
-										<button class="btn" onclick="search()">검색</button>
+										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
 	                       		</div>
 		                       	
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
-	                            		<span id="cdsPolicyRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
-			                            <span id="cdsPolicyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
-			                            <span id="cdsPolicyDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
+	                            		<span id="cdsPolicyRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX008}"></span>
+			                            <span id="cdsPolicyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
+			                            <span id="cdsPolicyDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
@@ -578,9 +577,9 @@
 											            <th width="2%">No</th>
 											            <th width="4%">정책<br/>번호</th>
 											            <th width="4%">접속<br/>방향</th>
-											            <th width="4%">사용<br/>여부</th>
+											            <th width="4%">${msgs.TX097}</th>
 											            <th width="%">정책명</th>
-											            <th width="4%">권한</th>
+											            <th width="4%">${msgs.TX082}</th>
 											            <th width="6%">출발지<br/>프로토콜</th>
 											            <th width="8%">출발지 IP</th>
 											            <th width="8%">중계 IP</th>
@@ -596,7 +595,7 @@
 												<c:choose>
 													<c:when test="${policyListInfo.cdsCount eq 0 }">
 														<tr>
-															<td colspan="12" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="12" class="nosearch_row">${msgs.TX022}</td>
 														</tr>
 													</c:when>
 													<c:otherwise>
@@ -615,10 +614,10 @@
 																</c:if>
 																<!-- 사용여부 -->
 																<c:if test="${cdsPolicyList.enabled eq '2'}">
-																	<td>미사용</td>
+																	<td>${msgs.TX099}</td>
 																</c:if>
 																<c:if test="${cdsPolicyList.enabled eq '1'}">
-																	<td>사용</td>
+																	<td>${msgs.TX098}</td>
 																</c:if>
 																<td><c:out value="${cdsPolicyList.label}" /></td>
 																<!-- 권한 -->
@@ -668,8 +667,8 @@
 													<navi:pager totalCnt="${policyListInfo.cdsCount}" pg="${policyListInfo.cdsPage}"
 														groupSize="${policyListInfo.cdsListCount}" pagingSize="10"
 														jsFuncNm="goPage"
-														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+														prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+														nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 														styleNo="1" />
 												</div>
 											</c:if>
@@ -768,7 +767,7 @@
 			        	<li>
 			        		<span class="madalSub">* 출발지 IP</span>
 			        		<input class="form-control modalInput modalInput15" type="text" id="modalPolicySrcIp" name="modalPolicySrcIp"/>
-			        		<button type="button" class="btn modalChkBtn" id="modalSrcIpBtn">검색</button>
+			        		<button type="button" class="btn modalChkBtn" id="modalSrcIpBtn">${msgs.TX031}</button>
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* 중계 PORT</span>
@@ -868,15 +867,18 @@
 			        		<button type="button" class="btn modalChkBtn modalChkBtn5" id="modalDetailHideBtn">상세정책 닫기</button>
 			        	</li>
 			        </ul>
-			        <ul class="modalIpDiv" style="display: none;">
+			        <ul class="modalIpDiv">
 			        	<li>
-				        <input class="form-control modalInput modalInput15" type="text" id="searchIpMacTable" name="searchIpMacTable" />
+				        <input class="form-control modalInput modalInput10" type="text" id="searchSrcIpTable" name="searchSrcIpTable" />
 				        </li>
-			        	<li class="modalIpMacNetListDiv">
-			        		<div class="modalIpMacNetListTableSubDiv">
-								<table class="modalIpMacTable tableList" id="selectTable">
+				        <li>
+				        	<p>* IP는 최대 12개까지만 선택이 가능합니다.</p>
+				        </li>
+			        	<li class="modalSrcIpListDiv">
+			        		<div class="modalSrcIpcListTableSubDiv">
+								<table class="modalIpMacTable tableList" id="selectSrcTable">
 									<thead>
-								    	<tr class="modalSubTitle modalSvrKeySubTitle modalIpmacSubTitle">
+								    	<tr class="modalSubTitle modalSvrKeySubTitle modalSrcIpTitle">
 								        	<th>&nbsp;</th>
 								            <th>${msgs.TX034}</th>
 								        </tr>
@@ -886,13 +888,13 @@
 			        		</div>
 			        	</li>
 			        	<li>
-			        		<button type="button" class="btn modalChkBtn" id="modalIpMacSelectBtn">${msgs.TX041}</button>
+			        		<button type="button" class="btn modalChkBtn modalChkBtn6" id="modalSrcSelectBtn">${msgs.TX041}</button>
 			        	</li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="modalRegistBtn()">등록</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="modalRegistBtn()">${msgs.TX008}</button>
 			      </div>
 			    </div>
 			  </div>

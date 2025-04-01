@@ -59,6 +59,64 @@
 		<if test="selectDstProtocol != '' and selectDstProtocol != null">AND dst_protocol = #{selectDstProtocol}</if>
 	</select>
 	
+	<select id="selectUnionPolicy" resultType="PolicyVO">
+		SELECT
+			p.idx, 
+			p.enabled, 
+			p.connection_dir, 
+			p.label, 
+			p.permission, 
+			p.src_protocol, 
+			src.msg_code as src_protocol_name,
+			p.src_ip, 
+			p.src_options, 
+			p.multicast_ip, 
+			p.proxy_ip, 
+			p.proxy_port, 
+			p.dst_protocol,
+			dst.msg_code as dst_protocol_name,
+			p.dst_ip, 
+			p.dst_port, 
+			p.dst_options, 
+			p.log_mask 
+		FROM (
+			SELECT 
+				*
+			FROM policy p1
+			WHERE 1=1
+			AND p1.connection_dir = 2
+			<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p1.src_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
+			<if test="selectPolicyDstIp != '' and selectPolicySrcIp == '' and selectPolicySrcIp != null">AND p1.src_ip = ""</if>
+			<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND p1.proxy_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
+			<if test="selectPolicyDstPort != '' and selectPolicySrcPort == '' and selectPolicySrcPort != null">AND p1.proxy_port = ""</if>
+			UNION DISTINCT
+			SELECT 
+				*
+			FROM policy p2
+			WHERE 1=1
+			AND p2.connection_dir = 1
+			<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p2.dst_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
+			<if test="selectPolicySrcIp != '' and selectPolicyDstIp == '' and selectPolicySrcIp != null">AND p2.dst_ip = ""</if>
+			<if test="selectPolicyDstPort != '' and selectPolicyDstPort != null">AND p2.dst_port like CONCAT('%',#{selectPolicyDstPort},'%')</if>
+			<if test="selectPolicySrcPort != '' and selectPolicyDstPort == '' and selectPolicyDstPort != null">AND p2.dst_port = ""</if>
+		) p
+		LEFT JOIN code src
+		ON p.src_protocol = src.key_code
+		AND src.grp ='policy'
+		AND src.grp_name ='SRC_PROTOCOL'
+		LEFT JOIN code dst
+		ON p.dst_protocol = dst.key_code
+		AND dst.grp ='policy'
+		AND dst.grp_name ='DST_PROTOCOL'
+		WHERE 1=1
+		<if test="selectPolicyName != '' and selectPolicyName != null">AND p.label like CONCAT('%',#{selectPolicyName},'%')</if>
+		<if test="selectPolicyDirect > 0">AND p.connection_dir = #{selectPolicyDirect}</if>
+		<if test="selectPolicyUse > 0">AND p.enabled = #{selectPolicyUse}</if>
+		<if test="selectSrcProtocol != '' and selectSrcProtocol != null">AND p.src_protocol = #{selectSrcProtocol}</if>
+		<if test="selectDstProtocol != '' and selectDstProtocol != null">AND p.dst_protocol = #{selectDstProtocol}</if>
+		ORDER BY p.idx
+	</select>
+	
 	<select id="selectCdsPolicyNo" resultType="int">
 		SELECT MAX(idx) FROM policy
 	</select>

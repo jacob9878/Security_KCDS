@@ -30,6 +30,7 @@ import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
@@ -428,6 +429,69 @@ public class PolicyIpmacController {
 		return retMap;
 	}
 	
+	//동기화
+	@RequestMapping(value={"/policIpMacSync"}, method=RequestMethod.POST)
+	public @ResponseBody Map<String, String> policIpMacSync (HttpServletRequest req, HttpServletResponse res, 
+																@RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
+		String sourceIP = CommonUtil.getIp(req);
+		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		String msg = (String) policy.get("msg");
+		String strResult = "fail";
+		HashMap<String, String> retMap = new HashMap<>();
+		
+		try {
+			String[] na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",");
+			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
+			String command = ConstUtil.getCommand("db", "ipmac");
+			String socketRet = "fail";
+
+			//CDS 동기화
+			if ( !policy.get("tabId").toString().equals("#naIpMac")) {
+				socketRet =SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
+				if ( socketRet.contains("ok") ) {
+					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
+				}else {
+					 strResult = "ReloadPolicy config : Fail CDS (H)";
+				}
+			}
+			
+			//NA 동기화
+			if (policy.get("tabId").toString() != "#cdsIpMac") {
+				logger.info("Policy Sync Start Mode("+userVO.getNa_pairmode()+")");
+				if ( socketRet.contains("ok") || policy.get("tabId").toString().equals("#naIpMac")) {
+					String reloadPolicy = SocketUtil.nasyncRequest(1022,ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONNECT_FAIL_CNT0);
+					if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+						 strResult = "ReloadPolicy config : Fail NA (H)";
+					}else {
+			               if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE ) {
+			            	   reloadPolicy = SocketUtil.nasyncRequest(1033,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
+			            	   if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+			            		   strResult = "ReloadPolicy config : fail (N)";
+			            	   }
+			            	   else {
+				            	   strResult = "success";
+			            	   }
+			               }
+			               else {
+			            	   strResult = "success";
+			               }
+			        }
+				}
+				else {
+					strResult = "ReloadPolicy config : Fail CDS (N)";
+				}
+			}
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
+		} catch (Exception e) {
+			logger.error("Policy Sync Err " + e);
+			retMap.put("msg", e.getMessage());
+		}
+		
+		logger.info("Policy Sync End");
+		retMap.put("result", strResult);
+		return retMap;
+	}
+	
 	/**
 	 * ip,domain list get
 	 * @param req
@@ -452,10 +516,10 @@ public class PolicyIpmacController {
 			// H:1, N:2
 			if(location > ConstUtil.LOC_H) {
 				if ( userVO.getNa_pairmode() == ConstUtil.SINGLE_MODE ) {
-					in = SocketUtil.syncRequest(1023, "si netneigh\n", ip);	
+					in = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, "si netneigh\n", ip);	
 				}
 				else {
-					in = rpcUtil.getRpcResultStr(ConstUtil.RPC_NETNEIGH, ip,ConstUtil.CONN_N_PORT);
+					in = rpcUtil.getRpcResultStr(ConstUtil.RPC_NETNEIGH, ip,ConstUtil.CONN_IN_N_PORT);
 				}
 			} else {
 				in = rpcUtil.getRpcResultStr(ConstUtil.RPC_NETNEIGH, null);

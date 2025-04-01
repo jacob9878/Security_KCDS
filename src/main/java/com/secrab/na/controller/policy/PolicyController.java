@@ -5,8 +5,10 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
@@ -43,6 +45,7 @@ import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.mapper.na.FilterSrcMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
+import com.secrab.na.mapper.na.NaIpmacMapper;
 import com.secrab.na.mapper.na.PolicyMapper;
 import com.secrab.na.mapper.na.ProtocolVerMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
@@ -63,6 +66,7 @@ import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ElasticLogVO;
+import com.secrab.na.vo.IpmacVO;
 import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.PolicyListVO;
 import com.secrab.na.vo.PolicyVO;
@@ -91,12 +95,6 @@ public class PolicyController {
 	@Resource(name="com.secrab.na.mapper.na.ProtocolVerMapper")
 	ProtocolVerMapper protocolVerMapper;
 	
-	@Resource(name="com.secrab.na.mapper.na.FilterSrcMapper")
-	FilterSrcMapper filterSrcMapper;
-	
-	@Resource(name="com.secrab.na.mapper.na.SvrPolicyMapper")
-	SvrPolicyMapper svrPolicyMapper;
-	
 	@Resource(name="com.secrab.na.mapper.na.CodeMapper")
 	CodeMapper codeMapper;
 	
@@ -111,6 +109,9 @@ public class PolicyController {
 	
 	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
 	ServerInfoMapper serverInfoMapper;
+
+	@Resource(name="com.secrab.na.mapper.na.NaIpmacMapper")
+	NaIpmacMapper naIpmacMapper;
 	
 	@Autowired
 	private CdsPolicyMapper cdsPolicyMapper;
@@ -170,21 +171,68 @@ public class PolicyController {
 					if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
 						logger.info("policyList Start");
 						mav.setViewName("policy/policy_list");
-						int nTotalCount = policyMapper.selectPolicyCnt(vo);
-						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-						if ( nTotalPages < vo.getPage() ) {
-							vo.setPage(1);
+						
+						boolean searchFlag = false;
+						if(vo.getSelectPolicySrcIp() != ""  || vo.getSelectPolicySrcPort() != ""
+							|| vo.getSelectPolicyDstIp() != "" || vo.getSelectPolicyDstPort() != "") {
+							searchFlag = true;
 						}
 						
-						logger.info(vo.toString());
+						//common
+						int nTotalCount = 0;
+						if (userVO2.getNa_pairmode() == ConstUtil.SINGLE_MODE && searchFlag) {
+							nTotalCount = policyMapper.selectUnionPolicyCnt(vo);
+						}
+						else {
+							nTotalCount = policyMapper.selectPolicyCnt(vo);
+						}
+						int nTotalPages = (nTotalCount%vo.getNaListCount()) > 0 ? (nTotalCount/vo.getNaListCount()) + 1 : (nTotalCount/vo.getNaListCount());
+						if ( nTotalPages < vo.getNaPage() ) {
+							vo.setPage(1);
+						}
+						vo.setPageIndex(vo.getPageIndex());
+						vo.setListCount(vo.getListCount());
+						List<PolicyVO> commonPolicyList = new ArrayList<>();
+						if (userVO2.getNa_pairmode() == ConstUtil.SINGLE_MODE && searchFlag) {
+							List<PolicyVO> naList = policyMapper.selectUnionPolicy(vo);
+							List<PolicyVO> cdsList= cdsPolicyMapper.selectUnionPolicy(vo);
+							if ( (vo.getSelectPolicySrcIp() != "" || vo.getSelectPolicySrcPort() != "")
+									&& (vo.getSelectPolicyDstIp() != "" || vo.getSelectPolicyDstPort() != "") ) {
+								for (PolicyVO naVo : naList) {
+									for (PolicyVO cdsVo : cdsList) {
+										if ( naVo.getPolicy_no() == cdsVo.getIdx() ) {
+											commonPolicyList.add(naVo);
+										}
+									}
+								}
+							}
+							else {
+								Set<Integer> idxSet = new HashSet<>();
+								for (PolicyVO naVo : naList) {
+								    idxSet.add(naVo.getPolicy_no());
+								    commonPolicyList.add(naVo);
+								}
+
+								for (PolicyVO cdsVo : cdsList) {
+								    if (!idxSet.contains(cdsVo.getIdx())) {
+								    	List<PolicyVO> na = policyMapper.selectPolicyModifyView(new HashMap<String, Object>() {
+								    		private static final long serialVersionUID = 1L;
+								    		{put("idx", cdsVo.getIdx());}});
+								        commonPolicyList.add(na.get(0));
+								    }
+								}
+							}
+						}
+						else {
+							commonPolicyList = policyMapper.selectPolicy(vo);
+						}
+						
 						//NA
 						int naTotalCount = policyMapper.selectPolicyCnt(vo);
-						int naTotalPages = (naTotalCount%vo.getNaListCount()) > 0 ? (naTotalCount/vo.getNaListCount()) + 1 : (naTotalCount/vo.getNaListCount());
+						int naTotalPages = (naTotalCount%vo.getListCount()) > 0 ? (naTotalCount/vo.getListCount()) + 1 : (naTotalCount/vo.getListCount());
 						if ( naTotalPages < vo.getNaPage() ) {
 							vo.setNaPage(1);
 						}
-						List<PolicyVO> commonPolicyList = policyMapper.selectPolicy(vo);
-						
 						vo.setPageIndex(vo.getNaPageIndex());
 						vo.setListCount(vo.getNaListCount());
 						List<PolicyVO> naPolicyList =  policyMapper.selectPolicy(vo);
@@ -388,6 +436,26 @@ public class PolicyController {
 		}
 		
 		logger.info("policyProtocolVerList End");
+		
+		return map;
+	}
+	
+	//출발지 IP 검색
+	@RequestMapping(value={"/getSrcIpList"}, method= {RequestMethod.POST})
+	public @ResponseBody Map<String, Object> getSrcIpList (@RequestBody Map<String, Object> policy) throws Exception {
+		Map<String, Object> map = new HashMap<>();
+		
+		try {
+			logger.info("getSrcIpList Start");
+			
+			List<IpmacVO> ipLists= naIpmacMapper.selectPolicyIpMacModifyView(policy);
+			map.put("getSrcIpList", ipLists);
+			
+		} catch (Exception e) {
+			logger.error("getSrcIpList Err " + e);
+		}
+		
+		logger.info("getSrcIpList End");
 		
 		return map;
 	}

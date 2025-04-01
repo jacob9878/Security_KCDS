@@ -66,15 +66,16 @@
 		SELECT
 			pi.idx,
 			pi.direct as location,
-			pi.ip,
+			IFNULL(pi.ip, fs.s_ip) as ip,
 			fs.s_mac as mac,
 			pi.use_yn as enabled,
 			pi.label
 		FROM policy_ip as pi
 		LEFT JOIN filter_src as fs
-		ON fs.s_ip = pi.ip
+		ON pi.ip = fs.s_ip
 		WHERE 1=1
 		<if test="idx > 0">AND pi.idx = #{idx}</if>
+		<if test="location > 0">AND pi.direct = #{location}</if>
 	</select>
 	
 	<select id="selectnaIpMacModifyView" resultType="IpmacVO">

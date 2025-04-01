@@ -370,6 +370,84 @@ $(function() {
 		}
 		$('#modalDstProtocol').val(srcProtocol);
 	});
+	
+	//출발지 IP 검색버튼 클릭시
+	$("#modalSrcIpBtn").click(function(){
+		var location = $("#modalPolicyDirect option:selected").val();
+
+		if ( location == "" ){
+			$(".modalWarnText").show();
+			$(".modalWarnText > span").text("접속방향을 선택해주세요.");
+			return;
+		}
+		else{
+			$(".modalWarnText").hide();
+			$('.modalDetailDiv').hide();
+			$("#modalDetailShowBtn").hide();
+		}
+		
+		var dataObj = {
+				location: location
+		}
+		$.ajax({
+			url: "/getSrcIpList",
+			contentType: "application/json",
+			type: "POST",
+			data: JSON.stringify(dataObj),
+			dataType: "json",
+			error: function(e){
+				console.log("search err : "+e.responseText);
+			},
+			success: function(result){
+				var arr = result.getSrcIpList;
+				var selected = $("#modalPolicySrcIp").val();
+				if (!selected) {
+				    selected = [];
+				} else {
+				    selected = selected.split(",");
+				}
+				console.log(selected);
+				$(".modal-cdsPolicy-dialog").css({"width": "850px"});
+				$("#selectSrcTable > tbody").find("tr").remove();
+				
+				$.each(arr, function(i){
+					var isChecked = selected.includes(arr[i].ip) ? "checked" : "";
+					$("#selectSrcTable > tbody").append("<tr>"+
+														"<td>"+
+														"<input type='checkbox' id='"+i+"' name='modalSrcIpData' "+
+														"value='"+ arr[i].ip + "' " + isChecked + "/>"+"</td>"+
+														 "<td>"+arr[i].ip+"</td></tr>");
+				});
+				$(".modalIpDiv").show();
+			}
+		});
+	});
+	
+	// IP 검색
+	$("#searchSrcIpTable").on("keyup", function() {
+	    var value = $(this).val().toLowerCase();
+	    $("#selectSrcTable > tbody > tr").filter(function() {
+	        $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+	    });
+	});
+	
+	// 선택 버튼 클릭시 이벤트
+	$("#modalSrcSelectBtn").click(function() {
+	    var checkboxes = document.querySelectorAll('input[name="myCheckbox"]:checked');
+	    if ( checkboxes > 12 ){
+			$(".modalWarnText").show();
+			$(".modalWarnText > span").text("출발지 ip는 최대 12개까지만 선택이 가능합니다.");
+			return;
+		}
+	    var selected = $('input[name="modalSrcIpData"]:checked');
+	    values = selected.map(function() {
+		    return $(this).val();
+		}).get();
+		$(".modal-cdsPolicy-dialog").css({"width": "545px"});
+		$(".modalIpDiv").hide();
+	    $("#modalPolicySrcIp").val(values.join(','));
+	    $("#modalDetailShowBtn").show();
+	});
 });
 
 function search() {
@@ -622,7 +700,7 @@ function modalClear(){
 		$('#modalDstProtocolLi').hide();
 		$('#naProxyPortLi').show();
 	}
-	
+	$(".modalIpDiv").hide();
 	$('#modalPolicyMulticastIp').val("");
 	$('#modalPolicySrcIp').val("");
 	$('#modalPolicyBindIp').val("");
