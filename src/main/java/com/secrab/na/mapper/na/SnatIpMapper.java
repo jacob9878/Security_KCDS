@@ -25,6 +25,8 @@ public interface SnatIpMapper {
 	
 	public void snatIpModify(Map<String, Object> snat)throws Exception; 
 	
+	public int selectMaxIdx()throws Exception;
+	
 	public void insNaSnatIp(Map<String, Object> snat) throws Exception;
 	
 	public void delSnatIp(int idx) throws Exception;

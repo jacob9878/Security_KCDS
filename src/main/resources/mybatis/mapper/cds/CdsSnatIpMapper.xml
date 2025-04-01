@@ -24,6 +24,13 @@
 		<if test="inputCdsName != '' and inputCdsName != null">AND label like CONCAT('%',#{inputCdsName},'%')</if>
 	</select>
 	
+	<select id="selectMaxIdx" resultType="int">
+		SELECT
+		     IF ( pi.idx > fs.idx, pi.idx, fs.idx) as idx
+		FROM
+		( SELECT MAX(idx) as idx FROM snat_ip) as si
+	</select>
+	
 	<select id="insCdsSnatIp" parameterType="CdsSnatIpVO">
 		INSERT INTO snat_ip
 		(enabled, location, label, org_ip, nat_ip)
@@ -45,6 +52,15 @@
 	<select id="cdsDelSnatIp" parameterType="int">
 		DELETE FROM snat_ip 
 		WHERE idx = #{idx}
+	</select>
+	
+	<select id="insUpdSnat" parameterType="CdsSnatIpVO">
+		INSERT INTO snat_ip
+		(idx, enabled, location, label, org_ip, nat_ip) 
+		VALUES 
+		(#{idx}, #{enabled}, #{location}, #{label}, org_ip = #{org_ip}, nat_ip = #{nat_ip})
+		ON DUPLICATE KEY UPDATE
+		enabled = #{enabled}, location = #{location}, label = #{label}, org_ip = #{org_ip}, nat_ip = #{nat_ip}
 	</select>
 	
 </mapper>

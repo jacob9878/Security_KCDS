@@ -338,10 +338,47 @@ public class SnatIpController {
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) snat.get("msg");
 		String strResult = "fail";
+		String tabId = (String) snat.get("tabId");
 		
+		Map<String, Object> naMap = new HashMap<>(snat);
+		Map<String, Object> cdsMap = new HashMap<>(snat);
 		try {
 			logger.info("SnatIp Insert Start");
-			snatIpMapper.insNaSnatIp(snat);
+			if ( (int)snat.get("idx") == 0 ){
+				int idx = snatIpMapper.selectMaxIdx();
+				int cdsIdx = cdsSnatIpMapper.selectMaxIdx();
+				snat.put("idx", (idx >= cdsIdx ? ++idx : ++cdsIdx));
+				naMap.replace("idx", idx);
+				cdsMap.replace("idx", idx);
+			}
+		} catch (Exception e) {
+			logger.error("SnatIp Insert Err 1 : " + e);
+		}
+		
+		try {
+			//공통일 경우 변경
+			if ( snat.get("tabId").toString().equals("#snatip") ) {
+				naMap.replace("location", "");
+				naMap.replace("location", snat.get("location"));
+				
+				naMap.replace("enabled", "");
+				naMap.replace("enabled", snat.get("enabled"));
+				
+				naMap.replace("label","");
+				naMap.replace("label", snat.get("label"));
+				
+				naMap.replace("org_ip","");
+				naMap.replace("org_ip",snat.get("org_ip"));
+				
+				naMap.replace("nat_ip","");
+				naMap.replace("nat_ip",snat.get("nat_ip"));
+			}
+
+			logger.debug("NA MAP :: "+naMap.toString());
+			logger.debug("CDS MAP :: "+cdsMap.toString());
+			
+			snatIpMapper.insNaSnatIp(naMap);
+			cdsSnatIpMapper.insCdsSnatIp(cdsMap);
 			strResult = "success";
 			
 			JSONObject jsonObj = new JSONObject();
@@ -353,7 +390,7 @@ public class SnatIpController {
 			out.close();
 		
 		}catch (Exception e) {
-			logger.error("SnatIp Insert Err " + e);
+			logger.error("SnatIp Insert Err 2 " + e);
 		}
 		return new ModelAndView("policy/snat_ip_list");
 		

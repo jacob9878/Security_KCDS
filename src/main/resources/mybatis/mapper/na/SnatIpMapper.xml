@@ -47,6 +47,13 @@
 		<if test="inputNaName != '' and inputNaName != null">AND label like CONCAT('%',#{inputNaName},'%')</if>
 	</select>
 	
+	<select id="selectMaxIdx" resultType="int">
+		SELECT
+		     IF ( pi.idx > fs.idx, pi.idx, fs.idx) as idx
+		FROM
+		( SELECT MAX(idx) as idx FROM snat_ip) as si
+	</select>
+	
 	<select id="insNaSnatIp" parameterType="NaSnatIpVO">
 		INSERT INTO snat_ip
 		(enabled, location, label, org_ip, nat_ip)

@@ -157,25 +157,18 @@ function modalRegistBtn(){
 		enabled = ($("input:checkbox[name=modalSelectEnable]").is(":checked") == true) ? 1 : 0,
 		label = $("#modalLabel").val(),
 		org_ip = $("#modalSourceIp").val(),
-		nat_ip = $("#modalNatIp").val();
+		nat_ip = $("#modalNatIp").val(),
+		tabId = $("#tabId").val();
 		
 	var dataObj={
-		location: Number(location),
-		enabled: Number(enabled),
-		label: label,
-		org_ip: org_ip,
-		nat_ip: nat_ip		
-	}
-	
-	var dataObj1={
 		idx: Number(idx),
 		location: Number(location),
 		enabled: Number(enabled),
 		label: label,
 		org_ip: org_ip,
-		nat_ip: nat_ip		
+		nat_ip: nat_ip,
+		tabId: tabId	
 	}
-	
 	//필수 값 체크
 	var objArr = [
 		{ key : "NUM", value : location, min:1, max:2, text:"도메인"},
@@ -212,35 +205,12 @@ function modalRegistBtn(){
 				var myJObject = eval(responseData);
 			    var result = myJObject.result;
 			    
-			   	if(result == "success"){
-			   		alert("등록 성공 하였습니다.");
-			   		$.ajax({
-						contentType: "application/json; charset=utf-8",
-						url: "/cdsSnatIpRegist",
-						type: "POST",
-						cache: false,
-						dataType: "json",
-						data: JSON.stringify(dataObj),
-						error: function(e){
-							console.log("regist err : "+e.responseText);
-							alert(msgs.TX008 + msgs.AL002)
-						},
-						success: function(responseData) {
-							var myJObject = eval(responseData);
-						    var result = myJObject.result;
-						    
-						   	if(result == "success"){
-						   		alert("cds Snat-ip 등록 성공 하였습니다.");
-						   		$('#snatModal').modal('hide');
-						   		search();
-						   	} else {
-						   		alert("등록 실패");
-						   	}
-						}
-					});
-			   	} else {
-			   		alert("등록 실패");
-			   	}
+			 	if(result == "success"){
+				   	alert(msgs.TX008+msgs.AL001);
+				   	search();
+				} else {
+				   	alert(msgs.TX008+msgs.AL002);
+				}
 			}
 		});
 	} else{ // 수정
@@ -250,7 +220,7 @@ function modalRegistBtn(){
 			type: "POST",
 			cache: false,
 			dataType: "json",
-			data: JSON.stringify(dataObj1),
+			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("snatModify err : "+e.responseText);
 				alert(msgs.TX008 + msgs.AL002)

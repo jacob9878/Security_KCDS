@@ -20,9 +20,14 @@ public interface CdsSnatIpMapper {
 	
 	public void cdsSnatIpModify(Map<String, Object> snat)throws Exception; 
 	
+	public int selectMaxIdx()throws Exception;
+	
 	public void insCdsSnatIp(Map<String, Object> snat) throws Exception;	
+	
+	public void insUpdSnat(Map<String, Object> snat) throws Exception;	
 	
 	public void cdsDelSnatIp(int idx) throws Exception;
 	
 	public List<CdsSnatIpVO> selectCdsSnatIpModifyView(Map<String, Object> snat)throws Exception;
+	
 }
