@@ -185,8 +185,8 @@
 														<th>도메인</th>
 													    <td><select id="selectNaProxyLocation" name="selectNaProxyLocation" class="form-control">
 																<option value="0">전체</option>
-															  	<option value="1" <c:if test="${proxyConfigListInfo.selectLocation eq 1}">selected</c:if>>H</option>
-															  	<option value="2" <c:if test="${proxyConfigListInfo.selectLocation eq 2}">selected</c:if>>N</option>
+															  	<option value="1" <c:if test="${proxyConfigListInfo.selectNaProxyLocation eq 1}">selected</c:if>>H</option>
+															  	<option value="2" <c:if test="${proxyConfigListInfo.selectNaProxyLocation eq 2}">selected</c:if>>N</option>
 															</select></td>
 													     <th>key</th>
 													    <td>

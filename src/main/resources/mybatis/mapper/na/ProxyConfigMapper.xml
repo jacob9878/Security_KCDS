@@ -5,7 +5,7 @@
 	<select id="selectProxyConfig" resultType="NaConfigProxyVO">
 		SELECT * FROM config_proxy
 		WHERE 1=1
-		<if test="selectLocation > 0">AND location = #{selectLocation}</if>
+		<if test="selectNaProxyLocation > 0">AND location = #{selectNaProxyLocation}</if>
 		<if test="inputProxyConfigKey != '' and inputProxyConfigKey != null">AND pkey like CONCAT('%',#{inputProxyConfigKey},'%')</if>
 		ORDER BY idx
 		LIMIT #{naPageIndex}, #{naListCount}
@@ -14,7 +14,7 @@
 	<select id="selectProxyConfigCnt" resultType="int">
 		SELECT count(*) FROM config_proxy
 		WHERE 1=1
-		<if test="selectLocation > 0">AND location = #{selectLocation}</if>
+		<if test="selectNaProxyLocation > 0">AND location = #{selectNaProxyLocation}</if>
 		<if test="inputProxyConfigKey != '' and inputProxyConfigKey != null">AND pkey like CONCAT('%',#{inputProxyConfigKey},'%')</if>
 	</select>
 	

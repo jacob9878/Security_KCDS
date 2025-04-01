@@ -16,7 +16,7 @@ public class NaConfigProxyListVO {
 	//private String filterLanguage;
 	
 	private String inputProxyConfigKey;
-	private int selectLocation;
+	private int selectNaProxyLocation;
 	
 	/* 현재 페이지 */
 	private int naPage = 1;
