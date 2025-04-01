@@ -128,6 +128,10 @@ $(function() {
 		}
 		
 	});
+	
+	$("#snatIpSyncBtn").click(function(){
+		$("#snatSyncModal").modal('show');
+	});
 });
 
 function search() {
@@ -343,65 +347,48 @@ function modalDeleteBtn(){
 }
 
 function modalSyncBtn(){
-	var selectTab = $('#tabId').val();
-	if(selectTab == "#snatip"){
-		
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/proxySync",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			error: function(e){
-				console.log("proxySync err : "+e.responseText);
-				alert("동기화 요청에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-				var result = myJObject.result,
-					outResult = myJObject.outResult;
-				
-				if ( result==outResult && result == "ok" ){
-					alert("동기화 요청에 성공하였습니다.");
-					window.location.reload();
-				} else if ( result==outResult && result == "conn_fail" ){
-					alert("동기화 요청 연결에 실패하였습니다.");
-				} else {
-					alert("동기화 요청에 실패하였습니다.\n Reason >> H : "+result+" / N : "+outResult);
-				}
-			}
-		});
-		
-	} else if(selectTab == "#nasnatip"){
-		
-	} else {
-			
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/proxySync",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			error: function(e){
-				console.log("proxySync err : "+e.responseText);
-				alert("동기화 요청에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-				var result = myJObject.result,
-					outResult = myJObject.outResult;
-				
-				if ( result==outResult && result == "ok" ){
-					alert("동기화 요청에 성공하였습니다.");
-					window.location.reload();
-				} else if ( result==outResult && result == "conn_fail" ){
-					alert("동기화 요청 연결에 실패하였습니다.");
-				} else {
-					alert("동기화 요청에 실패하였습니다.\n Reason >> H : "+result+" / N : "+outResult);
-				}
-			}
-		});
+	var msg ="";
+	var tabId = $('#tabId').val();
+	
+	var dataObj = {
+		msg : msg,
+		tabId : tabId
 	}
+	
+	$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/snatSync",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("snatSync err : "+e.responseText);
+				alert("동기화 요청에 실패하였습니다.");
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+				var result = myJObject.result,
+					outResult = myJObject.outResult;
+				
+				if ( result==outResult && result == "ok" ){
+					alert("동기화 요청에 성공하였습니다.");
+					if(tabId ="#snatip"){
+						search();
+					}else if(tabId ="#nasnatip"){
+						nasearch();
+					}else{
+						cdssearch();
+					}
+					
+					
+				} else if ( result==outResult && result == "conn_fail" ){
+					alert("동기화 요청 연결에 실패하였습니다.");
+				} else {
+					alert("동기화 요청에 실패하였습니다.\n Reason >> H : "+result+" / N : "+outResult);
+				}
+			}
+		});
 }
 
 function modalClear(){

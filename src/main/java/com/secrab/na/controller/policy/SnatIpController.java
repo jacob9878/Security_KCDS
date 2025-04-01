@@ -85,7 +85,10 @@ public class SnatIpController {
 	
 	@Autowired
 	SchedulerRunner runner;
-
+	
+	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
+	ProxyConfigMapper proxyConfigMapper;
+	
 	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
 	ServerInfoMapper serverInfoMapper;
 	
@@ -495,16 +498,14 @@ public class SnatIpController {
 		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
-			//DB Conn Test
-			try (Connection connection = cdsDatasource.getConnection()) {
-				logger.info("Snat-IP Delete Start");
-				//snat-ip정보 삭제
-				cdsSnatIpMapper.cdsDelSnatIp(idx);
+			logger.info("CDS Snat-IP Delete Start");
+			logger.info("idx : " + idx);
+			//snat-ip정보 삭제
+			snatIpMapper.delSnatIp(idx);
 
-				strResult = "success";
-			}
+			strResult = "success";
 		} catch (Exception e) {
-			logger.error("Snat-IP Delete Err " + e);
+			logger.error("CDSSnat-IP Delete Err " + e);
 			retMap.put("msg", e.getMessage());
 		}
 		
@@ -523,18 +524,83 @@ public class SnatIpController {
 		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
-			logger.info("CDS Snat-IP Delete Start");
-			logger.info("idx : " + idx);
-			//snat-ip정보 삭제
-			snatIpMapper.delSnatIp(idx);
+			//DB Conn Test
+			try (Connection connection = cdsDatasource.getConnection()) {
+				logger.info("Snat-IP Delete Start");
+				//snat-ip정보 삭제
+				cdsSnatIpMapper.cdsDelSnatIp(idx);
 
-			strResult = "success";
+				strResult = "success";
+			}
 		} catch (Exception e) {
-			logger.error("CDSSnat-IP Delete Err " + e);
+			logger.error("Snat-IP Delete Err " + e);
 			retMap.put("msg", e.getMessage());
 		}
 		
 		logger.info("Snat-IP Delete End");
+		retMap.put("result", strResult);
+		return retMap;
+	}
+	
+	@RequestMapping(value={"/snatSync"}, method=RequestMethod.POST)
+	public @ResponseBody Map<String, String> policySyncProcess (HttpServletRequest req, HttpServletResponse res, 
+																@RequestBody Map<String, Object> snat, HttpSession httpSession) throws Exception {
+		String sourceIP = CommonUtil.getIp(req);
+		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		String msg = (String) snat.get("msg");
+		String strResult = "fail";
+		HashMap<String, String> retMap = new HashMap<>();
+		
+		try {
+			String[] na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",");
+			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
+			String command = ConstUtil.getCommand("db", "policy");
+			String socketRet = "fail";
+			
+			logger.info(snat.get("tabId").toString());
+			//CDS 동기화
+			if ( !snat.get("tabId").toString().equals("#nasnatip")) {
+				socketRet =SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
+				if ( socketRet.contains("ok") ) {
+					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
+				}else {
+					 strResult = "ReloadPolicy config : Fail CDS (H)";
+				}
+			}
+			
+			//NA 동기화
+			if (snat.get("tabId").toString() != "#cdssnatip") {
+				logger.info("Policy Sync Start Mode("+userVO.getNa_pairmode()+")");
+				if ( socketRet.contains("ok") || snat.get("tabId").toString().equals("#naPolicy")) {
+					String reloadPolicy = SocketUtil.nasyncRequest(1022,ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONNECT_FAIL_CNT0);
+					if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+						 strResult = "ReloadPolicy config : Fail NA (H)";
+					}else {
+			               if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE ) {
+			            	   reloadPolicy = SocketUtil.nasyncRequest(1033,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
+			            	   if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+			            		   strResult = "ReloadPolicy config : fail (N)";
+			            	   }
+			            	   else {
+				            	   strResult = "success";
+			            	   }
+			               }
+			               else {
+			            	   strResult = "success";
+			               }
+			        }
+				}
+				else {
+					strResult = "ReloadPolicy config : Fail CDS (N)";
+				}
+			}
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
+		} catch (Exception e) {
+			logger.error("SNAT-IP Sync Err " + e);
+			retMap.put("msg", e.getMessage());
+		}
+		
+		logger.info("SNAT-IP Sync End");
 		retMap.put("result", strResult);
 		return retMap;
 	}
