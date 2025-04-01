@@ -13,10 +13,12 @@ import lombok.ToString;
 @Alias("ProtocolVerListVO")
 public class ProtocolVerListVO {
 	private List<ProtocolVersionVO> protocolVerList;
-	private List<CodeVO> protocolCodeList;
+	private List<CodeVO> l4ProtocolCodeList;
+	private List<CodeVO> l7ProtocolCodeList;
 	//private String filterLanguage;
 	
-	private String selectProtocol;
+	private String selectL4Protocol;
+	private String selectL7Protocol;
 	private int selectProtocolVerUse;
 
 	/* 현재 페이지 */

@@ -12,12 +12,6 @@ import java.util.Map;
 
 import javax.sql.DataSource;
 
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-import lombok.RequiredArgsConstructor;
-
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -45,6 +39,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.secrab.na.elastic.ElasticService;
+import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.cds.CdsCodeMapper;
 import com.secrab.na.mapper.cds.CdsPolicyMapper;
 import com.secrab.na.mapper.cds.IpmacMapper;
@@ -52,13 +48,8 @@ import com.secrab.na.mapper.cds.ProxyMapper;
 import com.secrab.na.mapper.na.FilterIpMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
-import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
-import com.secrab.na.vo.CdsPolicyListVO;
-import com.secrab.na.vo.CdsPolicyVO;
-import com.secrab.na.elastic.ElasticService;
-import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
@@ -70,21 +61,30 @@ import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
+import com.secrab.na.vo.CdsPolicyListVO;
+import com.secrab.na.vo.CdsPolicyVO;
 import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ConfigProxyVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.IpmacListVO;
 import com.secrab.na.vo.IpmacVO;
 import com.secrab.na.vo.MenuVO;
+import com.secrab.na.vo.PolicyListVO;
+import com.secrab.na.vo.PolicyVO;
 import com.secrab.na.vo.ProxyListVO;
 import com.secrab.na.vo.ReturnVO;
+
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
 
 
 @Controller
 @RequiredArgsConstructor
 public class CdsPolicyController {
 	private static Logger logger = LoggerFactory.getLogger(CdsPolicyController.class);
-	private static String os = System.getProperty("os.name").toLowerCase();
 	private final ElasticService elasticService;
 	
 	@Autowired                              
@@ -125,7 +125,7 @@ public class CdsPolicyController {
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
 	@RequestMapping(value={"/cdsPolicy"}, method= {RequestMethod.GET})
-	public @ResponseBody ModelAndView policyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("cdsPolicyListInfo") CdsPolicyListVO vo, @ModelAttribute("proxyListInfo") ProxyListVO proxyVO, @ModelAttribute("ipmacListInfo") IpmacListVO ipmacVO, HttpSession httpSession) throws Exception {
+	public @ResponseBody ModelAndView policyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("cdsPolicyListInfo") PolicyListVO vo, @ModelAttribute("proxyListInfo") ProxyListVO proxyVO, @ModelAttribute("ipmacListInfo") IpmacListVO ipmacVO, HttpSession httpSession) throws Exception {
 		int menuLevel = 0;
 		MenuVO menuVO = new MenuVO();
 		ModelAndView mav = new ModelAndView();
@@ -188,7 +188,7 @@ public class CdsPolicyController {
 							//정책 페이지 시작점
 							vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 							
-							List<CdsPolicyVO> cdsPolicyList =  cdsPolicyMapper.selectPolicy(vo);
+							List<PolicyVO> cdsPolicyList =  cdsPolicyMapper.selectPolicy(vo);
 							List<CodeVO> srcProtocolList = cdsCodeMapper.selectSrcProtocolList("SRC_PROTOCOL");
 							List<CodeVO> srcOptionsList = cdsCodeMapper.selectPolicyCodeList("SRC_OPTIONS");
 							List<CodeVO> dstProtocolList = cdsCodeMapper.selectSrcProtocolList("DST_PROTOCOL");
@@ -197,10 +197,9 @@ public class CdsPolicyController {
 							
 							vo.setCdsPolicyList(cdsPolicyList);
 							vo.setSrcProtocolList(srcProtocolList);
-							vo.setSrcOptionsList(srcOptionsList);
+							vo.setSrcOptions(srcOptionsList);
 							vo.setDstProtocolList(dstProtocolList);
-							vo.setDstOptionsList(dstOptionsList);
-							vo.setLogMaskList(logMaskList);
+							vo.setDstOptions(dstOptionsList);
 							vo.setCount(nTotalCount);
 							vo.setPages(nTotalPages);
 							
@@ -240,7 +239,6 @@ public class CdsPolicyController {
 							
 							connection.close();
 						}  catch (Exception e) {
-							vo.setErrCode(500);
 						}
 						
 						mav.addObject("ipmacListInfo", ipmacVO);
@@ -375,7 +373,7 @@ public class CdsPolicyController {
 	
 	@RequestMapping(value={"/cdsPolicyModifyView"}, method=RequestMethod.POST)
 	public @ResponseBody Map<String, Object> cdsPolicyModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policyNo) throws Exception {
-		List<CdsPolicyVO> cdsPolicyList = new ArrayList<CdsPolicyVO>();
+		List<PolicyVO> cdsPolicyList = new ArrayList<PolicyVO>();
 		Map<String, Object> map = new HashMap<>();
 		
 		try {
@@ -503,7 +501,7 @@ public class CdsPolicyController {
 	public ModelAndView admLogExcelProcess(HttpServletRequest request, HttpServletResponse response, CdsPolicyListVO vo) throws Exception {
 		ModelAndView mav = new ModelAndView("policy/cds_policy_list");
 
-		List<CdsPolicyVO> policyList = cdsPolicyMapper.selectPolicyExcel(vo);
+		List<PolicyVO> policyList = cdsPolicyMapper.selectPolicyExcel(vo);
 		
 		try {
 			String realName = "cdsPolicy.xls";
@@ -525,7 +523,7 @@ public class CdsPolicyController {
 		return mav;
 	}
 	
-	private void SaveExcel(List<CdsPolicyVO> listVO, String filePath) {
+	private void SaveExcel(List<PolicyVO> policyList, String filePath) {
 		try {
 			Workbook workbook = new XSSFWorkbook();
 			Sheet sheet = workbook.createSheet("정책 관리");
@@ -588,7 +586,7 @@ public class CdsPolicyController {
 			}
 
 			int i = 0;
-			for (CdsPolicyVO vo : listVO) {
+			for (PolicyVO vo : policyList) {
 				row = sheet.createRow(i+1);
 
 //				Cell cell = row.createCell(0);

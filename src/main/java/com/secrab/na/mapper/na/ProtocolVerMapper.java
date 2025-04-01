@@ -23,6 +23,7 @@ public interface ProtocolVerMapper {
 	public void delProtocolVer(Map<String, Object> protocolVer) throws Exception;
 	public List<ProtocolVersionVO> selectProtocolVerExcel(ProtocolVerListVO vo) throws Exception;
 	
+	public List<ProtocolVersionVO> selectPolicyFilter(Map<String, Object> protocol) throws Exception;
 	public List<ProtocolVersionVO> selectPolicyProtocolVer(Map<String, Object> protocol) throws Exception;
 	public List<ProtocolVersionVO> selectProtocolVer2(Map<String, Object> protocol) throws Exception;
 	public List<ProtocolVersionVO> selectRaswsProtocolVer() throws Exception;

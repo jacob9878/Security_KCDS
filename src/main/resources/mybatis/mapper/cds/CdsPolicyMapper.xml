@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
     
 <mapper namespace="com.secrab.na.mapper.cds.CdsPolicyMapper">
-	<select id="selectPolicy" resultType="CdsPolicyVO">
+	<select id="selectPolicy" resultType="PolicyVO">
 		SELECT
 			p.idx, 
 			p.enabled, 
@@ -32,53 +32,85 @@
 		AND dst.grp ='policy'
 		AND dst.grp_name ='DST_PROTOCOL'
 		WHERE 1=1
-		<if test="selectCdsPolicyName != '' and selectCdsPolicyName != null">AND p.label like CONCAT('%',#{selectCdsPolicyName},'%')</if>
-		<if test="selectCdsPolicyAllow > 0">AND p.connection_dir = #{selectCdsPolicyAllow}</if>
-		<if test="selectCdsPolicySrcIp != '' and selectCdsPolicySrcIp != null">AND p.src_ip like CONCAT('%',#{selectCdsPolicySrcIp},'%')</if>
-		<if test="selectCdsPolicyDestIp != '' and selectCdsPolicyDestIp != null">AND p.dst_ip like CONCAT('%',#{selectCdsPolicyDestIp},'%')</if>
+		<if test="selectPolicyName != '' and selectPolicyName != null">AND p.label like CONCAT('%',#{selectPolicyName},'%')</if>
+		<if test="selectPolicyDirect > 0">AND p.connection_dir = #{selectPolicyDirect}</if>
+		<if test="selectPolicyUse > 0">AND p.enabled = #{selectPolicyUse}</if>
+		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p.src_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
+		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND p.proxy_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
+		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p.dst_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
+		<if test="selectPolicyDstPort != '' and selectPolicyDstPort != null">AND p.dst_port like CONCAT('%',#{selectPolicyDstPort},'%')</if>
+		<if test="selectSrcProtocol != '' and selectSrcProtocol != null">AND p.src_protocol = #{selectSrcProtocol}</if>
+		<if test="selectDstProtocol != '' and selectDstProtocol != null">AND p.dst_protocol = #{selectDstProtocol}</if>
 		ORDER BY p.idx
-		LIMIT #{pageIndex}, #{listCount}
+		LIMIT #{cdsPageIndex}, #{cdsListCount}
 	</select>
 	
 	<select id="selectPolicyCnt" resultType="int">
 		SELECT count(*) FROM policy
 		WHERE 1=1
-		<if test="selectCdsPolicyName != '' and selectCdsPolicyName != null">AND label like CONCAT('%',#{selectCdsPolicyName},'%')</if>
-		<if test="selectCdsPolicyAllow > 0">AND connection_dir = #{selectCdsPolicyAllow}</if>
-		<if test="selectCdsPolicySrcIp != '' and selectCdsPolicySrcIp != null">AND src_ip like CONCAT('%',#{selectCdsPolicySrcIp},'%')</if>
-		<if test="selectCdsPolicyDestIp != '' and selectCdsPolicyDestIp != null">AND dst_ip like CONCAT('%',#{selectCdsPolicyDestIp},'%')</if>
+		<if test="selectPolicyName != '' and selectPolicyName != null">AND label like CONCAT('%',#{selectPolicyName},'%')</if>
+		<if test="selectPolicyDirect > 0">AND connection_dir = #{selectPolicyDirect}</if>
+		<if test="selectPolicyUse > 0">AND enabled = #{selectPolicyUse}</if>
+		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND src_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
+		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND proxy_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
+		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND dst_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
+		<if test="selectPolicyDstPort != '' and selectPolicyDstPort != null">AND dst_port like CONCAT('%',#{selectPolicyDstPort},'%')</if>
+		<if test="selectSrcProtocol != '' and selectSrcProtocol != null">AND src_protocol = #{selectSrcProtocol}</if>
+		<if test="selectDstProtocol != '' and selectDstProtocol != null">AND dst_protocol = #{selectDstProtocol}</if>
 	</select>
 	
 	<select id="selectCdsPolicyNo" resultType="int">
-		SELECT idx FROM policy
-		ORDER BY ins_date desc
-		LIMIT 1
+		SELECT MAX(idx) FROM policy
 	</select>
 	
-	<select id="insPolicy" parameterType="CdsPolicyVO" resultType="CdsPolicyVO">
+	<select id="insPolicy" parameterType="PolicyVO" resultType="PolicyVO">
 		INSERT INTO policy
-		(connection_dir, label, enabled, permission, src_protocol, src_ip, src_options, multicast_ip, proxy_ip, proxy_port, dst_protocol, dst_ip, dst_port, dst_options, log_mask) 
+		(idx, connection_dir, label, enabled, permission, src_protocol, src_ip, src_options, multicast_ip, proxy_ip, proxy_port, dst_protocol, dst_ip, dst_port, dst_options, log_mask) 
 		VALUES 
-		(#{connection_dir}, #{label}, #{enabled}, #{permission}, #{src_protocol}, #{src_ip}, #{src_options}, #{multicast_ip}, #{proxy_ip}, #{proxy_port}, #{dst_protocol}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask})
+		(#{idx}, #{connection_dir}, #{label}, #{enabled}, #{permission}, #{src_protocol}, #{src_ip}, #{src_options}, #{multicast_ip}, #{proxy_ip}, #{proxy_port}, #{dst_protocol}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask})
 	</select>
 	
-	<select id="selectPolicyModifyView" resultType="CdsPolicyVO" parameterType="CdsPolicyVO">
-		SELECT * FROM policy
+	<select id="insUpdPolicy" parameterType="PolicyVO" resultType="PolicyVO">
+		INSERT INTO policy
+		(idx, connection_dir, label, enabled, permission, src_protocol, src_ip, src_options, multicast_ip, proxy_ip, proxy_port, dst_protocol, dst_ip, dst_port, dst_options, log_mask) 
+		VALUES 
+		(#{idx}, #{connection_dir}, #{label}, #{enabled}, #{permission}, #{src_protocol}, #{src_ip}, #{src_options}, #{multicast_ip}, #{b_ip}, #{b_port}, #{dst_protocol}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask})
+		ON DUPLICATE KEY UPDATE
+		connection_dir = #{connection_dir}, 
+		label = #{label}, 
+		enabled = #{enabled}, 
+		permission = #{permission}, 
+		src_protocol = #{src_protocol}, 
+		src_ip = #{src_ip}, 
+		src_options = #{src_options}, 
+		multicast_ip = #{multicast_ip}, 
+		proxy_ip = #{b_ip}, 
+		proxy_port = #{b_port}, 
+		dst_protocol = #{dst_protocol}, 
+		dst_ip = #{dst_ip}, 
+		dst_port = #{dst_port}, 
+		dst_options = #{dst_options}, 
+		log_mask = #{log_mask}
+	</select>
+	
+	<select id="selectPolicyModifyView" resultType="PolicyVO" parameterType="PolicyVO">
+		SELECT * 
+		FROM policy
 		WHERE idx = #{idx}
 	</select>
 	
-	<select id="uptPolicy" parameterType="CdsPolicyVO">
+	<select id="uptPolicy" parameterType="PolicyVO">
 		UPDATE policy SET
 		connection_dir = #{connection_dir}, label = #{label}, enabled = #{enabled}, permission = #{permission}, src_protocol = #{src_protocol}, src_ip = #{src_ip}, src_options = #{src_options},
 		multicast_ip = #{multicast_ip}, proxy_ip = #{proxy_ip}, proxy_port = #{proxy_port}, dst_protocol = #{dst_protocol}, dst_ip = #{dst_ip}, dst_port = #{dst_port}, dst_options = #{dst_options}, log_mask = #{log_mask}
 		WHERE idx = #{idx}
 	</select>
 	
-	<select id="delPolicy" parameterType="CdsPolicyVO">
+	<select id="delPolicy" parameterType="PolicyVO">
 		DELETE FROM policy WHERE idx = #{idx}
 	</select>
 	
-	<select id="selectPolicyExcel" resultType="CdsPolicyVO">
+	<select id="selectPolicyExcel" resultType="PolicyVO">
 		SELECT  policy_no, name, direct, flow_in, flow_out, use_yn, demand, status, b_ip, b_port, d_ip, d_port
 		    , ( SELECT version FROM protocol_version WHERE version_idx = flow_in) AS flow_in_ver
 		    , ( SELECT version FROM protocol_version WHERE version_idx = flow_out ) AS flow_out_ver

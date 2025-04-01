@@ -660,6 +660,11 @@ li.treeview.focus > a > .tree_drop {
 .form-control12 {
 	width: 135px;
 }
+
+.form-control13 {
+	width: 108px;
+}
+
 .selectSystemLogTypeDiv, .selectSecurityLogTypeDiv, .selectSelfTestLogTypeDiv, .selectSystemLogLevelDiv{
 	display: inline-block;
 	margin-right: 5px;
@@ -1856,12 +1861,12 @@ p.top_na {
 	cursor: pointer;
 }
 #modalPolicySrcOptions, #modalPolicyDstOptions {
-	line-height: 2.5;
+	line-height: 1.5;
 }
 .modalPolicyLogMaskDiv, .modalProxyLogMaskDiv, .modalPolicyPermissionDiv, .modalPolicySrcOptionsDiv, .modalPolicyDstOptionsDiv, .modalKmtfCurdDiv {
 	display: inline-block;
 	margin-right: 8px;
-	margin-top: -4px;
+	margin-top: 2px;
 }
 .modalPolicyLogMaskDiv > input, .modalProxyLogMaskDiv > input, .modalPolicyPermissionDiv > input, .modalPolicySrcOptionsDiv > input, .modalPolicyDstOptionsDiv > input, .modalKmtfCurdDiv > input {
 	margin-right: 3px;
@@ -2327,6 +2332,7 @@ p.top_na {
 .modalInput12 {
 	width: 220px;
 }
+
 .modalInput13 {				/* [프로토콜 설정 > JSON 관리] 화면의 'Json 관리' 탭에서 'Json Schema 등록' 버튼 클릭 시 '* URL Path' 영역 */
 	display: inline-block;
 	width: 194px;
@@ -2341,7 +2347,7 @@ p.top_na {
 }
 
 .modalInput15 {
-	width: 240px;
+	width: 235px;
 }
 
 .modalJsonSchemaTextarea {			/* [프로토콜 설정 > JSON 관리] 화면의 'Json 관리' 탭에서 'Json Schema 등록' 버튼 클릭 시 'Json Data(Textarea)' 영역 */
@@ -2498,6 +2504,10 @@ p.top_na {
 	width: 285px;
 	/* margin-top: */
 }
+.modalChkBtn5 {	/* 정책등록 하단 상세정책보기 */
+	width: 332px;
+    margin-left: 116px;
+}
 .btn-warn-modal {
 	position: absolute;
     right: 33px;
@@ -2523,15 +2533,19 @@ p.top_na {
 	width: 200px;
     margin-left: 119px;	
 }
-.modal-policy-body > ul, .modal-svrPolicy-body > ul, .modal-ipmac-body > ul, .modal-adm-body > ul, .modal-menu-body > ul {
+.modal-policy-body > ul, .modal-svrPolicy-body > ul, .modal-ipmac-body > ul, .modal-adm-body > ul, .modal-menu-body > ul, .modal-cdsPoliy-body >ul {
 	padding: 0;
 	display: inline-block;
 }
-.modal-svrPolicy-body > ul:nth-child(1), .modal-ipmac-body > ul:nth-child(1){
+.modal-svrPolicy-body > ul:nth-child(1), .modal-ipmac-body > ul:nth-child(1), .modal-cdsPoliy-body > ul:nth-child(1){
 	padding-left: 23px;
 }
-.modal-svrPolicy-body > ul, .modal-ipmac-body > ul {
+.modal-svrPolicy-body > ul, .modal-ipmac-body > ul, .modal-cdsPoliy-body > ul{
 	padding-left: 10px;
+}
+
+.modal-policy-body{
+	display: inline-flex;
 }
 .modalallowDiv {
 	width: 32px;
@@ -2887,4 +2901,19 @@ input[type="checkbox"] {
 .radioSpan{
 	margin-left: 5px;
     margin-right: 10px;
+}
+
+.optionLi{
+	padding-top: 10px;
+}
+
+label{
+	font-weight : normal;
+	display: inline-flex;
+    align-items: center; /* 수직 중앙 정렬 */
+    gap: 5px; /* 간격 조정 */
+}
+
+label > input[type="checkbox"]{
+	margin: 0px 1px;
 }

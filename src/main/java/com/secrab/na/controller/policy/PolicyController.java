@@ -37,6 +37,8 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.secrab.na.elastic.ElasticUtil;
+import com.secrab.na.mapper.cds.CdsCodeMapper;
+import com.secrab.na.mapper.cds.CdsPolicyMapper;
 import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.mapper.na.FilterSrcMapper;
 import com.secrab.na.mapper.na.LogMapper;
@@ -60,15 +62,11 @@ import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ElasticLogVO;
-import com.secrab.na.vo.FilterSrcVO;
 import com.secrab.na.vo.MenuVO;
-import com.secrab.na.vo.NaIpMacListVO;
-import com.secrab.na.vo.PolicyConfigVO;
 import com.secrab.na.vo.PolicyListVO;
 import com.secrab.na.vo.PolicyVO;
 import com.secrab.na.vo.ProtocolVersionVO;
 import com.secrab.na.vo.ReturnVO;
-import com.secrab.na.vo.SvrPolicyListVO;
 
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -113,14 +111,18 @@ public class PolicyController {
 	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
 	ServerInfoMapper serverInfoMapper;
 	
+	@Autowired
+	private CdsPolicyMapper cdsPolicyMapper;
+	
+	@Autowired
+	private CdsCodeMapper cdsCodeMapper;
+	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
 	@RequestMapping(value={"/policy"}, method= {RequestMethod.GET})
 	public @ResponseBody ModelAndView policyListView (HttpServletRequest req, HttpServletResponse res, 
-													  @ModelAttribute("policyListInfo") PolicyListVO vo, 
-													  @ModelAttribute("svrPolicyListInfo") SvrPolicyListVO svrPolicyVO,
-													  @ModelAttribute("NaIpMacListInfo") NaIpMacListVO naIpMacVO, 
+													  @ModelAttribute("policyListInfo") PolicyListVO vo,
 													  HttpSession httpSession) throws Exception {
 		int menuLevel = 0;
 		MenuVO menuVO = new MenuVO();
@@ -166,71 +168,107 @@ public class PolicyController {
 					
 					if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
 						logger.info("policyList Start");
-						
 						mav.setViewName("policy/policy_list");
-						
 						int nTotalCount = policyMapper.selectPolicyCnt(vo);
 						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-						
 						if ( nTotalPages < vo.getPage() ) {
 							vo.setPage(1);
 						}
 						
+						logger.info(vo.toString());
+						//NA
+						int naTotalCount = policyMapper.selectPolicyCnt(vo);
+						int naTotalPages = (naTotalCount%vo.getNaListCount()) > 0 ? (naTotalCount/vo.getNaListCount()) + 1 : (naTotalCount/vo.getNaListCount());
+						if ( naTotalPages < vo.getNaPage() ) {
+							vo.setNaPage(1);
+						}
+						List<PolicyVO> commonPolicyList = policyMapper.selectPolicy(vo);
+						
+						vo.setPageIndex(vo.getNaPageIndex());
+						vo.setListCount(vo.getNaListCount());
+						List<PolicyVO> naPolicyList =  policyMapper.selectPolicy(vo);
+						
 						// 현재 페이지 시작점
-						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
+						vo.setNaPageIndex((vo.getNaPage() - 1) * vo.getNaListCount());
 						
-						List<PolicyVO> policyList =  policyMapper.selectPolicy(vo);
-						List<CodeVO> protocolCodeList = codeMapper.selectPolicyCode();
+						//CDS
+						int cdsTotalCount = cdsPolicyMapper.selectPolicyCnt(vo);
+						int cdsTotalPages = (cdsTotalCount%vo.getCdsListCount()) > 0 ? (cdsTotalCount/vo.getCdsListCount()) + 1 : (cdsTotalCount/vo.getCdsListCount());
 						
-						vo.setPolicyList(policyList);
-						vo.setProtocolCodeList(protocolCodeList);
+						if ( cdsTotalPages < vo.getCdsPage() ) {
+							vo.setCdsPage(1);
+						}
+						
+						// 현재 페이지 시작점
+						vo.setCdsPageIndex((vo.getCdsPage() - 1) * vo.getCdsListCount());
+						List<PolicyVO> cdsPolicyList =  cdsPolicyMapper.selectPolicy(vo);
+
+						//공통 정책 리스트 생성
+						for (int i = 0; i < commonPolicyList.size(); i++) {
+							PolicyVO pVO = commonPolicyList.get(i);
+							//싱글 모드일때 CDS DB정보 불러와서 리스트 조합
+							if (userVO2.getNa_pairmode() == ConstUtil.SINGLE_MODE) {
+									HashMap<String, Object> cdsVO = new HashMap<>();
+									cdsVO.put("idx", pVO.getPolicy_no());
+									List<PolicyVO> cdsPolicy =  cdsPolicyMapper.selectPolicyModifyView(cdsVO);
+									if ( cdsPolicy.size() > 0) {
+										//접속 방향에 따라 넣어야할 데이터가 달라짐
+										if ( pVO.getDirect() == ConstUtil.CONN_HN) {
+											pVO.setD_ip(cdsPolicy.get(0).getDst_ip());
+											pVO.setD_port(String.valueOf(cdsPolicy.get(0).getDst_port()));
+											pVO.setDst_options(cdsPolicy.get(0).getDst_options());
+										}
+										else {
+											pVO.setS_ip(cdsPolicy.get(0).getSrc_ip());
+											pVO.setSrc_options(cdsPolicy.get(0).getSrc_options());
+											pVO.setB_ip(cdsPolicy.get(0).getProxy_ip());
+											pVO.setB_port(cdsPolicy.get(0).getProxy_port());
+										}
+									}
+							}
+							//출발지 , 목적지 Option 텍스트 생성
+							pVO.setSrc_options_text(getOptionText(pVO.getSrc_options(), "SRC_OPTIONS"));
+							pVO.setDst_options_text(getOptionText(pVO.getDst_options(), "DST_OPTIONS"));
+							commonPolicyList.set(i, pVO);
+						}
+						
+						//NA Option 설정
+						for (int i = 0; i < naPolicyList.size(); i++) {
+							//출발지 , 목적지 Option 텍스트 생성
+							naPolicyList.get(i).setSrc_options_text(getOptionText(naPolicyList.get(i).getSrc_options(), "SRC_OPTIONS"));
+							naPolicyList.get(i).setDst_options_text(getOptionText(naPolicyList.get(i).getDst_options(), "DST_OPTIONS"));
+						}
+						//CDS Option 설정
+						for (int i = 0; i < cdsPolicyList.size(); i++) {
+							//출발지 , 목적지 Option 텍스트 생성
+							cdsPolicyList.get(i).setSrc_options_text(getOptionText(cdsPolicyList.get(i).getSrc_options(), "SRC_OPTIONS"));
+							cdsPolicyList.get(i).setDst_options_text(getOptionText(cdsPolicyList.get(i).getDst_options(), "DST_OPTIONS"));
+						}
+						
+						vo.setPolicyList(commonPolicyList);
 						vo.setCount(nTotalCount);
 						vo.setPages(nTotalPages);
-						
-						logger.info("svrPolicyList Start");
-						
-						int svrPolicyTotalCount = svrPolicyMapper.selectSvrPolicyCnt(svrPolicyVO);
-						int svrPolicyTotalPages = (svrPolicyTotalCount % svrPolicyVO.getSvrListCount()) > 0 ? (svrPolicyTotalCount / svrPolicyVO.getSvrListCount()) + 1 : (svrPolicyTotalCount / svrPolicyVO.getSvrListCount());
-						
-						if ( svrPolicyTotalPages < svrPolicyVO.getSvrPages() ) {
-							svrPolicyVO.setSvrPage(1);
+						vo.setNaPolicyList(naPolicyList);
+						vo.setNaCount(naTotalCount);
+						vo.setNaPages(naTotalPages);
+						vo.setCdsPolicyList(cdsPolicyList);
+						vo.setCdsCount(cdsTotalCount);
+						vo.setCdsPages(cdsTotalPages);
+						vo.setSrcOptions(codeMapper.selectPolicyCodeList("SRC_OPTIONS"));
+						vo.setDstOptions(codeMapper.selectPolicyCodeList("DST_OPTIONS"));
+						vo.setL4ProtocolList(codeMapper.selectPolicyCodeList("L4_PROTOCOL"));
+						Map<String, Object> l7Code = new HashMap<>();
+						l7Code.put("grp", "protocol");
+						if ( CommonUtil.getStringDefault(vo.getSelectL4Protocol(), "") != "" ) {
+							l7Code.put("grp_name", vo.getSelectL4Protocol());
+							vo.setL7ProtocolList(codeMapper.selectCodeLists(l7Code));
 						}
-						
-						// 현재 페이지 시작점
-						svrPolicyVO.setSvrPageIndex((svrPolicyVO.getSvrPage() - 1) * svrPolicyVO.getSvrListCount());
-						
-						List<PolicyConfigVO> svrPolicyList =  svrPolicyMapper.selectSvrPolicy(svrPolicyVO);
-						svrPolicyVO.setSvrPolicyList(svrPolicyList);
-						svrPolicyVO.setSvrCount(svrPolicyTotalCount);
-						svrPolicyVO.setSvrPages(svrPolicyTotalPages);
-						
-						logger.info("naIpMacList Start");
-						int naIpMacTotalCount = filterSrcMapper.selectFilterSrcCnt(naIpMacVO);
-						int naIpMacTotalPages = (naIpMacTotalCount % naIpMacVO.getNaIpMacListCount()) > 0 ? (naIpMacTotalCount / naIpMacVO.getNaIpMacListCount()) + 1 : (naIpMacTotalCount / naIpMacVO.getNaIpMacListCount());
-						
-						if ( naIpMacTotalPages < naIpMacVO.getPages() ) {
-							naIpMacVO.setNaIpMacPage(1);
-						}
-						else {
-							naIpMacVO.setNaIpMacPage(naIpMacTotalPages);
-						}
-						
-						// 현재 페이지 시작점
-						naIpMacVO.setPageIndex((naIpMacVO.getNaIpMacPage() - 1) * naIpMacVO.getNaIpMacListCount());
-						List<FilterSrcVO> naIpMacList =  filterSrcMapper.selectFilterSrc(naIpMacVO);
-						naIpMacVO.setNaIpMacList(naIpMacList);
-						naIpMacVO.setCount(naIpMacTotalCount);
-						
-						logger.info("NaIpMacList End");
-						mav.addObject("naIpMacListInfo", naIpMacVO);
-						
-						mav.addObject("svrPolicyListInfo", svrPolicyVO);
-						logger.info("svrPolicyList End");
-						
+						vo.setSrcProtocolList(cdsCodeMapper.selectPolicyCodeList("SRC_PROTOCOL"));
+						vo.setDstProtocolList(cdsCodeMapper.selectPolicyCodeList("DST_PROTOCOL"));
+						vo.setLogList(codeMapper.selectPolicyCodeList("LOG_MASK"));
 						mav.addObject("policyListInfo", vo);
 						logger.info("policyList End");
-						
-						req.getSession().setAttribute("tabId","napolicy");
+						req.getSession().setAttribute("tabId", vo.getTabId() == null ? "#commonPolicy" : vo.getTabId());
 					} else {
 						mav.setViewName("error/405");
 					}
@@ -258,6 +296,49 @@ public class PolicyController {
 		return mav;
 	}
 	
+	/**
+	 * 비트 연산 텍스트 출력
+	 * @param options
+	 * @param grpName
+	 * @return
+	 */
+	private String getOptionKey( int options, String grpName) {
+		StringBuilder str = new StringBuilder();
+		try {
+			List<CodeVO> optionCodeList = codeMapper.selectPolicyCodeList(grpName);
+			for (CodeVO codeVO : optionCodeList) {
+				int flag = Integer.parseInt(codeVO.getKey_code());
+				if ((options & flag) == flag) {
+					str.append(codeVO.getKey_code()).append("/");
+		        }
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return str.toString();
+	}
+	/**
+	 * 비트 연산 텍스트 출력
+	 * @param options
+	 * @param grpName
+	 * @return
+	 */
+	private String getOptionText( int options, String grpName) {
+		StringBuilder str = new StringBuilder();
+		try {
+			List<CodeVO> optionCodeList = codeMapper.selectPolicyCodeList(grpName);
+			for (CodeVO codeVO : optionCodeList) {
+				int flag = Integer.parseInt(codeVO.getKey_code());
+				if ((options & flag) == flag) {
+					str.append(codeVO.getMsg_code()).append("<br/>");
+		        }
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return str.toString();
+	}
+
 	@RequestMapping(value={"/policy"}, method= {RequestMethod.POST})
 	public String policyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("policyListInfo") PolicyListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
 		logger.info("policyList Redirect Start");
@@ -286,27 +367,6 @@ public class PolicyController {
 		return "redirect:/policy?"+encdeSessionID;
 	}
 	
-	@RequestMapping(value={"/policyProtocolList"}, method= {RequestMethod.POST})
-	public @ResponseBody Map<String, Object> policyProtocolList (HttpServletRequest req, HttpServletResponse res) throws Exception {
-		List<CodeVO> policyProtocolList = new ArrayList<CodeVO>();
-		Map<String, Object> map = new HashMap<>();
-		
-		try {
-			logger.info("policyProtocolList Start");
-			
-			policyProtocolList = codeMapper.selectPolicyCode();
-			
-			map.put("policyProtocolList", policyProtocolList);
-
-		} catch (Exception e) {
-			logger.error("policyProtocolList Err " + e);
-			map.put("msg", e.getMessage());
-		}
-		logger.info("policyProtocolList End");
-		
-		return map;
-	}
-	
 	@RequestMapping(value={"/policyProtocolVerList"}, method= {RequestMethod.POST})
 	public @ResponseBody Map<String, Object> selectAjaxView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy) throws Exception {
 		List<ProtocolVersionVO> protocolVerList = new ArrayList<ProtocolVersionVO>();
@@ -316,7 +376,7 @@ public class PolicyController {
 		try {
 			logger.info("policyProtocolVerList Start");
 			
-			protocolVerList = protocolVerMapper.selectCvipProtocolVer(policy);
+			protocolVerList = protocolVerMapper.selectPolicyFilter(policy);
 			policyProtocolList = codeMapper.selectPolicyCode();
 			
 			map.put("protocolVerList", protocolVerList);
@@ -333,21 +393,167 @@ public class PolicyController {
 	
 	@RequestMapping(value={"/policyRegist"}, method=RequestMethod.POST)
 	public @ResponseBody Map<String, String> policyRegistProcess (HttpServletRequest req, HttpServletResponse res, 
-																  @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
+																  @RequestBody Map<String, Object> policy, HttpSession httpSession){
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) policy.get("msg");
 		String strResult = "fail";
 		HashMap<String, String> retMap = new HashMap<>();
-		
+		policy.replace("msg", "");
+		Map<String, Object> naMap = new HashMap<>(policy);
+		Map<String, Object> cdsMap = new HashMap<>(policy);
 		try {
+			logger.info("Policy Insert Start "+policy.get("idx"));
+			if ( (int)policy.get("idx") == 0 ){
+				int node = CommonUtil.getStringtoIntDefault(proxyConfigMapper.selectProxyConfigValue("node"), 0) ;
+				int naIdx = policyMapper.selectPolicyNo();
+				int cdsIdx = cdsPolicyMapper.selectCdsPolicyNo();
+				int idx = (naIdx > cdsIdx ? ++naIdx : ++cdsIdx)+(node*1000);
+				naMap.replace("idx", idx);
+				cdsMap.replace("idx", idx);
+			}
+
 			logger.info("Policy Insert Start");
-			policyMapper.insPolicy(policy);
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
-			strResult = "success";
+			//cds protocol 설정
+			if ( !policy.get("tabId").toString().equals("#cdsPolicy") ) {
+				cdsMap.put("src_protocol", policy.get("cds_protocol"));
+				cdsMap.put("dst_protocol", policy.get("cds_protocol"));
+			}
+			
+			//공통일 경우 변경
+			if ( policy.get("tabId").toString().equals("#commonPolicy") ) {
+				if (userVO.getNa_pairmode() == ConstUtil.SINGLE_MODE) {
+					if ( (int)policy.get("connection_dir") == ConstUtil.CONN_HN ) {
+						//* NA DATA
+						//목적지가 CDS이므로 KCDS_IP 볼 수 있도록 빈값 전달 
+						naMap.replace("dst_ip", "");
+						//proxy port가 설정된 경우 목적지 port 변경하여 전달
+						naMap.replace("dst_port", (policy.get("proxy_port").toString().length() == 0 ? policy.get("dst_port") : Integer.parseInt(policy.get("proxy_port").toString())));
+						//목적지가 CDS 이므로 내부 프록시 옵션 전달
+						naMap.replace("dst_options", policy.get("proxy_options"));
+						
+						//* CDS DATA
+						//출발지가 NA이므로 KCDS_IP 볼 수 있도록 빈값 전달
+						cdsMap.replace("src_ip", "");
+						//출발지가 NA 이므로 Bind IP(cds proxy_ip)는 빈값
+						cdsMap.replace("b_ip", "");
+						//내부 중계 port가 있는 경우 bind port (CDS policy의 proxy_port)변경
+						cdsMap.replace("b_port", (policy.get("proxy_port").toString().length() == 0 ? policy.get("b_port") : policy.get("proxy_port")));
+						//출발지가 NA 이므로 proxy_option 설정
+						cdsMap.replace("src_options", policy.get("proxy_options"));
+						//프록시 옵션에 KCDS 옵션이 있다면 SRC_PROTOCL을 KCDSPROTOCOL로 변경
+						if ( CommonUtil.checkBitData((int)policy.get("proxy_options"), ConstUtil.SRC_OPTION_KCDS) ) {
+							cdsMap.put("src_protocol", ConstUtil.CDS_PROTOCOL_KCDS);
+						}
+					}
+					else { // Singel / N > H
+						//* NA DATA
+						//출발지가 CDS이므로 KCDS_IP 볼 수 있도록 빈값 전달
+						naMap.replace("src_ip", "");
+						//출발지가 CDS 이므로 Bind IP는 빈값
+						naMap.replace("b_ip", "");
+						//내부 중계 port가 있는 경우 bind port변경
+						naMap.replace("b_port", (policy.get("proxy_port").toString().length() == 0 ? policy.get("b_port") : policy.get("proxy_port")));
+						//출발지가 CDS 이므로 proxy_option 설정
+						naMap.replace("src_options", policy.get("proxy_options"));
+						
+						//* CDS DATA
+						//목적지가 NA이므로 KCDS_IP 볼 수 있도록 빈값 전달 
+						cdsMap.replace("dst_ip", "");
+						//proxy port가 설정된 경우 목적지 port 변경하여 전달
+						cdsMap.replace("dst_port", (policy.get("proxy_port").toString().length() == 0 ? policy.get("dst_port") : Integer.parseInt(policy.get("proxy_port").toString())));
+						//목적지가 NA 이므로 내부 프록시 옵션 전달
+						cdsMap.replace("dst_options", policy.get("proxy_options"));
+						//프록시 옵션에 KCDS 옵션이 있다면 DST_PROTOCL을 KCDSPROTOCOL로 변경
+						if ( CommonUtil.checkBitData((int)policy.get("proxy_options"), ConstUtil.SRC_OPTION_KCDS) ) {
+							cdsMap.put("dst_protocol", ConstUtil.CDS_PROTOCOL_KCDS);
+						}
+						
+					}
+				}
+				else { // PAIR
+					//* NA DATA
+					naMap.replace("src_options", ((int)policy.get("src_options")+(int)policy.get("proxy_options")));
+					naMap.replace("dst_options", ((int)policy.get("dst_options")+(int)policy.get("proxy_options")));
+					//* CDS DATA
+					cdsMap.replace("src_ip", "");
+					cdsMap.replace("b_ip", "");
+					cdsMap.replace("b_port", (policy.get("proxy_port").toString() == "" ? policy.get("dst_port") : Integer.parseInt(policy.get("proxy_port").toString())));
+					cdsMap.replace("dst_port", (policy.get("proxy_port").toString() == "" ? policy.get("dst_port") : Integer.parseInt(policy.get("proxy_port").toString())));
+					cdsMap.replace("src_options", policy.get("proxy_options"));
+					cdsMap.replace("dst_options", policy.get("proxy_options"));
+					//프록시 옵션에 KCDS 옵션이 있다면 DST_PROTOCL을 KCDSPROTOCOL로 변경
+					if ( CommonUtil.checkBitData((int)policy.get("proxy_options"), ConstUtil.SRC_OPTION_KCDS) ) {
+						cdsMap.put("src_protocol", ConstUtil.CDS_PROTOCOL_KCDS);
+						cdsMap.put("dst_protocol", ConstUtil.CDS_PROTOCOL_KCDS);
+					}
+				}
+			}
+			else { // 개별 등록 시 옵션 값
+				if (userVO.getNa_pairmode() == ConstUtil.SINGLE_MODE) {
+					if ( (int)policy.get("connection_dir") == ConstUtil.CONN_HN ) {
+						naMap.replace("dst_options", ((int)policy.get("dst_options")+(int)policy.get("proxy_options")));
+						cdsMap.replace("src_options", ((int)policy.get("src_options")+(int)policy.get("proxy_options")));
+					}
+					else {
+						naMap.replace("src_options", ((int)policy.get("src_options")+(int)policy.get("proxy_options")));
+						cdsMap.replace("dst_options", ((int)policy.get("dst_options")+(int)policy.get("proxy_options")));
+					}
+				}
+				else {
+					naMap.replace("src_options", ((int)policy.get("src_options")+(int)policy.get("proxy_options")));
+					naMap.replace("dst_options", ((int)policy.get("dst_options")+(int)policy.get("proxy_options")));
+					cdsMap.replace("src_options", ((int)policy.get("src_options")+(int)policy.get("proxy_options")));
+					cdsMap.replace("dst_options", ((int)policy.get("dst_options")+(int)policy.get("proxy_options")));
+				}
+			}
+			logger.debug("NA MAP :: "+naMap.toString());
+			logger.debug("CDS MAP :: "+cdsMap.toString());
 		} catch (Exception e) {
 			logger.error("Policy Insert Err " + e);
 			retMap.put("msg", e.getMessage());
+			e.printStackTrace();
+		}
+
+		try {
+			//CDS 정책 등록
+			if ( !policy.get("tabId").toString().equals("#naPolicy")){
+				logger.info("Insert Cds policy");
+				cdsPolicyMapper.insUpdPolicy(cdsMap);
+			}
+			strResult = "success";
+		} catch (Exception e) {
+			logger.error("insert cds policy err : "+e.getMessage());
+			e.printStackTrace();
+		}
+
+		if ( strResult == "success" ) {
+			try {
+				// NA 정책 등록
+				if ( !policy.get("tabId").toString().equals("#cdsPolicy")) {
+					logger.info("Insert Na policy");
+					policyMapper.insUpdPolicy(naMap);
+					strResult = "success";
+				}
+			} catch (Exception e) {
+				logger.error("insert na policy err : "+e.getMessage());
+				e.printStackTrace();
+				try {
+					cdsPolicyMapper.delPolicy(cdsMap);
+				} catch (Exception e1) {
+					e1.printStackTrace();
+				}
+				strResult = "fail";
+			}
+		}
+		else {
+			strResult = "fail";
+		}
+		
+		try {
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
+		}catch (Exception e) {
+			logger.error("insAdmActionLog err :"+e.getMessage());
 		}
 		retMap.put("result", strResult);
 		logger.info("Policy Insert End");
@@ -356,15 +562,44 @@ public class PolicyController {
 	}
 	
 	@RequestMapping(value={"/policyModifyView"}, method=RequestMethod.POST)
-	public @ResponseBody Map<String, Object> policyModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policyNo) throws Exception {
-		List<PolicyVO> policyList = new ArrayList<PolicyVO>();
+	public @ResponseBody Map<String, Object> policyModifyView ( HttpSession httpSession, @RequestBody Map<String, Object> reqMap) throws Exception {
+		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		Map<String, Object> map = new HashMap<>();
-		
+		PolicyVO pVO = new PolicyVO();
 		try {
 			logger.info("policyModifyView Start");
-			
-			policyList = policyMapper.selectPolicyModifyView(policyNo);
-			map.put("policyList", policyList);
+			if ( !reqMap.get("tabId").toString().equals("#cdsPolicy") ) {
+				List<PolicyVO> naPolicyList = policyMapper.selectPolicyModifyView(reqMap);
+				pVO = naPolicyList.get(0);
+				//싱글 모드일때 CDS DB정보 불러와서 리스트 조합
+				if (userVO.getNa_pairmode() == ConstUtil.SINGLE_MODE && reqMap.get("tabId").toString().equals("#commonPolicy")) {
+						List<PolicyVO> cdsPolicyList =  cdsPolicyMapper.selectPolicyModifyView(reqMap);
+						if ( cdsPolicyList.size() > 0) {
+							//접속 방향에 따라 넣어야할 데이터가 달라짐
+							if ( pVO.getDirect() == ConstUtil.CONN_HN) {
+								pVO.setSrc_options(pVO.getSrc_options()+pVO.getDst_options());
+								pVO.setDst_ip(cdsPolicyList.get(0).getDst_ip());
+								pVO.setDst_port(cdsPolicyList.get(0).getDst_port());
+								pVO.setDst_options(cdsPolicyList.get(0).getDst_options());
+							}
+							else {
+								pVO.setSrc_ip(cdsPolicyList.get(0).getSrc_ip());
+								pVO.setSrc_options(cdsPolicyList.get(0).getSrc_options());
+								pVO.setB_ip(cdsPolicyList.get(0).getProxy_ip());
+								pVO.setDst_options(pVO.getDst_options()+pVO.getSrc_options());
+							}
+						}
+				}
+			}
+			else {
+				List<PolicyVO> cdsPolicyList =  cdsPolicyMapper.selectPolicyModifyView(reqMap);
+				pVO = cdsPolicyList.get(0);
+			}
+			//출발지 , 목적지 Option 텍스트 생성
+			pVO.setSrc_options_text(getOptionKey(pVO.getSrc_options(), "SRC_OPTIONS"));
+			pVO.setDst_options_text(getOptionKey(pVO.getDst_options(), "DST_OPTIONS"));
+			pVO.setLog_mask_text(getOptionKey(pVO.getLog_mask(), "LOG_MASK"));
+			map.put("policyList", pVO);
 			
 		} catch (Exception e) {
 			logger.error("policyModifyView Err " + e);
@@ -403,7 +638,6 @@ public class PolicyController {
 	public @ResponseBody Map<String, String> policyDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		int policyNo = (int) policy.get("policy_no");
 		String msg = (String) policy.get("msg");
 		String strResult = "fail";
 		HashMap<String, String> retMap = new HashMap<>();
@@ -411,8 +645,13 @@ public class PolicyController {
 		try {
 			logger.info("Policy Delete Start");
 			//상세 정책 삭제
-			svrPolicyMapper.delSvrPolicy2(policyNo);
-			policyMapper.delPolicy(policy);
+
+			if ( !policy.get("tabId").toString().equals("#cdsPolicy") ) {
+				policyMapper.delPolicy(policy);
+			}
+			if ( !policy.get("tabId").toString().equals("#naPolicy") ) {
+				cdsPolicyMapper.delPolicy(policy);
+			}
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
 			strResult = "success";
 		} catch (Exception e) {

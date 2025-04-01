@@ -11,7 +11,7 @@ import lombok.ToString;
 @ToString
 @Alias("CdsPolicyListVO")
 public class CdsPolicyListVO {
-	private List<CdsPolicyVO> cdsPolicyList;
+	private List<PolicyVO> cdsPolicyList;
 	private List<CodeVO> srcProtocolList;
 	private List<CodeVO> srcOptionsList;
 	private List<CodeVO> dstProtocolList;

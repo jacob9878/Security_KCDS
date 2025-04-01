@@ -28,13 +28,11 @@ $(document).ready(function() {
 			var protocolData = result.protocolCvipSelectList;
 			
 			var selectVer = $("#protocol").val();
-			console.log('selectVer : '+selectVer);
-			
 			$.each(protocolData, function(i){
 				if(selectVer == protocolData[i].key_code){
-					$("#selectProtocol").append("<option value='"+protocolData[i].key_code+"'selected='selected'>"+protocolData[i].msg_code+"</option>")
+					$("#selectProtocol").append("<option value='"+protocolData[i].msg_code+"'selected='selected'>"+protocolData[i].msg_code+"</option>")
 				} else {
-					$("#selectProtocol").append("<option value='"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>")
+					$("#selectProtocol").append("<option value='"+protocolData[i].msg_code+"'>"+protocolData[i].msg_code+"</option>")
 				}
 			}); 
 		}
@@ -54,6 +52,7 @@ $(function() {
 	selectRow("selectCvipTypeIdx", type_idx);
 	
 	$("#selectProtocol").change(function(){
+		$("#protocol").val($("#selectProtocol option:selected").val());
 		var selectChk = $("#selectProtocol option:selected").val();
 		setProtocolVerBox(selectChk);
 	});
@@ -65,6 +64,7 @@ $(function() {
 	
 	//Cvip frame List
 	$("#selectProtocolVer").change(function(){
+		$("#version_idx").val($(this).find('option:selected').val());
 		searchType("cvipForm", "frame", null);
 	});
 
@@ -1702,7 +1702,6 @@ function setProtocolVerBox(selectChk) {
 	var dataObj = {
 			protocol: selectChk
 	}
-	
 	$.ajax({
 		url: "/cvipProtocolVerSelectList",
 		contentType: "application/json",
@@ -1713,8 +1712,6 @@ function setProtocolVerBox(selectChk) {
 			console.log("search err : "+e.responseText);
 		},
 		success: function(result){
-			document.getElementById("protocol").value = $("#selectProtocol option:selected").val();
-			
 			//select box 초기화
 			$("#selectProtocolVer").find("option").remove().end().append("<option value='-1'>선택</option>");
 			
@@ -1729,6 +1726,8 @@ function setProtocolVerBox(selectChk) {
 					$("#selectProtocolVer").append("<option value='"+protocolData[i].version_idx+"'>"+protocolData[i].version+"</option>");
 				}
 			});
+			$("#selectProtocol").val($("#protocol").val());
+
 		}
 	});
 }

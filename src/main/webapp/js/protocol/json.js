@@ -433,7 +433,7 @@ function setJsonProtocolVerBox(){
 	$.ajax({
 		url: "/jsonProtocolVerSelectList",
 		contentType: "application/json",
-		data: JSON.stringify({protocol: 'json'}),
+		data: JSON.stringify({protocol: 'TCP_JSON'}),
 		type: "POST",
 		dataType: "json",
 		error: function(e){

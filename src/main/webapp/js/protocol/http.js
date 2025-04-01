@@ -736,7 +736,7 @@ function setHttpConfKeyBox(){
 //프로토콜 버전 SelectBox
 function setProtocolVerBox() {
 	var dataObj = {
-			protocol: 'http'
+			protocol: 'TCP_HTTP'
 	}
 	
 	$.ajax({

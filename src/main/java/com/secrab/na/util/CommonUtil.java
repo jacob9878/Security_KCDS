@@ -7,13 +7,14 @@ import java.security.PrivateKey;
 import java.util.ArrayList;
 
 import javax.crypto.Cipher;
-import jakarta.servlet.http.HttpServletRequest;
 
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 public class CommonUtil {
 
@@ -267,4 +268,17 @@ public class CommonUtil {
         }
 	}
     
+	
+	/**
+	 * 비트 연산 결과 출력
+	 * @param options
+	 * @param grpName
+	 * @return 포함인 경우 true, 미 포함인 경우 false
+	 */
+	public static boolean checkBitData( int options, int option) {
+		if ((options & option) == option) {
+			return true;
+		}
+		return false;
+	}
 }

@@ -4,67 +4,101 @@
 <mapper namespace="com.secrab.na.mapper.na.PolicyMapper">
 	<select id="selectPolicy" resultType="PolicyVO">
 		SELECT 
-			policy_no, 
-			name, 
-			direct, 
-			process, 
-			protocol, 
-			flow_in, 
-			flow_out, 
-			use_yn, 
-			demand, 
-			status, 
-			s_ip, 
-			b_ip, 
-			b_port, 
-			proxy_ip,
-			proxy_port, 
-			d_ip, 
-			d_port, 
-			log_mode
-		    , ( SELECT version FROM protocol_version WHERE version_idx = flow_in) AS flow_in_ver
-		    , ( SELECT version FROM protocol_version WHERE version_idx = flow_out ) AS flow_out_ver
-		FROM policy
+			p.*
+		    , concat(c.grp_name, '_',c.msg_code) AS protocol_text
+		    , ( SELECT version FROM protocol_version WHERE version_idx = p.flow_in) AS flow_in_ver
+		    , ( SELECT version FROM protocol_version WHERE version_idx = p.flow_out ) AS flow_out_ver
+		FROM policy p
+		LEFT JOIN code c
+		ON p.protocol  = c.key_code
 		WHERE 1=1
-		<if test="selectPolicyName != '' and selectPolicyName != null">AND name like CONCAT('%',#{selectPolicyName},'%')</if>
-		<if test="selectPolicyAllow > 0">AND direct = #{selectPolicyAllow}</if>
-		<if test="selectPolicyStatus > -1">AND status = #{selectPolicyStatus}</if>
-		<if test="selectPolicyUse > 0">AND use_yn = #{selectPolicyUse}</if>
-		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND s_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
-		<if test="selectPolicyDestIp != '' and selectPolicyDestIp != null">AND d_ip like CONCAT('%',#{selectPolicyDestIp},'%')</if>
-		<if test="selectPolicyPort != '' and selectPolicyPort != null">AND b_port like CONCAT('%',#{selectPolicyPort},'%')</if>
+		AND c.grp='protocol'
+		<if test="selectPolicyName != '' and selectPolicyName != null">AND p.name like CONCAT('%',#{selectPolicyName},'%')</if>
+		<if test="selectPolicyDirect > 0">AND p.direct = #{selectPolicyDirect}</if>
+		<if test="selectPolicyUse > 0">AND p.use_yn = #{selectPolicyUse}</if>
+		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p.s_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
+		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND p.b_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
+		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p.d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
+		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND c.grp_name like CONCAT('%',#{selectL4Protocol},'%')</if>
+		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND c.key_code like CONCAT('%',#{selectL7Protocol},'%')</if>
 		ORDER BY policy_no
 		LIMIT #{pageIndex}, #{listCount}
 	</select>
 	
 	<select id="selectPolicyCnt" resultType="int">
-		SELECT count(*) FROM policy
+		SELECT 
+			count(*)
+		FROM policy p
+		LEFT JOIN code c
+		ON p.protocol  = c.key_code
 		WHERE 1=1
+		AND c.grp='protocol'
 		<if test="selectPolicyName != '' and selectPolicyName != null">AND name like CONCAT('%',#{selectPolicyName},'%')</if>
-		<if test="selectPolicyAllow > 0">AND direct = #{selectPolicyAllow}</if>
-		<if test="selectPolicyStatus > -1">AND status = #{selectPolicyStatus}</if>
+		<if test="selectPolicyDirect > 0">AND direct = #{selectPolicyDirect}</if>
 		<if test="selectPolicyUse > 0">AND use_yn = #{selectPolicyUse}</if>
 		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND s_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
-		<if test="selectPolicyDestIp != '' and selectPolicyDestIp != null">AND d_ip like CONCAT('%',#{selectPolicyDestIp},'%')</if>
-		<if test="selectPolicyPort != '' and selectPolicyPort != null">AND b_port like CONCAT('%',#{selectPolicyPort},'%')</if>
+		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND b_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
+		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
+		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND c.grp_name like CONCAT('%',#{selectL4Protocol},'%')</if>
+		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND c.msg_code like CONCAT('%',#{selectL7Protocol},'%')</if>
 	</select>
 	
 	<select id="selectPolicyNo" resultType="int">
-		SELECT policy_no FROM policy
-		ORDER BY ins_date desc
-		LIMIT 1
+		SELECT max(policy_no) 
+		FROM policy
 	</select>
 	
 	<select id="insPolicy" parameterType="PolicyVO" resultType="PolicyVO">
 		INSERT INTO policy
-		(direct, demand, status, use_yn, name, process, protocol, flow_in, flow_out, s_ip, b_ip, b_port, proxy_ip, proxy_port, d_ip, d_port, log_mode, ins_date, upd_date) 
+		(policy_no, direct, demand, status, use_yn, name, process, protocol, flow_in, flow_out, multicast_ip, s_ip, b_ip, b_port, 
+		proxy_ip, proxy_port, src_options, d_ip, d_port, dst_options, log_mode, ins_date, upd_date) 
 		VALUES 
-		(#{direct}, 0, 0, #{use_yn}, #{name}, #{process}, #{protocol}, #{flow_in}, #{flow_out}, #{s_ip}, #{b_ip}, #{b_port},#{proxy_ip}, #{proxy_port}, #{d_ip}, #{d_port}, #{log_mode}, now(), now())
+		(#{idx}, #{connection_dir}, 0, 0, #{enabled}, #{label}, #{process}, #{protocol}, #{flow_in}, #{flow_out}, #{multicast_ip}, #{src_ip}, #{b_ip}, #{b_port},
+		#{proxy_ip}, #{proxy_port}, #{src_options}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask}, now(), now())
+	</select>
+	
+	<select id="insUpdPolicy" parameterType="PolicyVO" resultType="PolicyVO">
+		INSERT INTO policy
+		(policy_no, direct, demand, status, use_yn, name, process, protocol, flow_in, flow_out, multicast_ip, s_ip, b_ip, b_port, 
+		proxy_ip, proxy_port, src_options, d_ip, d_port, dst_options, log_mode, ins_date, upd_date) 
+		VALUES 
+		(#{idx}, #{connection_dir}, 0, 0, #{enabled}, #{label}, #{process}, #{protocol}, #{flow_in}, #{flow_out}, #{multicast_ip}, #{src_ip}, #{b_ip}, #{b_port},
+		#{proxy_ip}, #{proxy_port}, #{src_options}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask}, now(), now())
+		ON DUPLICATE KEY UPDATE
+		direct = #{connection_dir},
+		use_yn = #{enabled}, 
+		name = #{label}, 
+		process = #{process}, 
+		protocol = #{protocol}, 
+		flow_in = #{flow_in},
+		flow_out = #{flow_out}, 
+		multicast_ip = #{multicast_ip}, 
+		s_ip = #{src_ip}, 
+		b_ip = #{b_ip}, 
+		b_port = #{b_port},
+		proxy_ip = #{proxy_ip}, 
+		proxy_port = #{proxy_port}, 
+		src_options = #{src_options}, 
+		d_ip = #{dst_ip}, 
+		d_port = #{dst_port}, 
+		dst_options = #{dst_options}, 
+		log_mode = #{log_mask},
+		upd_date = now()
 	</select>
 	
 	<select id="selectPolicyModifyView" resultType="PolicyVO" parameterType="PolicyVO">
-		SELECT * FROM policy
-		WHERE policy_no = #{policy_no}
+		SELECT 
+			*,
+			policy_no as idx,
+			direct as connection_dir,
+			use_yn as enabled,
+			name as label,
+			log_mode as log_mask,
+			s_ip as src_ip,
+			d_ip as dst_ip,
+			d_port as dst_port
+		FROM policy
+		WHERE policy_no = #{idx}
 	</select>
 	
 	<select id="uptPolicy" parameterType="PolicyVO">
@@ -91,7 +125,7 @@
 	</select>
 	
 	<select id="delPolicy" parameterType="PolicyVO">
-		DELETE FROM policy WHERE policy_no = #{policy_no}
+		DELETE FROM policy WHERE policy_no = #{idx}
 	</select>
 	
 	<select id="selectPolicyExcel" resultType="PolicyVO">
@@ -101,12 +135,11 @@
 		FROM policy
 		WHERE 1=1
 		<if test="selectPolicyName != '' and selectPolicyName != null">AND name like CONCAT('%',#{selectPolicyName},'%')</if>
-		<if test="selectPolicyAllow > 0">AND direct = #{selectPolicyAllow}</if>
-		<if test="selectPolicyStatus > -1">AND status = #{selectPolicyStatus}</if>
+		<if test="selectCdsPolicyDirect > 0">AND direct = #{selectCdsPolicyDirect}</if>
 		<if test="selectPolicyUse > 0">AND use_yn = #{selectPolicyUse}</if>
-		<if test="selectPolicyIp != '' and selectPolicyIp != null">AND s_ip like CONCAT('%',#{selectPolicyIp},'%')</if>
-		<if test="selectPolicyIp != '' and selectPolicyIp != null">AND b_ip like CONCAT('%',#{selectPolicyIp},'%')</if>
-		<if test="selectPolicyPort != '' and selectPolicyPort != null">AND b_port like CONCAT('%',#{selectPolicyPort},'%')</if>
+		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND s_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
+		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
+		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND b_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
 		ORDER BY policy_no
 	</select>
 	

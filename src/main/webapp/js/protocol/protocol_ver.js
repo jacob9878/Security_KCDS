@@ -21,6 +21,19 @@ $(function() {
 		form.submit();
 	});
 	
+	// L4 protocol 선택시 L7프로토콜 선택
+	$(".l4Selectbox").change(function(){
+		var id = $(this).attr("id");
+		var l4Protocol = $("#"+id+" option:selected").text();
+		var l7Protocol = $(this).closest('li, tr').find('.l7Selectbox').attr("id");
+		if(l4Protocol != "전체"){
+			getL7Protocol(l4Protocol, l7Protocol);
+		}
+		else{
+			$("#"+l7Protocol).find("option").remove().end().append("<option value=''>전체</option>");
+		}
+	}); 
+	
 	//등록 버튼
 	$("#protocolRegistBtn").click(function(){
 		modalClear();
@@ -51,12 +64,13 @@ $(function() {
 				},
 				success: function(data){
 					mode = 1;
-					
 					$(".modal-title").text("프로토콜 버전 수정");
 					$("#modalRegistBtn").text("수정");
 					$(".modalPolicyNoDiv").css("display","block");
 					
-					$('#modalProtocol').val(data[0].protocol).prop("selected", true);
+					var protocol = data[0].protocol.split("_");
+					$('#modalL4Protocol').val(protocol[0]).prop("selected", true);
+					getL7Protocol(protocol[0], "modalL7Protocol", protocol[1]);
 					
 					$('#modalProtocolVer').val(data[0].version);
 					
@@ -69,7 +83,7 @@ $(function() {
 					$('#modalProtocolNote').val(data[0].note);
 					$('#modalProtocolVerIdx').val(data[0].version_idx);
 				},
-				complete: function(response, textStatus) {
+				complete: function() {
 					$(".modalWarnText").hide();
 					$(".modalProtocolChkText").hide();
 					protocolChkValue = 1;
@@ -217,7 +231,9 @@ function doExcel() {
 //등록/수정 모달
 function modalRegistBtn(){
 	var version_idx = $("#modalProtocolVerIdx").val(),
-		protocol = $("#modalProtocol option:selected").val(),
+		l4Protocol = $("#modalL4Protocol option:selected").val(),
+		l7Protocol = $("#modalL7Protocol option:selected").val(),
+		protocol = (l7Protocol==""? "" : l4Protocol+"_"+l7Protocol),
 		version = $("#modalProtocolVer").val(),
 		use_yn = ($("input:checkbox[name=modalProtocolUse]").is(":checked") == true) ? 1 : 2,
 		note = $("#modalProtocolNote").val(),
@@ -236,7 +252,7 @@ function modalRegistBtn(){
 	
 	//필수 값 체크
 	var objArr = [
-		{ key : "TEXT_PATTERN", value : protocol, min:1, max:32, text:"프로토콜" },
+		{ key : "TEXT_PATTERN", value : protocol.replace("_",""), min:1, max:32, text:"프로토콜" },
 		{ key : "TEXT_PATTERN", value : version, min:3, max:32, text:"프로토콜 버전" },
 		{ key : "TEXT_PATTERN", value : note, required:false, min:0, max:256, text:"비고" }
 	 ];
@@ -374,7 +390,8 @@ function modalClear(){
 	$("#modalRegistBtn").text("등록");
 	$(".modalPolicyNoDiv").css("display","none");
 	
-	$('#modalProtocol').val("");
+	$('#modalL4Protocol').val("");
+	$('#modalL7Protocol').find("option").remove().end().append("<option value=''>선택</option>");
 	$('#modalProtocolVer').val("");
 	
 	$('#modalProtocolUse').prop("checked", true);
@@ -385,4 +402,29 @@ function modalClear(){
 	$(".modalWarnText").hide();
 	$(".modalProtocolChkText").hide();
 	$(".modalProtocolChkText").text("");
+}
+
+function getL7Protocol( l4Protocol, l7Protocol, selecteKey){
+	var dataObj = {
+		grp: "protocol",
+		grp_name: l4Protocol
+	}
+	$.ajax({
+		url: "/getCodeLists",
+		contentType: "application/json",
+		type: "POST",
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("search err : "+e.responseText);
+		},
+		success: function(result){
+			//select box 초기화
+			$("#"+l7Protocol).find("option").remove().end().append("<option value=''>선택</option>");
+			var protocolData = result.codeList;
+			$.each(protocolData, function(i){
+				$("#"+l7Protocol).append("<option value='"+protocolData[i].msg_code+"' "+(protocolData[i].msg_code == selecteKey? "selected" : "")+">"+protocolData[i].msg_code+"</option>")
+			});
+		}
+	});
 }

@@ -11,29 +11,62 @@ import lombok.ToString;
 @Alias("PolicyVO")
 public class PolicyVO {
 	
-	private int policy_no;
-	private int direct;
-	private int demand;
-	private int status;
-	private String name;
-	private int use_yn;
-	private String s_ip;
+	private int policy_no; //na
+	private int idx; //cds
+	
+	private int direct; //na
+	private int connection_dir; //cds
+	
+	private int demand; //notused
+	private int status; //notused
+	
+	private String name; //na
+	private String label; //cds
+	
+	private int use_yn; //na
+	private int enabled; //cds
+	
+	private int permission; //cds
+	
+	private String s_ip; //na
+	private String src_ip; //cds
+	
 	private String b_ip;
 	private String b_port;
-	private String d_ip;
-	private String d_port;
+	
+	private String d_ip; //na
+	private String d_port; //cds
+	private String dst_ip; //na
+	private int dst_port; //cds
+	
 	private String proxy_ip;
 	private String proxy_port;
 	private int log_mode;
+	private int log_mask;
+	private String log_mask_text; //add
 	private String ins_date;
 	private String upd_date;
 	private int flow_in;
 	private int flow_out;
 	private String process;
+
 	private String protocol; //add
+	private int src_protocol; //add
+	private int dst_protocol; //add
+	private String protocol_text; //add
+	private String src_protocol_name; //add
+	private String dst_protocol_name; //add
+	
+	private String multicast_ip; //add
+	
 	
 	private String flow_in_ver;
 	private String flow_out_ver;
 	private String flow_in_protocol;
 	private String flow_out_protocol;
+	
+	private int src_options;
+	private int dst_options;
+	private String src_options_text;
+	private String dst_options_text;
 }

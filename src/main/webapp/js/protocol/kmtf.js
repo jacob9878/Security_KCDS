@@ -300,7 +300,7 @@ $(function() {
 function setProtocolVerBox() {
 	
 	var dataObj = {
-			protocol: 'kmtf'
+			protocol: 'TCP_KMTF'
 	}
 	
 	$.ajax({

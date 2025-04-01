@@ -667,7 +667,6 @@ public class ServerStateController {
 	public static void dataParsing(String cdsHInfo, HashMap<String, Object> naHInfo, String cdsNInfo, String naNInfo) throws UnknownHostException {
 		try {
 			JSONParser jsonParser = new JSONParser();
-			
 			//cds H
 			if(!cdsHInfo.equals("null")) {
 				try {

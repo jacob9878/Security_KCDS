@@ -3,11 +3,14 @@
     
 <mapper namespace="com.secrab.na.mapper.na.ProtocolVerMapper">
 	<select id="selectProtocolVer" resultType="ProtocolVersionVO">
-		SELECT version_idx, protocol, version, use_yn, note, DATE_FORMAT(ins_date,'%Y-%m-%d %H:%i:%s') as ins_date, DATE_FORMAT(upd_date,'%Y-%m-%d %H:%i:%s') as upd_date
+		SELECT 
+			*
+			, DATE_FORMAT(ins_date,'%Y-%m-%d %H:%i:%s') as ins_date
+			, DATE_FORMAT(upd_date,'%Y-%m-%d %H:%i:%s') as upd_date
 		FROM protocol_version
 		WHERE 1=1
 		AND version_idx > 2
-		<if test="selectProtocol != '' and selectProtocol != null">AND protocol like CONCAT('%',#{selectProtocol},'%')</if>
+		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND protocol like CONCAT(#{selectL4Protocol},'%',#{selectL7Protocol},'%')</if>
 		<if test="selectProtocolVerUse > 0">AND use_yn = #{selectProtocolVerUse}</if>
 		ORDER BY version_idx
 		LIMIT #{pageIndex}, #{listCount}
@@ -17,7 +20,7 @@
 		SELECT count(*) FROM protocol_version
 		WHERE 1=1
 		AND version_idx > 2
-		<if test="selectProtocol != '' and selectProtocol != null">AND protocol like CONCAT('%',#{selectProtocol},'%')</if>
+		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND protocol like CONCAT(#{selectL4Protocol},'%',#{selectL7Protocol},'%')</if>
 		<if test="selectProtocolVerUse > 0">AND use_yn = #{selectProtocolVerUse}</if>
 	</select>
 	
@@ -47,6 +50,13 @@
 		SELECT version_idx, version FROM protocol_version
 		WHERE protocol = #{protocol}
 		AND version_idx > 2
+	</select>
+	
+	<select id="selectPolicyFilter" resultType="ProtocolVersionVO">
+		SELECT version_idx, version 
+		FROM protocol_version
+		WHERE protocol = #{protocol}
+		OR version_idx = 1
 	</select>
 	
 	<select id="selectProtocolVer2" resultType="ProtocolVersionVO">
@@ -92,7 +102,7 @@
 		FROM protocol_version
 		WHERE 1=1
 		AND version_idx > 2
-		<if test="selectProtocol != '' and selectProtocol != null">AND key_code like CONCAT('%',#{selectProtocol},'%')</if>
+		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND key_code like CONCAT('%',#{selectL7Protocol},'%')</if>
 		<if test="selectProtocolVerUse > 0">AND use_yn = #{selectProtocolVerUse}</if>
 		ORDER BY version_idx
 	</select>

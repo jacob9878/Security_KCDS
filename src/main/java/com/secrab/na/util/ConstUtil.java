@@ -52,6 +52,10 @@ public class ConstUtil {
 	public static final int LOC_H = 1;	
 	public static final int LOC_N = 2;
 	
+	//접속방향
+	public static final int CONN_HN = 1;	
+	public static final int CONN_NH = 2;
+	
 	// 엘라스틱 서치 PROCESS TYPE
 	public static final int ELS_TPYE_SCHEDULE = 1;	
 	public static final int ELS_TPYE_MENUAL = 2;
@@ -74,8 +78,8 @@ public class ConstUtil {
 	public static final int CONNECT_FAIL_CNT0 = 0;
 	public static final int CONNECT_FAIL_CNT4 = 4;
 	
-//	public static final String CERT_DIR = "/opt/secrab/ssfs/cert/";
-	public static final String CERT_DIR = "D:/workspace/cert/";
+	public static final String CERT_DIR = "/opt/secrab/ssfs/cert/";
+//	public static final String CERT_DIR = "D:/workspace/cert/";
 	public static final String CLIENT_CERT = "secrab-client.cert";
 	public static final String CLIENT_KEY = "secrab-client.key";
 	public static final String SERVER_CERT = "secrab-server.cert";
@@ -86,4 +90,31 @@ public class ConstUtil {
 	//socket connect port
 	public static final int CONN_H_PORT=1022;
 	public static final int CONN_N_PORT=1023;
+	
+	//src_options
+	public static final int SRC_OPTION_VACCIN=1;
+	public static final int SRC_OPTION_KCDS=4;
+	public static final int SRC_OPTION_LABEL=8;
+	public static final int SRC_OPTION_TLS=16;
+	public static final int SRC_OPTION_IN_TLS=32;
+	public static final int SRC_OPTION_MAC=256;
+	public static final int SRC_OPTION_L7=512;
+	
+	//dst_options
+	public static final int DST_OPTION_VACCIN=1;
+	public static final int DST_OPTION_KCDS=4;
+	public static final int DST_OPTION_LABEL=8;
+	public static final int DST_OPTION_TLS=16;
+	public static final int DST_OPTION_IN_TLS=32;
+	public static final int DST_OPTION_SNAT=256;
+	public static final int DST_OPTION_KEEP_SIP=512;
+	public static final int DST_OPTION_SNI=1024;
+	
+	
+	//CDS PROTOCOL
+	public static final int CDS_PROTOCOL_TCP=1;
+	public static final int CDS_PROTOCOL_UDP=2;
+	public static final int CDS_PROTOCOL_SCTP=3;
+	public static final int CDS_PROTOCOL_KCDS=151;
+	public static final int CDS_PROTOCOL_SIGNAL=241;
 }

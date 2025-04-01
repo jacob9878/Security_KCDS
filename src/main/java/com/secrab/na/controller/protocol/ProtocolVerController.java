@@ -150,14 +150,17 @@ public class ProtocolVerController {
 						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 						
 						List<ProtocolVersionVO> protocolVerList =  protocolVerMapper.selectProtocolVer(vo);
-						List<CodeVO> protocolCodeList = codeMapper.selectPolicyCode();
-						
+						List<CodeVO> l4ProtocolCodeList = codeMapper.selectPolicyCodeList("L4_PROTOCOL");
+						HashMap<String, Object> codeMap = new HashMap<>();
+						codeMap.put("grp", "protocol");
+						codeMap.put("grp_name", vo.getSelectL4Protocol());
+						List<CodeVO> l7ProtocolCodeList = codeMapper.selectCodeLists(codeMap);
 						vo.setProtocolVerList(protocolVerList);
-						vo.setProtocolCodeList(protocolCodeList);
+						vo.setL4ProtocolCodeList(l4ProtocolCodeList);
+						vo.setL7ProtocolCodeList(l7ProtocolCodeList);
 						vo.setCount(nTotalCount);
 						vo.setPages(nTotalPages);
-						vo.setProtocol_version(vo.getSelectProtocol());
-						
+						vo.setProtocol_version("0");
 						mav.addObject("protocolVerListInfo", vo);
 						
 						logger.info("protocolVerList End");

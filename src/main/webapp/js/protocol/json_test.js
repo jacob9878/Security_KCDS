@@ -33,7 +33,7 @@ $(document).ready(function (){
 	$.ajax({
 		url: "/jsonScehmaProtocolVerSelectList",
 		contentType: "application/json",
-		data: JSON.stringify({protocol: 'json'}),
+		data: JSON.stringify({protocol: 'TCP_JSON'}),
 		type: "POST",
 		dataType: "json",
 		error: function(e){

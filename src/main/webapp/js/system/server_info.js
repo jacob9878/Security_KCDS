@@ -278,7 +278,7 @@ function checkList(){
 		getTableData('naNTable', D_N, mode, dataObj.naNData);
 		
 		//서버 별 IP 갯수 확인
-		if( dataObj.naHData.cnt == dataObj.cdsHData.cnt && dataObj.cdsHData.cnt == dataObj.cdsNData.cnt 
+		/*if( dataObj.naHData.cnt == dataObj.cdsHData.cnt && dataObj.cdsHData.cnt == dataObj.cdsNData.cnt 
 			&& (mode == M_PAIR ? dataObj.cdsNData.cnt == dataObj.naNData.cnt : true)){
 			//IP 입력여부 확인
 			if ( dataObj.naHData.ip == ""){
@@ -296,7 +296,7 @@ function checkList(){
 		}
 		else{
 			dataObj.msg += "행 갯수가 동일하지 않습니다.\n서버 IP 등록시 행 갯수가 동일해야합니다.";
-		}
+		}*/
 	}
 	else{
 		dataObj.msg = "표시된 부분의 데이터 형식이 맞지 않습니다.\n수정 후 재요청 부탁드립니다.";

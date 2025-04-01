@@ -51,8 +51,21 @@
 											<tr>
 											    <th>프로토콜</th>
 											    <td>
-													<select id="selectProtocol" name="selectProtocol" class="form-control"></select>
-											    </td>
+											    	<select id="selectL4Protocol" name="selectL4Protocol" class="form-control form-control11 l4Selectbox">
+													  <option value="0">전체</option>
+													  	<c:forEach var="l4Options" items="${protocolVerListInfo.l4ProtocolCodeList}" varStatus="l4Opt" >
+													  		<option value="<c:out value="${l4Options.msg_code}" />" <c:if test="${l4Options.msg_code == protocolVerListInfo.selectL4Protocol}">selected</c:if>><c:out value="${l4Options.msg_code}" /></option>
+									        			</c:forEach>
+													</select>
+												</td>
+												<td>
+													<select id="selectL7Protocol" name="selectL7Protocol" class="form-control form-control12 l7Selectbox">
+													  <option value="0">전체</option>
+													  <c:forEach var="l7Options" items="${protocolVerListInfo.l7ProtocolCodeList}" varStatus="l7Opt" >
+													  		<option value="<c:out value="${l7Options.msg_code}" />" <c:if test="${l7Options.msg_code == protocolVerListInfo.selectL7Protocol}">selected</c:if>><c:out value="${l7Options.msg_code}" /></option>
+									        			</c:forEach>
+													</select>
+										    	</td>
 											    <th>사용여부</th>
 											    <td>
 													<select id="selectProtocolVerUse" name="selectProtocolVerUse" class="form-control">
@@ -130,12 +143,7 @@
 															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectProtocolVerIdx")'>	
 																<td class="hiddenRadio"><input type=radio id="selectProtocolVerIdx" class="hiddenRadio" name="selectProtocolVerIdx" value="${protocolVerList.version_idx}"></td>
 																<td><c:out value="${protocol.count}" /></td>
-																<%-- <td><c:out value="${protocolVerList.protocol}" /></td> --%>
-																<c:forEach var="protocolCodeList" items="${protocolVerListInfo.protocolCodeList}" varStatus="protocolCode" >
-																	<c:if test="${protocolVerList.protocol eq protocolCodeList.grp_name}">
-																		<td><c:out value="${protocolCodeList.msg_code}" /></td>
-																	</c:if>
-																</c:forEach>
+																<td><c:out value="${protocolVerList.protocol}" /></td>
 																<td><c:out value="${protocolVerList.version}" /></td>
 																<c:if test="${protocolVerList.use_yn eq '2'}">
 																	<td>미사용</td>
@@ -188,9 +196,14 @@
 			        <ul>
 			        	<li>
 			        		<span class="madalSub">* 프로토콜</span>
-			        		<select class="form-control modalInput" id="modalProtocol" name="modalProtocol">
+							<select class="form-control modalInput modalInput11 l4Selectbox" id="modalL4Protocol" name="modalL4Protocol">
 								<option value="">선택</option>
-							  	<!-- <option value="raws">RAWS</option> -->
+								<c:forEach var="l4Options" items="${protocolVerListInfo.l4ProtocolCodeList}" varStatus="l4Opt" >
+							  		<option value="<c:out value="${l4Options.msg_code}" />"><c:out value="${l4Options.msg_code}" /></option>
+			        			</c:forEach>
+							</select>
+							<select class="form-control modalInput modalInput2 l7Selectbox" id="modalL7Protocol" name="modalL7Protocol">
+								<option value="">선택</option>
 							</select>
 			        	</li>
 			        	<li>
