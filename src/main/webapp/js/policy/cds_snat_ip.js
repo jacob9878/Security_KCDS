@@ -136,13 +136,6 @@ function cdsModalRegistBtn(){
 		nat_ip = $("#modalCdsNatIp").val();
 		
 	var dataObj={
-		location: Number(location),
-		enabled: Number(enabled),
-		label: label,
-		org_ip: org_ip,
-		nat_ip: nat_ip		
-	}
-	var dataObj1={
 		idx: Number(idx),
 		location: Number(location),
 		enabled: Number(enabled),
@@ -150,12 +143,11 @@ function cdsModalRegistBtn(){
 		org_ip: org_ip,
 		nat_ip: nat_ip		
 	}
-	
 	//필수 값 체크
 	var objArr = [
 		{ key : "NUM", value : location, min:1, max:2, text:"도메인"},
 		{ key : "TEXT", value : label, max:8, text:"이름"},
-		{ key : "IPV46_PATTERN", value : org_ip, min:1, max:9, text:"source-ip"},
+		{ key : "IPV46_PATTERN", value : org_ip, min:1, max:32, text:"source-ip"},
 		{ key : "IPV46_PATTERN", value : nat_ip, min:1, max:32, text:"nat-ip"}
 	 ];
 	 
@@ -170,11 +162,21 @@ function cdsModalRegistBtn(){
 		return;
 	}
 	
+	retObj = validChk(objArr);
+	if (!retObj.ret){
+		event.stopPropagation();
+        event.preventDefault();
+        
+		$(".modalWarnText").show();
+		$(".modalWarnText > span").text(retObj.msg);
+		
+		return;
+    }
 	//등록
 	if(reg_mode < 1) {
 		$.ajax({
 			contentType: "application/json; charset=utf-8",
-			url: "/cdsSnatIpRegist",
+			url: "/snatIpRegist",
 			type: "POST",
 			cache: false,
 			dataType: "json",
@@ -204,7 +206,7 @@ function cdsModalRegistBtn(){
 			type: "POST",
 			cache: false,
 			dataType: "json",
-			data: JSON.stringify(dataObj1),
+			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("CDS snatModify err : "+e.responseText);
 				alert(msgs.TX008 + msgs.AL002);

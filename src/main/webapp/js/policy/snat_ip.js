@@ -159,6 +159,7 @@ function modalRegistBtn(){
 		org_ip = $("#modalSourceIp").val(),
 		nat_ip = $("#modalNatIp").val(),
 		tabId = $("#tabId").val();
+		console.log(tabId);
 		
 	var dataObj={
 		idx: Number(idx),
@@ -172,7 +173,7 @@ function modalRegistBtn(){
 	//필수 값 체크
 	var objArr = [
 		{ key : "NUM", value : location, min:1, max:2, text:"도메인"},
-		{ key : "TEXT", value : label, max:8, text:"이름"},
+		{ key : "TEXT", value : label, max:16, text:"이름"},
 		{ key : "IPV46_PATTERN", value : org_ip, min:1, max:32, text:"Source-ip"},
 		{ key : "IPV46_PATTERN", value : nat_ip, min:1, max:32, text:"NAT-IP"}
 	 ];
@@ -243,7 +244,7 @@ function modalRegistBtn(){
 			   	if(result == "success"){
 			   		$.ajax({
 						contentType: "application/json; charset=utf-8",
-						url: "/cdsSnatModify",
+						url: "/snatModify",
 						type: "POST",
 						cache: false,
 						dataType: "json",
@@ -379,4 +380,9 @@ function modalClear(){
 	$("#modalLabel").val("");
 	$("#modalSourceIp").val("");
 	$("#modalNatIp").val("");
+	$("#modalNaLabel").val("");
+	$("#modalNaSourceIp").val("");
+	$("#modalNaNatIp").val("");
+	
+	
 }

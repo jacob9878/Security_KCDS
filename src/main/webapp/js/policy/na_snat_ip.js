@@ -134,29 +134,25 @@ function naModalRegistBtn(){
 		enabled = ($("input:checkbox[name=modalSelectNaEnable]").is(":checked") == true) ? 1 : 0,
 		label = $("#modalNaLabel").val(),
 		org_ip = $("#modalNaSourceIp").val(),
-		nat_ip = $("#modalNaNatIp").val();
+		nat_ip = $("#modalNaNatIp").val(),
+		tabId = $("#tabId").val();
 		
 	var dataObj={
-		location: Number(location),
-		enabled: Number(enabled),
-		label: label,
-		org_ip: org_ip,
-		nat_ip: nat_ip		
-	}
-	var dataObj1={
 		idx: Number(idx),
 		location: Number(location),
 		enabled: Number(enabled),
 		label: label,
 		org_ip: org_ip,
-		nat_ip: nat_ip		
+		nat_ip: nat_ip,
+		tabId: tabId	
 	}
+
 	
 	//필수 값 체크
 	var objArr = [
 		{ key : "NUM", value : location, min:1, max:2, text:"도메인"},
-		{ key : "TEXT", value : label, max:8, text:"이름"},
-		{ key : "IPV46_PATTERN", value : org_ip, min:1, max:9, text:"source-ip"},
+		{ key : "TEXT", value : label, max:16, text:"이름"},
+		{ key : "IPV46_PATTERN", value : org_ip, min:1, max:32, text:"source-ip"},
 		{ key : "IPV46_PATTERN", value : nat_ip, min:1, max:32, text:"nat-ip"}
 	 ];
 	 
@@ -170,6 +166,18 @@ function naModalRegistBtn(){
 		
 		return;
 	}
+	
+	retObj = validChk(objArr);
+	if (!retObj.ret){
+		event.stopPropagation();
+        event.preventDefault();
+        
+		$(".modalWarnText").show();
+		$(".modalWarnText > span").text(retObj.msg);
+		
+		return;
+    }
+	
 	
 	//등록
 	if(reg_mode < 1) {
@@ -205,7 +213,7 @@ function naModalRegistBtn(){
 			type: "POST",
 			cache: false,
 			dataType: "json",
-			data: JSON.stringify(dataObj1),
+			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("snatModify err : "+e.responseText);
 				alert(msgs.TX008 + msgs.AL002);
