@@ -580,7 +580,7 @@ function modalRegistBtn(){
 		{ key : "TEXT02_PATTERN", value : label, min:1, max:32, text:"정책명" },
 		{ key : "IPTEXT_PATTERN", value : src_ip, min:1, max:511, text:"출발지 IP" },
 		{ key : "IPTEXT_PATTERN", value : b_ip, min:1, max:256, required:false, text:"중계 IP" },
-		{ key : "PORT_PATTERN", value : b_port, min:1, max:32, text:"중계 PORT" },
+		{ key : "PROXYPORT_PATTERN", value : b_port, min:1, max:32, text:"중계 PORT" },
 		//{ key : "BINDIPSP_PATTERN", value : proxy_ip, min:1, max:32, required:false, text:"Proxy IP" },
 		{ key : "NUM_0_65535", value : proxy_port, min:1, max:32, required:false, text:"내부 중계 PORT" },
 		{ key : "IPV46DOMAINDST_PATTERN", value : dst_ip, min:1, max:32, text:"목적지 IP" },
