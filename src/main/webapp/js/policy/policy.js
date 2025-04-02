@@ -191,7 +191,15 @@ $(function() {
 					    }
 				    });
 					$('#modalPolicyDstIp').val(policyData.dst_ip);
-					$('#modalPolicyDstport').val(policyData.dst_port);
+					console.log(Number(policyData.dst_port) != 0);
+					if ( policyData.dst_port !=  policyData.b_port && Number(policyData.dst_port) != 0){
+						$('#modalPolicyDstport').val(policyData.dst_port);
+						$("#dstPortCheckbox").prop("checked", false);
+						$('#modalPolicyDstport').prop("disabled", false);
+					}
+					else{
+						$("#dstPortCheckbox").prop("checked", true);
+					}
 					var dstOptions = policyData.dst_options_text.split("/");
 					$('input[name="dstOptions"]').each(function() {
 						for (var i = 0; i < dstOptions.length; i++) {
@@ -212,7 +220,14 @@ $(function() {
 				    });
 					$('#modalPolicyBindIp').val(policyData.b_ip);
 					//$('#modalPolicyProxyIp').val(policyData.proxy_ip);
-					$('#modalPolicyProxyPort').val(policyData.proxy_port);
+					if ( policyData.proxy_port != policyData.b_port && Number(policyData.proxy_port) != 0){
+						$('#modalPolicyProxyPort').val(policyData.proxy_port);
+						$("#proxyPortCheckbox").prop("checked", false);
+						$('#modalPolicyProxyPort').prop("disabled", false);
+					}
+					else{
+						$("#proxyPortCheckbox").prop("checked", true);
+					}
 					$('input[name="proxyOptions"]').prop('checked', false);
 					$('input[name="proxyOptions"]').each(function() {
 						for (var i = 0; i < srcOptions.length; i++) {
@@ -450,6 +465,28 @@ $(function() {
 	    $("#modalPolicySrcIp").val(values.join(','));
 	    $("#modalDetailShowBtn").show();
 	});
+	
+	//목적지 포트 체크 박스
+	$("#dstPortCheckbox").change(function(){
+		var isChecked = $(this).prop("checked");
+		if ( isChecked ){
+			$("#modalPolicyDstport").prop("disabled", true);
+		}
+		else{
+			$("#modalPolicyDstport").prop("disabled", false);
+		}
+	});
+	
+	//내부 중계 포트 체크 박스
+	$("#proxyPortCheckbox").change(function(){
+		var isChecked = $(this).prop("checked");
+		if ( isChecked ){
+			$("#modalPolicyProxyPort").prop("disabled", true);
+		}
+		else{
+			$("#modalPolicyProxyPort").prop("disabled", false);
+		}
+	});
 });
 
 function search() {
@@ -493,10 +530,10 @@ function modalRegistBtn(){
 		src_options = getOptions("srcOptions"),
 		src_protocol = $("#modalSrcProtocol").val(),
 		proxy_ip = "",
-		proxy_port = $("#modalPolicyProxyPort").val(),
+		proxy_port = ($("#proxyPortCheckbox").prop("checked")? '0' :$("#modalPolicyProxyPort").val()),
 		dst_protocol = $("#modalDstProtocol").val(),
 		dst_ip = $("#modalPolicyDstIp").val(),
-		dst_port = $("#modalPolicyDstport").val(),
+		dst_port = ($("#dstPortCheckbox").prop("checked")? '0' :$("#modalPolicyDstport").val()),
 		dst_options = getOptions("dstOptions"),
 		log_mask = getOptions("logOptions"),
 		mode_text = (mode < 1) ? "등록" : "수정",
@@ -535,7 +572,7 @@ function modalRegistBtn(){
 			log_mask: Number(log_mask),
 			msg: msg
 	}
-
+	console.log(dataObj);
 	//필수 값 체크
 	var objArr = [
 		{ key : "NUM", value : direct, min:1, max:32, text:"접속방향" },
@@ -713,6 +750,10 @@ function modalClear(){
 	$('#modalPolicyDstIp').val("");
 	$('#modalPolicyDstport').val("");
 	$("input[name='dstOptions']").prop("checked", false);
+	$("#proxyPortCheckbox").prop("checked", true);
+	$("#modalPolicyProxyPort").prop("disabled", true);
+	$("#dstPortCheckbox").prop("checked", true);
+	$("#modalPolicyDstport").prop("disabled", true);
 	$("input[name='logOptions']").prop("checked", false);
 	$("input[name='logOptions'][value='1']").prop("checked", true); //INFO LOG check
 	$("input[name='logOptions'][value='8']").prop("checked", true); //ERROR LOG check

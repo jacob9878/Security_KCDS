@@ -803,7 +803,8 @@
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* 목적지 PORT</span>
-			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyDstport" name="modalPolicyDstport" />
+			        		<label><input type="checkbox" id="dstPortCheckbox" value="1"><span>중계 PORT와 동일</span></label>
+			        		<input class="form-control modalInput modalInput16" type="text" id="modalPolicyDstport" name="modalPolicyDstport" />
 			        	</li>
 			        	<li class="optionLi">
 			        		<span class="madalSub">목적지 옵션</span>
@@ -847,7 +848,8 @@
 			        	</li>
 			        	<li id="naProxyPortLi">
 			        		<span class="madalSub"> 내부 중계 PORT</span>
-			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyProxyPort" name="modalPolicyProxyPort" />
+			        		<label><input type="checkbox" id="proxyPortCheckbox" value="1"><span>중계 PORT와 동일</span></label>
+			        		<input class="form-control modalInput modalInput16" type="text" id="modalPolicyProxyPort" name="modalPolicyProxyPort" />
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">내부 옵션</span>

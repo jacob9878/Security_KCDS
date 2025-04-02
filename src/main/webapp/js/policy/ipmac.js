@@ -155,6 +155,12 @@ $(function() {
 	$("#cdsPolicySynctBtn").click(function(){
 		$('#cdsPolicySyncModal').modal('show');
 	});
+	
+	// 도메인 변경시 IP MAC 검색 리스트 숨김 처리
+	$("#modalIpMacDomain").click(function(){
+		$(".modal-svrPolicy-dialog").css({"width": "500px"});
+		$(".modalIpmacDiv").hide();
+	});
 });
 
 function ipmacSearch() {

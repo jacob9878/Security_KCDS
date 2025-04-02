@@ -2346,6 +2346,11 @@ p.top_na {
 	vertical-align: middle;
 }
 
+.modalInput16 {
+	margin-left: 5px;
+	width: 210px;
+}
+
 .modalInput15 {
 	width: 235px;
 }
