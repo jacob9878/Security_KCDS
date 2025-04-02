@@ -63,5 +63,6 @@
 	<select id="selectProxyConfigValue" resultType="String" parameterType="String">
 		SELECT value FROM config_proxy
 		WHERE pkey = #{pkey}
+		LIMIT 1
 	</select>
 </mapper>

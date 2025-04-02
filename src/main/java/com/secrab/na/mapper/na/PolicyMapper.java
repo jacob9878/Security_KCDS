@@ -27,7 +27,7 @@ public interface PolicyMapper {
 	public void syncFilterNat() throws Exception;
 	public List<PolicyVO> selectPolicyExcel(PolicyListVO vo) throws Exception;
 	
-	public int selectPolicyNo() throws Exception;
+	public int selectPolicyNo( int idx ) throws Exception;
 	
 	public List<PolicyVO> selectPolicyConfigProtocol(Map<String, Object> policy) throws Exception;
 	public void insTableSync(Map<String, Object> syncVO);

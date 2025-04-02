@@ -476,9 +476,9 @@ public class PolicyController {
 			logger.info("Policy Insert Start "+policy.get("idx"));
 			if ( (int)policy.get("idx") == 0 ){
 				int node = CommonUtil.getStringtoIntDefault(proxyConfigMapper.selectProxyConfigValue("node"), 0) ;
-				int naIdx = policyMapper.selectPolicyNo();
+				int naIdx = policyMapper.selectPolicyNo(node);
 				int cdsIdx = cdsPolicyMapper.selectCdsPolicyNo();
-				int idx = (naIdx > cdsIdx ? ++naIdx : ++cdsIdx)+(node*1000);
+				int idx = (naIdx > cdsIdx ? ++naIdx : ++cdsIdx)+((node > 0 ? node-1 : node)*10000);
 				naMap.replace("idx", idx);
 				cdsMap.replace("idx", idx);
 			}

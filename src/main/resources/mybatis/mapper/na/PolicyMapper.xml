@@ -123,9 +123,10 @@
 	</select>
 	
 	
-	<select id="selectPolicyNo" resultType="int">
+	<select id="selectPolicyNo" parameterType="int" resultType="int">
 		SELECT max(policy_no) 
 		FROM policy
+		<if test="idx > 0">WHERE policy_no BETWEEN #{idx} AND #{idx}+10000</if>
 	</select>
 	
 	<select id="insPolicy" parameterType="PolicyVO" resultType="PolicyVO">
