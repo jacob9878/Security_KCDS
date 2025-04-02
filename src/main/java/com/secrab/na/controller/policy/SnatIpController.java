@@ -336,33 +336,39 @@ public class SnatIpController {
 			logger.info("idx : " + idx+", cdsIdx : " + cdsIdx);
 			snat.replace("idx", "");
 			snat.put("idx", (idx >= cdsIdx ? ++idx : ++cdsIdx));
+			strResult = "success";
 			logger.info("final idx : " + snat.get("idx").toString());
 		} catch (Exception e) {
 			logger.error("SnatIp Insert Err 1 : " + e);
+			strResult = "fail";
 		}
-		try {
-			//공통일 경우 변경
-			if (tabId.equals("#snatip") ) {
-				snatIpMapper.insNaSnatIp(snat);
-				cdsSnatIpMapper.insCdsSnatIp(snat);
-			}else if(snat.get("tabId").toString().equals("#nasnatip")) {
-				snatIpMapper.insNaSnatIp(snat);
-			}else {
-				cdsSnatIpMapper.insCdsSnatIp(snat);
+		if (strResult == "success") {
+			try {
+				//공통일 경우 변경
+				if (tabId.equals("#snatip") ) {
+					snatIpMapper.insNaSnatIp(snat);
+					cdsSnatIpMapper.insCdsSnatIp(snat);
+					
+				}else if(snat.get("tabId").toString().equals("#nasnatip")) {
+					snatIpMapper.insNaSnatIp(snat);
+
+				}else {
+					cdsSnatIpMapper.insCdsSnatIp(snat);
+				}
+				strResult = "success";
+			}catch (Exception e) {
+				logger.error("SnatIp Insert Err 2 " + e);
+				strResult = "fail";
 			}
-			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-		
-		}catch (Exception e) {
-			logger.error("SnatIp Insert Err 2 " + e);
 		}
+		
+		JSONObject jsonObj = new JSONObject();
+		jsonObj.put("result", strResult);
+		
+		PrintWriter out = res.getWriter(); 
+		out.print(jsonObj.toJSONString());
+		out.flush();
+		out.close();
 		return new ModelAndView("policy/snat_ip_list");
 		
 	}
