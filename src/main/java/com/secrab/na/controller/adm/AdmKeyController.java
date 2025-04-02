@@ -12,12 +12,6 @@ import java.security.spec.RSAPublicKeySpec;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-import lombok.RequiredArgsConstructor;
-
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
@@ -37,7 +31,7 @@ import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.AdmKeyMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
-import com.secrab.na.mapper.na.ProxyConfigMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
@@ -55,6 +49,12 @@ import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.ReturnVO;
 
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+import lombok.RequiredArgsConstructor;
+
 
 @Controller
 @RequiredArgsConstructor
@@ -69,9 +69,6 @@ public class AdmKeyController {
 	@Resource(name="com.secrab.na.mapper.na.AdmKeyMapper")
 	AdmKeyMapper admKeyMapper;
 	
-	@Resource(name="com.secrab.na.mapper.na.ProxyConfigMapper")
-	ProxyConfigMapper proxyConfigMapper;
-	
 	@Resource(name="com.secrab.na.mapper.na.MenuMapper")
 	MenuMapper menuMapper;
 	
@@ -80,6 +77,9 @@ public class AdmKeyController {
 	
 	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
+
+	@Autowired
+	private ServerInfoMapper serverInfoMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
@@ -179,7 +179,7 @@ public class AdmKeyController {
 					 
 						
 						//2025.1.21 추가 PAIR 모드 여부 체크
-						String pair_useyn = admKeyMapper.selectPairmodeUseYN();
+						int pair_useyn = userVO.getNa_pairmode();
 						
 						
 						req.setAttribute("RSAModulus", publicKeyModulus); 
@@ -263,7 +263,7 @@ public class AdmKeyController {
 				strResult = "conn_fail";
 			} else {
 				String in = "";
-				String ip = proxyConfigMapper.selectProxyConfigValue("cds_ip");
+				String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
 				
 				
 				if (command.equals("generate")) {

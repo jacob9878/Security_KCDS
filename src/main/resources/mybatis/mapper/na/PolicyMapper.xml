@@ -132,7 +132,7 @@
 	<select id="insPolicy" parameterType="PolicyVO" resultType="PolicyVO">
 		INSERT INTO policy
 		(policy_no, direct, demand, status, use_yn, name, process, protocol, flow_in, flow_out, multicast_ip, s_ip, b_ip, b_port, 
-		proxy_ip, proxy_port, src_options, d_ip, d_port, dst_options, log_mode, ins_date, upd_date) 
+		proxy_ip, proxy_port, src_options, d_ip, d_port, dst_options, log_mask, ins_date, upd_date) 
 		VALUES 
 		(#{idx}, #{connection_dir}, 0, 0, #{enabled}, #{label}, #{process}, #{protocol}, #{flow_in}, #{flow_out}, #{multicast_ip}, #{src_ip}, #{b_ip}, #{b_port},
 		#{proxy_ip}, #{proxy_port}, #{src_options}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask}, now(), now())
@@ -141,7 +141,7 @@
 	<select id="insUpdPolicy" parameterType="PolicyVO" resultType="PolicyVO">
 		INSERT INTO policy
 		(policy_no, direct, demand, status, use_yn, name, process, protocol, flow_in, flow_out, multicast_ip, s_ip, b_ip, b_port, 
-		proxy_ip, proxy_port, src_options, d_ip, d_port, dst_options, log_mode, ins_date, upd_date) 
+		proxy_ip, proxy_port, src_options, d_ip, d_port, dst_options, log_mask, ins_date, upd_date) 
 		VALUES 
 		(#{idx}, #{connection_dir}, 0, 0, #{enabled}, #{label}, #{process}, #{protocol}, #{flow_in}, #{flow_out}, #{multicast_ip}, #{src_ip}, #{b_ip}, #{b_port},
 		#{proxy_ip}, #{proxy_port}, #{src_options}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask}, now(), now())
@@ -163,7 +163,7 @@
 		d_ip = #{dst_ip}, 
 		d_port = #{dst_port}, 
 		dst_options = #{dst_options}, 
-		log_mode = #{log_mask},
+		log_mask = #{log_mask},
 		upd_date = now()
 	</select>
 	
@@ -174,7 +174,7 @@
 			p.direct as connection_dir,
 			p.use_yn as enabled,
 			p.name as label,
-			p.log_mode as log_mask,
+			p.log_mask as log_mask,
 			p.s_ip as src_ip,
 			p.d_ip as dst_ip,
 			p.d_port as dst_port,
@@ -206,7 +206,7 @@
 		proxy_port = #{proxy_port},
 		d_ip = #{d_ip}, 
 		d_port = #{d_port}, 
-		log_mode = #{log_mode}, 
+		log_mask = #{log_mask}, 
 		upd_date =now()
 		WHERE policy_no = #{policy_no}
 	</select>

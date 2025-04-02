@@ -156,6 +156,7 @@ $(function() {
 				success: function(data){
 					var policyData = data.policyList;
 					mode = 1;
+					console.log(data);
 					$(".modal-title").text("정책 수정");
 					$("#modalRegistBtn").text("수정");
 					$("#modalPolicyIdx").val(policyData.idx);
@@ -710,6 +711,7 @@ function modalSyncBtn(){
 function modalClear(){
 	mode = 0;
 	var tabId = $("#tabId").val();
+	$("#modalPolicyIdx").val("");
 	$(".modal-title").text("정책 등록");
 	$("#modalRegistBtn").text("등록");
 	$("#modalPolicyDirect").val("");
