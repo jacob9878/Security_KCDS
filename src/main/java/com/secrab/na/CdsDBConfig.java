@@ -112,11 +112,8 @@ public class CdsDBConfig {
         
         //ssl set
         Properties dsProperties = new Properties();
-        dsProperties.setProperty("sslMode", "trust");
-        // mtls 적용
-        dsProperties.setProperty("keyStore", config.get("ssl-p12"));
-        dsProperties.setProperty("keyStorePassword", config.get("ssl-password"));
-        dsProperties.setProperty("keyStoreType", "PKCS12");
+        dsProperties.setProperty("sslMode", "verify-ca");
+        dsProperties.setProperty("tlsSocketType", "Custom");
         
 		HikariDataSource dataSource = new HikariDataSource();
 		dataSource.setDriverClassName("org.mariadb.jdbc.Driver");
