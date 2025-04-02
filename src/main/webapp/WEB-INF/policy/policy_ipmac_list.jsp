@@ -567,7 +567,7 @@
 			        		<button type="button" class="btn modalChkBtn" id="modalIpMacMacBtn">${msgs.TX031}</button>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* ${msgs.TX091}</span>
+			        		<span class="madalSub">${msgs.TX091}</span>
 			        		<input class="form-control modalInput" type="text" id="modalIpMacMac" name="modalIpMacMac" />
 			        	</li>
 			        	<li>
