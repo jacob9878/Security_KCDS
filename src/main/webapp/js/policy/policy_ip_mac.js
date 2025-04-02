@@ -202,9 +202,9 @@ $(function() {
 			tabId = $("#tabId").val(),
 			mode_text = (mode < 1) ? msgs.TX008 : msgs.TX009,
 			loc_text = $("#modalIpMacDomain option:selected").text(),
-			useyn_text = (enabled == 2) ? msgs.TX099 : msgs.TX098,
-			msg = msgs.MN016+" /"+tabId+" ["+mode_text+" : "+msgs.TX038+" : "+loc_text+", "+msgs.TX097+" : "+useyn_text+", "
-				  +msgs.TX034+" : "+ip+", "+msgs.TX091+" : "+mac+", "+msgs.TX100+" : "+label;
+			useyn_text = (enabled == 2) ? msgs.TX100 : msgs.TX099,
+			msg = msgs.MN016+" /"+tabId+" ["+mode_text+" : "+msgs.TX038+" : "+loc_text+", "+msgs.TX098+" : "+useyn_text+", "
+				  +msgs.TX034+" : "+ip+", "+msgs.TX091+" : "+mac+", "+msgs.TX101+" : "+label;
 		
 		var dataObj = {
 				idx: Number(idx),
@@ -222,7 +222,7 @@ $(function() {
 			{ key : "NUM", value : location, min:1, max:2, text:msgs.TX038 },
 			{ key : "IPVSP6_PATTERN", value : ip, min:7, max:64, text:msgs.TX034 },
 			{ key : "MAC_PATTERN", value : mac, required:false, min:17, max:32, text:msgs.TX091 },
-			{ key : "TEXT_PATTERN", value : label, required:false, min:1, max:32, text:msgs.TX100 }
+			{ key : "TEXT_PATTERN", value : label, required:false, min:1, max:32, text:msgs.TX101 }
 		 ];
 		
 		var retObj = nullChk(objArr);

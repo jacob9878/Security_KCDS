@@ -577,7 +577,7 @@
 											            <th width="2%">No</th>
 											            <th width="4%">정책<br/>번호</th>
 											            <th width="4%">접속<br/>방향</th>
-											            <th width="4%">${msgs.TX097}</th>
+											            <th width="4%">${msgs.TX098}</th>
 											            <th width="%">정책명</th>
 											            <th width="4%">${msgs.TX082}</th>
 											            <th width="6%">출발지<br/>프로토콜</th>
@@ -614,10 +614,10 @@
 																</c:if>
 																<!-- 사용여부 -->
 																<c:if test="${cdsPolicyList.enabled eq '2'}">
-																	<td>${msgs.TX099}</td>
+																	<td>${msgs.TX100}</td>
 																</c:if>
 																<c:if test="${cdsPolicyList.enabled eq '1'}">
-																	<td>${msgs.TX098}</td>
+																	<td>${msgs.TX099}</td>
 																</c:if>
 																<td><c:out value="${cdsPolicyList.label}" /></td>
 																<!-- 권한 -->

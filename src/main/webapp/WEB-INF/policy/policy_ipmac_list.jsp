@@ -69,11 +69,11 @@
 													  	<option value="2" <c:if test="${ipMacListInfo.selectIpMacDomain eq 2}">selected</c:if>>N</option>
 													</select>
 											    </td>
-											    <th>${msgs.TX097}</th>
+											    <th>${msgs.TX098}</th>
 											    <td>
 											    	<select id="selectIpMacEnabled" name="selectIpMacEnabled" class="form-control">
 													  <option value="0">${msgs.TX033}</option>
-													  <option value="2" <c:if test="${ipMacListInfo.selectIpMacEnabled eq 2}">selected</c:if>>${msgs.TX098}</option>
+													  <option value="2" <c:if test="${ipMacListInfo.selectIpMacEnabled eq 2}">selected</c:if>>${msgs.TX100}</option>
 													  <option value="1" <c:if test="${ipMacListInfo.selectIpMacEnabled eq 1}">selected</c:if>>${msgs.TX099}</option>
 													</select>
 											    </td>
@@ -126,10 +126,10 @@
 											          	<th width="1%">&nbsp;</th>
 											            <th width="2%">No</th>
 											            <th width="6%">${msgs.TX038}</th>
-											            <th width="6%">${msgs.TX097}</th>
+											            <th width="6%">${msgs.TX098}</th>
 											            <th width="35%">${msgs.TX034}</th>
 											            <th width="35%">${msgs.TX091}</th>
-											            <th width="%">${msgs.TX100}</th>
+											            <th width="%">${msgs.TX101}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
@@ -152,10 +152,10 @@
 																	<td class="colorTdN">N</td>
 																</c:if>
 																<c:if test="${ipMacList.enabled eq '2'}">
-																	<td>${msgs.TX099}</td>
+																	<td>${msgs.TX100}</td>
 																</c:if>
 																<c:if test="${ipMacList.enabled eq '1'}">
-																	<td>${msgs.TX098}</td>
+																	<td>${msgs.TX099}</td>
 																</c:if>
 																<td><c:out value="${ipMacList.ip}" /></td>
 																<td><c:out value="${ipMacList.mac}" /></td>
@@ -205,12 +205,12 @@
 													  	<option value="2" <c:if test="${ipMacListInfo.selectNaIpMacDomain eq 2}">selected</c:if>>N</option>
 													</select>
 											    </td>
-											    <th>${msgs.TX097}</th>
+											    <th>${msgs.TX098}</th>
 											    <td>
 											    	<select id="selectNaIpMacEnabled" name="selectNaIpMacEnabled" class="form-control">
 													  <option value="0">${msgs.TX033}</option>
-													  <option value="2" <c:if test="${ipMacListInfo.selectNaIpMacEnabled eq 2}">selected</c:if>>${msgs.TX099}</option>
-													  <option value="1" <c:if test="${ipMacListInfo.selectNaIpMacEnabled eq 1}">selected</c:if>>${msgs.TX098}</option>
+													  <option value="2" <c:if test="${ipMacListInfo.selectNaIpMacEnabled eq 2}">selected</c:if>>${msgs.TX100}</option>
+													  <option value="1" <c:if test="${ipMacListInfo.selectNaIpMacEnabled eq 1}">selected</c:if>>${msgs.TX099}</option>
 													</select>
 											    </td>
 											    <th>${msgs.TX034}</th>
@@ -262,10 +262,10 @@
 											          	<th width="1%">&nbsp;</th>
 											            <th width="2%">No</th>
 											            <th width="6%">${msgs.TX038}</th>
-											            <th width="6%">${msgs.TX097}</th>
+											            <th width="6%">${msgs.TX098}</th>
 											            <th width="35%">${msgs.TX034}</th>
 											            <th width="35%">${msgs.TX091}</th>
-											            <th width="%">${msgs.TX100}</th>
+											            <th width="%">${msgs.TX101}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
@@ -340,12 +340,12 @@
 													  	<option value="2" <c:if test="${ipMacListInfo.selectCdsIpMacDomain eq 2}">selected</c:if>>N</option>
 													</select>
 											    </td>
-											    <th>${msgs.TX097}</th>
+											    <th>${msgs.TX098}</th>
 											    <td>
 											    	<select id="selectCdsIpMacEnabled" name="selectCdsIpMacEnabled" class="form-control">
 													  <option value="0">${msgs.TX033}</option>
-													  <option value="2" <c:if test="${ipMacListInfo.selectCdsIpMacEnabled eq 2}">selected</c:if>>${msgs.TX099}</option>
-													  <option value="1" <c:if test="${ipMacListInfo.selectCdsIpMacEnabled eq 1}">selected</c:if>>${msgs.TX098}</option>
+													  <option value="2" <c:if test="${ipMacListInfo.selectCdsIpMacEnabled eq 2}">selected</c:if>>${msgs.TX100}</option>
+													  <option value="1" <c:if test="${ipMacListInfo.selectCdsIpMacEnabled eq 1}">selected</c:if>>${msgs.TX099}</option>
 													</select>
 											    </td>
 											    <th>${msgs.TX034}</th>
@@ -397,10 +397,10 @@
 											          	<th width="1%">&nbsp;</th>
 											            <th width="2%">No</th>
 											            <th width="6%">${msgs.TX038}</th>
-											            <th width="6%">${msgs.TX097}</th>
+											            <th width="6%">${msgs.TX098}</th>
 											            <th width="35%">${msgs.TX034}</th>
 											            <th width="35%">${msgs.TX091}</th>
-											            <th width="%">${msgs.TX100}</th>
+											            <th width="%">${msgs.TX101}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
@@ -554,7 +554,7 @@
 							</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">${msgs.TX097}</span>
+			        		<span class="madalSub">${msgs.TX098}</span>
 			        		<label class="switch modalInput">
 								<input class="switch-input" type="checkbox" id="modalIpMacUse" name="modalIpMacUse" checked="checked"/>
 								<span class="switch-label"></span> 
@@ -571,7 +571,7 @@
 			        		<input class="form-control modalInput" type="text" id="modalIpMacMac" name="modalIpMacMac" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">${msgs.TX100}</span>
+			        		<span class="madalSub">${msgs.TX101}</span>
 			        		<input class="form-control modalInput" type="text" id="modalIpMacLabel" name="modalIpMacLabel" />
 			        	</li>
 			        	<li>
