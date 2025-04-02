@@ -171,8 +171,10 @@ public class PolicyController {
 						mav.setViewName("policy/policy_list");
 						
 						boolean searchFlag = false;
-						if(vo.getSelectPolicySrcIp() != ""  || vo.getSelectPolicySrcPort() != ""
-							|| vo.getSelectPolicyDstIp() != "" || vo.getSelectPolicyDstPort() != "") {
+						if ( (vo.getSelectPolicySrcIp() != null && vo.getSelectPolicySrcIp() != "")  
+								|| (vo.getSelectPolicySrcPort() != null && vo.getSelectPolicySrcPort() != "")
+								|| (vo.getSelectPolicyDstIp() != null && vo.getSelectPolicyDstIp() != "")
+								|| (vo.getSelectPolicyDstPort() != null && vo.getSelectPolicyDstPort() != "")){
 							searchFlag = true;
 						}
 						
@@ -458,6 +460,7 @@ public class PolicyController {
 		return map;
 	}
 	
+	//등록 / 수정
 	@RequestMapping(value={"/policyRegist"}, method=RequestMethod.POST)
 	public @ResponseBody Map<String, String> policyRegistProcess (HttpServletRequest req, HttpServletResponse res, 
 																  @RequestBody Map<String, Object> policy, HttpSession httpSession){
