@@ -394,34 +394,37 @@ public class ProxyConfigController {
 		return proxyConfigList;
 	}
 	
-	@SuppressWarnings("unchecked")
 	@RequestMapping(value={"/proxyConfigModify"}, method=RequestMethod.POST)
-	public ModelAndView proxyConfigModifyProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> proxyConfigModifyProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) proxy.get("msg");
 		String strResult = "fail";
+		String tabId = (String) proxy.get("tabId");
+		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
-			logger.info("Proxy Modify Start");
+			if ( !tabId.equals("#naproxy")) {
+				logger.info("proxy value : " + proxy.get("value").toString() + ", proxy idx : " + proxy.get("idx").toString() );
+				proxyMapper.uptProxy(proxy);
+			}
 			
-			proxyConfigMapper.uptProxyConfig(proxy);
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
-			
+			if ( !tabId.equals("#cdsproxy")) {
+				logger.info("proxy value : " + proxy.get("value").toString() + ", proxy idx : " + proxy.get("idx").toString() );
+				proxyConfigMapper.uptProxyConfig(proxy);
+			}
 			strResult = "success";
 			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-		} catch (Exception e) {
-			logger.error("Proxy Modify Err " + e);
+		}catch (Exception e) {
+			logger.error("Proxy Modify Err  2 : "+e.toString() + ", err message : " + e.getMessage());
+			retMap.put("msg", e.toString());
+			strResult = "fail";
 		}
+		retMap.put("result", strResult);
+		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Udp", msg+"/ Result : "+strResult));
+		logger.info("Proxy Modify End");	
 		
-		return new ModelAndView("policy/proxy_config_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/cdsProxyConfigModifyView"}, method=RequestMethod.POST)
@@ -538,53 +541,4 @@ public class ProxyConfigController {
 		return retMap;
 		
 	}
-	
-	
-	@RequestMapping(value={"/cdsProxySync"}, method=RequestMethod.POST)
-	public ModelAndView proxySyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy, HttpSession httpSession) throws Exception {
-		String sourceIP = CommonUtil.getIp(req);
-		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String msg = (String) proxy.get("msg");
-		String strResult = "fail";
-		String outResult = "fail";
-		HashMap<String, String> retMap = new HashMap<>();
-		
-		try {
-			logger.info("Proxy Sync Start");
-			
-			if (os.contains("win")) { 
-				strResult = "conn_fail";
-				outResult = "conn_fail";
-			} else {
-				String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
-				
-				String in = SocketUtil.syncRequest(1022, "db refresh config_proxy\n", ip);
-				
-				JSONParser jsonParser = new JSONParser();
-				JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
-				
-				strResult = inJsonObject.get("result").toString();
-			}
-			
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			jsonObj.put("outResult", outResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-			
-		} catch (Exception e) {
-			logger.error("Proxy Sync Err " + e);
-			retMap.put("msg", e.toString());
-		}
-		
-		logger.info("Proxy Sync End");
-		
-		return new ModelAndView("policy/proxy_config_list");
-	}
-	
 }

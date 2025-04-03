@@ -584,7 +584,6 @@ public class SnatIpController {
 			String command = ConstUtil.getCommand("db", "policy");
 			String socketRet = "fail";
 			
-			logger.info(snat.get("tabId").toString());
 			//CDS 동기화
 			if ( !snat.get("tabId").toString().equals("#nasnatip")) {
 				socketRet =SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);

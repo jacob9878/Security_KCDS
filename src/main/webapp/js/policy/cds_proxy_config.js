@@ -76,12 +76,12 @@ $(function() {
 					console.log("search err : "+e.responseText);
 				},
 				success: function(result){
-					$("#modalProxyLogMask").empty();
+					$("#modalCdsProxyLogMask").empty();
 					
 					var logMaskData = result.logMaskList;
 					
 					$.each(logMaskData, function(i){
-						$("#modalProxyLogMask").append("<div class='modalProxyLogMaskDiv'><input type='checkbox' id='logMask' name='logMask"+logMaskData[i].msg_code+"' value='"+logMaskData[i].key_code+"'>"+logMaskData[i].msg_code+"</input></div>");
+						$("#modalCdsProxyLogMask").append("<div class='modalProxyLogMaskDiv'><input type='checkbox' id='logMask' name='logMask"+logMaskData[i].msg_code+"' value='"+logMaskData[i].key_code+"'>"+logMaskData[i].msg_code+"</input></div>");
 					});
 					
 					$.ajax({
@@ -98,9 +98,9 @@ $(function() {
 							$("#cdsProxyConfigModal #modalRegistBtn").text("수정");
 							
 							if(data[0].location == 1){
-								$('#modalProxyLocation').val("H");
+								$('#modalCdsProxyLocation').val("H");
 							}else{
-								$('#modalProxyLocation').val("N");
+								$('#modalCdsProxyLocation').val("N");
 							}
 							
 							$('#modalProxyName').val(data[0].name);
@@ -108,32 +108,32 @@ $(function() {
 							console.log("filter : "+data[0].filter);
 							
 							if(data[0].filter == "CODE-proxy-G_LOG_MASK-chk"){
-								$('#modalProxyValue').hide();
+								$('#modalCdsProxyValue').hide();
 								$('#cdsUseYNPattern').hide();
-								$('#modalProxyLogMask').show();
+								$('#modalCdsProxyLogMask').show();
 								logMaskCheckBox(data[0].value);
 								
 								}else if(data[0].filter == "YN_PATTERN"){
 									
 									if(data[0].value == 1){
 										$("input:checkbox[name=cdsUseYNPatternValue]").prop("checked", true);
-										$('#modalProxyValue').hide();
-										$('#modalProxyLogMask').hide();
+										$('#modalCdsProxyValue').hide();
+										$('#modalCdsProxyLogMask').hide();
 										$('#cdsUseYNPattern').show();
 										$('#cdsUseYNPatternValue').val(data[0].value);
 									}else{
 										$("input:checkbox[name=cdsUseYNPatternValue]").prop("checked", false);
-										$('#modalProxyValue').hide();
-										$('#modalProxyLogMask').hide();
+										$('#modalCdsProxyValue').hide();
+										$('#modalCdsProxyLogMask').hide();
 										$('#cdsUseYNPattern').show();
 										$('#cdsUseYNPatternValue').val(data[0].value);
 									}
 									
 								}else {
 									$('#cdsUseYNPattern').hide();
-									$('#modalProxyLogMask').hide();
-									$('#modalProxyValue').show();
-									$('#modalProxyValue').val(data[0].value);
+									$('#modalCdsProxyLogMask').hide();
+									$('#modalCdsProxyValue').show();
+									$('#modalCdsProxyValue').val(data[0].value);
 								}
 							
 							$('#modalProxyDescription').val(data[0].description);
@@ -179,206 +179,71 @@ function cdsGoPage(page) {
 //수정 모달
 function proxyModalRegistBtn(){
 	var idx = $("#modalCdsProxyIdx").val(), 
-		location = $("#modalProxyLocation option:selected").val(),
-		name = $("#modalProxyName").val(),
-		value = $("#modalProxyValue").val(),
-		description = $("#modalProxyDescription").val(),
-		log_mask = 9,
-		direct_text = (location == 2) ? "N" : "H",
-		logMask_text = "",
-		msg = "범용보안통제서버 Proxy 수정 : 도메인 = "+direct_text+", 이름 = "+name+", value = "+value+", description = "+description;
-	
-	var chkValue = 0;
-	
-	if($('input:checkbox[id="logMask"]:checked').length > 0 ){
-		if($('input[name="logMaskINFO"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[name="logMaskINFO"]').val());
-			logMask_text += " INFO";
+	 	name = $("#modalProxyName").val(),
+		value,
+		filter = $("#cdsValueFilter").val(),
+		description = $('#modalProxyDescription').val(),
+		location = $('#modalCdsProxyLocation').val(),
+		msg = "범용 보안 통제서버 Proxy 수정 : 도메인 = "+location+", key 이름 : "+name+", Description = "+description,
+		tabId = $("#tabId").val();
+		
+		if ( filter.includes('chk')){
+			value=0;
+			$("input[id='logMask']:checked").each(function() {
+		        value +=Number($(this).val());
+		    });
+		    value = String(value);
 		}
-		if($('input[name="logMaskDEBUG"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[name="logMaskDEBUG"]').val());
-			logMask_text += " DEBUG";
+		else if ( filter.includes('YN_PATTERN')){
+			value = ($("input:checkbox[name=cdsUseYNPatternValue]").is(":checked") == true) ? 1 : 2;
 		}
-		if($('input[name="logMaskWARNING"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[name="logMaskWARNING"]').val());
-			logMask_text += " WARNING";
-		}
-		if($('input[name="logMaskERROR"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[name="logMaskERROR"]').val());
-			logMask_text += " ERROR";
-		}
-		if($('input[name="logMaskSYSLOG"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[name="logMaskSYSLOG"]').val());
-			logMask_text += " SYSLOG";
+		else{
+			value = $("#modalCdsProxyValue").val();
+			var objArr = [
+				{ key : filter, value : value, range:true, min:1, max:32, text:pkey }
+		 	];
+		 	var retObj = nullChk(objArr);
+			if (!retObj.ret){
+				$(".modalWarnText").show();
+				$(".modalWarnText > span").text(retObj.msg);
+				return;
+			}
+			retObj = validChk(objArr);
+			if (!retObj.ret){
+				$(".modalWarnText").show();
+				$(".modalWarnText > span").text(retObj.msg);
+				return;
+		    }
 		}
 		
-		log_mask = chkValue;
-	}else if(value == "" && $('input:checkbox[id="logMask"]:checked').length == 0){
-		event.stopPropagation();
-        event.preventDefault();
-		$(".modalWarnText").show();
-		$(".modalWarnText > span").text("value를 " +msgs.DI007);
-		
-		return;
-	}
-	
-	if(name=="log_mask" && (value == "" || value == null)){
-		value = String(log_mask)
-	}
-	
-	var dataObj = {
+		var dataObj = {
 			idx: Number(idx),
-			location: Number(location),
-			name: name,
 			value: value,
-			description: description,
+			tabId: tabId,
 			msg: msg
-	}
-	
-	//필수 값 체크
-	var objArr = [
-		{ key : "NUM", value : location, min:1, max:2, text:"도메인" },
-		{ key : "TEXT", value : name, min:2, max:31, text:"이름" },
-		{ key : "TEXT", value : value, min:1, max:255, text:"value" },
-		{ key : "ALLTEXT", value : description, required:false, min:1, max:255, text:"Description" }
-	 ];
-	
-	var objArr2 = [
-		{ key : "NUM", value : location, min:1, max:2, text:"도메인" },
-		{ key : "TEXT", value : name, min:2, max:31, text:"이름" },
-		{ key : "ALLTEXT", value : description, required:false, min:1, max:255, text:"Description" }
-	 ];
-	
-	var retObj = nullChk(objArr2);
-	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-		
-		$(".modalWarnText").show();
-		$(".modalWarnText > span").text(retObj.msg);
-		
-		return;
-	}
-	
-	if(name == "log_mask"){
-		//유효성 검사
-		retObj = validChk(objArr2);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	} else if (name == "integrity_schedule"){
-		var objArr = [
-			{ key : "NUM", value : location, min:1, max:2, text:"도메인" },
-			{ key : "TEXT", value : name, min:2, max:31, text:"이름" },
-			{ key : "NUM", value : value, range:true, min:2, max:4, text:"value" }
-		 ];
-		
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	} else if (name == "integrity_precision") {
-		var objArr = [
-			{ key : "NUM", value : location, min:1, max:2, text:"도메인" },
-			{ key : "TEXT", value : name, min:2, max:31, text:"이름" },
-			{ key : "NUM_0_1", value : value, range:true, min:1, max:1, text:"value" }
-		 ];
-		
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	} else if (name == "na_address") {
-		var objArr = [
-			{ key : "NUM", value : location, min:1, max:2, text:"도메인" },
-			{ key : "TEXT", value : name, min:2, max:31, text:"이름" },
-			{ key : "IPV46_PATTERN", value : value, min:7, max:45, text:"value" }
-		 ];
-		
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	}else if (name == "inet_udp_lifetime") {
-		var objArr = [
-			{ key : "NUM", value : location, min:1, max:2, text:"도메인" },
-			{ key : "TEXT", value : name, min:2, max:31, text:"이름" },
-			{ key : "NUM", value : value, min:7, max:45, text:"value" }
-		 ];
-		
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	} else {
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	}
-	
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/proxyModify",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("modify err : "+e.responseText);
-			alert("수정에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-		    var result = myJObject.result;
-		    
-		   	if(result == "success"){
-		   		alert("수정에 성공하였습니다.");
-		   		cdsProxysearch();
-		   	} else {
-		   		alert("수정에 실패하였습니다.");
-		   	}
 		}
-	});
+		
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+				url: "/proxyConfigModify",
+				type: "POST",
+				cache: false,
+				dataType: "json",
+				data: JSON.stringify(dataObj),
+				error: function(e){
+					console.log("modify err : "+e.responseText);
+					alert("수정에 실패하였습니다.");
+				},
+				success: function(responseData) {
+					var myJObject = eval(responseData);
+					var result = myJObject.result;
+					    
+					if(result == "success"){
+					   alert(msgs.TX009+msgs.AL001);
+					   cdsProxysearch();
+					} else {
+					   	alert(msgs.TX009+msgs.AL002);
+					}
+				}
+		});	
 }

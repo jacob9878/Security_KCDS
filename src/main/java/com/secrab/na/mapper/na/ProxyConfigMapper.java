@@ -20,6 +20,7 @@ public interface ProxyConfigMapper {
 	public void uptProxyConfig(Map<String, Object> proxy) throws Exception;
 	public int selectLogDiskPercent(String pkey) throws Exception;
 	public int selectPswdLength() throws Exception;
+	public int selectMaxIdx()throws Exception;
 	
 	public String selectProxyConfigValue(String pkey) throws Exception;
 }

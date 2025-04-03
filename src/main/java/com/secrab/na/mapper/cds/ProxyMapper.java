@@ -15,6 +15,7 @@ public interface ProxyMapper {
 	public int selectProxyCnt(ProxyListVO vo) throws Exception;
 	public void insProxy(Map<String, Object> proxy) throws Exception;
 	public List<ConfigProxyVO> selectProxyModifyView(Map<String, Object> proxy) throws Exception;
+	public int selectMaxIdx()throws Exception;
 	public void uptProxy(Map<String, Object> proxy) throws Exception;
 	public void delProxy(Map<String, Object> proxy) throws Exception;
 	public List<ConfigProxyVO> selectProxyExcel(ProxyListVO vo) throws Exception;

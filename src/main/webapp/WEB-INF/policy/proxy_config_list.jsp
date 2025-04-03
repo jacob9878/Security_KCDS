@@ -452,7 +452,7 @@
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="naModalRegistBtn()">수정</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="naModalRegistBtn()">수정</button>
 			      </div>
 			    </div>
 			  </div>
@@ -471,7 +471,7 @@
 			        <ul>
 			        	<li>
 			        		<span class="madalSub">* 도메인</span>
-			        		<input class="form-control modalInput" type="text" readonly="readonly" id="modalProxyLocation" name="modalProxyLocation" />
+			        		<input class="form-control modalInput" type="text" readonly="readonly" id="modalCdsProxyLocation" name="modalCdsProxyLocation" />
 			        		<!-- <select class="form-control modalInput" id="modalProxyLocation" name="modalProxyLocation">
 								<option value="">선택</option>
 							  	<option value="1">H</option>
@@ -484,8 +484,9 @@
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* Value</span>
-			        		<input class="form-control modalInput" type="text" id="modalProxyValue" name="modalProxyValue" />
-			        		<div class="modalInput" id="modalProxyLogMask"></div>
+			        		<input class="form-control modalInput" type="text" id="modalCdsProxyValue" name="modalCdsProxyValue" />
+			        		<div class="modalInput" id="modalCdsProxyLogMask"></div>
+			        		<input type="hidden" id="cdsValueFilter" />
 			        		<label class="switch modalInput" id="cdsUseYNPattern">
 								<input class="switch-input" type="checkbox" id="cdsUseYNPatternValue" name="cdsUseYNPatternValue" checked="checked"/>
 								<span class="switch-label"></span> 

@@ -328,16 +328,15 @@ function modalDeleteBtn(){
 	});
 }
 
+//동기화 모달
 function modalSyncBtn(){
-	var msg ="";
 	var tabId = $('#tabId').val();
-	
-	var dataObj = {
-		msg : msg,
-		tabId : tabId
-	}
-	
-	$.ajax({
+	var msg = msgs.MN016+" "+msgs.TX011+msgs.TX054+"/"+tabId;
+		var dataObj = {
+			tabId : tabId,
+			msg: msg
+		}
+		$.ajax({
 			contentType: "application/json; charset=utf-8",
 			url: "/snatSync",
 			type: "POST",
@@ -345,34 +344,22 @@ function modalSyncBtn(){
 			dataType: "json",
 			data: JSON.stringify(dataObj),
 			error: function(e){
-				console.log("snatSync err : "+e.responseText);
-				alert("동기화 요청에 실패하였습니다.");
+				console.log("SnatIPSync err : "+e.responseText);
+				alert(msgs.TX011+msgs.AL002);
 			},
 			success: function(responseData) {
 				var myJObject = eval(responseData);
-				var result = myJObject.result,
-					outResult = myJObject.outResult;
+				var result = myJObject.result;
 				
-				if ( result==outResult && result == "ok" ){
-					alert("동기화 요청에 성공하였습니다.");
-					if(tabId ="#snatip"){
-						search();
-					}else if(tabId ="#nasnatip"){
-						nasearch();
-					}else{
-						cdssearch();
-					}
-					
-					
-				} else if ( result==outResult && result == "conn_fail" ){
-					alert("동기화 요청 연결에 실패하였습니다.");
+				if(result == "success"){
+					alert(msgs.TX011+msgs.AL001);
+					search();
 				} else {
-					alert("동기화 요청에 실패하였습니다.\n Reason >> H : "+result+" / N : "+outResult);
+					alert(msgs.TX011+msgs.AL002+ " " +result);
 				}
 			}
 		});
 }
-
 function modalClear(){
 	reg_mode = 0;	
 	

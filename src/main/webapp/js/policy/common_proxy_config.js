@@ -182,386 +182,72 @@ function naModalRegistBtn(){
 	
 	var idx = $("#modalNaProxyIdx").val(), 
 	 	pkey = $("#modalProxyConfigKey").val(),
-		value = $("#modalProxyConfigValue").val(),
-		logMask_text = "",
-		chkValue = 0;
+		value,
+		filter = $("#valueFilter").val(),
+		note = $('#modalProxyConfigNote').val(),
+		location = $('#modalNaProxyLocation').val(),
+		msg = "Proxy 수정 : 도메인 = "+location+", key 이름 : "+pkey+", 값 = "+value+", Notes = "+note,
+		tabId = $("#tabId").val();
 		
-	var tabId = $(this).attr("href");
-	if(tabId == "#naproxy"){
-		if($('input:checkbox[id="logMask"]:checked').length > 0 ){
-		if($('input[name="logMaskINFO"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[name="logMaskINFO"]').val());
-			logMask_text += " INFO";
+		if ( filter.includes('chk')){
+			value=0;
+			$("input[id='logMask']:checked").each(function() {
+		        value +=Number($(this).val());
+		    });
+		    value = String(value);
 		}
-		if($('input[name="logMaskDEBUG"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[name="logMaskDEBUG"]').val());
-			logMask_text += " DEBUG";
+		else if ( filter.includes('YN_PATTERN')){
+			value = ($("input:checkbox[name=naUseYNPatternValue]").is(":checked") == true) ? 1 : 2;
 		}
-		if($('input[name="logMaskWARNING"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[name="logMaskWARNING"]').val());
-			logMask_text += " WARNING";
+		else{
+			value = $("#modalProxyConfigValue").val();
+			var objArr = [
+				{ key : filter, value : value, range:true, min:1, max:32, text:pkey }
+		 	];
+		 	var retObj = nullChk(objArr);
+			if (!retObj.ret){
+				$(".modalWarnText").show();
+				$(".modalWarnText > span").text(retObj.msg);
+				return;
+			}
+			retObj = validChk(objArr);
+			if (!retObj.ret){
+				$(".modalWarnText").show();
+				$(".modalWarnText > span").text(retObj.msg);
+				return;
+		    }
 		}
-		if($('input[name="logMaskERROR"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[name="logMaskERROR"]').val());
-			logMask_text += " ERROR";
-		}
-		if($('input[name="logMaskSYSLOG"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[name="logMaskSYSLOG"]').val());
-			logMask_text += " SYSLOG";
-		}
-		
-		log_mask = chkValue;
-	}else if(value == "" && $('input:checkbox[id="logMask"]:checked').length == 0){
-		event.stopPropagation();
-        event.preventDefault();
-		$(".modalWarnText").show();
-		$(".modalWarnText > span").text("value를 " +msgs.DI007);
-		
-		return;
-	}
-	
-	//필수 값 체크
-	var objArr = [
-		{ key : "NUM", value : location, min:1, max:2, text:"도메인" },
-		{ key : "TEXT", value : pkey, min:2, max:31, text:"key" },
-		{ key : "TEXT", value : value, min:1, max:255, text:"value" },
-	 ];
-	
-	if(pkey=="log_mask" && (value == "" || value == null)){
-		value = log_mask;
-		
-		//필수 값 체크
-		if (value == null || value  == 0){
-			event.stopPropagation();
-	        event.preventDefault();
-			
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-		}
-	
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	}
 		
 		var dataObj = {
-				idx: Number(idx),
-				value: value,
-		}
-	
-	if(pkey == "log_mask"){
-	//필수 값 체크
-	var objArr = [
-		{ key : "TEXT", value : value, min:1, max:255, text:"value" },
-	 ];
-	
-	var retObj = nullChk(objArr);
-	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-		
-		$(".modalWarnText").show();
-		$(".modalWarnText > span").text(retObj.msg);
-		
-		return;
-	}
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	} else if (pkey == "integrity_schedule"){
-		var objArr = [
-			{ key : "NUM", value : value, range:true, min:1, max:65535, text:"value" }
-		 ];
-		
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	} else if (pkey == "integrity_precision") {
-		var objArr = [
-			{ key : "NUM_0_1", value : value, range:true, min:1, max:1, text:"value" }
-		 ];
-		
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	}
-		
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/proxyConfigModify",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("modify err : "+e.responseText);
-				alert("수정에 실패하였습니다.");
-			},
-			success: function(responseData) {
-			var myJObject = eval(responseData);
-		    var result = myJObject.result;
-		    
-		   	if(result == "success"){
-		   		alert("수정에 성공하였습니다.");
-		   		nasearch();
-		   	} else {
-		   		alert("수정에 실패하였습니다.");
-		   	}
-		}
-		});	
-	}
-	
-	// 공통 관리의 경우 cds config_proxy도 같이 수정되어야함. 
-	else{
-		if($('input:checkbox[id="logMask"]:checked').length > 0 ){
-		if($('input[name="logMaskINFO"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[name="logMaskINFO"]').val());
-			logMask_text += " INFO";
-		}
-		if($('input[name="logMaskDEBUG"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[name="logMaskDEBUG"]').val());
-			logMask_text += " DEBUG";
-		}
-		if($('input[name="logMaskWARNING"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[name="logMaskWARNING"]').val());
-			logMask_text += " WARNING";
-		}
-		if($('input[name="logMaskERROR"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[name="logMaskERROR"]').val());
-			logMask_text += " ERROR";
-		}
-		if($('input[name="logMaskSYSLOG"]').is(":checked")) {
-			chkValue += Number($('input:checkbox[name="logMaskSYSLOG"]').val());
-			logMask_text += " SYSLOG";
-		}
-		
-		log_mask = chkValue;
-	}else if(value == "" && $('input:checkbox[id="logMask"]:checked').length == 0){
-		event.stopPropagation();
-        event.preventDefault();
-		$(".modalWarnText").show();
-		$(".modalWarnText > span").text("value를 " +msgs.DI007);
-		
-		return;
-	}
-	
-	if(pkey=="log_mask" && (value == "" || value == null)){
-		value = String(log_mask)
-	}
-	
-	var dataObj = {
 			idx: Number(idx),
-			value: value
-	}
-	
-	//필수 값 체크
-	var objArr = [
-		{ key : "TEXT", value : value, min:1, max:255, text:"value" },
-	 ];
-	
-	if (pkey == "integrity_schedule"){
-		var objArr = [
-			{ key : "NUM", value : value, range:true, min:2, max:4, text:"value" }
-		 ];
-		
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	} else if (pkey == "integrity_precision") {
-		var objArr = [
-			{ key : "NUM_0_1", value : value, range:true, min:0, max:1, text:"value" }
-		 ];
-		
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	} else if (pkey == "inet_udp_lifetime") {
-		var objArr = [
-			{ key : "NUM", value : value, min:7, max:45, text:"value" }
-		 ];
-		
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	} else {
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	}
-		
-		var dataObj = {
-				idx: Number(idx),
-				value: value,
+			value: value,
+			tabId: tabId,
+			msg: msg
 		}
-	
-	if(pkey == "log_mask"){
-	//필수 값 체크
-	var objArr = [
-		{ key : "TEXT", value : value, min:1, max:255, text:"value" },
-	 ];
-	
-	var retObj = nullChk(objArr);
-	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
 		
-		$(".modalWarnText").show();
-		$(".modalWarnText > span").text(retObj.msg);
-		
-		return;
-	}
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	} else if (pkey == "integrity_schedule"){
-		var objArr = [
-			{ key : "NUM", value : value, range:true, min:1, max:65535, text:"value" }
-		 ];
-		
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	} else if (pkey == "integrity_precision") {
-		var objArr = [
-			{ key : "NUM_0_1", value : value, range:true, min:1, max:1, text:"value" }
-		 ];
-		
-		//유효성 검사
-		retObj = validChk(objArr);
-		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			
-			return;
-	    }
-	}
 		$.ajax({
 			contentType: "application/json; charset=utf-8",
-			url: "/proxyConfigModify",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("modify err : "+e.responseText);
-				alert("수정에 실패하였습니다.");
-			},
-			success: function(responseData) {
-			var myJObject = eval(responseData);
-		    var result = myJObject.result;
-		    
-		   	$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/proxyModify",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("modify err : "+e.responseText);
-				alert("수정에 실패하였습니다.");
-			},
-			success: function(responseData) {
-			var myJObject = eval(responseData);
-		    var result = myJObject.result;
-		    
-		   	if(result == "success"){
-		   		alert("수정에 성공하였습니다.");
-		   		nasearch();
-		   	} else {
-		   		alert("수정에 실패하였습니다.");
-		   	}
-		}
+				url: "/proxyConfigModify",
+				type: "POST",
+				cache: false,
+				dataType: "json",
+				data: JSON.stringify(dataObj),
+				error: function(e){
+					console.log("modify err : "+e.responseText);
+					alert("수정에 실패하였습니다.");
+				},
+				success: function(responseData) {
+					var myJObject = eval(responseData);
+					var result = myJObject.result;
+					    
+					if(result == "success"){
+					   alert(msgs.TX009+msgs.AL001);
+					   search();
+					} else {
+					   	alert(msgs.TX009+msgs.AL002);
+					}
+				}
 		});	
-		}
-		});	
-	}
-	
 }
 
 //동기화 모달
