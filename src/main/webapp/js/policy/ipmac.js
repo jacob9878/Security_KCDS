@@ -23,7 +23,6 @@ $(document).ready(function (){
 $(function() {
 	$("#ipmacPageNumList").change(function(){
 		var ipmacPage = $("#ipmacPage").val();
-		var ipmacListCount = $("#ipmacPageNumList option:selected").val();
 		var selectTab = $('#tabId').val();
 		
 		var form = document.getElementById("ipmacForm");

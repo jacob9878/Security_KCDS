@@ -499,7 +499,7 @@ public class PolicyController {
 						//목적지가 CDS이므로 KCDS_IP 볼 수 있도록 빈값 전달 
 						naMap.replace("dst_ip", "");
 						//proxy port가 설정된 경우 목적지 port 변경하여 전달
-						naMap.replace("dst_port", (policy.get("proxy_port").toString().equals("0") ? policy.get("dst_port") : Integer.parseInt(policy.get("proxy_port").toString())));
+						naMap.replace("dst_port",  Integer.parseInt(policy.get("proxy_port").toString()));
 						//목적지가 CDS 이므로 내부 프록시 옵션 전달
 						naMap.replace("dst_options", policy.get("proxy_options"));
 						
@@ -511,7 +511,7 @@ public class PolicyController {
 						//내부 중계 port가 있는 경우 bind port (CDS policy의 proxy_port)변경
 						cdsMap.replace("b_port", (policy.get("proxy_port").toString().equals("0")? policy.get("b_port") : policy.get("proxy_port")));
 						//출발지가 NA 이므로 proxy_option 설정
-						cdsMap.replace("src_options", policy.get("proxy_options"));
+						cdsMap.replace("src_options", changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS));
 						//프록시 옵션에 KCDS 옵션이 있다면 SRC_PROTOCL을 KCDSPROTOCOL로 변경
 						if ( CommonUtil.checkBitData((int)policy.get("proxy_options"), ConstUtil.SRC_OPTION_KCDS) ) {
 							cdsMap.put("src_protocol", ConstUtil.CDS_PROTOCOL_KCDS);
@@ -534,7 +534,7 @@ public class PolicyController {
 						//proxy port가 설정된 경우 목적지 port 변경하여 전달
 						cdsMap.replace("dst_port", (policy.get("proxy_port").toString().equals("0")? policy.get("dst_port") : Integer.parseInt(policy.get("proxy_port").toString())));
 						//목적지가 NA 이므로 내부 프록시 옵션 전달
-						cdsMap.replace("dst_options", policy.get("proxy_options"));
+						cdsMap.replace("dst_options", changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS));
 						//프록시 옵션에 KCDS 옵션이 있다면 DST_PROTOCL을 KCDSPROTOCOL로 변경
 						if ( CommonUtil.checkBitData((int)policy.get("proxy_options"), ConstUtil.SRC_OPTION_KCDS) ) {
 							cdsMap.put("dst_protocol", ConstUtil.CDS_PROTOCOL_KCDS);
@@ -551,8 +551,8 @@ public class PolicyController {
 					cdsMap.replace("b_ip", "");
 					cdsMap.replace("b_port", (policy.get("proxy_port").toString() == "" ? policy.get("dst_port") : Integer.parseInt(policy.get("proxy_port").toString())));
 					cdsMap.replace("dst_port", (policy.get("proxy_port").toString() == "" ? policy.get("dst_port") : Integer.parseInt(policy.get("proxy_port").toString())));
-					cdsMap.replace("src_options", policy.get("proxy_options"));
-					cdsMap.replace("dst_options", policy.get("proxy_options"));
+					cdsMap.replace("src_options", changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS));
+					cdsMap.replace("dst_options", changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS));
 					//프록시 옵션에 KCDS 옵션이 있다면 DST_PROTOCL을 KCDSPROTOCOL로 변경
 					if ( CommonUtil.checkBitData((int)policy.get("proxy_options"), ConstUtil.SRC_OPTION_KCDS) ) {
 						cdsMap.put("src_protocol", ConstUtil.CDS_PROTOCOL_KCDS);
@@ -574,8 +574,8 @@ public class PolicyController {
 				else {
 					naMap.replace("src_options", ((int)policy.get("src_options")+(int)policy.get("proxy_options")));
 					naMap.replace("dst_options", ((int)policy.get("dst_options")+(int)policy.get("proxy_options")));
-					cdsMap.replace("src_options", ((int)policy.get("src_options")+(int)policy.get("proxy_options")));
-					cdsMap.replace("dst_options", ((int)policy.get("dst_options")+(int)policy.get("proxy_options")));
+					cdsMap.replace("src_options", ((int)policy.get("src_options")+changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS)));
+					cdsMap.replace("dst_options", ((int)policy.get("dst_options")+changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS)));
 				}
 			}
 			logger.info("NA MAP :: "+naMap.toString());
@@ -632,6 +632,15 @@ public class PolicyController {
 		return retMap;
 	}
 	
+	private int changeCdsOptions( Object data, int before, int after ) {
+		int options = Integer.parseInt(data.toString());
+		if ( CommonUtil.checkBitData(options, before)) {
+			options = (options - before) + after;
+		}
+		return options;
+	}
+	
+	//수정 데이터 조회
 	@RequestMapping(value={"/policyModifyView"}, method=RequestMethod.POST)
 	public @ResponseBody Map<String, Object> policyModifyView ( HttpSession httpSession, @RequestBody Map<String, Object> reqMap) throws Exception {
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
@@ -651,11 +660,11 @@ public class PolicyController {
 							if ( pVO.getDirect() == ConstUtil.CONN_HN) {
 								pVO.setDst_ip(cdsPolicyList.get(0).getDst_ip());
 								pVO.setDst_port(cdsPolicyList.get(0).getDst_port());
-								pVO.setDst_options(pVO.getDst_options()+cdsPolicyList.get(0).getDst_options());
+								pVO.setDst_options(pVO.getDst_options()+pVO.getSrc_options());
 							}
 							else {
 								pVO.setSrc_ip(cdsPolicyList.get(0).getSrc_ip());
-								pVO.setSrc_options(pVO.getSrc_options()+cdsPolicyList.get(0).getSrc_options());
+								pVO.setSrc_options(pVO.getSrc_options()+pVO.getDst_options());
 								pVO.setB_ip(cdsPolicyList.get(0).getProxy_ip());
 								pVO.setDst_options(pVO.getDst_options());
 							}
@@ -670,6 +679,9 @@ public class PolicyController {
 			pVO.setSrc_options_text(getOptionKey(pVO.getSrc_options(), "SRC_OPTIONS"));
 			pVO.setDst_options_text(getOptionKey(pVO.getDst_options(), "DST_OPTIONS"));
 			pVO.setLog_mask_text(getOptionKey(pVO.getLog_mask(), "LOG_MASK"));
+			
+			reqMap.put("protocol", pVO.getProtocol_text());
+			map.put("protocolVerList", protocolVerMapper.selectPolicyFilter(reqMap));
 			map.put("policyList", pVO);
 			
 		} catch (Exception e) {

@@ -154,9 +154,10 @@ $(function() {
 					console.log("policyModifyView err : "+e.responseText);
 				},
 				success: function(data){
-					var policyData = data.policyList;
-					mode = 1;
 					console.log(data);
+					var policyData = data.policyList;
+					var protocolData = data.protocolVerList;
+					mode = 1;
 					$(".modal-title").text("정책 수정");
 					$("#modalRegistBtn").text("수정");
 					$("#modalPolicyIdx").val(policyData.idx);
@@ -175,11 +176,14 @@ $(function() {
 					}
 					
 					$('#modalL7Protocol').val(policyData.protocol);
-				    $('#modalL7Protocol').trigger('change');
-				    setTimeout(function(){
-						$('#modalPolicyFlowOut').val(policyData.flow_out);
-						$('#modalPolicyFlowIn').val(policyData.flow_in);
-					}, 300);
+					$("#modalPolicyFlowIn").find("option").remove().end().append("<option value=''>선택</option>");
+					$("#modalPolicyFlowOut").find("option").remove().end().append("<option value=''>선택</option>");
+					$.each(protocolData, function(i){
+						$("#modalPolicyFlowIn").append("<option value='"+protocolData[i].version_idx+"'>"+protocolData[i].version+"</option>");
+						$("#modalPolicyFlowOut").append("<option value='"+protocolData[i].version_idx+"'>"+protocolData[i].version+"</option>");
+					});
+					$('#modalPolicyFlowOut').val(policyData.flow_out);
+					$('#modalPolicyFlowIn').val(policyData.flow_in);
 					$('#modalPolicyMulticastIp').val(policyData.multicast_ip);
 					$('#modalPolicySrcIp').val(policyData.src_ip);
 					$('#modalPolicyBindPort').val(policyData.b_port);
@@ -192,7 +196,6 @@ $(function() {
 					    }
 				    });
 					$('#modalPolicyDstIp').val(policyData.dst_ip);
-					console.log(Number(policyData.dst_port) != 0);
 					if ( policyData.dst_port !=  policyData.b_port && Number(policyData.dst_port) != 0){
 						$('#modalPolicyDstport').val(policyData.dst_port);
 						$("#dstPortCheckbox").prop("checked", false);
@@ -573,7 +576,6 @@ function modalRegistBtn(){
 			log_mask: Number(log_mask),
 			msg: msg
 	}
-	console.log(dataObj);
 	//필수 값 체크
 	var objArr = [
 		{ key : "NUM", value : direct, min:1, max:32, text:"접속방향" },

@@ -257,7 +257,7 @@ public class CommonUtil {
         }
     }
 
-	public String getResult(String response) {
+	public static String getResult(String response) {
         try {
         	JSONParser jsonParser = new JSONParser();
             JSONObject inJsonObject = (JSONObject) jsonParser.parse(response);
