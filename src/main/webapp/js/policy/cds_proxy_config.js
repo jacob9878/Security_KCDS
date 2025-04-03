@@ -200,7 +200,7 @@ function proxyModalRegistBtn(){
 		else{
 			value = $("#modalCdsProxyValue").val();
 			var objArr = [
-				{ key : filter, value : value, range:true, min:1, max:32, text:pkey }
+				{ key : filter, value : value, range:true, min:1, max:32, text:value }
 		 	];
 		 	var retObj = nullChk(objArr);
 			if (!retObj.ret){
