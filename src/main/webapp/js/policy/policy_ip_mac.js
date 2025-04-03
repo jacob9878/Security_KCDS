@@ -69,9 +69,9 @@ $(function() {
 	// IP 검색
 	$("#searchIpMacTable").on("keyup", function() {
 	    var value = $(this).val().toLowerCase();
-	    $("#selectTable > tbody > tr").filter(function() {
-	        $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
-	    });
+        $('#selectIpMacTable tbody tr').filter(function() {
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+        });
 	});
 	
 	//도메인 변경시 화면에서 사라짐

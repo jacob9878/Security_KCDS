@@ -1,12 +1,19 @@
 package com.secrab.na.util;
 
 import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
+import java.io.OutputStream;
 import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
+import java.util.Collections;
+import java.util.List;
+
+import javax.net.ssl.SNIHostName;
+import javax.net.ssl.SNIServerName;
+import javax.net.ssl.SSLParameters;
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocketFactory;
 
 import org.apache.thrift.TException;
 import org.apache.thrift.protocol.TBinaryProtocol;
@@ -30,37 +37,28 @@ public class SocketUtil {
 	public static String handleRequest (int port, String addr) throws UnknownHostException{
 		addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
 		String sockResult = "fail";
-//		connTimeout = connTimeout*1000;
-		String[] command = {
-                "openssl", 
-                "s_client", 
-                "-sctp", "-dtls", 
-                "-noservername", "-quiet",
-                "-verify_quiet", addr+":"+Integer.toString(port)
-            }; // 예제 명령어
-
-        ProcessBuilder processBuilder = new ProcessBuilder(command);
-        processBuilder.redirectErrorStream(true); // 오류 스트림을 표준 출력과 합침
 		
 		try {
-			logger.debug("handleRequest INFO :: Connect IP : "+addr+"/ Port : "+port+" / Command : "+command);
-			// 프로세스 실행
-            Process process = processBuilder.start();
-            // 프로세스의 입력 스트림 (명령어 실행 후 입력값 전달)
-            BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(process.getOutputStream()));
-			writer.write("quit\n");
-            writer.flush(); // 반드시 flush() 호출하여 입력이 전달되도록 함
+			logger.debug("INFO :: Connect IP : "+addr+"/ Port : "+port);
+			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
+			SSLSocket sslSocket = (SSLSocket ) sslSocketFactory.createSocket(addr, port);
+			SSLParameters sslParams = sslSocket.getSSLParameters();
+            SNIHostName serverName = new SNIHostName("localhost6");
+            List<SNIServerName> sniHostNames = Collections.singletonList(serverName);
+            sslParams.setServerNames(sniHostNames);
 
-            int exitCode = process.waitFor();
-            logger.debug("OpenSSL 실행 종료, 종료 코드: " + exitCode);
+            // SSLSocket에 설정 적용
+            sslSocket.setSSLParameters(sslParams);
+			sslSocket.startHandshake();
+			
 			sockResult = "success";
 			//logger.info("Socket Result :: "+sockResult);
-//			sslSocket.close();
+			sslSocket.close();
 		} catch (IOException e) {
-			logger.error("handleRequest socketTest Err : "+e);
+			logger.error("socketTest Err : "+e);
 			sockResult = "error";
 		} catch (Exception e) {
-			logger.error("handleRequest socketTest Err : "+e);
+			logger.error("socketTest Err : "+e);
 			sockResult = "error";
 		}
 		
@@ -130,43 +128,36 @@ public class SocketUtil {
 	
 	public static String policySyncRequest(int port, String[] msg, int connTimeout, String addr) throws UnknownHostException {
 		addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
-		StringBuilder sb = new StringBuilder();
 		String sockResult = "fail";
-//		connTimeout = connTimeout*1000;
-		String[] command = {
-                "openssl", 
-                "s_client", 
-                "-sctp", "-dtls", 
-                "-noservername", "-quiet",
-                "-verify_quiet", addr+":"+Integer.toString(port)
-            }; // 예제 명령어
-
-        ProcessBuilder processBuilder = new ProcessBuilder(command);
-        processBuilder.redirectErrorStream(true); // 오류 스트림을 표준 출력과 합침
+		connTimeout = connTimeout*1000;
 		
 		try {
-			logger.debug("policySyncRequest INFO :: Connect IP : "+addr+"/ Port : "+port+" / Command : "+command);
-			// 프로세스 실행
-            Process process = processBuilder.start();
+			logger.info("INFO :: Connect IP : "+addr+"/ Port : "+port);
 
-            // 프로세스의 출력 읽기 (명령어 실행 결과 확인)
-            BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-            
-            // 프로세스의 입력 스트림 (명령어 실행 후 입력값 전달)
-            BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(process.getOutputStream()));
-            
-            for (String msgCommand : msg) {
-	            writer.write(msgCommand);
-	            writer.flush(); // 반드시 flush() 호출하여 입력이 전달되도록 함
-	         // 출력 결과 읽기
-	            String line, fullText="";
-	            while ((line = reader.readLine()) != null) {
-	            	fullText+=line;
-	            	if ( line.equals("}")) {
-	            		break;
-	            	}
-	            }
-				sb.append(fullText);
+			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
+			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
+			sslSocket.setSoTimeout(connTimeout);
+			SSLParameters sslParams = sslSocket.getSSLParameters();
+            SNIHostName serverName = new SNIHostName("localhost6");
+            List<SNIServerName> sniHostNames = Collections.singletonList(serverName);
+            sslParams.setServerNames(sniHostNames);
+
+            // SSLSocket에 설정 적용
+            sslSocket.setSSLParameters(sslParams);
+			sslSocket.startHandshake();
+			
+			OutputStream os = sslSocket.getOutputStream();
+			
+			for (String msgCommand : msg) {
+				os.write(msgCommand.getBytes());
+				StringBuilder sb = new StringBuilder();
+				BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
+				int line;
+				
+				while ((line = br.read()) > 0) {
+					sb.append((char)line);
+				}
+				
 				JSONParser jsonParser = new JSONParser();
 	            JSONObject inJsonObject = (JSONObject) jsonParser.parse(sb.toString().trim());
 	            sockResult = inJsonObject.get("result").toString();
@@ -177,51 +168,18 @@ public class SocketUtil {
 	            	sockResult = "success";
 	            }
 	    		logger.debug("final sockResult : " + sockResult);  
-            }
-			writer.write("quit\n");
-            writer.flush(); // 반드시 flush() 호출하여 입력이 전달되도록 함
-
-            int exitCode = process.waitFor();
-            logger.debug("OpenSSL 실행 종료, 종료 코드: " + exitCode);
-
-//			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
-//			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
-//			sslSocket.setSoTimeout(connTimeout);
-//			sslSocket.startHandshake();
-//			
-//			OutputStream os = sslSocket.getOutputStream();
-//			
-//			for (String msgCommand : msg) {
-//				os.write(msgCommand.getBytes());
-//				BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
-//				int line;
-//				
-//				while ((line = br.read()) > 0) {
-//					sb.append((char)line);
-//				}
-//				
-//				JSONParser jsonParser = new JSONParser();
-//	            JSONObject inJsonObject = (JSONObject) jsonParser.parse(sb.toString().trim());
-//	            sockResult = inJsonObject.get("result").toString();
-//				
-//	            if(!sockResult.equals("ok")) {
-//	            	sockResult = msg + ": fail";
-//	            }else {
-//	            	sockResult = "success";
-//	            }
-//	    		logger.debug("final sockResult : " + sockResult);  
-//			
-//			}
-//			
-//			sslSocket.close();
+			
+			}
+			
+			sslSocket.close();
 		}catch (SocketTimeoutException e) {
-            System.err.println("policySyncRequest socketTest Err : Connect timed out after " + connTimeout + "ms");
+            System.err.println("socketTest Err : Connect timed out after " + connTimeout + "ms");
             sockResult = "error";
         }catch (IOException e) {
-			logger.error("policySyncRequest socketTest Err : "+e);
+			logger.error("socketTest Err : "+e);
 			sockResult = "error";
 		}catch (Exception e) {
-			logger.error("policySyncRequest socketTest Err : "+e);
+			logger.error("socketTest Err : "+e);
 			sockResult = "error";
 		}
 
@@ -232,71 +190,44 @@ public class SocketUtil {
 	public static String syncRequest(int port, String msg, int connTimeout, String addr) throws UnknownHostException {
 		addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
 		String sockResult = "fail";
-		StringBuilder sb = new StringBuilder();
-//		connTimeout = connTimeout*1000;
-		String[] command = {
-                "openssl", 
-                "s_client", 
-                "-sctp", "-dtls", 
-                "-noservername", "-quiet",
-                "-verify_quiet", addr+":"+Integer.toString(port)
-            }; // 예제 명령어
-
-        ProcessBuilder processBuilder = new ProcessBuilder(command);
-        processBuilder.redirectErrorStream(true); // 오류 스트림을 표준 출력과 합침
-		
+		connTimeout = connTimeout*1000;
 		try {
-			// 프로세스 실행
-            Process process = processBuilder.start();
-    		logger.info("syncRequest INFO :: Connect IP : "+addr+"/ Port : "+port);
-            // 프로세스의 출력 읽기 (명령어 실행 결과 확인)
-            BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-            
-            // 프로세스의 입력 스트림 (명령어 실행 후 입력값 전달)
-            BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(process.getOutputStream()));
-            
-            writer.write(msg);
-            writer.flush(); // 반드시 flush() 호출하여 입력이 전달되도록 함
-         // 출력 결과 읽기
-            String line, fullText="";;
-            while ((line = reader.readLine()) != null) {
-            	fullText+=line;
-            	if ( line.equals("}")) {
-            		break;
-            	}
-            }
-			sb.append(fullText);
-			writer.write("quit\n");
-            writer.flush(); // 반드시 flush() 호출하여 입력이 전달되도록 함
-            int exitCode = process.waitFor();
-            logger.debug("OpenSSL 실행 종료, 종료 코드: " + exitCode);
-            //process.destroy();
-//			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
-//			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
-//			sslSocket.setSoTimeout(connTimeout);
-//			sslSocket.startHandshake();
-//			
-//			OutputStream os = sslSocket.getOutputStream();
-//			os.write(msg.getBytes());
-//
-//			BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
-//			int line;
-//			
-//			while ((line = br.read()) > 0) {
-//				sb.append((char)line);
-//			}
+			logger.info("INFO :: Connect IP : "+addr+"/ Port : "+port);
+
+			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
+			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
+			sslSocket.setSoTimeout(connTimeout);
+			SSLParameters sslParams = sslSocket.getSSLParameters();
+            SNIHostName serverName = new SNIHostName("localhost6");
+            List<SNIServerName> sniHostNames = Collections.singletonList(serverName);
+            sslParams.setServerNames(sniHostNames);
+
+            // SSLSocket에 설정 적용
+            sslSocket.setSSLParameters(sslParams);
+			sslSocket.startHandshake();
+			
+			OutputStream os = sslSocket.getOutputStream();
+			os.write(msg.getBytes());
+
+			StringBuilder sb = new StringBuilder();
+			BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
+			int line;
+			
+			while ((line = br.read()) > 0) {
+				sb.append((char)line);
+			}
 			
 			sockResult = sb.toString().trim();
 			
-//			sslSocket.close();
+			sslSocket.close();
 		}catch (SocketTimeoutException e) {
-            System.err.println("syncRequest socketTest Err : Connect timed out after " + connTimeout + "ms");
+            System.err.println("socketTest Err : Connect timed out after " + connTimeout + "ms");
             sockResult = "error";
         }catch (IOException e) {
-			logger.error("syncRequest socketTest Err : "+e);
+			logger.error("socketTest Err : "+e);
 			sockResult = "error";
 		}catch (Exception e) {
-			logger.error("syncRequest socketTest Err : "+e);
+			logger.error("socketTest Err : "+e);
 			sockResult = "error";
 		}
 		
@@ -359,7 +290,6 @@ public class SocketUtil {
 		if ( addr == null ) {
 			addr = "localhost";
 		}
-		addr = "192.168.0.102";
 		TTransport transport = null;
         connTimeout = 1000; //ms
         String ret = "";
@@ -444,63 +374,44 @@ public class SocketUtil {
 	public static String syncRequestTest(int port, String addr) throws UnknownHostException {
 		addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
 		String sockResult = "fail";
-		String[] msgs = {"conn count\n","si hwstat\n", "quit\n"};
-		StringBuilder sb = new StringBuilder();
-		
-		String[] command = {
-                "openssl", 
-                "s_client", 
-                "-sctp", "-dtls", 
-                "-noservername", "-quiet",
-                "-verify_quiet", addr+":"+Integer.toString(port)
-            }; // 예제 명령어
-
-        ProcessBuilder processBuilder = new ProcessBuilder(command);
-        processBuilder.redirectErrorStream(true); // 오류 스트림을 표준 출력과 합침
+		String msg1 = "conn count\n";
+		String msg2 = "si hwstat\n";
 		
 		try {
-			logger.debug("syncRequestTest INFO :: Connect IP : "+addr+"/ Port : "+port);
-			// 프로세스 실행
-            Process process = processBuilder.start();
+			logger.debug("INFO :: Connect IP : "+addr+"/ Port : "+port);
+			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
+			SSLSocket sslSocket = (SSLSocket ) sslSocketFactory.createSocket(addr, port);
+			sslSocket.setSoTimeout(connTimeout);
+			SSLParameters sslParams = sslSocket.getSSLParameters();
+            SNIHostName serverName = new SNIHostName("localhost6");
+            List<SNIServerName> sniHostNames = Collections.singletonList(serverName);
+            sslParams.setServerNames(sniHostNames);
 
-            // 프로세스의 출력 읽기 (명령어 실행 결과 확인)
-            BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-            
-            // 프로세스의 입력 스트림 (명령어 실행 후 입력값 전달)
-            BufferedWriter writer = new BufferedWriter(new OutputStreamWriter(process.getOutputStream()));
-            
-            for (String msg : msgs) {
-            	writer.write(msg);
-                writer.flush(); // 반드시 flush() 호출하여 입력이 전달되도록 함
-             // 출력 결과 읽기
-                String line, fullText="";
-                while ((line = reader.readLine()) != null) {
-                	fullText+=line;
-                	if ( line.equals("}")) {
-                		break;
-                	}
-                }
-    			sb.append(fullText);
-    			sb.append(",");
+            // SSLSocket에 설정 적용
+            sslSocket.setSSLParameters(sslParams);
+			sslSocket.startHandshake();
+			
+			OutputStream os = sslSocket.getOutputStream();
+			os.write(msg1.getBytes());
+			
+			StringBuilder sb = new StringBuilder();
+			BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
+			int line;
+			
+			sb.append("[");
+			while ((line = br.read()) > 0) {
+				sb.append((char)line);
 			}
-
-            int exitCode = process.waitFor();
-            logger.debug("OpenSSL 실행 종료, 종료 코드: " + exitCode);
-//			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
-//			SSLSocket sslSocket = (SSLSocket ) sslSocketFactory.createSocket(addr, port);
-//			sslSocket.setSoTimeout(1000);
-//			sslSocket.startHandshake();
-//			
-//			OutputStream os = sslSocket.getOutputStream();
-//			os.write(msg1.getBytes());
-//			os.write(msg2.getBytes());
-//			while ((line = br.read()) > 0) {
-//				sb.append((char)line);
-//			}
-//			sb.append("]");
-            System.out.println("Socket Result :::::::::::::"+sockResult);
+			sb.append(",");
+			os.write(msg2.getBytes());
+			while ((line = br.read()) > 0) {
+				sb.append((char)line);
+			}
+			sb.append("]");
+			
 			sockResult = sb.toString().trim();
-//			sslSocket.close();
+			
+			sslSocket.close();
 		} catch (IOException e) {
 			logger.error("socketTest Err : "+e);
 			sockResult = "error";
