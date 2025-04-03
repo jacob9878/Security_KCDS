@@ -452,8 +452,6 @@ public class ProxyConfigController {
 		try {
 			logger.info("Proxy Modify Start");
 			
-			logger.info("proxy : "+ proxy.toString());
-			
 			proxyMapper.uptProxy(proxy);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
 			
@@ -485,11 +483,12 @@ public class ProxyConfigController {
 		try {
 			String[] na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",");
 			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
-			String command = ConstUtil.getCommand("db", "refresh config_proxy");
+			String command = ConstUtil.getCommand("db", "config_proxy");
 			String socketRet = "fail";
 
 			//CDS 동기화
 			if ( !proxy.get("tabId").toString().equals("#naproxy")) {
+				logger.info("commnad : " + command);
 				socketRet =SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
 				if ( socketRet.contains("ok") ) {
 					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
