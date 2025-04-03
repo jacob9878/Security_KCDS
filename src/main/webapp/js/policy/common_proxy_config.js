@@ -566,114 +566,34 @@ function naModalRegistBtn(){
 
 //동기화 모달
 function modalSyncBtn(){
-	var selectTab = $('#tabId').val();
-	
-	if(selectTab == "#cdsproxy"){
+	var tabId = $('#tabId').val();
+	var msg = msgs.MN016+" "+msgs.TX011+msgs.TX054+"/"+tabId;
+		var dataObj = {
+			tabId : tabId,
+			msg: msg
+		}
 		$.ajax({
 			contentType: "application/json; charset=utf-8",
-			url: "/cdsProxySync",
+			url: "/proxyConfigSync",
 			type: "POST",
 			cache: false,
 			dataType: "json",
-			error: function(e){
-				console.log("cdsProxySyncd\ err : "+e.responseText);
-				alert("동기화 요청에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-				var result = myJObject.result,
-					outResult = myJObject.outResult;
-				
-				if ( result==outResult && result == "ok" ){
-					alert("동기화 요청에 성공하였습니다.");
-					window.location.reload();
-				} else if ( result==outResult && result == "conn_fail" ){
-					alert("동기화 요청 연결에 실패하였습니다.");
-				} else {
-					alert("동기화 요청에 실패하였습니다.\n Reason >> H : "+result+" / N : "+outResult);
-				}
-			}
-		});
-		
-	} else if(selectTab == "#naproxy"){
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/naproxySync",
-			type: "POST",
-			cache: false,
-			dataType: "json",
+			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("proxySync err : "+e.responseText);
-				alert("동기화 요청에 실패하였습니다.");
+				alert(msgs.TX011+msgs.AL002);
 			},
 			success: function(responseData) {
 				var myJObject = eval(responseData);
-				var result = myJObject.result,
-					outResult = myJObject.outResult;
+				var result = myJObject.result;
 				
-				if ( result==outResult && result == "ok" ){
-					alert("동기화 요청에 성공하였습니다.");
-					window.location.reload();
-				} else if ( result==outResult && result == "conn_fail" ){
-					alert("동기화 요청 연결에 실패하였습니다.");
+				if(result == "success"){
+					alert(msgs.TX011+msgs.AL001);
+					search();
 				} else {
-					alert("동기화 요청에 실패하였습니다.\n Reason >> H : "+result+" / N : "+outResult);
+					alert(msgs.TX011+msgs.AL002+ " " +result);
 				}
 			}
 		});
-	} else {
-
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/naproxySync",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			error: function(e){
-				console.log("proxySync err : "+e.responseText);
-				alert("동기화 요청에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-				var result = myJObject.result,
-					outResult = myJObject.outResult;
-				
-				if ( result==outResult && result == "ok" ){
-					alert("동기화 요청에 성공하였습니다.");
-					window.location.reload();
-				} else if ( result==outResult && result == "conn_fail" ){
-					alert("동기화 요청 연결에 실패하였습니다.");
-				} else {
-					alert("동기화 요청에 실패하였습니다.\n Reason >> H : "+result+" / N : "+outResult);
-				}
-			}
-		});
-		
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/cdsProxySync",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			error: function(e){
-				console.log("cdsPolicySync err : "+e.responseText);
-				alert("동기화 요청에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-				var result = myJObject.result,
-					outResult = myJObject.outResult;
-				
-				if ( result==outResult && result == "ok" ){
-					alert("동기화 요청에 성공하였습니다.");
-					window.location.reload();
-				} else if ( result==outResult && result == "conn_fail" ){
-					alert("동기화 요청 연결에 실패하였습니다.");
-				} else {
-					alert("동기화 요청에 실패하였습니다.\n Reason >> H->N : "+result+" / N->H : "+outResult);
-				}
-			}
-		});
-	}
 }
 

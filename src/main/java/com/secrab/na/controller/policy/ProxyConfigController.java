@@ -405,8 +405,6 @@ public class ProxyConfigController {
 		try {
 			logger.info("Proxy Modify Start");
 			
-			logger.info("proxy : "+ proxy.toString());
-			
 			proxyConfigMapper.uptProxyConfig(proxy);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
 			
@@ -476,55 +474,70 @@ public class ProxyConfigController {
 		
 		return new ModelAndView("policy/proxy_config_list");
 	}
-	@RequestMapping(value={"/naProxySync"}, method=RequestMethod.POST)
-	public ModelAndView naproxySyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy, HttpSession httpSession) throws Exception {
+	@RequestMapping(value={"/proxyConfigSync"}, method=RequestMethod.POST)
+	public @ResponseBody Map<String, String> naproxySyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) proxy.get("msg");
 		String strResult = "fail";
-		String outResult = "fail";
+		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
-			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+			String[] na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",");
 			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
+			String command = ConstUtil.getCommand("db", "refresh config_proxy");
+			String socketRet = "fail";
+
+			//CDS 동기화
+			if ( !proxy.get("tabId").toString().equals("#naproxy")) {
+				socketRet =SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
+				if ( socketRet.contains("ok") ) {
+					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
+				}else {
+					 strResult = "ReloadPolicy config : Fail CDS (H)";
+				}
+			}
 			
-			logger.info("Policy Sync Start Mode("+userVO.getNa_pairmode()+")");
-			String reloadPolicy = SocketUtil.nasyncRequest(1022,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
-			if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
-				 strResult = "ReloadPolicy config : fail (H)";
-			}else {
-	               if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE ) {
-	            	   reloadPolicy = SocketUtil.nasyncRequest(1033,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
-	            	   if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
-	            		   strResult = "ReloadPolicy config : fail (N)";
-	            	   }
-	            	   else {
-		            	   strResult = "success";
-	            	   }
-	               }
-	               else {
-	            	   strResult = "success";
-	               }
-	        }
+			//NA 동기화
+			if (proxy.get("tabId").toString() != "#cdsproxy") {
+				logger.info("Proxy Sync Start Mode("+userVO.getNa_pairmode()+")");
+				if ( socketRet.contains("ok") || proxy.get("tabId").toString().equals("#naproxy")) {
+					String reloadPolicy = SocketUtil.nasyncRequest(1022,ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONNECT_FAIL_CNT0);
+					if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+						 strResult = "ReloadPolicy config : Fail NA (H)";
+					}else {
+			               if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE ) {
+			            	   reloadPolicy = SocketUtil.nasyncRequest(1033,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
+			            	   if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+			            		   strResult = "ReloadPolicy config : fail (N)";
+			            	   }
+			            	   else {
+				            	   strResult = "success";
+			            	   }
+			               }
+			               else {
+			            	   strResult = "success";
+			               }
+			        }
+				}
+				else {
+					strResult = "ReloadPolicy config : Fail CDS (N)";
+				}
+			}
 			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
 			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			jsonObj.put("outResult", outResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 			
 		} catch (Exception e) {
 			logger.error("Proxy Sync Err " + e);
+			retMap.put("msg", e.toString());
+			
 		}
 		
 		logger.info("Proxy Sync End");
+		retMap.put("result", strResult);
+		return retMap;
 		
-		return new ModelAndView("policy/proxy_config_list");
 	}
 	
 	
@@ -535,6 +548,7 @@ public class ProxyConfigController {
 		String msg = (String) proxy.get("msg");
 		String strResult = "fail";
 		String outResult = "fail";
+		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Proxy Sync Start");
@@ -546,14 +560,11 @@ public class ProxyConfigController {
 				String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
 				
 				String in = SocketUtil.syncRequest(1022, "db refresh config_proxy\n", ip);
-				String out = SocketUtil.syncRequest(1023, "db refresh config_proxy\n", ip);
 				
 				JSONParser jsonParser = new JSONParser();
 				JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
-				JSONObject outJsonObject = (JSONObject) jsonParser.parse(out);
 				
 				strResult = inJsonObject.get("result").toString();
-				outResult = outJsonObject.get("result").toString();
 			}
 			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
@@ -569,6 +580,7 @@ public class ProxyConfigController {
 			
 		} catch (Exception e) {
 			logger.error("Proxy Sync Err " + e);
+			retMap.put("msg", e.toString());
 		}
 		
 		logger.info("Proxy Sync End");

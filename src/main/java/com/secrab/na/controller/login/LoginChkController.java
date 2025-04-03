@@ -242,7 +242,12 @@ public class LoginChkController {
 	            }else {
 	            	proxyVerH = (proxyVerH.equals("unknown")) ? proxyVerH : "v"+proxyVerH;
 	            }
-	            proxyVerN = (proxyVerN.equals("unknown")) ? proxyVerH : "v"+proxyVerN;
+	            if(proxyVerN == null || proxyVerN.equals("")) {
+	            	proxyVerN = "unknown";
+	            	proxyVerN = (proxyVerH.equals("unknown")) ? proxyVerN : "v"+proxyVerH;
+	            }else {
+	            	proxyVerN = (proxyVerH.equals("unknown")) ? proxyVerN : "v"+proxyVerH;
+	            }
 	            
 	            admUserVO.setProxy_h_ver(proxyVerH);
 	            admUserVO.setProxy_n_ver(proxyVerN);
