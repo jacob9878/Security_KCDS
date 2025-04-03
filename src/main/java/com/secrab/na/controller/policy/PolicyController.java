@@ -476,8 +476,8 @@ public class PolicyController {
 			logger.info("Policy Insert Start "+policy.get("idx"));
 			if ( (int)policy.get("idx") == 0 ){
 				int node = CommonUtil.getStringtoIntDefault(proxyConfigMapper.selectProxyConfigValue("node"), 0) ;
-				int naIdx = policyMapper.selectPolicyNo(node);
-				int cdsIdx = cdsPolicyMapper.selectCdsPolicyNo();
+				int naIdx = CommonUtil.getIntToIntDefault(policyMapper.selectPolicyNo(node), 0);
+				int cdsIdx = CommonUtil.getIntToIntDefault(cdsPolicyMapper.selectCdsPolicyNo(), 0);
 				int idx = (naIdx > cdsIdx ? ++naIdx : ++cdsIdx)+((node > 0 ? node-1 : node)*10000);
 				naMap.replace("idx", idx);
 				cdsMap.replace("idx", idx);
@@ -489,7 +489,6 @@ public class PolicyController {
 				cdsMap.put("src_protocol", policy.get("cds_protocol"));
 				cdsMap.put("dst_protocol", policy.get("cds_protocol"));
 			}
-			
 			
 			//공통일 경우 변경
 			if ( policy.get("tabId").toString().equals("#commonPolicy") ) {
@@ -788,18 +787,19 @@ public class PolicyController {
 			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 			String command = ConstUtil.getCommand("db", "policy");
 			String socketRet = "fail";
-			
-			logger.info(policy.get("tabId").toString());
+
 			//CDS 동기화
 			if ( !policy.get("tabId").toString().equals("#naPolicy")) {
 				socketRet =SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
 				if ( socketRet.contains("ok") ) {
 					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, command, cds_ip);
+					if ( !socketRet.contains("ok") ){
+						strResult = "ReloadPolicy config : Fail CDS (H)";
+					}
 				}else {
-					 strResult = "ReloadPolicy config : Fail CDS (H)";
+					 strResult = "ReloadPolicy config : Fail CDS (N)";
 				}
 			}
-			
 			//NA 동기화
 			if (policy.get("tabId").toString() != "#cdsPolicy") {
 				logger.info("Policy Sync Start Mode("+userVO.getNa_pairmode()+")");
@@ -821,9 +821,6 @@ public class PolicyController {
 			            	   strResult = "success";
 			               }
 			        }
-				}
-				else {
-					strResult = "ReloadPolicy config : Fail CDS (N)";
 				}
 			}
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));

@@ -330,8 +330,8 @@ public class SnatIpController {
 		try {
 			logger.info("SnatIp Insert Start");
 
-			int idx = snatIpMapper.selectMaxIdx();
-			int cdsIdx = cdsSnatIpMapper.selectMaxIdx();
+			int idx = CommonUtil.getIntToIntDefault(snatIpMapper.selectMaxIdx(), 0);
+			int cdsIdx = CommonUtil.getIntToIntDefault(cdsSnatIpMapper.selectMaxIdx(), 0);
 				
 			logger.info("idx : " + idx+", cdsIdx : " + cdsIdx);
 			snat.replace("idx", "");

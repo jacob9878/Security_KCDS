@@ -40,7 +40,7 @@ public class SocketUtil {
 		
 		try {
 			logger.debug("INFO :: Connect IP : "+addr+"/ Port : "+port);
-			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
+			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext(null).getSocketFactory();
 			SSLSocket sslSocket = (SSLSocket ) sslSocketFactory.createSocket(addr, port);
 			SSLParameters sslParams = sslSocket.getSSLParameters();
             SNIHostName serverName = new SNIHostName("localhost6");
@@ -134,7 +134,7 @@ public class SocketUtil {
 		try {
 			logger.info("INFO :: Connect IP : "+addr+"/ Port : "+port);
 
-			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
+			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext(null).getSocketFactory();
 			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
 			sslSocket.setSoTimeout(connTimeout);
 			SSLParameters sslParams = sslSocket.getSSLParameters();
@@ -194,7 +194,7 @@ public class SocketUtil {
 		try {
 			logger.info("INFO :: Connect IP : "+addr+"/ Port : "+port);
 
-			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
+			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext(null).getSocketFactory();
 			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
 			sslSocket.setSoTimeout(connTimeout);
 			SSLParameters sslParams = sslSocket.getSSLParameters();
@@ -379,7 +379,7 @@ public class SocketUtil {
 		
 		try {
 			logger.debug("INFO :: Connect IP : "+addr+"/ Port : "+port);
-			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
+			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext(null).getSocketFactory();
 			SSLSocket sslSocket = (SSLSocket ) sslSocketFactory.createSocket(addr, port);
 			sslSocket.setSoTimeout(connTimeout);
 			SSLParameters sslParams = sslSocket.getSSLParameters();

@@ -44,7 +44,7 @@ public class ConfigUtil {
 	}
 	
 	public static String getConfigDataValue(String type, String keyword) {
-		HashMap<String, String> data =readFile(getPath(type), keyword);
+		HashMap<String, String> data =getConfigData(type);
 		return data.get(keyword);
 	}
 	

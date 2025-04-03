@@ -252,8 +252,8 @@ public class PolicyIpmacController {
 
 		try {
 			logger.info("policyIpMacRegist Insert Start");
-			int idx = naIpmacMapper.selectMaxIdx();
-			int cdsIdx = cdsIpmacMapper.selectMaxIdx();
+			int idx = CommonUtil.getIntToIntDefault(naIpmacMapper.selectMaxIdx(), 0);
+			int cdsIdx = CommonUtil.getIntToIntDefault(cdsIpmacMapper.selectMaxIdx(), 0);
 			ipMac.put("idx", (idx >= cdsIdx ? ++idx : ++cdsIdx));
 		} catch (Exception e) {
 			logger.error("policyIpMacRegist Insert Err 1 : " + e);

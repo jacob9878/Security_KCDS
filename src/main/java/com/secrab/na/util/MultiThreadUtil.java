@@ -91,7 +91,7 @@ public class MultiThreadUtil {
 										e.printStackTrace();
 									}
 		                         }
-								SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext().getSocketFactory();
+								SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext(null).getSocketFactory();
 								sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
 								sslSocket.setSoTimeout(connTimeout);
 								SSLParameters sslParams = sslSocket.getSSLParameters();
