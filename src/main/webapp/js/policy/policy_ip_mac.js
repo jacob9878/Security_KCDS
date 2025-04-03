@@ -58,6 +58,13 @@ $(document).ready(function (){
 		}
 	});
 });
+//tr 선택
+$(document).on("click", "#selectIpMacTable tbody tr", function(e) {
+    const radio = $(this).find("input[type='radio']");
+    if (radio.length) {
+        radio.prop("checked", true);
+    }
+});
 $(function() {
 	// IP 검색
 	$("#searchIpMacTable").on("keyup", function() {
@@ -65,6 +72,12 @@ $(function() {
 	    $("#selectTable > tbody > tr").filter(function() {
 	        $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
 	    });
+	});
+	
+	//도메인 변경시 화면에서 사라짐
+	$("#modalIpMacDomain").change(function(){
+			$(".modal-ipmac-dialog").css({"width": "500px"});
+			$(".modalIpmacDiv").hide();
 	});
 	
 	//arp정보 불러오기

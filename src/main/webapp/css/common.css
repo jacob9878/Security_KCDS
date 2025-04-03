@@ -1285,7 +1285,7 @@ tr.modalSvrKeySubTitle3 {
     width: 87%;
 }
 tr.modalIpmacSubTitle {
-    width: 30%;
+    width: 33%;
 }
 .modalSvrKeyTable > thead > tr, .modalSvrKeyTable > tbody > tr > td > input, .modalIpmacTable > thead > tr {
 	text-align: center;
@@ -2346,13 +2346,16 @@ p.top_na {
 	vertical-align: middle;
 }
 
+.modalInput15 {
+	width: 235px;
+}
 .modalInput16 {
 	margin-left: 5px;
 	width: 210px;
 }
 
-.modalInput15 {
-	width: 235px;
+.modalInput17 {
+	width: 264px;
 }
 
 .modalJsonSchemaTextarea {			/* [프로토콜 설정 > JSON 관리] 화면의 'Json 관리' 탭에서 'Json Schema 등록' 버튼 클릭 시 'Json Data(Textarea)' 영역 */
@@ -2587,7 +2590,7 @@ p.top_na {
 	width: 297px;
 }
 .modalIpmacNetListDiv {
-	width: 254px;
+	width: 285pxpx;
 }
 .modalPolicyIpDiv {
 	margin-left: 0;

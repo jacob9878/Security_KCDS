@@ -198,7 +198,7 @@ public class RpcUtil {
         		transport.close();
         	}
 		}
-        logger.info("Rpc result : "+ret);
+        logger.debug("Rpc result : "+ret.replace("\n", "").replace("\r", ""));
         logger.info("transport process end!!");
         return ret;
 	}

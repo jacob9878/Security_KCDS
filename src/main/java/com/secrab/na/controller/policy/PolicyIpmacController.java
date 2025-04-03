@@ -508,38 +508,79 @@ public class PolicyIpmacController {
 		int location = Integer.parseInt((String) ipmac.get("location"));
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		RpcUtil rpcUtil = new RpcUtil();
+		JSONParser parser = new JSONParser();
 		String in = "";
 		
 		try {
 			logger.info("netneighList Start");
 			String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
+			
 			// H:1, N:2
-			if(location > ConstUtil.LOC_H) {
-				if ( userVO.getNa_pairmode() == ConstUtil.SINGLE_MODE ) {
-					in = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, "si netneigh\n", ip);	
+			if(userVO.getNa_pairmode() == ConstUtil.SINGLE_MODE) {
+				if (  location == ConstUtil.LOC_H) {
+					String retRpc = rpcUtil.getRpcResultStr(ConstUtil.RPC_NETNEIGH, null,ConstUtil.CONN_IN_H_PORT);
+		            JSONObject jsonObject = (JSONObject) parser.parse(retRpc);
+		            for (Object key : jsonObject.keySet()) {
+		                String keyStr = (String) key;
+		                Object value = jsonObject.get(keyStr);
+		                if (value instanceof JSONObject) {
+		                    JSONObject innerObj = (JSONObject) value;
+	                    	IpmacVO vo = new IpmacVO();
+							vo.setIp(innerObj.get("ip").toString());
+							vo.setMac(innerObj.get("mac").toString());
+							netList.add(vo);
+		                }
+		            }
 				}
 				else {
-					in = rpcUtil.getRpcResultStr(ConstUtil.RPC_NETNEIGH, ip,ConstUtil.CONN_IN_N_PORT);
+					in = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, "si netneigh\n", ip);	
+					JSONParser jsonParser = new JSONParser();
+					JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
+					
+					for(int i=1; i<inJsonObject.size(); i++) {
+						//001~999
+						String idx = String.format("%03d%n",i).trim();
+						
+						JSONObject temp = (JSONObject) jsonParser.parse(inJsonObject.get(idx).toString());
+						
+						IpmacVO vo = new IpmacVO();
+						vo.setIp(temp.get("ip").toString());
+						vo.setMac(temp.get("mac").toString());
+						netList.add(vo);
+					}
 				}
 			} else {
-				in = rpcUtil.getRpcResultStr(ConstUtil.RPC_NETNEIGH, null);
+				if (  location == ConstUtil.LOC_H) {
+					String retRpc = rpcUtil.getRpcResultStr(ConstUtil.RPC_NETNEIGH, null,ConstUtil.CONN_IN_H_PORT);
+		            JSONObject jsonObject = (JSONObject) parser.parse(retRpc);
+		            for (Object key : jsonObject.keySet()) {
+		                String keyStr = (String) key;
+		                Object value = jsonObject.get(keyStr);
+		                if (value instanceof JSONObject) {
+		                    JSONObject innerObj = (JSONObject) value;
+	                    	IpmacVO vo = new IpmacVO();
+							vo.setIp(innerObj.get("ip").toString());
+							vo.setMac(innerObj.get("mac").toString());
+							netList.add(vo);
+		                }
+		            }
+				}
+				else {
+					String retRpc = rpcUtil.getRpcResultStr(ConstUtil.RPC_NETNEIGH, ip,ConstUtil.CONN_IN_N_PORT);
+		            JSONObject jsonObject = (JSONObject) parser.parse(retRpc);
+		            for (Object key : jsonObject.keySet()) {
+		                String keyStr = (String) key;
+		                Object value = jsonObject.get(keyStr);
+		                if (value instanceof JSONObject) {
+		                    JSONObject innerObj = (JSONObject) value;
+	                    	IpmacVO vo = new IpmacVO();
+							vo.setIp(innerObj.get("ip").toString());
+							vo.setMac(innerObj.get("mac").toString());
+							netList.add(vo);
+		                }
+		            }
+				}
 			}
-			
-			JSONParser jsonParser = new JSONParser();
-			JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
-			
-			for(int i=1; i<inJsonObject.size(); i++) {
-				//001~999
-				String idx = String.format("%03d%n",i).trim();
-				
-				JSONObject temp = (JSONObject) jsonParser.parse(inJsonObject.get(idx).toString());
-				
-				IpmacVO vo = new IpmacVO();
-				vo.setIp(temp.get("ip").toString());
-				vo.setMac(temp.get("mac").toString());
-				netList.add(vo);
-			}
-			
 			map.put("netList", netList);
 			
 		} catch (Exception e) {

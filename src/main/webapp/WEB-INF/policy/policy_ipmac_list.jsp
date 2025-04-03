@@ -582,11 +582,11 @@
 			        
 			        <ul class="modalIpMacDiv" style="display: none;">
 				        <li>
-				        <input class="form-control modalInput modalInput15" type="text" id="searchIpMacTable" name="searchIpMacTable" />
+				        <input class="form-control modalInput modalInput17" type="text" id="searchIpMacTable" name="searchIpMacTable" />
 				        </li>
 			        	<li class="modalIpMacNetListDiv">
 			        		<div class="modalIpMacNetListTableSubDiv">
-								<table class="modalIpMacTable tableList" id="selectTable">
+								<table class="modalIpMacTable tableList" id="selectIpMacTable">
 									<thead>
 								    	<tr class="modalSubTitle modalSvrKeySubTitle modalIpmacSubTitle">
 								        	<th>&nbsp;</th>
