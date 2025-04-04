@@ -45,6 +45,7 @@ import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.FileView;
 import com.secrab.na.util.MsgUtil;
@@ -346,7 +347,7 @@ public class IntegrityLogController {
 				jsonObj.put("outResult", outResult);
 				
 			} else {
-				String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+				String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
 				String in = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_INTEGRITY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
 				JSONParser jsonParser = new JSONParser();
 				JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);

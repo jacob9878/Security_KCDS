@@ -41,6 +41,7 @@ import com.secrab.na.common.CommonService;
 import com.secrab.na.common.MailService;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.vo.AdmActionLogVO;
@@ -210,7 +211,7 @@ public class LoginChkController {
 	            
 	            //na 프록시 버전
 	            //String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
-	            String na_ip = CommonUtil.getHostAddr("localhost");
+	            String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
 	            AdmUserVO naInVerVO = CommonService.getInProxyVersion(na_ip, 2);
 	            
 	            String naProxyVerH = naInVerVO.getProxy_h_ver();

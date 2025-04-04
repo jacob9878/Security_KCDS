@@ -33,6 +33,7 @@ import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
@@ -423,7 +424,7 @@ public class JsonUriController {
 			AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 			String msg = "ReloadPolicy_config\n";
 			String strResult = "fail";
-			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+			String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
 			String cds_ip = serverInfoMapper.selectCdsIp();
 			//na pair mode 확인 0 : single, 1: pair
             int pairMode = userMapper.selNaPairMode();

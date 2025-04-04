@@ -40,6 +40,7 @@ import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.util.SocketUtil;
@@ -427,11 +428,9 @@ public class JsonSchemaController {
 			Map<String, Object> map = new HashMap<>();
 			try {
 				
-				String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
-				
+				String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
 				String msg = "";
-				
-				logger.info(jsonSchemaData.toString());
+				logger.debug(jsonSchemaData.toString());
 				String schema = (jsonSchemaData.get("json_schema_data") == null ? "" : jsonSchemaData.get("json_schema_data").toString());
 				// 사용할 기능 객체의 메서드 호출(스키마 검증 결과 값)
 				if( schema.equals("") || schema.trim().length() == 0){	
@@ -448,7 +447,7 @@ public class JsonSchemaController {
 				}else {
 					msg = "JsonFmtSchemaCheck\n";
 					String validateSchemaResult = SocketUtil.naJsonFmtChk(1022, msg, na_ip, jsonSchemaData.get("json_data").toString(), jsonSchemaData.get("json_schema_data").toString(), "");
-					logger.info("validateSchemaResult : {}", validateSchemaResult);
+					logger.debug("validateSchemaResult : {}", validateSchemaResult);
 					
 					if(validateSchemaResult.contains("ok")) {
 						map.put("result", "success");

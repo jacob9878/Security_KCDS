@@ -28,6 +28,7 @@ import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
@@ -129,7 +130,7 @@ public class ServiceDataMgmtController {
 						int serverDomain = vo.getSelectServiceDataMgmtDomain();
 						
 						String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
-						String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+						String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
 						String svrStrArr[] = {"범용보안통제서버", "체계연동통제서버"};
 						String domainStrArr[] = {"H", "N"};
 						String cdsNameStrArr[] = {"백신 버전 정보", "백신 업데이트 정보", "SCM 버전 정보", "CPU 모델 정보", "CPU 온도 정보", "Memory Total 정보", "Disk Total 정보", "SUD Mount 정보"};

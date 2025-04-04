@@ -514,11 +514,12 @@ public class PolicyIpmacController {
 		try {
 			logger.info("netneighList Start");
 			String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
+			String[] naIp = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",");
 			
 			// H:1, N:2
 			if(userVO.getNa_pairmode() == ConstUtil.SINGLE_MODE) {
 				if (  location == ConstUtil.LOC_H) {
-					String retRpc = rpcUtil.getRpcResultStr(ConstUtil.RPC_NETNEIGH, null,ConstUtil.CONN_IN_H_PORT);
+					String retRpc = rpcUtil.getRpcResultStr(ConstUtil.RPC_NETNEIGH, naIp[0],ConstUtil.CONN_IN_H_PORT);
 		            JSONObject jsonObject = (JSONObject) parser.parse(retRpc);
 		            for (Object key : jsonObject.keySet()) {
 		                String keyStr = (String) key;
@@ -551,7 +552,7 @@ public class PolicyIpmacController {
 				}
 			} else {
 				if (  location == ConstUtil.LOC_H) {
-					String retRpc = rpcUtil.getRpcResultStr(ConstUtil.RPC_NETNEIGH, null,ConstUtil.CONN_IN_H_PORT);
+					String retRpc = rpcUtil.getRpcResultStr(ConstUtil.RPC_NETNEIGH, naIp[0],ConstUtil.CONN_IN_H_PORT);
 		            JSONObject jsonObject = (JSONObject) parser.parse(retRpc);
 		            for (Object key : jsonObject.keySet()) {
 		                String keyStr = (String) key;

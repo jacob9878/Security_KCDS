@@ -23,6 +23,7 @@ import com.secrab.na.scheduler.Scheduler;
 import com.secrab.na.scheduler.SchedulerRunner;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.MultiThreadUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 
@@ -98,12 +99,12 @@ public class NaGuardApplication implements CommandLineRunner{
         	  
         	ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
           	//naIp = CommonUtil.getHostAddr("localhost");
-          	naIp = proxyConfigMapper.selectProxyConfigValue("na_ip");
+          	naIp = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
 
           	//na pair mode 0 : single, 1: pair
-	            pairMode = userMapper.selNaPairMode();
-          	
-	            MultiThreadUtil.start(ip, naIp, pairMode);
+            pairMode = userMapper.selNaPairMode();
+      	
+            MultiThreadUtil.start(ip, naIp, pairMode);
           }catch(Exception e2) {
           	logger.error(e2.getMessage());
           }

@@ -54,6 +54,7 @@ import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.FileView;
 import com.secrab.na.util.MsgUtil;
@@ -928,8 +929,7 @@ public class CvipController {
 			//na pair mode 확인 0 : single, 1: pair
             int pairMode = userMapper.selNaPairMode();
 			
-			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
-			
+			String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
 			String cds_ip = serverInfoMapper.selectCdsIp();
 			
 			if(pairMode == ConstUtil.PAIR_MODE) { //pair

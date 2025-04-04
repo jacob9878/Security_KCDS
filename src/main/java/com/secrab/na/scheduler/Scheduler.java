@@ -31,6 +31,7 @@ import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.SocketUtil;
@@ -499,7 +500,7 @@ public class Scheduler {
 			//NA Pairmode default : 0, N 존재 시 : 1
 			int pairMode = userMapper.selNaPairMode();
 			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
-			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+			String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
 			
 			inInfo = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_HW_STATUS, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
 			if(inInfo != "error") {

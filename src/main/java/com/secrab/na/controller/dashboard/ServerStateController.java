@@ -29,6 +29,7 @@ import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MultiThreadUtil;
 import com.secrab.na.util.SocketUtil;
@@ -209,7 +210,7 @@ public class ServerStateController {
 		} else {
 			String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 			
-			String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+			String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
 			//pair_mode 적용
 			String naPairmode = (String) param.get("naPairmode");
 			
@@ -603,7 +604,7 @@ public class ServerStateController {
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		int server = (Integer)data.get("server"); // 1: cds_in / 2:na_in / 4: cds_out / 5: na_out\
 		String msg = (String) data.get("msg");
-		String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
+		String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
 		String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 		String info = "";
 		String result = "fail";
