@@ -491,10 +491,12 @@ public class ProxyConfigController {
 
 			//CDS 동기화
 			if ( !proxy.get("tabId").toString().equals("#naproxy")) {
-				logger.info("commnad : " + command);
 				socketRet =SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
 				if ( socketRet.contains("ok") ) {
 					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
+					if ( !socketRet.contains("ok") ) {
+						strResult = "ReloadPolicy config : Fail CDS (N)";
+					}
 				}else {
 					 strResult = "ReloadPolicy config : Fail CDS (H)";
 				}
@@ -521,9 +523,6 @@ public class ProxyConfigController {
 			            	   strResult = "success";
 			               }
 			        }
-				}
-				else {
-					strResult = "ReloadPolicy config : Fail CDS (N)";
 				}
 			}
 			

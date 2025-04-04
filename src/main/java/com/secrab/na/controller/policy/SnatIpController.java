@@ -589,11 +589,13 @@ public class SnatIpController {
 				socketRet =SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
 				if ( socketRet.contains("ok") ) {
 					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, command, cds_ip);
+					if ( !socketRet.contains("ok") ) {
+						strResult = "ReloadPolicy config : Fail CDS (H)";
+					}
 				}else {
-					 strResult = "ReloadPolicy config : Fail CDS (H)";
+					 strResult = "ReloadPolicy config : Fail CDS (N)";
 				}
 			}
-			
 			//NA 동기화
 			if (snat.get("tabId").toString() != "#cdssnatip") {
 				logger.info("Policy Sync Start Mode("+userVO.getNa_pairmode()+")");
@@ -615,9 +617,6 @@ public class SnatIpController {
 			            	   strResult = "success";
 			               }
 			        }
-				}
-				else {
-					strResult = "ReloadPolicy config : Fail CDS (N)";
 				}
 			}
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
