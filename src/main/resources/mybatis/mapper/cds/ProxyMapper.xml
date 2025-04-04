@@ -32,10 +32,6 @@
 	<select id="uptProxy" parameterType="ConfigProxyVO">
 		UPDATE config_proxy SET
 		value = #{value}
-		WHERE idx = #{idx}
-	</select>
-	
-	<select id="delProxy" parameterType="ConfigProxyVO">
-		DELETE FROM config_proxy WHERE idx = #{idx}
+		WHERE location = #{location} AND name= #{name}
 	</select>
 </mapper>

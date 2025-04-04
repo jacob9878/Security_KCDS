@@ -178,14 +178,20 @@ function cdsGoPage(page) {
 
 //수정 모달
 function proxyModalRegistBtn(){
-	var idx = $("#modalCdsProxyIdx").val(), 
-	 	name = $("#modalProxyName").val(),
+	var name = $("#modalProxyName").val(),
 		value,
 		filter = $("#cdsValueFilter").val(),
 		description = $('#modalProxyDescription').val(),
 		location = $('#modalCdsProxyLocation').val(),
 		msg = "범용 보안 통제서버 Proxy 수정 : 도메인 = "+location+", key 이름 : "+name+", Description = "+description,
-		tabId = $("#tabId").val();
+		tabId = $("#tabId").val(),
+		locationValue;
+		
+		if(location == 'H'){
+			locationValue = 1;
+		}else{
+			locationValue = 2;
+		}
 		
 		if ( filter.includes('chk')){
 			value=0;
@@ -217,7 +223,8 @@ function proxyModalRegistBtn(){
 		}
 		
 		var dataObj = {
-			idx: Number(idx),
+			location : locationValue,
+			name : name,
 			value: value,
 			tabId: tabId,
 			msg: msg

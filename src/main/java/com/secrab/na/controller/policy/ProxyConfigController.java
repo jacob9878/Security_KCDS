@@ -1,7 +1,6 @@
 package com.secrab.na.controller.policy;
 
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -15,8 +14,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
-import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -66,7 +63,6 @@ import com.secrab.na.vo.AdmSessionVO;
 @Controller
 public class ProxyConfigController {
 	private static Logger logger = LoggerFactory.getLogger(ProxyConfigController.class);
-	private static String os = System.getProperty("os.name").toLowerCase();
 	
 	@Autowired
 	UserSessionChk userSessionChk;
@@ -405,12 +401,10 @@ public class ProxyConfigController {
 		
 		try {
 			if ( !tabId.equals("#naproxy")) {
-				logger.info("proxy value : " + proxy.get("value").toString() + ", proxy idx : " + proxy.get("idx").toString() );
 				proxyMapper.uptProxy(proxy);
 			}
 			
 			if ( !tabId.equals("#cdsproxy")) {
-				logger.info("proxy value : " + proxy.get("value").toString() + ", proxy idx : " + proxy.get("idx").toString() );
 				proxyConfigMapper.uptProxyConfig(proxy);
 			}
 			strResult = "success";
@@ -445,36 +439,6 @@ public class ProxyConfigController {
 		return proxyList;
 	}
 	
-	@RequestMapping(value={"/proxyModify"}, method=RequestMethod.POST)
-	public ModelAndView proxyModifyProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy, HttpSession httpSession) throws Exception {
-		String sourceIP = CommonUtil.getIp(req);
-		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String msg = (String) proxy.get("msg");
-		String strResult = "fail";
-		
-		try {
-			logger.info("Proxy Modify Start");
-			
-			proxyMapper.uptProxy(proxy);
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
-			
-			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-		} catch (Exception e) {
-			logger.error("Proxy Modify Err " + e);
-		}
-		
-		logger.info("Proxy Modify End");
-		
-		return new ModelAndView("policy/proxy_config_list");
-	}
 	@RequestMapping(value={"/proxyConfigSync"}, method=RequestMethod.POST)
 	public @ResponseBody Map<String, String> naproxySyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);

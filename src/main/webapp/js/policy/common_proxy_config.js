@@ -180,14 +180,20 @@ function goPage(page) {
 //수정 모달
 function naModalRegistBtn(){
 	
-	var idx = $("#modalNaProxyIdx").val(), 
-	 	pkey = $("#modalProxyConfigKey").val(),
+	var pkey = $("#modalProxyConfigKey").val(),
 		value,
 		filter = $("#valueFilter").val(),
 		note = $('#modalProxyConfigNote').val(),
 		location = $('#modalNaProxyLocation').val(),
 		msg = "Proxy 수정 : 도메인 = "+location+", key 이름 : "+pkey+", 값 = "+value+", Notes = "+note,
-		tabId = $("#tabId").val();
+		tabId = $("#tabId").val(),
+		locationValue;
+		
+		if(location  == 'H'){
+			locationValue = 1;
+		}else{
+			locationValue = 2;
+		}
 		
 		if ( filter.includes('chk')){
 			value=0;
@@ -219,7 +225,8 @@ function naModalRegistBtn(){
 		}
 		
 		var dataObj = {
-			idx: Number(idx),
+			location: Number(locationValue),
+			pkey: pkey,
 			value: value,
 			tabId: tabId,
 			msg: msg

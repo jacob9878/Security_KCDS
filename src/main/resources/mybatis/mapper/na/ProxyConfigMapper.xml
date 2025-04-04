@@ -38,7 +38,7 @@
 	<select id="uptProxyConfig" parameterType="NaConfigProxyVO">
 		UPDATE config_proxy SET
 		value = #{value}, upd_date =now()
-		WHERE idx = #{idx}
+		WHERE location =#{location} AND pkey = #{pkey}
 	</select>
 	
 	<select id="initPassword" resultType="String">
