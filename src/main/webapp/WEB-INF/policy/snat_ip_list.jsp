@@ -420,7 +420,7 @@
 														<c:choose>
 															<c:when test="${cdsSnatIpListInfo.cdsCount eq 0 }">
 																<tr>
-																	<td colspan="6" class="nosearch_row">검색 결과가 없습니다.</td>
+																	<td colspan="7" class="nosearch_row">검색 결과가 없습니다.</td>
 																</tr>
 															</c:when>
 															<c:otherwise>

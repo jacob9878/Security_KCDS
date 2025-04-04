@@ -333,7 +333,6 @@ public class SnatIpController {
 			int idx = CommonUtil.getIntToIntDefault(snatIpMapper.selectMaxIdx(), 0);
 			int cdsIdx = CommonUtil.getIntToIntDefault(cdsSnatIpMapper.selectMaxIdx(), 0);
 				
-			logger.info("idx : " + idx+", cdsIdx : " + cdsIdx);
 			snat.replace("idx", "");
 			snat.put("idx", (idx >= cdsIdx ? ++idx : ++cdsIdx));
 			strResult = "success";
