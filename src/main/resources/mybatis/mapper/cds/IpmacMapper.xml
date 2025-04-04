@@ -48,7 +48,7 @@
 	</select>
 	
 	<select id="selectMaxIdx" resultType="int">
-		SELECT MAX(idx) FROM ipmac
+		SELECT IFNULL(MAX(idx),0) FROM ipmac
 	</select>
 	
 	<select id="insUpdIpmac" parameterType="IpmacVO">

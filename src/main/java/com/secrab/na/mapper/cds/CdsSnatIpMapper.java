@@ -7,10 +7,6 @@ import org.springframework.stereotype.Repository;
 
 import com.secrab.na.vo.CdsSnatIpListVO;
 import com.secrab.na.vo.CdsSnatIpVO;
-import com.secrab.na.vo.CommonConfigProxyListVO;
-import com.secrab.na.vo.CommonConfigProxyVO;
-import com.secrab.na.vo.NaConfigProxyListVO;
-import com.secrab.na.vo.NaConfigProxyVO;
 
 @Repository("com.secrab.na.mapper.cds.CdsSnatIpMapper")
 public interface CdsSnatIpMapper {
