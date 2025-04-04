@@ -124,7 +124,7 @@
 	
 	
 	<select id="selectPolicyNo" parameterType="int" resultType="int">
-		SELECT max(policy_no) 
+		SELECT IFNULL(max(policy_no),0) 
 		FROM policy
 		<if test="idx > 0">WHERE policy_no BETWEEN #{idx} AND #{idx}+10000</if>
 	</select>

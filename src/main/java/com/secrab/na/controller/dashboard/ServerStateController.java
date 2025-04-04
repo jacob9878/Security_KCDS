@@ -404,7 +404,7 @@ public class ServerStateController {
 		} catch (ParseException e) {
 			e.printStackTrace();
 		} finally {
-			logger.info("outInfo >> " +outInfo);
+			logger.debug("outInfo >> " +outInfo);
 		} 
 		
 		logger.info("getOutSocketData End");

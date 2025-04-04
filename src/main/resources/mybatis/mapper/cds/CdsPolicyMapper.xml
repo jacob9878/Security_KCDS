@@ -118,7 +118,7 @@
 	</select>
 	
 	<select id="selectCdsPolicyNo" resultType="int">
-		SELECT MAX(idx) FROM policy
+		SELECT IFNULL(MAX(idx),0) FROM policy
 	</select>
 	
 	<select id="insPolicy" parameterType="PolicyVO" resultType="PolicyVO">
