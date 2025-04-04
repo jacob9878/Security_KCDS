@@ -123,10 +123,11 @@
 	</select>
 	
 	
-	<select id="selectPolicyNo" parameterType="int" resultType="int">
-		SELECT IFNULL(max(policy_no),0) 
+	<select id="selectPolicyNo" parameterType="PolicyVO" resultType="int">
+		SELECT 
+			IFNULL(max(policy_no),0) 
 		FROM policy
-		<if test="idx > 0">WHERE policy_no BETWEEN #{idx} AND #{idx}+10000</if>
+		<if test="node > 0">WHERE policy_no BETWEEN #{node}+10000 AND (#{node}+20000)</if>
 	</select>
 	
 	<select id="insPolicy" parameterType="PolicyVO" resultType="PolicyVO">
