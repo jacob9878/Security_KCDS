@@ -76,8 +76,9 @@ $(function() {
 	
 	//도메인 변경시 화면에서 사라짐
 	$("#modalIpMacDomain").change(function(){
-			$(".modal-ipmac-dialog").css({"width": "500px"});
-			$(".modalIpmacDiv").hide();
+		$(".modal-ipmac-dialog").css({"width": "500px"});
+		$(".modalIpmacDiv").hide();
+		$(".modal-footer").show();
 	});
 	
 	//arp정보 불러오기
@@ -118,6 +119,7 @@ $(function() {
 					$(".modalWarnText > span").text("");
 					$(".modal-ipmac-dialog").css({"width": "804px"});
 					$(".modalIpmacDiv").show();
+					$(".modal-footer").hide();
 				}
 			});
 		}
@@ -134,6 +136,7 @@ $(function() {
 		
 		$(".modalIpmacDiv").hide();
 		$(".modal-ipmac-dialog").css({"width": "500px"});
+		$(".modal-footer").show();
 	});
 	
 	//등록 버튼

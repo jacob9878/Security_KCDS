@@ -389,6 +389,19 @@ $(function() {
 		}
 		$('#modalDstProtocol').val(srcProtocol);
 	});
+	//sIP 입력시 검색 창 닫기
+	$("#modalPolicySrcIp").change(function(){
+		$(".modal-cdsPolicy-dialog").css({"width": "545px"});
+		$(".modalIpDiv").hide();
+		$(".modal-footer").show();
+	});
+	
+	//접속 방향 변경시 출발지 IP 화면 안보이도록 수정
+	$("#modalPolicyDirect").change(function(){
+		$(".modal-cdsPolicy-dialog").css({"width": "545px"});
+		$(".modalIpDiv").hide();
+		$(".modal-footer").show();
+	});
 	
 	//출발지 IP 검색버튼 클릭시
 	$("#modalSrcIpBtn").click(function(){
@@ -440,6 +453,7 @@ $(function() {
 														 "<td>"+arr[i].ip+"</td></tr>");
 				});
 				$(".modalIpDiv").show();
+				$(".modal-footer").hide();
 			}
 		});
 	});
@@ -468,6 +482,7 @@ $(function() {
 		$(".modalIpDiv").hide();
 	    $("#modalPolicySrcIp").val(values.join(','));
 	    $("#modalDetailShowBtn").show();
+		$(".modal-footer").show();
 	});
 	
 	//목적지 포트 체크 박스
