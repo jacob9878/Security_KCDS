@@ -197,18 +197,20 @@ public class SnatIpController {
 								cdsvo.setCdsPage(1);
 							}
 							
+							cdsvo.setCdsPageIndex((cdsvo.getCdsPage() - 1) * cdsvo.getCdsListCount());
+							
 							List<CdsSnatIpVO> cdsSnatIpList = cdsSnatIpMapper.selectCdsSnatIp(cdsvo);
 							
 							cdsvo.setCdsSnatIpList(cdsSnatIpList);
 							cdsvo.setCdsCount(cdsSTotalCount);
-							cdsvo.setCdsPage(cdsSnatPages);
+							cdsvo.setCdsPages(cdsSnatPages);
+							mav.addObject("cdsSnatIpListInfo", cdsvo);
 						}catch (Exception e) {
 							logger.error("Cds connection Fail");
 						}
 						
 						mav.addObject("snatIpListInfo", vo);
 						mav.addObject("naSnatIpListInfo", navo);
-						mav.addObject("cdsSnatIpListInfo", cdsvo);
 					}
 				}else {
 					if(sessionChk.equals("duplicate")) {
@@ -344,15 +346,13 @@ public class SnatIpController {
 		if (strResult == "success") {
 			try {
 				//공통일 경우 변경
-				if (tabId.equals("#snatip") ) {
-					snatIpMapper.insNaSnatIp(snat);
+				if (!tabId.equals("#nasnatip") ) {
 					cdsSnatIpMapper.insCdsSnatIp(snat);
 					
-				}else if(snat.get("tabId").toString().equals("#nasnatip")) {
+				}
+				if(!tabId.equals("#cdssnatip")) {
 					snatIpMapper.insNaSnatIp(snat);
 
-				}else {
-					cdsSnatIpMapper.insCdsSnatIp(snat);
 				}
 				strResult = "success";
 			}catch (Exception e) {
