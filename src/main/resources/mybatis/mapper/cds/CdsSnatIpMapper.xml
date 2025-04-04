@@ -25,7 +25,7 @@
 	</select>
 	
 	<select id="selectMaxIdx" resultType="int">
-		SELECT MAX(idx) as idx FROM snat_ip
+		SELECT IFNULL(MAX(idx),0) as idx FROM snat_ip
 	</select>
 	
 	<select id="insCdsSnatIp" parameterType="CdsSnatIpVO">

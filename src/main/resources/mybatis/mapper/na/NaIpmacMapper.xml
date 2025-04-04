@@ -93,7 +93,7 @@
 	
 	<select id="selectMaxIdx" resultType="int">
 		SELECT
-		     IF ( pi.idx > fs.idx, pi.idx, fs.idx) as idx
+		     IFNULL(IF ( pi.idx > fs.idx, pi.idx, fs.idx), 0) as idx
 		FROM 
 		( SELECT MAX(idx) as idx FROM policy_ip) as pi,
 		( SELECT MAX(idx) as idx FROM filter_src) as fs
