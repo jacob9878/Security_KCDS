@@ -453,6 +453,8 @@ public class PolicyIpmacController {
 				}else {
 					 strResult = "ReloadPolicy config : Fail CDS (H)";
 				}
+			}else {
+				 strResult = "ReloadPolicy config : Fail CDS (N)";
 			}
 			
 			//NA 동기화
@@ -477,17 +479,14 @@ public class PolicyIpmacController {
 			               }
 			        }
 				}
-				else {
-					strResult = "ReloadPolicy config : Fail CDS (N)";
-				}
 			}
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
 		} catch (Exception e) {
-			logger.error("Policy Sync Err " + e);
+			logger.error("policIpMacSync Sync Err " + e);
 			retMap.put("msg", e.getMessage());
 		}
 		
-		logger.info("Policy Sync End");
+		logger.info("policIpMacSync Sync End");
 		retMap.put("result", strResult);
 		return retMap;
 	}
