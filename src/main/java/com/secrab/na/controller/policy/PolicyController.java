@@ -195,32 +195,36 @@ public class PolicyController {
 						List<PolicyVO> commonPolicyList = new ArrayList<>();
 						if (userVO2.getNa_pairmode() == ConstUtil.SINGLE_MODE && searchFlag) {
 							List<PolicyVO> naList = policyMapper.selectUnionPolicy(vo);
-							List<PolicyVO> cdsList= cdsPolicyMapper.selectUnionPolicy(vo);
-							if ( (vo.getSelectPolicySrcIp() != "" || vo.getSelectPolicySrcPort() != "")
-									&& (vo.getSelectPolicyDstIp() != "" || vo.getSelectPolicyDstPort() != "") ) {
-								for (PolicyVO naVo : naList) {
-									for (PolicyVO cdsVo : cdsList) {
-										if ( naVo.getPolicy_no() == cdsVo.getIdx() ) {
-											commonPolicyList.add(naVo);
+							try {
+								List<PolicyVO> cdsList= cdsPolicyMapper.selectUnionPolicy(vo);
+								if ( (vo.getSelectPolicySrcIp() != "" || vo.getSelectPolicySrcPort() != "")
+										&& (vo.getSelectPolicyDstIp() != "" || vo.getSelectPolicyDstPort() != "") ) {
+									for (PolicyVO naVo : naList) {
+										for (PolicyVO cdsVo : cdsList) {
+											if ( naVo.getPolicy_no() == cdsVo.getIdx() ) {
+												commonPolicyList.add(naVo);
+											}
 										}
 									}
 								}
-							}
-							else {
-								Set<Integer> idxSet = new HashSet<>();
-								for (PolicyVO naVo : naList) {
-								    idxSet.add(naVo.getPolicy_no());
-								    commonPolicyList.add(naVo);
+								else {
+									Set<Integer> idxSet = new HashSet<>();
+									for (PolicyVO naVo : naList) {
+									    idxSet.add(naVo.getPolicy_no());
+									    commonPolicyList.add(naVo);
+									}
+	
+									for (PolicyVO cdsVo : cdsList) {
+									    if (!idxSet.contains(cdsVo.getIdx())) {
+									    	List<PolicyVO> na = policyMapper.selectPolicyModifyView(new HashMap<String, Object>() {
+									    		private static final long serialVersionUID = 1L;
+									    		{put("idx", cdsVo.getIdx());}});
+									        commonPolicyList.add(na.get(0));
+									    }
+									}
 								}
-
-								for (PolicyVO cdsVo : cdsList) {
-								    if (!idxSet.contains(cdsVo.getIdx())) {
-								    	List<PolicyVO> na = policyMapper.selectPolicyModifyView(new HashMap<String, Object>() {
-								    		private static final long serialVersionUID = 1L;
-								    		{put("idx", cdsVo.getIdx());}});
-								        commonPolicyList.add(na.get(0));
-								    }
-								}
+							}catch (Exception e) {
+								logger.info("CDS DB Connect Fail!");
 							}
 						}
 						else {
@@ -239,9 +243,14 @@ public class PolicyController {
 						
 						// 현재 페이지 시작점
 						vo.setNaPageIndex((vo.getNaPage() - 1) * vo.getNaListCount());
-						
+
+						int cdsTotalCount = 0;
 						//CDS
-						int cdsTotalCount = cdsPolicyMapper.selectPolicyCnt(vo);
+						try {
+							cdsTotalCount = cdsPolicyMapper.selectPolicyCnt(vo);
+						}catch (Exception e) {
+							logger.info("CDS DB Connect Fail!");
+						}
 						int cdsTotalPages = (cdsTotalCount%vo.getCdsListCount()) > 0 ? (cdsTotalCount/vo.getCdsListCount()) + 1 : (cdsTotalCount/vo.getCdsListCount());
 						
 						if ( cdsTotalPages < vo.getCdsPage() ) {
@@ -250,7 +259,12 @@ public class PolicyController {
 						
 						// 현재 페이지 시작점
 						vo.setCdsPageIndex((vo.getCdsPage() - 1) * vo.getCdsListCount());
-						List<PolicyVO> cdsPolicyList =  cdsPolicyMapper.selectPolicy(vo);
+						List<PolicyVO> cdsPolicyList = new ArrayList<>();
+						try {
+							cdsPolicyList =  cdsPolicyMapper.selectPolicy(vo);
+						}catch (Exception e) {
+							logger.info("CDS DB Connect Fail!");
+						}
 
 						//공통 정책 리스트 생성
 						for (int i = 0; i < commonPolicyList.size(); i++) {
@@ -259,20 +273,24 @@ public class PolicyController {
 							if (userVO2.getNa_pairmode() == ConstUtil.SINGLE_MODE) {
 									HashMap<String, Object> cdsVO = new HashMap<>();
 									cdsVO.put("idx", pVO.getPolicy_no());
-									List<PolicyVO> cdsPolicy =  cdsPolicyMapper.selectPolicyModifyView(cdsVO);
-									if ( cdsPolicy.size() > 0) {
-										//접속 방향에 따라 넣어야할 데이터가 달라짐
-										if ( pVO.getDirect() == ConstUtil.CONN_HN) {
-											pVO.setD_ip(cdsPolicy.get(0).getDst_ip());
-											pVO.setD_port(String.valueOf(cdsPolicy.get(0).getDst_port()));
-											pVO.setDst_options(cdsPolicy.get(0).getDst_options());
+									try {
+										List<PolicyVO> cdsPolicy =  cdsPolicyMapper.selectPolicyModifyView(cdsVO);
+										if ( cdsPolicy.size() > 0) {
+											//접속 방향에 따라 넣어야할 데이터가 달라짐
+											if ( pVO.getDirect() == ConstUtil.CONN_HN) {
+												pVO.setD_ip(cdsPolicy.get(0).getDst_ip());
+												pVO.setD_port(String.valueOf(cdsPolicy.get(0).getDst_port()));
+												pVO.setDst_options(cdsPolicy.get(0).getDst_options());
+											}
+											else {
+												pVO.setS_ip(cdsPolicy.get(0).getSrc_ip());
+												pVO.setSrc_options(cdsPolicy.get(0).getSrc_options());
+												pVO.setB_ip(cdsPolicy.get(0).getProxy_ip());
+												pVO.setB_port(cdsPolicy.get(0).getProxy_port());
+											}
 										}
-										else {
-											pVO.setS_ip(cdsPolicy.get(0).getSrc_ip());
-											pVO.setSrc_options(cdsPolicy.get(0).getSrc_options());
-											pVO.setB_ip(cdsPolicy.get(0).getProxy_ip());
-											pVO.setB_port(cdsPolicy.get(0).getProxy_port());
-										}
+									}catch (Exception e) {
+										logger.info("CDS DB Connect Fail!");
 									}
 							}
 							//출발지 , 목적지 Option 텍스트 생성
@@ -312,8 +330,12 @@ public class PolicyController {
 							l7Code.put("grp_name", vo.getSelectL4Protocol());
 							vo.setL7ProtocolList(codeMapper.selectCodeLists(l7Code));
 						}
-						vo.setSrcProtocolList(cdsCodeMapper.selectPolicyCodeList("SRC_PROTOCOL"));
-						vo.setDstProtocolList(cdsCodeMapper.selectPolicyCodeList("DST_PROTOCOL"));
+						try {
+							vo.setSrcProtocolList(cdsCodeMapper.selectPolicyCodeList("SRC_PROTOCOL"));
+							vo.setDstProtocolList(cdsCodeMapper.selectPolicyCodeList("DST_PROTOCOL"));
+						}catch (Exception e) {
+							logger.info("CDS DB Connect Fail!");
+						}
 						vo.setLogList(codeMapper.selectPolicyCodeList("LOG_MASK"));
 						mav.addObject("policyListInfo", vo);
 						logger.info("policyList End");
@@ -477,7 +499,7 @@ public class PolicyController {
 			if ( (int)policy.get("idx") == 0 ){
 				int node = CommonUtil.getStringtoIntDefault(proxyConfigMapper.selectProxyConfigValue("node"), 0) ;
 				int naIdx = CommonUtil.getIntToIntDefault(policyMapper.selectPolicyNo(node), 0);
-				int cdsIdx = CommonUtil.getIntToIntDefault(cdsPolicyMapper.selectCdsPolicyNo(), 0);
+				int cdsIdx = CommonUtil.getIntToIntDefault(cdsPolicyMapper.selectCdsNodePolicyNo(node), 0);
 				int idx = (naIdx > cdsIdx ? ++naIdx : ++cdsIdx)+((node > 0 ? node-1 : node)*10000);
 				naMap.replace("idx", idx);
 				cdsMap.replace("idx", idx);

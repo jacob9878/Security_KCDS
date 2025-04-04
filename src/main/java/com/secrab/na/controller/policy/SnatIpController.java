@@ -65,7 +65,6 @@ import jakarta.servlet.http.HttpSession;
 @Controller
 public class SnatIpController {
 	private static Logger logger = LoggerFactory.getLogger(SnatIpController.class);
-	private static String os = System.getProperty("os.name").toLowerCase();
 	
 	@Autowired
 	UserSessionChk userSessionChk;
@@ -203,12 +202,13 @@ public class SnatIpController {
 							cdsvo.setCdsSnatIpList(cdsSnatIpList);
 							cdsvo.setCdsCount(cdsSTotalCount);
 							cdsvo.setCdsPage(cdsSnatPages);
-							mav.addObject("cdsSnatIpListInfo", cdsvo);
+						}catch (Exception e) {
+							logger.error("Cds connection Fail");
 						}
 						
 						mav.addObject("snatIpListInfo", vo);
 						mav.addObject("naSnatIpListInfo", navo);
-						
+						mav.addObject("cdsSnatIpListInfo", cdsvo);
 					}
 				}else {
 					if(sessionChk.equals("duplicate")) {

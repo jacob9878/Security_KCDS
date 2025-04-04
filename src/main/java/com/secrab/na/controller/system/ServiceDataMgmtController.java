@@ -75,7 +75,6 @@ public class ServiceDataMgmtController {
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
-	@SuppressWarnings("null")
 	@RequestMapping(value={"/serviceDataMgmt"}, method= {RequestMethod.GET})
 	public @ResponseBody ModelAndView serviceDataMgmtView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("serviceDataMgmtListInfo") ServiceDataMgmtListVO vo, HttpSession httpSession) throws Exception {
 		int menuLevel = 0;

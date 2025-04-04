@@ -161,7 +161,12 @@ public class PolicyIpmacController {
 						
 						//cds
 						//common
-						int cdsTotalCount = cdsIpmacMapper.selectIpmacCnt(vo);
+						int cdsTotalCount = 0;
+						try {
+							cdsTotalCount = cdsIpmacMapper.selectIpmacCnt(vo);
+						}catch (Exception e) {
+							logger.error("CDS IP IS NULL!");
+						}
 						int cdsTotalPages = (cdsTotalCount%vo.getIpmacListCount()) > 0 ? (cdsTotalCount/vo.getIpmacListCount()) + 1 : (cdsTotalCount/vo.getIpmacListCount());
 						
 						if ( cdsTotalPages < vo.getIpmacPage() ) {
@@ -173,8 +178,12 @@ public class PolicyIpmacController {
 						
 						// 현재 페이지 시작점
 						vo.setIpmacPageIndex((vo.getIpmacPage() - 1) * vo.getIpmacListCount());
-						List<IpmacVO> cdsIpMacList =  cdsIpmacMapper.selectIpmac(vo);
-						
+						List<IpmacVO> cdsIpMacList =  new ArrayList<>();
+						try {
+							cdsIpMacList = cdsIpmacMapper.selectIpmac(vo);
+						}catch (Exception e) {
+							logger.error("CDS IP IS NULL!");
+						}
 						vo.setIpmacList(ipMacList);
 						vo.setNaIpmacList(naIpMacList);
 						vo.setCdsIpmacList(cdsIpMacList);

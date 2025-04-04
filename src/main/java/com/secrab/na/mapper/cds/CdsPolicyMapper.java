@@ -26,4 +26,5 @@ public interface CdsPolicyMapper {
 	public void syncFilterIp() throws Exception;
 	public List<PolicyVO> selectPolicyExcel(CdsPolicyListVO vo) throws Exception;
 	public int selectCdsPolicyNo() throws Exception;
+	public int selectCdsNodePolicyNo(int node) throws Exception;
 }
