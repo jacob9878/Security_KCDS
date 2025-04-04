@@ -558,7 +558,7 @@ public class PolicyController {
 						//목적지가 NA이므로 KCDS_IP 볼 수 있도록 빈값 전달 
 						cdsMap.replace("dst_ip", "");
 						//proxy port가 설정된 경우 목적지 port 변경하여 전달
-						cdsMap.replace("dst_port", (policy.get("proxy_port").toString().equals("0") ? 0 : policy.get("proxy_port")));
+						cdsMap.replace("dst_port", Integer.parseInt(policy.get("proxy_port").toString()));
 						//목적지가 NA 이므로 내부 프록시 옵션 전달
 						cdsMap.replace("dst_options", changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS));
 						//프록시 옵션에 KCDS 옵션이 있다면 DST_PROTOCL을 KCDSPROTOCOL로 변경
