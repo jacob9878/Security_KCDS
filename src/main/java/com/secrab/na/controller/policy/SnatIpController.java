@@ -343,6 +343,7 @@ public class SnatIpController {
 			logger.error("SnatIp Insert Err 1 : " + e);
 			strResult = "fail";
 		}
+		logger.info("strResult : "+strResult+" / VO :::"+snat+"tabId : "+tabId);
 		if (strResult == "success") {
 			try {
 				//공통일 경우 변경

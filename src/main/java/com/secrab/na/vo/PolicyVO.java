@@ -13,6 +13,7 @@ public class PolicyVO {
 	
 	private int policy_no; //na
 	private int idx; //cds
+	private int node=0; //cds
 	
 	private int direct; //na
 	private int connection_dir; //cds
