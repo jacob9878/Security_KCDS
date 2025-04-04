@@ -449,12 +449,13 @@ public class PolicyIpmacController {
 			if ( !policy.get("tabId").toString().equals("#naIpMac")) {
 				socketRet =SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
 				if ( socketRet.contains("ok") ) {
-					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
+					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, command, cds_ip);
+					if ( !socketRet.contains("ok") ){
+						strResult = "ReloadPolicy config : Fail CDS (H)";
+					}
 				}else {
-					 strResult = "ReloadPolicy config : Fail CDS (H)";
+					 strResult = "ReloadPolicy config : Fail CDS (N)";
 				}
-			}else {
-				 strResult = "ReloadPolicy config : Fail CDS (N)";
 			}
 			
 			//NA 동기화
