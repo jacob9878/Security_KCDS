@@ -122,8 +122,10 @@
 	</select>
 	
 	<select id="selectCdsNodePolicyNo" resultType="int" parameterType="PolicyVO">
-		SELECT IFNULL(MAX(idx),0) as idx FROM policy
-		<if test="node > 0">WHERE idx BETWEEN #{node}+10000 AND #{node}+20000</if>
+		SELECT 
+			IFNULL(MAX(idx),(#{node}-1)*10000) as idx 
+		FROM policy
+		<if test="node > 0">WHERE idx BETWEEN (#{node}-1)*10000 AND #{node}*10000</if>
 	</select>
 	
 	<select id="insPolicy" parameterType="PolicyVO" resultType="PolicyVO">

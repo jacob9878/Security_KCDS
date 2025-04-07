@@ -495,22 +495,19 @@ public class PolicyController {
 		Map<String, Object> naMap = new HashMap<>(policy);
 		Map<String, Object> cdsMap = new HashMap<>(policy);
 		try {
-			logger.info("Policy Insert Start "+policy.get("idx"));
+			logger.info("Policy Insert Start");
 			if ( (int)policy.get("idx") == 0 ){
-				int node = CommonUtil.getStringtoIntDefault(proxyConfigMapper.selectProxyConfigValue("node"), 0) ;
-				node = (node > 0 ? node-1 : node);
+				int node = CommonUtil.getStringtoIntDefault(proxyConfigMapper.selectProxyConfigValue("node"), 1) ;
 				policy.put("node", node);
-				logger.info(policy.toString());
-				int naIdx = CommonUtil.getIntToIntDefault(policyMapper.selectPolicyNo(policy), 0);
-				int cdsIdx = CommonUtil.getIntToIntDefault(cdsPolicyMapper.selectCdsNodePolicyNo(policy), 0);
-				int idx = (naIdx > cdsIdx ? ++naIdx : ++cdsIdx)+(node*10000);
-
-				logger.info("node : "+node+" naIdx:"+naIdx+" cdsIdx:"+cdsIdx);
+				int naIdx = CommonUtil.getIntToIntDefault(policyMapper.selectPolicyNo(policy), 1);
+				int cdsIdx = CommonUtil.getIntToIntDefault(cdsPolicyMapper.selectCdsNodePolicyNo(policy), 1);
+				int idx = (naIdx > cdsIdx ? ++naIdx : ++cdsIdx);
+				logger.debug("node : "+node+" naIdx:"+naIdx+" cdsIdx:"+cdsIdx);
 				naMap.replace("idx", idx);
 				cdsMap.replace("idx", idx);
 			}
 
-			logger.info("Policy Insert Start");
+			logger.info("Policy Insert Start ("+naMap.get("idx")+")");
 			//cds protocol 설정
 			if ( !policy.get("tabId").toString().equals("#cdsPolicy") ) {
 				cdsMap.put("src_protocol", policy.get("cds_protocol"));
@@ -558,7 +555,7 @@ public class PolicyController {
 						//목적지가 NA이므로 KCDS_IP 볼 수 있도록 빈값 전달 
 						cdsMap.replace("dst_ip", "");
 						//proxy port가 설정된 경우 목적지 port 변경하여 전달
-						cdsMap.replace("dst_port", Integer.parseInt(policy.get("proxy_port").toString()));
+						cdsMap.replace("dst_port", (policy.get("proxy_port").toString() == "" ? 0 : Integer.parseInt(policy.get("proxy_port").toString())));
 						//목적지가 NA 이므로 내부 프록시 옵션 전달
 						cdsMap.replace("dst_options", changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS));
 						//프록시 옵션에 KCDS 옵션이 있다면 DST_PROTOCL을 KCDSPROTOCOL로 변경
