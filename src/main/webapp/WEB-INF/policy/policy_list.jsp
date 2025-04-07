@@ -890,12 +890,13 @@
 			        		</div>
 			        	</li>
 			        	<li>
+			        		<button type="button" class="btn modalChkBtn modalChkBtn7" id="modalSrcCloseBtn">${msgs.DI003}</button>
 			        		<button type="button" class="btn modalChkBtn modalChkBtn6" id="modalSrcSelectBtn">${msgs.TX041}</button>
 			        	</li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
 			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="modalRegistBtn()">${msgs.TX008}</button>
 			      </div>
 			    </div>

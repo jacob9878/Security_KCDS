@@ -78,6 +78,7 @@
 		WHERE 1=1
 		<if test="idx > 0">AND pi.idx = #{idx}</if>
 		<if test="location > 0">AND pi.direct = #{location}</if>
+		<if test="location > 0">AND fs.direct = #{location}</if>
 	</select>
 	
 	<select id="selectnaIpMacModifyView" resultType="IpmacVO">

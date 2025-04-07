@@ -2517,7 +2517,10 @@ p.top_na {
     margin-left: 116px;
 }
 .modalChkBtn6{
-	width: 100%;
+	width: 74%;
+}
+.modalChkBtn7{
+	width: 25%;
 }
 
 .btn-warn-modal {

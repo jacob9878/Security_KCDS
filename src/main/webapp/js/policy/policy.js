@@ -420,6 +420,7 @@ $(function() {
 		if ( $('.modalIpDiv').is(':visible') ){
 			$(".modal-cdsPolicy-dialog").css({"width": "545px"});
 			$(".modalIpDiv").hide();
+			$("#modalDetailShowBtn").show();
 			$(".modal-footer").show();
 		}
 	});
@@ -429,6 +430,7 @@ $(function() {
 		if ( $('.modalIpDiv').is(':visible') ){
 			$(".modal-cdsPolicy-dialog").css({"width": "545px"});
 			$(".modalIpDiv").hide();
+			$("#modalDetailShowBtn").show();
 			$(".modal-footer").show();
 		}
 	});
@@ -512,6 +514,14 @@ $(function() {
 		$(".modalIpDiv").hide();
 	    $("#modalPolicySrcIp").val(values.join(','));
 	    $("#modalDetailShowBtn").show();
+		$(".modal-footer").show();
+	});
+	
+	//src ip 취소 버튼 추가
+	$("#modalSrcCloseBtn").click(function(){
+		$(".modal-cdsPolicy-dialog").css({"width": "545px"});
+		$(".modalIpDiv").hide();
+		$("#modalDetailShowBtn").show();
 		$(".modal-footer").show();
 	});
 	
@@ -809,6 +819,7 @@ function modalClear(){
 	$("input[name='logOptions'][value='1']").prop("checked", true); //INFO LOG check
 	$("input[name='logOptions'][value='8']").prop("checked", true); //ERROR LOG check
 	$("input[name='proxyOptions']").prop("checked", true);
+	$(".modal-footer").show();
 	$("#modalDetailHideBtn").trigger('click');
 }
 
