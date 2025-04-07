@@ -338,7 +338,7 @@ public class PolicyController {
 						}
 						vo.setLogList(codeMapper.selectPolicyCodeList("LOG_MASK"));
 						mav.addObject("policyListInfo", vo);
-						logger.info("policyList End vo : "+vo.toString());
+						logger.info("policyList End");
 						req.getSession().setAttribute("tabId", vo.getTabId() == null ? "#commonPolicy" : vo.getTabId());
 						req.getSession().setAttribute("syncTag", vo.getSyncTag() == null ? true : vo.getSyncTag());
 					} else {
@@ -564,7 +564,7 @@ public class PolicyController {
 						//목적지가 NA이므로 KCDS_IP 볼 수 있도록 빈값 전달 
 						cdsMap.replace("dst_ip", "");
 						//proxy port가 설정된 경우 목적지 port 변경하여 전달
-						cdsMap.replace("dst_port", (policy.get("proxy_port").toString() == "" ? 0 : Integer.parseInt(policy.get("proxy_port").toString())));
+						cdsMap.replace("dst_port", (policy.get("proxy_port").toString().equals("0") ? 0 : Integer.parseInt(policy.get("proxy_port").toString())));
 						//목적지가 NA 이므로 내부 프록시 옵션 전달
 						cdsMap.replace("dst_options", changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS));
 						//프록시 옵션에 KCDS 옵션이 있다면 DST_PROTOCL을 KCDSPROTOCOL로 변경
@@ -580,8 +580,8 @@ public class PolicyController {
 					//* CDS DATA
 					cdsMap.replace("src_ip", "");
 					cdsMap.replace("b_ip", "");
-					cdsMap.replace("b_port", (policy.get("proxy_port").toString() == "" ? policy.get("b_port") : Integer.parseInt(policy.get("proxy_port").toString())));
-					cdsMap.replace("dst_port", (policy.get("proxy_port").toString() == "" ? 0 : Integer.parseInt(policy.get("proxy_port").toString())));
+					cdsMap.replace("b_port", (policy.get("proxy_port").toString().equals("0") ? policy.get("b_port").toString() : policy.get("proxy_port").toString()));
+					cdsMap.replace("dst_port", (policy.get("proxy_port").toString().equals("0") ? 0 : Integer.parseInt(policy.get("proxy_port").toString())));
 					cdsMap.replace("src_options", changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS));
 					cdsMap.replace("dst_options", changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS));
 					//프록시 옵션에 KCDS 옵션이 있다면 DST_PROTOCL을 KCDSPROTOCOL로 변경
@@ -609,8 +609,8 @@ public class PolicyController {
 					cdsMap.replace("dst_options", ((int)policy.get("dst_options")+changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS)));
 				}
 			}
-			logger.debug("NA MAP :: "+naMap.toString());
-			logger.debug("CDS MAP :: "+cdsMap.toString());
+			logger.info("NA MAP :: "+naMap.toString());
+			logger.info("CDS MAP :: "+cdsMap.toString());
 		} catch (Exception e) {
 			logger.error("Policy Insert Err " + e);
 			retMap.put("msg", e.getMessage());
