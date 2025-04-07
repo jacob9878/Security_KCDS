@@ -167,7 +167,6 @@ $(function() {
 		        $(this).prop('selected', true);
 		      }
 		    });
-		    $('#modalL4Protocol').trigger('change');
 		    if ( l4Protocol == "UDP"){
 				$("#modalMultiCastIpLi").show();
 			}
@@ -187,6 +186,7 @@ $(function() {
 				success: function(data){
 					var policyData = data.policyList;
 					var protocolData = data.protocolVerList;
+					var l7Data = data.l7List;
 					mode = 1;
 					$(".modal-title").text("정책 수정");
 					$("#modalRegistBtn").text("수정");
@@ -205,7 +205,12 @@ $(function() {
 						$('#permissionSend').prop("checked", true);
 					}
 					
+					$("#modalL7Protocol").find("option").remove().end().append("<option value=''>선택</option>");
+					$.each(l7Data, function(i){
+						$("#modalL7Protocol").append("<option value='"+l7Data[i].key_code+"'>"+l7Data[i].msg_code+"</option>");
+					});
 					$('#modalL7Protocol').val(policyData.protocol);
+					
 					$("#modalPolicyFlowIn").find("option").remove().end().append("<option value=''>선택</option>");
 					$("#modalPolicyFlowOut").find("option").remove().end().append("<option value=''>선택</option>");
 					$.each(protocolData, function(i){
@@ -214,6 +219,7 @@ $(function() {
 					});
 					$('#modalPolicyFlowOut').val(policyData.flow_out);
 					$('#modalPolicyFlowIn').val(policyData.flow_in);
+					
 					$('#modalPolicyMulticastIp').val(policyData.multicast_ip);
 					$('#modalPolicySrcIp').val(policyData.src_ip);
 					$('#modalPolicyBindPort').val(policyData.b_port);
@@ -629,6 +635,16 @@ function modalRegistBtn(){
 		mode_text = (mode < 1) ? "등록" : "수정",
 		direct_text = (direct == 2) ? "N > H" : "H > N",
 		enabled_text = (enabled == 2) ? "미사용" : "사용";
+		
+	//labeling이 켜져 있으면 kcdsHeader가 필수이다.
+	var labeling = $("input[name='proxyOptions'][value='8']");
+	var kcds = $("input[name='proxyOptions'][value='4']");
+	if ( labeling.prop('checked') && !kcds.prop('checked') ){
+		$(".modalProxyWarnText").show();
+		$(".modalProxyWarnText > span").text("내부 옵션에 Labeling이 선택된 경우 KCDS 헤더가 설정되어야 합니다.");
+		kcds.prop('checked', true);
+		return;
+	}
 	
 	var msg = "정책 관리 "+mode_text+" : 접속방향 = "+direct_text+", 사용여부 = "+enabled_text
 			  +", 정책명 = "+label+", 반입 = "+flow_in+", 반출 = "+flow_out+", 출발지 IP = "+src_ip+", Bind IP = "+b_ip+", Bind PORT = "+b_port
