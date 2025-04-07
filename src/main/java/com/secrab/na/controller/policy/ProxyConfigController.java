@@ -144,7 +144,6 @@ public class ProxyConfigController {
 					AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 					
 					menuVO.setUrl("/proxyConfig");
-					logger.info("url : " + menuVO.getUrl());
 					menuLevel = menuMapper.chkUserAuth(menuVO);
 					
 					if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
@@ -164,8 +163,6 @@ public class ProxyConfigController {
 						// 현재 페이지 시작점
 						commonVo.setPageIndex((commonVo.getPage() - 1) * commonVo.getListCount());
 						
-						logger.info("commonPageIndex : "+ commonVo.getPageIndex()+ ", commonPage :" + commonVo.getPage());
-						
 						List<CommonConfigProxyVO> commonProxyConfigList = proxyConfigMapper.selectCommonProxyConfig(commonVo);
 						
 						commonVo.setProxyConfigList(commonProxyConfigList);
@@ -184,8 +181,6 @@ public class ProxyConfigController {
 						
 						// 현재 페이지 시작점
 						vo.setNaPageIndex((vo.getNaPage() - 1) * vo.getNaListCount());
-						
-						logger.info("naPageIndex : "+ vo.getNaPageIndex()+ ", naPage :" + vo.getNaPage());
 						
 						List<NaConfigProxyVO> proxyConfigList = proxyConfigMapper.selectProxyConfig(vo);
 						
