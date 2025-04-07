@@ -395,12 +395,30 @@
 			      </div>
 			      <div class="modal-footer2">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">확인</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal">확인</button>
 			      </div>
 			    </div>
 			  </div>
 			</div>
-			
+			<!-- 대기 알림창 -->
+			<div class="modal fade" id="spinerModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			  <div class="modal-loading-dialog">
+			    <div class="modal-content">
+			      <div class="modal-header">
+			        <h4 class="modal-title3">알림</h4>
+			        <hr class="modal-hr"/>
+			      </div>
+			      <div class="modal-body">
+			      	<img class="modalImg" src="/img/img-notice_ok.png" />
+			      	<p class="modalSyncMsg">동기화 중입니다. </p>
+			      	<ul class="modalSyncSubMsgDiv">
+			      		<li class="modalSyncSubMsg">잠시만 기다려 주세요.</li>
+			      	</ul>
+			      	<img class="modalImg" src="/img/loading.gif" />
+			      </div>
+			    </div>
+			  </div>
+			</div>
 			<%@include file="/WEB-INF/includes/footer.jsp"%>
 		</div>
 	</body>

@@ -214,6 +214,9 @@ $(function() {
 			cache: false,
 			dataType: "json",
 			data: JSON.stringify(data),
+			beforeSend: function () {
+				$('#spinerModal').modal("show");
+			},
 			error: function(e){
 				console.log("delete err : "+e.responseText);
 				alert("동기화에 실패하였습니다.");
@@ -237,6 +240,9 @@ $(function() {
 			   	} else {
 			   		alert("동기화에 실패하였습니다. \n"+message);
 			   	}
+			},
+			complete: function () {
+		    	$('#spinerModal').modal("hide");
 			}
 		});
 	});

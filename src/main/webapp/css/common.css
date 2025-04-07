@@ -2248,6 +2248,11 @@ p.top_na {
 		width: 580px;
 	    margin: 8% auto;
 	}
+	
+	.modal-loading-dialog {
+	    width: 350px;
+	    margin: 10% auto;
+	}
 }
 .modal-content {
 	background-color: #fbfbfb;
