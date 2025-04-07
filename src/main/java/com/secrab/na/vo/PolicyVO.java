@@ -68,6 +68,8 @@ public class PolicyVO {
 	
 	private int src_options;
 	private int dst_options;
+	private int proxy_options;
 	private String src_options_text;
 	private String dst_options_text;
+	private String proxy_options_text;
 }
