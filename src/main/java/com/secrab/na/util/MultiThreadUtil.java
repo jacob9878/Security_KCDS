@@ -64,7 +64,7 @@ public class MultiThreadUtil {
 		if(pairMode > 0) {
 			naNThread = new Thread(() -> {
 				//napaircreateThread(1033, cdsIp, 4);
-				createThreadMultiCommand(1033, cdsIp, ConstUtil.CONNECT_FAIL_CNT4);
+				createThreadMultiCommand(ConstUtil.CONN_IN_N_PORT, cdsIp, ConstUtil.CONNECT_FAIL_CNT4);
 			});
 			naNThread.start();
 		}

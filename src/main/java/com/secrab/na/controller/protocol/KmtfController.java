@@ -393,7 +393,7 @@ public class KmtfController {
 					 strResult = "ReloadPolicy config : fail";
 				}else {
 		           
-		               String naNreloadPolicy = SocketUtil.nasyncRequest(1033,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
+		               String naNreloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
 		               
 		               if(!CommonUtil.isRequestSuccessful(naNreloadPolicy)) {
 		            	   strResult = "ReloadPolicy config : fail";

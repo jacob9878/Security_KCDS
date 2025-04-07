@@ -933,12 +933,12 @@ public class CvipController {
 			String cds_ip = serverInfoMapper.selectCdsIp();
 			
 			if(pairMode == ConstUtil.PAIR_MODE) { //pair
-				String naHreloadPolicy = SocketUtil.nasyncRequest(1022,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
+				String naHreloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_H_PORT,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
 				if(!CommonUtil.isRequestSuccessful(naHreloadPolicy)) {
 					strResult = "ReloadPolicy config : fail";
 				}else {
 			           
-		               String naNreloadPolicy = SocketUtil.nasyncRequest(1033,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
+		               String naNreloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
 		               
 		               if(!CommonUtil.isRequestSuccessful(naNreloadPolicy)) {
 		            	   strResult = "ReloadPolicy config : fail";

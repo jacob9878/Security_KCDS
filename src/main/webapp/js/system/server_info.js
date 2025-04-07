@@ -15,6 +15,31 @@ $(document).ready(function (){
 });
 
 $(function() {
+	
+	var syncTag = $("#syncTag").val();
+	// 메뉴 클릭시 동기화 여부 확인 절차 추가
+	$('.sidebar-menu a').on('click', function (e) {
+		var dataObj = {
+			"naHData" : {},
+			"cdsHData" : {},
+			"cdsNData" : {},
+			"naNData" : {}
+		};
+		getTableData('naHTable', D_H, mode, dataObj.naHData);
+		getTableData('cdsHTable', D_H, mode, dataObj.cdsHData);
+		getTableData('cdsNTable', D_N, mode, dataObj.cdsNData);
+		getTableData('naNTable', D_N, mode, dataObj.naNData);
+		
+		if( syncTag == "false" ){
+			e.preventDefault(); // (선택) 링크 이동 막기
+			alert("정책 변경 후 동기화가 이루어지지 않았습니다.\n동기화 요청 후 이동해주시기 바랍니다.");
+		}
+		if ( dataObj.naHData.cnt == 0 || dataObj.cdsHData.cnt == 0 || dataObj.cdsNData.cnt == 0 
+			|| (mode == M_PAIR ? dataObj.naNData.cnt == 0 : false)){
+			alert("서버 구성관리가 등록되지 않았습니다.\n등록 후 이동해주시기 바랍니다.");
+		}
+	});	
+	
 	//서버 모드 변경시 알림창 띄우기
 	$("#selectServerMode").change(function(){
 		$("#modeChangeModal").modal("show");
@@ -158,6 +183,7 @@ $(function() {
 				    var message = myJObject.msg;
 				   	if(result == "success"){
 				   		alert("저장에 성공하였습니다.");
+		   				$("#syncTag").val(false);
 				   	} else {
 				   		alert("저장에 실패하였습니다. \n cause : "+message);
 				   	}

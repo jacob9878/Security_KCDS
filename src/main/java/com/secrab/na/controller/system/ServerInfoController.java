@@ -376,22 +376,22 @@ public class ServerInfoController {
 				
 				//Na H
 				logger.info("NA H Sync Req");
-				String reloadPolicy = SocketUtil.nasyncRequest(1022,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
+				String reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_H_PORT,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
 				if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
 					msg = "Kcds Ip Sync Fail Result : NA (H)";
 				}else {
 					//CDS H
 					logger.info("CDS H Sync Req");
-					String result = SocketUtil.syncRequest(1022, "db refresh kcds_ip\n", cds_ip);
+					String result = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, "db refresh kcds_ip\n", cds_ip);
 					if ( result.contains("ok")) {
 						//CDS N
 						logger.info("CDS N Sync Req");
-						result = SocketUtil.syncRequest(1023, "db refresh kcds_ip\n", cds_ip);
+						result = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, "db refresh kcds_ip\n", cds_ip);
 						if ( result.contains("ok")) {
 							if ( mode == ConstUtil.PAIR_MODE ) {
 								logger.info("NA N Sync Req");
 								try {
-									reloadPolicy = SocketUtil.nasyncRequest(1033,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
+									reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
 									if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
 										strResult = "ReloadPolicy config : fail (N)";
 									}else {

@@ -23,7 +23,6 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			<div class="content-wrapper">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-					<input type="hidden" id="version_idx" name="version_idx" value="${httpListInfo.version_idx}"/>
 					<section class="content-header">
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
@@ -40,6 +39,7 @@
 							<div class="excelDiv">
 								<span id="serverSaveBtn" class="iconBtn saveBtn" data-toggle="tooltip" data-placement="bottom" title="저장"></span>
 								<span id="serverSyncBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
+								<input type="hidden" id="syncTag" name="syncTag" value="${syncTag}"/>
 								<!-- <span id="httpExportBtn" class="iconBtn exportBtn" data-toggle="tooltip" data-placement="bottom" title="엑셀 다운로드"></span> -->
 	                			<!-- <span id="cvipImportBtn" class="importBtn"></span> -->
 							</div>

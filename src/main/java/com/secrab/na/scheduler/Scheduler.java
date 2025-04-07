@@ -508,7 +508,7 @@ public class Scheduler {
 			}
 			
 			if(pairMode > 0) {
-				outInfo = SocketUtil.nasyncRequest(1033, ConstUtil.RPC_HW_STATUS, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
+				outInfo = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.RPC_HW_STATUS, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
 				if(outInfo != "error") {
 					outResult = 1;
 				}
