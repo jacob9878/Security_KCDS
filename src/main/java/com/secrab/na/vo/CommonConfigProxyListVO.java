@@ -16,6 +16,7 @@ public class CommonConfigProxyListVO {
 	
 	private String commonInputProxyConfigKey;
 	private int selectCommonProxyLocation;
+	private Boolean syncTag;
 	
 	/* 현재 페이지 */
 	private int page = 1;

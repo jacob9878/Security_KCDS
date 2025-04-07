@@ -190,6 +190,7 @@ public class PolicyIpmacController {
 						vo.setCount(nTotalCount);
 						vo.setNaCount(naTotalCount);
 						vo.setIpmacCount(cdsTotalPages);
+						vo.setSyncTag(vo.getSyncTag() == null ? true : vo.getSyncTag());
 						mav.addObject("ipMacListInfo", vo);
 						req.getSession().setAttribute("ipMacTabId",(vo.getIpMacTabId() == ""? "commonIpMac" : vo.getIpMacTabId()));
 						logger.info("ipMacListInfo End");

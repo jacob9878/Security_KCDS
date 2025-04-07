@@ -52,6 +52,15 @@ $(document).ready(function (){
 });
 
 $(function() {
+	var syncTag = $("#syncTag").val();
+	// 메뉴 클릭시 동기화 여부 확인 절차 추가
+	$('.sidebar-menu a').on('click', function (e) {
+		if( syncTag == "false" ){
+			e.preventDefault(); // (선택) 링크 이동 막기
+			alert("정책 변경 후 동기화가 이루어지지 않았습니다.\n동기화 요청 후 이동해주시기 바랍니다.");
+		}
+	});	
+	
 	$(".page_box").change(function(){
 		var form = document.getElementById(getFormId());
 		form.submit();
@@ -550,12 +559,34 @@ $(function() {
 
 function search() {
 	var form = document.getElementById(getFormId());
+	var syncTag = $("#syncTag").val();
+	if ($(form).find('input[name="syncTag"]').length === 0) {
+		const newInput = $('<input>', {
+			type: 'hidden',
+			name: 'syncTag',
+			value: syncTag
+		});
+		$(form).append(newInput);
+	}else{
+		$('input[name="syncTag"]').val(syncTag);
+	}
 	form.submit();
 	return false;
 }
 
 function goPage(page) {
 	var form = document.getElementById(getFormId());
+	var syncTag = $("#syncTag").val();
+	if ($(form).find('input[name="syncTag"]').length === 0) {
+		const newInput = $('<input>', {
+			type: 'hidden',
+			name: 'syncTag',
+			value: syncTag
+		});
+		$(form).append(newInput);
+	}else{
+		$('input[name="syncTag"]').val(syncTag);
+	}
 	document.getElementById("page").value = page;
 	form.submit();
 }
@@ -684,6 +715,7 @@ function modalRegistBtn(){
 		   	if(result == "success"){
 		   		alert(mode_text+"에 성공하였습니다.");
 		   		$("#policyModal").modal('hide');
+		   		$("#syncTag").val(false);
 		   		search();
 		   		
 		   	} else {
@@ -723,6 +755,7 @@ function modalDeleteBtn(){
 		    
 		   	if(result == "success"){
 		   		alert("삭제에 성공하였습니다.");
+		   		$("#syncTag").val("false");
 		   		search();
 		   	} else {
 		   		alert("삭제에 실패하였습니다.");
@@ -756,6 +789,7 @@ function modalSyncBtn(){
 			
 			if(result == "success"){
 				alert("동기화 요청에 성공하였습니다.");
+				$("#syncTag").val("true");
 				search();
 			} else {
 				alert("동기화 요청에 실패하였습니다. Result >> "+result);

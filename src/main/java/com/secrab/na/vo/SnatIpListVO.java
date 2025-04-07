@@ -18,6 +18,7 @@ public class SnatIpListVO {
 	private String inputSourceIp;
 	private String inputNATIp;
 	private String inputName;
+	private Boolean syncTag;
 	
 	/* 현재 페이지 */
 	private int page = 1;

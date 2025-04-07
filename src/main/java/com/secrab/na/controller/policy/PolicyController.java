@@ -338,8 +338,9 @@ public class PolicyController {
 						}
 						vo.setLogList(codeMapper.selectPolicyCodeList("LOG_MASK"));
 						mav.addObject("policyListInfo", vo);
-						logger.info("policyList End");
+						logger.info("policyList End vo : "+vo.toString());
 						req.getSession().setAttribute("tabId", vo.getTabId() == null ? "#commonPolicy" : vo.getTabId());
+						req.getSession().setAttribute("syncTag", vo.getSyncTag() == null ? true : vo.getSyncTag());
 					} else {
 						mav.setViewName("error/405");
 					}

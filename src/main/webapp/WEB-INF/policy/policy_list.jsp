@@ -49,6 +49,7 @@
 					<div class="excelDiv tabDiv">
 						<span id="policySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
 						<input type="hidden" id="tabId" name="tabId" value="${tabId}"/>
+						<input type="hidden" id="syncTag" name="syncTag" value="${syncTag}"/>
 					</div>
 					
 					<div class="box-body tab-pane fade show active in" id="commonPolicy">

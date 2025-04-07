@@ -38,6 +38,7 @@ public class PolicyListVO {
 	private String selectDstProtocol;
 	
 	private String tabId;
+	private Boolean syncTag;
 	/* 현재 페이지 */
 	private int page = 1;
 	/* 한페이지에 보여줄 목록수 */

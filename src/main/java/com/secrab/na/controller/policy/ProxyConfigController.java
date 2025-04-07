@@ -103,7 +103,11 @@ public class ProxyConfigController {
 	
 	//페이지 호출 시 리스트
 	@RequestMapping(value={"/proxyConfig"}, method= {RequestMethod.GET})
-	public @ResponseBody ModelAndView proxyConfigListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("commonConfigListInfo")CommonConfigProxyListVO commonVo, @ModelAttribute("proxyConfigListInfo") NaConfigProxyListVO vo, @ModelAttribute("cdsProxyConfigListInfo") ProxyListVO cdsvo, HttpSession httpSession) throws Exception {
+	public @ResponseBody ModelAndView proxyConfigListView (HttpServletRequest req, HttpServletResponse res, 
+															@ModelAttribute("commonConfigListInfo")CommonConfigProxyListVO commonVo, 
+															@ModelAttribute("proxyConfigListInfo") NaConfigProxyListVO vo, 
+															@ModelAttribute("cdsProxyConfigListInfo") ProxyListVO cdsvo, 
+															HttpSession httpSession) throws Exception {
 		int menuLevel = 0;
 		MenuVO menuVO = new MenuVO();
 		ModelAndView mav = new ModelAndView();
@@ -209,7 +213,7 @@ public class ProxyConfigController {
 						 }catch (Exception e) {
 							vo.setErrCode(500);
 						}
-						
+						commonVo.setSyncTag((commonVo.getSyncTag() == null ? true : commonVo.getSyncTag()));
 						mav.addObject("commonConfigListInfo",commonVo);
 						mav.addObject("proxyConfigListInfo", vo);
 						

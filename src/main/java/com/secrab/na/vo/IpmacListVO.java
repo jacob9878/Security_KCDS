@@ -41,6 +41,7 @@ public class IpmacListVO {
 
 	private String ipmacTab = "";
 	private String ipMacTabId = "";
+	private Boolean syncTag;
 
 	/* 현재 페이지 */
 	private int ipmacPage = 1;

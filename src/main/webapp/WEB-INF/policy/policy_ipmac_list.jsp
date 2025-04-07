@@ -49,6 +49,7 @@
 					<div class="excelDiv tabDiv">
 						<span id="policySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX011}"></span>
 						<input type="hidden" id="tabId" name="ipMacTabId" value="${ipMacTabId}"/>
+						<input type="hidden" id="syncTag" name="syncTag" value="${ipMacListInfo.syncTag}"/>
 					</div>
 					
 					<div class="box-body tab-pane fade show active in" id="commonIpMac">

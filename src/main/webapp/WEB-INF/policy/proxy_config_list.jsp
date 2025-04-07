@@ -50,6 +50,7 @@
 					<div class="excelDiv tabDiv">
 						<span id="proxyConfigSyncBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
 						<input type="hidden" id="tabId" name="tabId" value="#commonproxy"/>
+						<input type="hidden" id="syncTag" name="syncTag" value="${commonConfigListInfo.syncTag}"/>
 					</div>
 						
 					<div class="box-body tab-pane fade show active in" id="commonproxy">

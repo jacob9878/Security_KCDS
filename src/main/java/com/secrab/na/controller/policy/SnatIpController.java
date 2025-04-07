@@ -25,9 +25,7 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.secrab.na.elastic.ElasticUtil;
-import com.secrab.na.mapper.cds.CdsCodeMapper;
 import com.secrab.na.mapper.cds.CdsSnatIpMapper;
-import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
@@ -97,18 +95,16 @@ public class SnatIpController {
 	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
 	
-	@Autowired
-	private CdsCodeMapper cdsCodeMapper;
-	
-	@Autowired
-	private CodeMapper codeMapper;
-	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
 	//페이지 호출 시 리스트
 	@RequestMapping(value={"/snatIp"}, method= {RequestMethod.GET})
-	public @ResponseBody ModelAndView snatIpListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("snatIpListInfo")SnatIpListVO vo, @ModelAttribute("naSnatIpListInfo") NaSnatIpListVO navo, @ModelAttribute("cdsSnatIpListInfo") CdsSnatIpListVO cdsvo, HttpSession httpSession) throws Exception {
+	public @ResponseBody ModelAndView snatIpListView (HttpServletRequest req, HttpServletResponse res, 
+													  @ModelAttribute("snatIpListInfo")SnatIpListVO vo, 
+													  @ModelAttribute("naSnatIpListInfo") NaSnatIpListVO navo, 
+													  @ModelAttribute("cdsSnatIpListInfo") CdsSnatIpListVO cdsvo, 
+													  HttpSession httpSession) throws Exception {
 		int menuLevel = 0;
 		MenuVO menuVO = new MenuVO();
 		ModelAndView mav = new ModelAndView();
@@ -208,7 +204,7 @@ public class SnatIpController {
 						}catch (Exception e) {
 							logger.error("Cds connection Fail");
 						}
-						
+						vo.setSyncTag(vo.getSyncTag() == null ? true : vo.getSyncTag());
 						mav.addObject("snatIpListInfo", vo);
 						mav.addObject("naSnatIpListInfo", navo);
 					}
@@ -216,7 +212,6 @@ public class SnatIpController {
 					if(sessionChk.equals("duplicate")) {
 						//사용자 세션 삭제
 				    	userMapper.delAdmSession(userVO2.getId());
-				    	
 				    	ReturnVO retVO = new ReturnVO();
 						SessionConfig.removeSession(req.getSession().getId());
 		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
@@ -322,9 +317,11 @@ public class SnatIpController {
 	}
 	
 	@RequestMapping(value={"/snatIpRegist"}, method = {RequestMethod.POST})
-	public ModelAndView snatIpRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> snatIpRegistProcess (HttpServletRequest req, HttpServletResponse res, 
+																  @RequestBody Map<String, Object> snat, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		HashMap<String, String> retMap = new HashMap<>();
 		String msg = (String) snat.get("msg");
 		String strResult = "fail";
 		String tabId = (String) snat.get("tabId");
@@ -338,12 +335,11 @@ public class SnatIpController {
 			snat.replace("idx", "");
 			snat.put("idx", (idx >= cdsIdx ? ++idx : ++cdsIdx));
 			strResult = "success";
-			logger.info("final idx : " + snat.get("idx").toString());
+			logger.debug("final idx : " + snat.get("idx").toString());
 		} catch (Exception e) {
 			logger.error("SnatIp Insert Err 1 : " + e);
 			strResult = "fail";
 		}
-		logger.info("strResult : "+strResult+" / VO :::"+snat+"tabId : "+tabId);
 		if (strResult == "success") {
 			try {
 				//공통일 경우 변경
@@ -362,14 +358,13 @@ public class SnatIpController {
 			}
 		}
 		
-		JSONObject jsonObj = new JSONObject();
-		jsonObj.put("result", strResult);
-		
-		PrintWriter out = res.getWriter(); 
-		out.print(jsonObj.toJSONString());
-		out.flush();
-		out.close();
-		return new ModelAndView("policy/snat_ip_list");
+		try {
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
+		}catch (Exception e) {
+			logger.error("insAdmActionLog err :"+e.getMessage());
+		}
+		retMap.put("result", strResult);
+		return retMap;
 		
 	}
 	
@@ -395,8 +390,6 @@ public class SnatIpController {
 				out1.close();
 				logger.info("SnatIp Insert End");
 			}
-			
-			
 		}catch (Exception e) {
 			logger.error("SnatIp Insert Err " + e);
 		}

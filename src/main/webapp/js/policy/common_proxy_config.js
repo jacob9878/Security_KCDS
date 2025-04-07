@@ -54,6 +54,15 @@ $(function() {
 		}
 	});
 	
+	var syncTag = $("#syncTag").val();
+	// 메뉴 클릭시 동기화 여부 확인 절차 추가
+	$('.sidebar-menu a').on('click', function (e) {
+		if( syncTag == "false" ){
+			e.preventDefault(); // (선택) 링크 이동 막기
+			alert("정책 변경 후 동기화가 이루어지지 않았습니다.\n동기화 요청 후 이동해주시기 바랍니다.");
+		}
+	});	
+	
 	$(".colorTdH").parent().css("background-color", "#f1f0e8");
 	$(".colorTdN").parent().css("background-color", "#e9eff1");
 	
@@ -163,7 +172,17 @@ $(function() {
 
 function search() {
 	var form = document.getElementById("commonProxyForm");
-
+	var syncTag = $("#syncTag").val();
+	if ($(form).find('input[name="syncTag"]').length === 0) {
+		const newInput = $('<input>', {
+			type: 'hidden',
+			name: 'syncTag',
+			value: syncTag
+		});
+		$(form).append(newInput);
+	}else{
+		$('input[name="syncTag"]').val(syncTag);
+	}
 	form.submit();
 
 	return false;
@@ -171,6 +190,17 @@ function search() {
 
 function goPage(page) {
 	var form = document.getElementById("commonProxyForm");
+	var syncTag = $("#syncTag").val();
+	if ($(form).find('input[name="syncTag"]').length === 0) {
+		const newInput = $('<input>', {
+			type: 'hidden',
+			name: 'syncTag',
+			value: syncTag
+		});
+		$(form).append(newInput);
+	}else{
+		$('input[name="syncTag"]').val(syncTag);
+	}
 	
 	document.getElementById("page").value = page;
 	
@@ -249,6 +279,7 @@ function naModalRegistBtn(){
 					    
 					if(result == "success"){
 					   alert(msgs.TX009+msgs.AL001);
+					   $("#syncTag").val(false);
 					   search();
 					} else {
 					   	alert(msgs.TX009+msgs.AL002);
@@ -282,6 +313,7 @@ function modalSyncBtn(){
 				
 				if(result == "success"){
 					alert(msgs.TX011+msgs.AL001);
+					$("#syncTag").val(true);
 					search();
 				} else {
 					alert(msgs.TX011+msgs.AL002+ " " +result);

@@ -54,17 +54,23 @@ $(function() {
 		}
 	});
 	
+	var syncTag = $("#syncTag").val();
+	// 메뉴 클릭시 동기화 여부 확인 절차 추가
+	$('.sidebar-menu a').on('click', function (e) {
+		if( syncTag == "false" ){
+			e.preventDefault(); // (선택) 링크 이동 막기
+			alert("정책 변경 후 동기화가 이루어지지 않았습니다.\n동기화 요청 후 이동해주시기 바랍니다.");
+		}
+	});	
+	
 	$(".colorTdH").parent().css("background-color", "#f1f0e8");
 	$(".colorTdN").parent().css("background-color", "#e9eff1");
 
 	$("#pageNumList").change(function(){
 		var page = $("#page").val(),
 			listCount = $("#pageNumList option:selected").val();
-		
 		var form = document.getElementById("snatIpForm");
-		
 		document.getElementById("page").value = page;
-		
 		form.submit();
 	});
 	
@@ -136,7 +142,17 @@ $(function() {
 
 function search() {
 	var form = document.getElementById("snatIpForm");
-
+	var syncTag = $("#syncTag").val();
+	if ($(form).find('input[name="syncTag"]').length === 0) {
+		const newInput = $('<input>', {
+			type: 'hidden',
+			name: 'syncTag',
+			value: syncTag
+		});
+		$(form).append(newInput);
+	}else{
+		$('input[name="syncTag"]').val(syncTag);
+	}
 	form.submit();
 
 	return false;
@@ -144,7 +160,17 @@ function search() {
 
 function goPage(page) {
 	var form = document.getElementById("snatIpForm");
-	
+	var syncTag = $("#syncTag").val();
+	if ($(form).find('input[name="syncTag"]').length === 0) {
+		const newInput = $('<input>', {
+			type: 'hidden',
+			name: 'syncTag',
+			value: syncTag
+		});
+		$(form).append(newInput);
+	}else{
+		$('input[name="syncTag"]').val(syncTag);
+	}
 	document.getElementById("page").value = page;
 	
 	form.submit();
@@ -158,8 +184,8 @@ function modalRegistBtn(){
 		label = $("#modalLabel").val(),
 		org_ip = $("#modalSourceIp").val(),
 		nat_ip = $("#modalNatIp").val(),
-		tabId = $("#tabId").val();
-		console.log(tabId);
+		tabId = $("#tabId").val(),
+		msg="S-NAT관리 "+(reg_mode == 1? "등록" : "수정")+"[ Source-IP : "+org_ip+", NAT-IP : "+nat_ip+"]";
 		
 	var dataObj={
 		idx: Number(idx),
@@ -168,7 +194,8 @@ function modalRegistBtn(){
 		label: label,
 		org_ip: org_ip,
 		nat_ip: nat_ip,
-		tabId: tabId	
+		tabId: tabId,
+		msg : msg
 	}
 	//필수 값 체크
 	var objArr = [
@@ -219,6 +246,8 @@ function modalRegistBtn(){
 			    
 			 	if(result == "success"){
 				   	alert(msgs.TX008+msgs.AL001);
+					$('#snatModal').modal('hide');
+				   	$("#syncTag").val(false);
 				   	search();
 				} else {
 				   	alert(msgs.TX008+msgs.AL002);
@@ -260,6 +289,7 @@ function modalRegistBtn(){
 						   	if(result == "success"){
 						   		alert("수정 성공 하였습니다.");
 						   		$('#snatModal').modal('hide');
+						   		$("#syncTag").val(false);
 						   		search();
 						   	} else {
 						   		alert("수정 실패");
@@ -315,6 +345,7 @@ function modalDeleteBtn(){
 						    
 						   	if(result == "success"){
 						   		alert("삭제 성공 하였습니다.");
+						   		$("#syncTag").val(false);
 						   		search();
 						   	} else {
 						   		alert("삭제 실패하였습니다.");
@@ -353,6 +384,7 @@ function modalSyncBtn(){
 				
 				if(result == "success"){
 					alert(msgs.TX011+msgs.AL001);
+					$("#syncTag").val(true);
 					search();
 				} else {
 					alert(msgs.TX011+msgs.AL002+ " " +result);
