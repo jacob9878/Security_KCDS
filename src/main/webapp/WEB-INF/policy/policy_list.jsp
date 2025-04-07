@@ -761,7 +761,7 @@
 			        		</select>
 			        	</li>
 			        	<li id="modalMultiCastIpLi" style="display: none;">
-			        		<span class="madalSub">* 멀티캐스트 IP</span>
+			        		<span class="madalSub">멀티캐스트 IP</span>
 			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyMulticastIp" name="modalPolicyMulticastIp"/>
 			        	</li>
 			        	<li>

@@ -279,7 +279,7 @@ public class PolicyController {
 											//접속 방향에 따라 넣어야할 데이터가 달라짐
 											if ( pVO.getDirect() == ConstUtil.CONN_HN) {
 												pVO.setD_ip(cdsPolicy.get(0).getDst_ip());
-												pVO.setD_port(String.valueOf(cdsPolicy.get(0).getDst_port()));
+												pVO.setD_port( String.valueOf(cdsPolicy.get(0).getDst_port()));
 												pVO.setDst_options(cdsPolicy.get(0).getDst_options());
 											}
 											else {
@@ -539,6 +539,10 @@ public class PolicyController {
 						if ( CommonUtil.checkBitData((int)policy.get("proxy_options"), ConstUtil.SRC_OPTION_KCDS) ) {
 							cdsMap.put("src_protocol", ConstUtil.CDS_PROTOCOL_KCDS);
 						}
+						//proxy port는 설정되었으나 목적지 port가 b_port와 동일인 경우 설정
+						if (!policy.get("proxy_port").toString().equals("0") && policy.get("dst_port").toString().equals("0") ) {
+							cdsMap.replace("dst_port",  Integer.parseInt(policy.get("b_port").toString()));
+						}
 					}
 					else { // Singel / N > H
 						//* NA DATA
@@ -550,6 +554,10 @@ public class PolicyController {
 						naMap.replace("b_port", (policy.get("proxy_port").toString().equals("0") ? policy.get("b_port") : policy.get("proxy_port")));
 						//출발지가 CDS 이므로 proxy_option 설정
 						naMap.replace("src_options", policy.get("proxy_options"));
+						//proxy port는 설정되었으나 목적지 port가 b_port와 동일인 경우 설정
+						if (!policy.get("proxy_port").toString().equals("0") && policy.get("dst_port").toString().equals("0") ) {
+							naMap.replace("dst_port",  Integer.parseInt(policy.get("b_port").toString()));
+						}
 						
 						//* CDS DATA
 						//목적지가 NA이므로 KCDS_IP 볼 수 있도록 빈값 전달 
@@ -562,7 +570,6 @@ public class PolicyController {
 						if ( CommonUtil.checkBitData((int)policy.get("proxy_options"), ConstUtil.SRC_OPTION_KCDS) ) {
 							cdsMap.put("dst_protocol", ConstUtil.CDS_PROTOCOL_KCDS);
 						}
-						
 					}
 				}
 				else { // PAIR
@@ -674,22 +681,23 @@ public class PolicyController {
 			if ( !reqMap.get("tabId").toString().equals("#cdsPolicy") ) {
 				List<PolicyVO> naPolicyList = policyMapper.selectPolicyModifyView(reqMap);
 				pVO = naPolicyList.get(0);
+				pVO.setProxy_options(pVO.getDst_options());
 				//싱글 모드일때 CDS DB정보 불러와서 리스트 조합
 				if (userVO.getNa_pairmode() == ConstUtil.SINGLE_MODE && reqMap.get("tabId").toString().equals("#commonPolicy")) {
 						List<PolicyVO> cdsPolicyList =  cdsPolicyMapper.selectPolicyModifyView(reqMap);
 						if ( cdsPolicyList.size() > 0) {
-							logger.info(pVO.toString());
 							//접속 방향에 따라 넣어야할 데이터가 달라짐
 							if ( pVO.getDirect() == ConstUtil.CONN_HN) {
 								pVO.setDst_ip(cdsPolicyList.get(0).getDst_ip());
 								pVO.setDst_port(cdsPolicyList.get(0).getDst_port());
-								pVO.setDst_options(pVO.getDst_options()+pVO.getSrc_options());
+								pVO.setProxy_options(pVO.getDst_options());
+								pVO.setDst_options(cdsPolicyList.get(0).getDst_options());
 							}
 							else {
 								pVO.setSrc_ip(cdsPolicyList.get(0).getSrc_ip());
-								pVO.setSrc_options(pVO.getSrc_options()+pVO.getDst_options());
+								pVO.setProxy_options(pVO.getSrc_options());
+								pVO.setSrc_options(cdsPolicyList.get(0).getSrc_options());
 								pVO.setB_ip(cdsPolicyList.get(0).getProxy_ip());
-								pVO.setDst_options(pVO.getDst_options());
 							}
 						}
 				}
@@ -697,16 +705,17 @@ public class PolicyController {
 			else {
 				List<PolicyVO> cdsPolicyList =  cdsPolicyMapper.selectPolicyModifyView(reqMap);
 				pVO = cdsPolicyList.get(0);
+				pVO.setProxy_options(pVO.getSrc_options());
 			}
 			//출발지 , 목적지 Option 텍스트 생성
 			pVO.setSrc_options_text(getOptionKey(pVO.getSrc_options(), "SRC_OPTIONS"));
 			pVO.setDst_options_text(getOptionKey(pVO.getDst_options(), "DST_OPTIONS"));
+			pVO.setProxy_options_text(getOptionKey(pVO.getProxy_options(), "DST_OPTIONS"));
 			pVO.setLog_mask_text(getOptionKey(pVO.getLog_mask(), "LOG_MASK"));
 			
 			reqMap.put("protocol", pVO.getProtocol_text());
 			map.put("protocolVerList", protocolVerMapper.selectPolicyFilter(reqMap));
 			map.put("policyList", pVO);
-			
 		} catch (Exception e) {
 			logger.error("policyModifyView Err " + e);
 		} 
@@ -715,7 +724,7 @@ public class PolicyController {
 		
 		return map;
 	}
-	
+
 	@RequestMapping(value={"/policyModify"}, method=RequestMethod.POST)
 	public @ResponseBody Map<String, String> policyModifyProcess (HttpServletRequest req, HttpServletResponse res, 
 											 @RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {

@@ -71,6 +71,16 @@ $(function() {
 		}
 	});
 	
+	//중계 PORT가 단일인 경우에만 내부 중계 PORT 설정 가능
+	$("#modalPolicyBindPort").change(function(){
+		var ips = $(this).val();
+		if (/[,-]/.test(ips)) {
+		    $("#naProxyPortLi").hide();
+		} else {
+		    $("#naProxyPortLi").show();
+		}
+	});
+	
 	// L4 protocol 선택시 L7프로토콜 선택
 	$(".l4Selectbox").change(function(){
 		var id = $(this).attr("id");
@@ -104,6 +114,12 @@ $(function() {
 							$("#"+l7Protocol).append("<option value='"+protocolData[i].key_code+"'>"+protocolData[i].msg_code+"</option>");
 						}
 					});
+					if ( id.includes('modal') && l4Protocol == "UDP"){
+						$("#modalMultiCastIpLi").show();
+					}
+					else{
+						$("#modalMultiCastIpLi").hide();
+					}
 				}
 			});
 		}
@@ -143,6 +159,12 @@ $(function() {
 		      }
 		    });
 		    $('#modalL4Protocol').trigger('change');
+		    if ( l4Protocol == "UDP"){
+				$("#modalMultiCastIpLi").show();
+			}
+			else{
+				$("#modalMultiCastIpLi").hide();
+			}
 		    
 		    //정보 불러오기
 			$.ajax({
@@ -154,7 +176,6 @@ $(function() {
 					console.log("policyModifyView err : "+e.responseText);
 				},
 				success: function(data){
-					console.log(data);
 					var policyData = data.policyList;
 					var protocolData = data.protocolVerList;
 					mode = 1;
@@ -187,6 +208,11 @@ $(function() {
 					$('#modalPolicyMulticastIp').val(policyData.multicast_ip);
 					$('#modalPolicySrcIp').val(policyData.src_ip);
 					$('#modalPolicyBindPort').val(policyData.b_port);
+					if (/[,-]/.test(policyData.b_port)) {
+					    $("#naProxyPortLi").hide();
+					} else {
+					    $("#naProxyPortLi").show();
+					}
 					var srcOptions = policyData.src_options_text.split("/");
 					$('input[name="srcOptions"]').each(function() {
 						for (var i = 0; i < srcOptions.length; i++) {
@@ -222,6 +248,7 @@ $(function() {
 							}
 					    }
 				    });
+				    
 					$('#modalPolicyBindIp').val(policyData.b_ip);
 					//$('#modalPolicyProxyIp').val(policyData.proxy_ip);
 					if ((Number(policyData.direct) == 1 && policyData.proxy_port == String(policyData.d_port) ||
@@ -234,15 +261,12 @@ $(function() {
 					else{
 						$("#proxyPortCheckbox").prop("checked", true);
 					}
+					
 					$('input[name="proxyOptions"]').prop('checked', false);
+					 var proxyOptions = policyData.proxy_options_text.split("/");
 					$('input[name="proxyOptions"]').each(function() {
-						for (var i = 0; i < srcOptions.length; i++) {
-							if ( $(this).val() == srcOptions[i]){
-								$(this).prop('checked', true);
-							}
-					    }
-					    for (var i = 0; i < dstOptions.length; i++) {
-							if ( $(this).val() == dstOptions[i]){
+						for (var i = 0; i < proxyOptions.length; i++) {
+							if ( $(this).val() == proxyOptions[i]){
 								$(this).prop('checked', true);
 							}
 					    }
@@ -766,9 +790,11 @@ function modalClear(){
 	}
 	$(".modalIpDiv").hide();
 	$('#modalPolicyMulticastIp').val("");
+	$("#modalMultiCastIpLi").hide();
 	$('#modalPolicySrcIp').val("");
 	$('#modalPolicyBindIp').val("");
 	$('#modalPolicyBindPort').val("");
+	$("#naProxyPortLi").hide();
 	$("input[name='srcOptions']").prop("checked", false); 
 	//$('#modalPolicyProxyIp').val("");
 	$('#modalPolicyProxyPort').val("");
