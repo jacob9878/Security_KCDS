@@ -4,6 +4,7 @@
 <mapper namespace="com.secrab.na.mapper.na.NaIpmacMapper">
 	<select id="selectPolicyIpMac" resultType="IpmacVO">
 		SELECT
+			DISTINCT
 			pi.idx,
 			pi.direct as location,
 			pi.ip,
@@ -24,7 +25,8 @@
 	</select>
 	
 	<select id="selectPolicyIpMacCnt" resultType="int">
-		SELECT count(*) 
+		SELECT
+			count(*) 
 		FROM policy_ip as pi
 		LEFT JOIN filter_src as fs
 		ON fs.s_ip = pi.ip
@@ -34,6 +36,18 @@
 		<if test="selectIpMacEnabled > 0">AND pi.use_yn = #{selectIpMacEnabled}</if>
 		<if test="selectIpmacIp != '' and selectIpmacIp != null">AND pi.ip like CONCAT('%',#{selectIpmacIp},'%')</if>
 		<if test="selectIpmacMAC != '' and selectIpmacMAC != null">AND fs.s_mac like CONCAT('%',#{selectIpmacMAC},'%')</if>
+	</select>
+	
+	<select id="selectNaPolicyIpMACOne" resultType="int">
+		SELECT
+			IFNULL(pi.idx, 0) as idx
+		FROM policy_ip as pi
+		LEFT JOIN filter_src as fs
+		ON fs.s_ip = pi.ip
+		AND fs.direct  = pi.direct
+		WHERE 1=1
+		<if test="location > 0">AND pi.direct = #{location}</if>
+		<if test="ip != '' and ip != null">AND pi.ip = #{ip}</if>
 	</select>
 	
 	<select id="selectNaIpMac" resultType="IpmacVO">
@@ -107,6 +121,8 @@
 		(idx, use_yn, direct, label, ip, ins_date) 
 		VALUES 
 		(#{idx}, #{enabled}, #{location}, #{label}, #{ip}, now())
+		ON DUPLICATE KEY UPDATE
+		use_yn = #{enabled}, label= #{label}
 	</select>
 	
 	<select id="updNaPolicyIp" parameterType="IpmacVO">

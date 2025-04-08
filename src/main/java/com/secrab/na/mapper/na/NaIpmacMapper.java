@@ -21,6 +21,7 @@ public interface NaIpmacMapper {
 	public List<IpmacVO> selectnaIpMacModifyView(Map<String, Object> ipMac)throws Exception;
 	
 	public int selectMaxIdx()throws Exception;
+	public int selectNaPolicyIpMACOne( Map<String, Object> ipMac )throws Exception;
 	public void insNaPolicyIp(Map<String, Object> ipMac)throws Exception;
 	public void insUpdFilterSrc(Map<String, Object> ipMac)throws Exception;
 	public void updNaPolicyIp(Map<String, Object> ipMac)throws Exception;

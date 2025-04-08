@@ -262,9 +262,15 @@ public class PolicyIpmacController {
 
 		try {
 			logger.info("policyIpMacRegist Insert Start");
-			int idx = CommonUtil.getIntToIntDefault(naIpmacMapper.selectMaxIdx(), 0);
-			int cdsIdx = CommonUtil.getIntToIntDefault(cdsIpmacMapper.selectMaxIdx(), 0);
-			ipMac.put("idx", (idx >= cdsIdx ? ++idx : ++cdsIdx));
+			int updIdx = CommonUtil.getIntToIntDefault(naIpmacMapper.selectNaPolicyIpMACOne(ipMac), 0);
+			if ( updIdx > 0 ) {
+				ipMac.put("idx",updIdx);
+			}
+			else {
+				int idx = CommonUtil.getIntToIntDefault(naIpmacMapper.selectMaxIdx(), 0);
+				int cdsIdx = CommonUtil.getIntToIntDefault(cdsIpmacMapper.selectMaxIdx(), 0);
+				ipMac.put("idx", (idx >= cdsIdx ? ++idx : ++cdsIdx));
+			}
 		} catch (Exception e) {
 			logger.error("policyIpMacRegist Insert Err 1 : " + e);
 			retMap.put("msg", e.getMessage());
