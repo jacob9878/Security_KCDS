@@ -212,6 +212,10 @@
 		WHERE policy_no = #{policy_no}
 	</select>
 	
+	<select id="uptUsedPolicy" parameterType="PolicyVO">
+		UPDATE policy SET use_yn = 2, upd_date =now()
+	</select>
+	
 	<select id="delPolicy" parameterType="PolicyVO">
 		DELETE FROM policy WHERE policy_no = #{idx}
 	</select>

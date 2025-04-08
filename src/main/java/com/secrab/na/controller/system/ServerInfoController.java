@@ -27,6 +27,7 @@ import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.cds.CdsServerInfoMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
+import com.secrab.na.mapper.na.PolicyMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
@@ -71,6 +72,9 @@ public class ServerInfoController {
 	
 	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
 	ServerInfoMapper serverInfoMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.PolicyMapper")
+	PolicyMapper policyMapper;
 	
 	@Resource(name="com.secrab.na.mapper.cds.CdsServerInfoMapper")
 	CdsServerInfoMapper cdsServerInfoMapper;
@@ -314,6 +318,7 @@ public class ServerInfoController {
 		try {
 			logger.info("Mode Chanage Delete Start");
 			serverInfoMapper.delModeChangeServerInfo(modeVal);
+			policyMapper.uptUsedPolicy();
 		
 			 //DB Conn Test 동기화 전 cds db에 존재하는 정보를 삭제한다.
 			try (Connection connection = cdsDatasource.getConnection()) {
