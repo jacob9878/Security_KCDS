@@ -31,8 +31,7 @@ $(function() {
 	$(".colorTdN").parent().css("background-color", "#e9eff1");
 	
 	$("#naPageNumList").change(function(){
-		var page = $("#naPage").val(),
-			listCount = $("#naPageNumList option:selected").val();
+		var page = $("#naPage").val();
 		
 		var form = document.getElementById("naProxyForm");
 		
