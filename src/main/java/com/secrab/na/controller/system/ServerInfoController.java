@@ -352,6 +352,7 @@ public class ServerInfoController {
 		String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
 		String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 		String cdsIps = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIpNAll(), "localhost") ;
+		int mode = ConstUtil.SINGLE_MODE;
 		
 		try {
 			logger.info("Sync Kcds Ip Start");
@@ -374,7 +375,7 @@ public class ServerInfoController {
 				msg = "Fail to Sync. Cause :  Please click the save button and synchronize.\n저장버튼 클릭 후 동기화 해주시기 바랍니다.";
 			}
 			else {
-				int mode = CommonUtil.getStringtoIntDefault(kcdsIp.get("mode").toString(), ConstUtil.SINGLE_MODE);
+				mode = CommonUtil.getStringtoIntDefault(kcdsIp.get("mode").toString(), ConstUtil.SINGLE_MODE);
 				logger.info("Kcds ip Sync Start Mode("+mode+")");
 				
 				//Na H
@@ -417,29 +418,30 @@ public class ServerInfoController {
 					}
 		        }
 			}
-			
-			RpcUtil rpcUtil = new RpcUtil();
-			HashMap<String, String> rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, na_ip, ConstUtil.CONN_IN_H_PORT, ConstUtil.CONFIG_PROXY, "global", "pair_mode", kcdsIp.get("mode").toString());
-			if ( CommonUtil.isRequestSuccessful(rpcResult.get("result")) && (int)kcdsIp.get("mode") == ConstUtil.PAIR_MODE) {
-				rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cds_ip, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_PROXY, "global", "pair_mode", kcdsIp.get("mode").toString());
-				rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cds_ip, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_MARIA, "client", "host", cdsIps);
-				rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cds_ip, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_ELASTIC, "client", "host", cdsIps);
-				if ( CommonUtil.isRequestSuccessful(rpcResult.get("result"))) {
-					logger.info("NA Config Modify Success!");
-					strResult = "success";
+			if ( strResult.equals("success")) {
+				RpcUtil rpcUtil = new RpcUtil();
+				HashMap<String, String> rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, na_ip, ConstUtil.CONN_IN_H_PORT, ConstUtil.CONFIG_PROXY, "global", "pair_mode", kcdsIp.get("mode").toString());
+				if ( rpcResult.get("result").toString().equals("ok") && mode == ConstUtil.PAIR_MODE) {
+					rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cds_ip, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_PROXY, "global", "pair_mode", kcdsIp.get("mode").toString());
+					rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cds_ip, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_MARIA, "client", "host", cdsIps);
+					rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cds_ip, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_ELASTIC, "client", "host", cdsIps);
+					if ( rpcResult.get("result").toString().equals("ok")) {
+						logger.info("NA Config Modify Success!");
+						strResult = "success";
+					}
+					else {
+						logger.error("NA N Config Modify Failed!");
+						strResult = "fail";
+					}
 				}
 				else {
-					logger.error("NA N Config Modify Failed!");
-					strResult = "fail";
-				}
-			}
-			else {
-				if ( CommonUtil.isRequestSuccessful(rpcResult.get("result"))) {
-					strResult = "success";
-				}
-				else {
-					logger.error("NA H Config Modify Failed!");
-					strResult = "fail";
+					if ( rpcResult.get("result").toString().equals("ok") ) {
+						strResult = "success";
+					}
+					else {
+						logger.error("NA H Config Modify Failed!");
+						strResult = "fail";
+					}
 				}
 			}
 		} catch (Exception e) {

@@ -172,8 +172,8 @@ $(function() {
 
 function search() {
 	var form = document.getElementById("commonProxyForm");
-	var syncTag = $("#syncTag").val();
 	if ($(form).find('input[name="syncTag"]').length === 0) {
+		var syncTag = $("#syncTag").val();
 		const newInput = $('<input>', {
 			type: 'hidden',
 			name: 'syncTag',
@@ -292,6 +292,7 @@ function naModalRegistBtn(){
 function modalSyncBtn(){
 	var tabId = $('#tabId').val();
 	var msg = msgs.MN016+" "+msgs.TX011+msgs.TX054+"/"+tabId;
+	$("#syncTag").val(true);
 		var dataObj = {
 			tabId : tabId,
 			msg: msg
@@ -313,7 +314,6 @@ function modalSyncBtn(){
 				
 				if(result == "success"){
 					alert(msgs.TX011+msgs.AL001);
-					$("#syncTag").val(true);
 					search();
 				} else {
 					alert(msgs.TX011+msgs.AL002+ " " +result);

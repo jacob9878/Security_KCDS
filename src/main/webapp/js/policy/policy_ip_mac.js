@@ -66,9 +66,9 @@ $(document).on("click", "#selectIpMacTable tbody tr", function(e) {
     }
 });
 $(function() {
-	var syncTag = $("#syncTag").val();
 	// 메뉴 클릭시 동기화 여부 확인 절차 추가
 	$('.sidebar-menu a').on('click', function (e) {
+		var syncTag = $("#syncTag").val();
 		if( syncTag == "false" ){
 			e.preventDefault(); // (선택) 링크 이동 막기
 			alert("정책 변경 후 동기화가 이루어지지 않았습니다.\n동기화 요청 후 이동해주시기 바랍니다.");
@@ -367,6 +367,7 @@ $(function() {
 	//동기화 확인 버튼
 	$("#modalSyncOkBtn").click(function(){
 		var tabId = $("#tabId").val();
+		$("#syncTag").val(true);
 		var msg = msgs.MN016+" "+msgs.TX011+msgs.TX054+"/"+tabId;
 		var dataObj = {
 				tabId : tabId,
@@ -389,7 +390,6 @@ $(function() {
 				
 				if(result == "success"){
 					alert(msgs.TX011+msgs.AL001);
-					$("#syncTag").val("true");
 					search();
 				} else {
 					alert(msgs.TX011+msgs.AL002+result);

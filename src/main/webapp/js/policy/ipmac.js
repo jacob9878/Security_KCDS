@@ -257,9 +257,6 @@ function ipmacModalRegistBtn(){
 			   	if(result == "success"){
 			   		alert("등록에 성공하였습니다.");
 			   		ipmacSearch();
-			   		//window.location.reload();
-			   		//var selectTab = $('#tabId').val();
-					//document.getElementById("ipmacTab").value = selectTab;
 			   	} else {
 			   		alert("등록에 실패하였습니다.");
 			   	}

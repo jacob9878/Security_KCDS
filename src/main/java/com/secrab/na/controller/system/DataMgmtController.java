@@ -316,9 +316,9 @@ public class DataMgmtController {
                                         	if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE) {
                                         		rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, naIp, ConstUtil.CONN_IN_H_PORT, ConstUtil.CONFIG_MARIA, "client", "password", pswd);
                                         	}
-                                			if ( CommonUtil.isRequestSuccessful(rpcResult.get("result"))) {
+                                			if ( rpcResult.get("result").toString().equals("ok") ) {
                                 				rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cdsIp, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_MARIA, "client", "password", pswd);
-                                				if ( CommonUtil.isRequestSuccessful(rpcResult.get("result"))) {
+                                				if ( rpcResult.get("result").toString().equals("ok") ) {
                                 					logger.info("NA Config Modify Success!");
                                 				}
                                 				else {
@@ -399,9 +399,9 @@ public class DataMgmtController {
                                 	if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE) {
                                 		rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, naIp, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_ELASTIC, "client", "password", pswd);
                                 	}
-                        			if ( CommonUtil.isRequestSuccessful(rpcResult.get("result"))) {
+                        			if ( rpcResult.get("result").toString().equals("ok") ) {
                         				rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cdsIp, ConstUtil.CONN_IN_H_PORT, ConstUtil.CONFIG_ELASTIC, "client", "password", pswd);
-                        				if ( CommonUtil.isRequestSuccessful(rpcResult.get("result"))) {
+                        				if ( rpcResult.get("result").toString().equals("ok") ) {
                         					logger.info("NA Config Modify Success!");
             								retMap.replace("result","success");
                         				}
