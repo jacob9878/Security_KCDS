@@ -25,7 +25,7 @@ public class RpcUtil {
 	}
 	
 	@SuppressWarnings({ "resource", "unchecked" })
-	public HashMap<String, String> getRpcResult(int type, String addr, int port) {
+	public HashMap<String, String> getRpcResult(int type, String addr, int port, String... data) {
 		
 		int failCnt=0; 
 		HashMap<String, String> result = new HashMap<String, String>();
@@ -62,7 +62,7 @@ public class RpcUtil {
 						break;		
 					}
 					case ConstUtil.RPC_INTEGRITY: {
-						ret = prox2Comm.Integrity("0").trim();
+						ret = prox2Comm.Integrity(data[0]).trim();
 						break;
 					}
 					case ConstUtil.RPC_POLICY: {
@@ -83,6 +83,10 @@ public class RpcUtil {
 					}
 					case ConstUtil.RPC_NETNEIGH: {
 						ret = prox2Comm.SysinfoNetNeigh().trim();
+						break;
+					}
+					case ConstUtil.RPC_MOD_CONFIG: {
+						ret = prox2Comm.ModifyConfig(data[0], data[1], data[2], data[3]);
 						break;
 					}
 					default:

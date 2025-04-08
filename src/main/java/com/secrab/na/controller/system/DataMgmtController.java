@@ -43,6 +43,7 @@ import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
+import com.secrab.na.util.RpcUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
@@ -250,6 +251,11 @@ public class DataMgmtController {
 		String pswd = (String) dataMgmt.get("pswd");
 		String msg = (String) dataMgmt.get("msg");
 		HashMap<String, String> retMap = new HashMap<String, String>();
+		RpcUtil rpcUtil = new RpcUtil();
+    	HashMap<String, String> rpcResult = new HashMap<>();
+
+        String naIp = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
+		String cdsIp = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
 		retMap.put("result","fail");
 		
 		try {
@@ -278,24 +284,26 @@ public class DataMgmtController {
 			            statement.close();
 			         
 			            if(updCnt.length > 0) {
-			            	retMap.replace("result",ConfigUtil.setConfigData(pswd, command));
+//			            	retMap.replace("result",ConfigUtil.setConfigData(pswd, command));
 			            	
                             try {
                                 logger.info("Mysql conf change H Start ");
-                                
-                                String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
-                                String inInfo = SocketUtil.syncRequest(1022, "config modify mysql.conf client password "+pswd+"\n", ip);
-                                
-                                if(inInfo == "error") {
-                                    inInfo = "{ \"result\": \"error\", \"cause\":\"Unknown request\" } }";
-                                } 
+                                String result = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, "config modify mysql.conf client password "+pswd+"\n", cdsIp);
+                                if(result == "error") {
+                                	result = "{ \"result\": \"error\", \"cause\":\"Unknown request\" } }";
+                                }
+                                else {
+                                	result = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, "config modify mysql.conf client password "+pswd+"\n", cdsIp);
+	                                if(result == "error") {
+	                                	result = "{ \"result\": \"error\", \"cause\":\"Unknown request\" } }";
+	                                } 
+                                }
                                 
                                 JSONParser inJsonParser = new JSONParser();
-                                JSONObject inJsonObject = (JSONObject) inJsonParser.parse(inInfo);
+                                JSONObject inJsonObject = (JSONObject) inJsonParser.parse(result);
                                 if(inJsonObject.get("result").toString().equals("ok")) {
                                 	//na db
                                 	logger.info("Mysql conf change NA Start ");
-                                	
                 					try (Connection naConnection = naRootDatasource.getConnection()){
                 						Statement naStatement = naConnection.createStatement();
                 			            
@@ -304,7 +312,24 @@ public class DataMgmtController {
                 			            naStatement.close();
                 			            
                 			            if(naUpdCnt.length > 0) {
-                			            	retMap.replace("result", ConfigUtil.setConfigData(pswd, command));
+                                        	rpcResult.put("result", "ok");
+                                        	if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE) {
+                                        		rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, naIp, ConstUtil.CONN_IN_H_PORT, ConstUtil.CONFIG_MARIA, "client", "password", pswd);
+                                        	}
+                                			if ( CommonUtil.isRequestSuccessful(rpcResult.get("result"))) {
+                                				rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cdsIp, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_MARIA, "client", "password", pswd);
+                                				if ( CommonUtil.isRequestSuccessful(rpcResult.get("result"))) {
+                                					logger.info("NA Config Modify Success!");
+                                				}
+                                				else {
+                                					logger.error("NA N Config Modify Failed!");
+                                				}
+                                			}
+                                			else {
+                                				logger.error("NA H Config Modify Failed!");
+                                			}
+                        					retMap.replace("result","success");
+//                			            	retMap.replace("result", ConfigUtil.setConfigData(pswd, command));
                 			            }
                 			            else {
                 			            	naStatement.addBatch(rollbackSql);
@@ -342,38 +367,71 @@ public class DataMgmtController {
 				String HOST = map.get("host");
 				int PORT = Integer.parseInt(map.get("port"));
 				String PW = map.get("password");
-				String CDSIP = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
 				
 				if(PW.equals(pswd)) {
 					//이전 패스워드 검사
 					retMap.replace("result","error");
 				} else {
-					logger.info("Elastic changeElsPswd :>> " +HOST+":"+PORT+"/"+CDSIP+":"+PORT);
+					logger.info("Elastic changeElsPswd :>> " +HOST+":"+PORT+"/"+cdsIp+":"+PORT);
 					if(elasticUtils.changeUserPassword(pswd, ConstUtil.CDS)) {
 						try {
 							logger.info("Elastic conf change H Start ");
 							
-							String inInfo = SocketUtil.syncRequest(1022, "config modify elastic.conf * password "+pswd+"\n", CDSIP);
-							
-							if(inInfo == "error") {
-								inInfo = "{ \"result\": \"error\", \"cause\":\"Unknown request\" } }";
-							}
+							String result = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, "config modify elastic.conf client password "+pswd+"\n", cdsIp);
+                            if(result == "error") {
+                            	result = "{ \"result\": \"error\", \"cause\":\"Unknown request\" } }";
+                            }
+                            else {
+                            	result = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, "config modify elastic.conf client password "+pswd+"\n", cdsIp);
+                                if(result == "error") {
+                                	result = "{ \"result\": \"error\", \"cause\":\"Unknown request\" } }";
+                                } 
+                            }
 							
 							JSONParser inJsonParser = new JSONParser();
-							JSONObject inJsonObject = (JSONObject) inJsonParser.parse(inInfo);
+							JSONObject inJsonObject = (JSONObject) inJsonParser.parse(result);
 							if(inJsonObject.get("result").toString().equals("ok")) {
 								logger.info("Elastic conf change NA Start ");
 								if(elasticUtils.changeUserPassword(pswd, ConstUtil.NA)) {
 									//na es
-									retMap.replace("result",ConfigUtil.setConfigData(pswd, command));
+//									retMap.replace("result",ConfigUtil.setConfigData(pswd, command));
+                                	rpcResult.put("result", "ok");
+                                	if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE) {
+                                		rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, naIp, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_ELASTIC, "client", "password", pswd);
+                                	}
+                        			if ( CommonUtil.isRequestSuccessful(rpcResult.get("result"))) {
+                        				rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cdsIp, ConstUtil.CONN_IN_H_PORT, ConstUtil.CONFIG_ELASTIC, "client", "password", pswd);
+                        				if ( CommonUtil.isRequestSuccessful(rpcResult.get("result"))) {
+                        					logger.info("NA Config Modify Success!");
+            								retMap.replace("result","success");
+                        				}
+                        				else {
+                        					logger.error("NA H Config Modify Failed!");
+            								retMap.replace("result","fail");
+                        				}
+                        			}
+                        			else {
+                        				logger.error("NA N Config Modify Failed!");
+        								retMap.replace("result","fail");
+                        			}
 								}
 								else {
 									logger.error("Elastic change NA failed ");
+    								retMap.replace("result","fail");
 								}
 								logger.info("Elastic conf change NA End ");
 								
 							} else {
-								String ret = SocketUtil.syncRequest(1022, "config modify elastic.conf * password "+PW+"\n", CDSIP);
+								String ret = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, "config modify elastic.conf client password "+PW+"\n", cdsIp);
+	                            if(result == "error") {
+	                            	result = "{ \"result\": \"error\", \"cause\":\"Unknown request\" } }";
+	                            }
+	                            else {
+	                            	result = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, "config modify elastic.conf client password "+PW+"\n", cdsIp);
+	                                if(result == "error") {
+	                                	result = "{ \"result\": \"error\", \"cause\":\"Unknown request\" } }";
+	                                } 
+	                            }
 								JSONObject retObj = (JSONObject) inJsonParser.parse(ret);
 								ret = retObj.get("result").toString();
 								

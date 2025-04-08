@@ -34,8 +34,10 @@ import com.secrab.na.scheduler.SchedulerRunner;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
+import com.secrab.na.util.RpcUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
@@ -347,7 +349,7 @@ public class ServerInfoController {
 		String msg = (String) kcdsIp.get("msg");
 		String strResult = "fail";
 		Map<String, Object> retMap= new HashMap<>();
-		String na_ip = CommonUtil.getStringDefault(proxyConfigMapper.selectProxyConfigValue("na_ip"), "localhost");
+		String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
 		String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 		
 		try {
@@ -413,6 +415,21 @@ public class ServerInfoController {
 						msg = "Kcds Ip Sync Fail Result : CDS(H)";
 					}
 		        }
+			}
+			
+			RpcUtil rpcUtil = new RpcUtil();
+			HashMap<String, String> rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, na_ip, ConstUtil.CONN_IN_H_PORT, ConstUtil.CONFIG_PROXY, "global", "pair_mode", kcdsIp.get("mode").toString());
+			if ( CommonUtil.isRequestSuccessful(rpcResult.get("result"))) {
+				rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cds_ip, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_PROXY, "global", "pair_mode", kcdsIp.get("mode").toString());
+				if ( CommonUtil.isRequestSuccessful(rpcResult.get("result"))) {
+					logger.info("NA Config Modify Success!");
+				}
+				else {
+					logger.error("NA N Config Modify Failed!");
+				}
+			}
+			else {
+				logger.error("NA H Config Modify Failed!");
 			}
 		} catch (Exception e) {
 			logger.error("Sync Kcds Ip Err " + e);

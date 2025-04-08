@@ -76,6 +76,7 @@ public class ConstUtil {
 	public static final int RPC_RESTART = 6;
 	public static final int RPC_NETNEIGH=7;
 	public static final int RPC_SWSTATUS=8;
+	public static final int RPC_MOD_CONFIG=9;
 	
 	// 소켓 커넥트 실패 횟수
 	public static final int CONNECT_FAIL_CNT0 = 0;
@@ -90,6 +91,11 @@ public class ConstUtil {
 	public static final String SERVER_CERT = "secrab-server.cert";
 	public static final String SERVER_KEY = "secrab-server.key";
 	public static final String CA_CERT = "secrab-ca.cert";
+	public static final String CONFIG_MARIA = "mysql.conf";
+	public static final String CONFIG_ELASTIC = "elastic.conf";
+	public static final String CONFIG_PROXY = "na-proxy.conf";
+	public static final String CONFIG_SUD = "na-sud.conf";
+	public static final String CONFIG_WEB = "web.conf";
 	
 	
 	//socket connect port
