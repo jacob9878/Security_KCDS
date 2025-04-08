@@ -581,6 +581,7 @@ public class PolicyController {
 					cdsMap.replace("src_ip", "");
 					cdsMap.replace("b_ip", "");
 					cdsMap.replace("b_port", (policy.get("proxy_port").toString().equals("0") ? policy.get("b_port").toString() : policy.get("proxy_port").toString()));
+					cdsMap.replace("dst_ip", "");
 					cdsMap.replace("dst_port", (policy.get("proxy_port").toString().equals("0") ? 0 : Integer.parseInt(policy.get("proxy_port").toString())));
 					cdsMap.replace("src_options", changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS));
 					cdsMap.replace("dst_options", changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS));
@@ -714,6 +715,10 @@ public class PolicyController {
 			pVO.setProxy_options_text(getOptionKey(pVO.getProxy_options(), "DST_OPTIONS"));
 			pVO.setLog_mask_text(getOptionKey(pVO.getLog_mask(), "LOG_MASK"));
 			
+
+			reqMap.put("grp", "protocol");
+			reqMap.put("grp_name", pVO.getProtocol_text().split("_")[0]);
+			map.put("l7List", codeMapper.selectCodeLists(reqMap));
 			reqMap.put("protocol", pVO.getProtocol_text());
 			map.put("protocolVerList", protocolVerMapper.selectPolicyFilter(reqMap));
 			map.put("policyList", pVO);
