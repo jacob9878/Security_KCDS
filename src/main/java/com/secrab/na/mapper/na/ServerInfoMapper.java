@@ -21,5 +21,6 @@ public interface ServerInfoMapper {
 	public void delModeChangeServerInfo(Map<String, Object> modalVal) throws Exception;
 	
 	public String selectCdsIp()throws Exception;
+	public String selectCdsIpNAll()throws Exception;
 	
 }

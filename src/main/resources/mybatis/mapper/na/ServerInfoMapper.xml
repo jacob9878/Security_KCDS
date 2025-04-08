@@ -48,6 +48,13 @@
 		WHERE direct = 1
 	</select>
 	
+	<select id="selectCdsIpNAll" resultType="String">
+		SELECT 
+			IFNULL(ip, "localhost") as cds_ip 
+		FROM kcds_ip 
+		WHERE direct = 2
+	</select>
+	
 	
 	
 </mapper>
