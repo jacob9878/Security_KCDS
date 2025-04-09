@@ -48,12 +48,12 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
-											    <th>${msgs.MN059}</th>
+											    <th>${msgs.TX059}</th>
 											    <td>
 													<select id="selectInstallLogLevel" name="selectInstallLogLevel" class="form-control">
 														<option value="All">${msgs.TX033}</option>
-														<option value="I" <c:if test="${installLogListInfo.selectInstallLogLevel eq 'I'}">selected</c:if>>${msgs.MN060}</option>
-														<option value="E" <c:if test="${installLogListInfo.selectInstallLogLevel eq 'E'}">selected</c:if>>${msgs.MN063}</option>
+														<option value="I" <c:if test="${installLogListInfo.selectInstallLogLevel eq 'I'}">selected</c:if>>${msgs.TX060}</option>
+														<option value="E" <c:if test="${installLogListInfo.selectInstallLogLevel eq 'E'}">selected</c:if>>${msgs.TX063}</option>
 													</select>
 											    </td>
 											</tr>
