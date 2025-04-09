@@ -566,6 +566,11 @@ public class PolicyController {
 						if ( CommonUtil.checkBitData((int)policy.get("proxy_options"), ConstUtil.SRC_OPTION_KCDS) ) {
 							cdsMap.put("src_protocol", ConstUtil.CDS_PROTOCOL_KCDS);
 						}
+						// UDP인경우 src PROTOCOL TCP 로 변경
+						else if ( (int)policy.get("cds_protocol") == ConstUtil.CDS_PROTOCOL_UDP ) {
+							cdsMap.put("src_protocol", ConstUtil.CDS_PROTOCOL_TCP);
+						}
+						//Single H > N인 경우 CDS SRC PROTOCOL은 TCP 설정
 						//proxy port는 설정되었으나 목적지 port가 b_port와 동일인 경우 설정
 						if (!policy.get("proxy_port").toString().equals("0") && policy.get("dst_port").toString().equals("0") ) {
 							cdsMap.replace("dst_port",  Integer.parseInt(policy.get("b_port").toString()));
@@ -596,6 +601,9 @@ public class PolicyController {
 						//프록시 옵션에 KCDS 옵션이 있다면 DST_PROTOCL을 KCDSPROTOCOL로 변경
 						if ( CommonUtil.checkBitData((int)policy.get("proxy_options"), ConstUtil.SRC_OPTION_KCDS) ) {
 							cdsMap.put("dst_protocol", ConstUtil.CDS_PROTOCOL_KCDS);
+						}// UDP인경우 PROTOCOL TCP 로 변경
+						else if ( (int)policy.get("cds_protocol") == ConstUtil.CDS_PROTOCOL_UDP ) {
+							cdsMap.put("dst_protocol", ConstUtil.CDS_PROTOCOL_TCP);
 						}
 					}
 				}
@@ -615,6 +623,9 @@ public class PolicyController {
 					if ( CommonUtil.checkBitData((int)policy.get("proxy_options"), ConstUtil.SRC_OPTION_KCDS) ) {
 						cdsMap.put("src_protocol", ConstUtil.CDS_PROTOCOL_KCDS);
 						cdsMap.put("dst_protocol", ConstUtil.CDS_PROTOCOL_KCDS);
+					}else if ( (int)policy.get("cds_protocol") == ConstUtil.CDS_PROTOCOL_UDP ) {
+						cdsMap.put("src_protocol", ConstUtil.CDS_PROTOCOL_TCP);
+						cdsMap.put("dst_protocol", ConstUtil.CDS_PROTOCOL_TCP);
 					}
 				}
 			}
@@ -636,8 +647,8 @@ public class PolicyController {
 					cdsMap.replace("dst_options", ((int)policy.get("dst_options")+changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS)));
 				}
 			}
-			logger.info("NA MAP :: "+naMap.toString());
-			logger.info("CDS MAP :: "+cdsMap.toString());
+			logger.debug("NA MAP :: "+naMap.toString());
+			logger.debug("CDS MAP :: "+cdsMap.toString());
 		} catch (Exception e) {
 			logger.error("Policy Insert Err " + e);
 			retMap.put("msg", e.getMessage());

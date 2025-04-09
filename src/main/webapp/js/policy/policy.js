@@ -545,6 +545,7 @@ $(function() {
 	$("#dstPortCheckbox").change(function(){
 		var isChecked = $(this).prop("checked");
 		if ( isChecked ){
+			$("#modalPolicyDstport").val("");
 			$("#modalPolicyDstport").prop("disabled", true);
 		}
 		else{
@@ -556,6 +557,7 @@ $(function() {
 	$("#proxyPortCheckbox").change(function(){
 		var isChecked = $(this).prop("checked");
 		if ( isChecked ){
+			$("#modalPolicyProxyPort").val("");
 			$("#modalPolicyProxyPort").prop("disabled", true);
 		}
 		else{
