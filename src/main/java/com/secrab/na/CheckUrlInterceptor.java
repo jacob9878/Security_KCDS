@@ -44,7 +44,7 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
     	
     	if(!ipAddressMatcherManager.isAccessible(clientIpAddress)) { //웹페이지 접근 IP 제어.
     		requestURI = request.getRequestURI();
-    		logger.info("Forbidden access. request uri={}, client ip={}", requestURI, clientIpAddress);
+    		logger.warn("Forbidden access. request uri={}, client ip={}", requestURI, clientIpAddress);
     		response.sendRedirect("/error/error_access");
     		return false;
     	}
@@ -60,7 +60,7 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
             		if ( SessionConfig.sessionChk(request.getSession().getId()) ) {
             			request.getSession().setAttribute("ret", null);
                 	}
-            		logger.info("url path : {}, pass success1", urlPath);
+            		logger.debug("url path : {}, pass success1", urlPath);
             		request.getSession().setAttribute("scriptMsgs", new ObjectMapper().writeValueAsString(MsgUtil.getMsgMap()));
                 	request.getSession().setAttribute("msgs", MsgUtil.getMsgMap());
             		return true;
@@ -131,7 +131,7 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
     }
     
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {
-    	logger.info("request >> "+request+", response >> "+response+", handler >> "+handler+", modelAndView >> "+(modelAndView == null ? "" : modelAndView.getViewName()));
+    	logger.debug("request >> "+request+", response >> "+response+", handler >> "+handler+", modelAndView >> "+(modelAndView == null ? "" : modelAndView.getViewName()));
     }
 }
  

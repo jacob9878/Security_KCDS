@@ -6,10 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-
-import jakarta.servlet.http.HttpServletRequest;
 
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
@@ -20,24 +17,23 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.secrab.na.mapper.na.AdmPolicyMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConstUtil;
-import com.secrab.na.util.RpcUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.MenuListVO;
 import com.secrab.na.vo.MenuVO;
 
+import jakarta.servlet.http.HttpServletRequest;
+
 @Service
 public class CommonService {
 	private static Logger logger = LoggerFactory.getLogger(CommonService.class);
 	private static String VER_FILE = "/opt/secrab/ssfs/version.txt";
-	//private static String VER_FILE = "D:\\SOYEONBAEK\\version.txt";
 	
 	@Autowired
 	private MenuMapper menuMapper;

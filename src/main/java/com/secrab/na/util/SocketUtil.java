@@ -216,9 +216,7 @@ public class SocketUtil {
 			while ((line = br.read()) > 0) {
 				sb.append((char)line);
 			}
-			
 			sockResult = sb.toString().trim();
-			
 			sslSocket.close();
 		}catch (SocketTimeoutException e) {
             System.err.println("socketTest Err : Connect timed out after " + connTimeout + "ms");

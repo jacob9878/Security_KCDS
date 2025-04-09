@@ -33,7 +33,7 @@ public class MultiThreadUtil {
 	public static AtomicReference<Object> atomicCdsHData = new AtomicReference<>();
 	public static AtomicReference<HashMap<String, Object>> atomicNaHData = new AtomicReference<>();
 	public static AtomicReference<Object> atomicCdsNData = new AtomicReference<>();
-	public static AtomicReference<Object> atomicNaNData = new AtomicReference<>();
+	public static AtomicReference<HashMap<String, Object>> atomicNaNData = new AtomicReference<>();
 	public static Thread cdsHThread;
 	public static Thread naHThread;
 	public static Thread cdsNThread;
@@ -44,38 +44,37 @@ public class MultiThreadUtil {
 	
 	public static void start(String cdsIp, String naIp, int pairMode) {
 		cdsHThread = new Thread(() -> {
-			createThread(1022, cdsIp, 1);
+			createThread(ConstUtil.CONN_IN_H_PORT, cdsIp, ConstUtil.LOC_H);
 		});
 		cdsHThread.start();
 		
 		
 		naHThread = new Thread(() -> { 
 			//String[] msgArr = {"conn count\n","si hwstat\n"};
-			createThreadMultiCommand(1022, naIp, ConstUtil.CONNECT_FAIL_CNT4); 
+			createThreadMultiCommand(ConstUtil.CONN_IN_H_PORT, naIp, ConstUtil.CONNECT_FAIL_CNT4, ConstUtil.LOC_H); 
 		}); 
 		naHThread.start();
 		
 		cdsNThread = new Thread(() -> {
-			createThread(1023, cdsIp, 3);
+			createThread(ConstUtil.CONN_IN_N_PORT, cdsIp, ConstUtil.LOC_N);
 		});
 		cdsNThread.start();
 		
 		//na pair mode 0 : single, 1: pair
-		if(pairMode > 0) {
+		if(pairMode == ConstUtil.PAIR_MODE) {
 			naNThread = new Thread(() -> {
-				//napaircreateThread(1033, cdsIp, 4);
-				createThreadMultiCommand(ConstUtil.CONN_IN_N_PORT, cdsIp, ConstUtil.CONNECT_FAIL_CNT4);
+				createThreadMultiCommand(ConstUtil.CONN_IN_N_PORT, cdsIp, ConstUtil.CONNECT_FAIL_CNT4, ConstUtil.LOC_N);
 			});
 			naNThread.start();
 		}
 	}
 	
-	public static void createThread(int port,String addr, int mode) {
+	public static void createThread(int port,String addr, int loc) {
 		new Thread(() -> {
 			//int connTimeout = 2000;
 			int failCnt=0; // 재접속 요청 시간 통제 최대 10초 대기
 			StringBuilder sb = new StringBuilder();
-			String [] msgs = {"conn count\n","si hwstat\n"};
+			String [] msgs = {"si hwstat\n"};
 			
 					SSLSocket sslSocket = null;
 					while(true) {
@@ -83,7 +82,7 @@ public class MultiThreadUtil {
 							if(sslSocket == null || sslSocket.isClosed()) {
 								failCnt++;
 								if ( failCnt > 1 ) {
-									logger.info("Server Connect Fail then Start (mode : "+mode+") >>>>>>>>>>>>>"+(failCnt-1));
+									logger.info("Server Connect Fail then Start (mode : "+loc+") >>>>>>>>>>>>>"+(failCnt-1));
 		                            failCnt = ( failCnt > 10 ? 10 : failCnt);
 		                            try {
 										Thread.sleep(1000 * failCnt);
@@ -115,16 +114,16 @@ public class MultiThreadUtil {
 										while ((line = br.read()) > 0) {
 											sb.append((char)line);
 										}
-										switch (mode) {
+										switch (loc) {
 										case 1: //cds H 
 											atomicCdsHData.getAndSet(sb.toString().trim()); //data update
 											break;
-										case 3: //cds N 
+										case 2: //cds N 
 											atomicCdsNData.getAndSet(sb.toString().trim()); //data update
 											break;
-										case 4: //na N 
-											atomicNaNData.getAndSet(sb.toString().trim()); //data update
-											break;
+//										case 4: //na N 
+//											atomicNaNData.getAndSet(sb.toString().trim()); //data update
+//											break;
 										}
 										sb.setLength(0); //sb init
 										sleep(1, sslSocket);
@@ -139,7 +138,7 @@ public class MultiThreadUtil {
 									e1.printStackTrace();
 								}
 							}
-							logger.debug("Error IOException.(mode : "+mode+")"+e.getMessage());
+							logger.debug("Error IOException.(mode : "+loc+")"+e.getMessage());
 						}
 						catch (Exception e) {
 							if ( sslSocket!= null) {
@@ -149,49 +148,20 @@ public class MultiThreadUtil {
 									e1.printStackTrace();
 								}
 							}
-							logger.debug("Error Socket is disconnected. (mode : "+mode+")"+e.getMessage());
+							logger.info("Error Socket is disconnected. (mode : "+loc+")"+e.getMessage());
 						}
 					}
 		}).start();
 	}
 	
-	public static void napaircreateThread(int port,String addr, int mode) {
-		
-		 TTransport transport = null;
-		 try {
-             transport = TSSLTransportFactory.getClientSocket(addr, port, 1000);
-             
-             TProtocol protocol = new TBinaryProtocol(transport);
-             
-             protocol = new TMultiplexedProtocol(protocol, "Proxy2Comm");
-             
-             Proxy2Comm.Client prox2Comm = new Proxy2Comm.Client(protocol);
-             
-             String result = "";
-             
-             while(transport.isOpen()) {
-                 JSONParser jsonParser = new JSONParser();
-                 HashMap<String, Object> hashMap = new HashMap<String, Object>();
-                 
-                 result = prox2Comm.SysinfoHwstat();
-                 hashMap.put("sysinfo", jsonParser.parse(result.trim()));
-                 atomicNaNData.getAndSet(hashMap);
-                // logger.info("RPC : "+hashMap.toString());
-             }
-             
-		 }catch (TException x) {
-             x.printStackTrace();
-         } catch (NumberFormatException e) {
-             e.printStackTrace();
-         } catch (ParseException e) {
-			e.printStackTrace();
-		} finally {
-             if (transport != null) {
-                 transport.close();
-             }
-         }
-	}
-	public static void createThreadMultiCommand(int port, String addr, int failCnts) {
+	/**
+	 * NA RPC 통신 용
+	 * @param port
+	 * @param addr
+	 * @param failCnts
+	 * @param loc
+	 */
+	public static void createThreadMultiCommand(int port, String addr, int failCnts, int loc) {
         new Thread(() -> {
         		
               int failCnt=0; // 재접속 요청 시간 통제 최대 10초 대기
@@ -200,7 +170,7 @@ public class MultiThreadUtil {
                 
               while(true) {
                  try {
-                      logger.debug("transport process start!!");
+                      logger.debug("transport process start!! [loc:"+loc+"]");
                       if(transport == null || !transport.isOpen()) {
                          if ( failCnt > 0 ) {
                             failCnt = ( failCnt > 10 ? 10 : failCnt);
@@ -221,34 +191,43 @@ public class MultiThreadUtil {
                          JSONParser jsonParser = new JSONParser();
                          HashMap<String, Object> hashMap = new HashMap<String, Object>();
                          hashMap.put("connection", jsonParser.parse(result.trim()));
-
-                         atomicNaHData.getAndSet(hashMap);
+                         
+                        if (loc == ConstUtil.LOC_H) {
+                        	 atomicNaHData.getAndSet(hashMap);
+                         }
+                         else {
+                        	 atomicNaNData.getAndSet(hashMap);
+                         }
                          
                          result = prox2Comm.SysinfoHwstat();
                          hashMap.put("sysinfo", jsonParser.parse(result.trim()));
-                         
-                         atomicNaHData.getAndSet(hashMap);
+                         if (loc == ConstUtil.LOC_H) {
+                        	 atomicNaHData.getAndSet(hashMap);
+                         }
+                         else {
+                        	 atomicNaNData.getAndSet(hashMap);
+                         }
 
                          Thread.sleep(1000);
                       }
                    } catch (TException x) {
-                	   logger.error("TException : " + x.getMessage()+", cause : " + x.getCause());
+                	   logger.error("[loc:"+loc+"] TException : " + x.getMessage()+", cause : " + x.getCause());
                 	   transport.close();
                 	   failCnt++;
                    } catch (NumberFormatException e) {
-                	   logger.error("NumberFormatException : "+ e.getMessage()+", cause : " + e.getCause());
+                	   logger.error("[loc:"+loc+"] NumberFormatException : "+ e.getMessage()+", cause : " + e.getCause());
                 	   transport.close();
                 	   failCnt++;
                    } catch (ParseException e) {
-                	   logger.error("ParseException : " + e.getMessage()+", cause : " + e.getCause());
+                	   logger.error("[loc:"+loc+"] ParseException : " + e.getMessage()+", cause : " + e.getCause());
                 	   transport.close();
                 	   failCnt++;
                    } catch (InterruptedException e) {
-                 logger.error("InterruptedException : " + e.getMessage() +", cause : " + e.getCause());
+                 logger.error("[loc:"+loc+"] InterruptedException : " + e.getMessage() +", cause : " + e.getCause());
                  transport.close();
                 //failCnt++;
               }catch (Exception e) {
-                      logger.error("InterruptedException : " + e.getMessage() +", cause : " + e.getCause());
+                      logger.error("[loc:"+loc+"] InterruptedException : " + e.getMessage() +", cause : " + e.getCause());
                  transport.close();
                  //failCnt++;
               }

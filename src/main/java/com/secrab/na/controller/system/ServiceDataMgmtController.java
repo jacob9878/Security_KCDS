@@ -139,11 +139,25 @@ public class ServiceDataMgmtController {
 						if(serverType == 0 | serverType == 1) {
 							AdmUserVO info = CommonService.getInProxyVersion(cds_ip, 1);
 							AdmUserVO outInfo = CommonService.getOutProxyVersion(cds_ip, 1);
-							Map<String, Object> inSysMap = ServerStateController.getInSocketData(cds_ip);
-							Map<String, Object> outSysMap = ServerStateController.getOutSocketData(cds_ip);
+							Map<String, Object> inSysMap = ServerStateController.getCdsHwData(ConstUtil.LOC_H);
+							Map<String, Object> outSysMap = ServerStateController.getCdsHwData(ConstUtil.LOC_N);
 							
-							String inInfoStrArr[] = {info.getVaccine(), info.getVaccine_db(), info.getScm_h_ver(), inSysMap.get("model").toString(), inSysMap.get("temperature").toString()+"℃", inSysMap.get("memory").toString()+"MB", inSysMap.get("disk").toString()+"GB", inSysMap.get("sud").toString()};
-							String outInfoStrArr[] = {outInfo.getVaccine(), outInfo.getVaccine_db(), outInfo.getScm_n_ver(), outSysMap.get("model").toString(), outSysMap.get("temperature").toString()+"℃", outSysMap.get("memory").toString()+"MB", outSysMap.get("disk").toString()+"GB", outSysMap.get("sud").toString()};
+							String inInfoStrArr[] = {info.getVaccine(), 
+													 info.getVaccine_db(), 
+													 info.getScm_h_ver(), 
+													 inSysMap.get("model").toString(), 
+													 inSysMap.get("temperature").toString()+"℃", 
+													 inSysMap.get("memory").toString()+"MB", 
+													 inSysMap.get("disk").toString()+"GB", 
+													 inSysMap.get("sud").toString()};
+							String outInfoStrArr[] = {outInfo.getVaccine(), 
+													  outInfo.getVaccine_db(), 
+													  outInfo.getScm_n_ver(), 
+													  outSysMap.get("model").toString(), 
+													  outSysMap.get("temperature").toString()+"℃", 
+													  outSysMap.get("memory").toString()+"MB", 
+													  outSysMap.get("disk").toString()+"GB", 
+													  outSysMap.get("sud").toString()};
 							
 							if(serverDomain == 0 | serverDomain == 1) {
 								for(int i = 0; i < cdsNameStrArr.length; i++) {
@@ -169,8 +183,8 @@ public class ServiceDataMgmtController {
 						}
 						
 						if(serverType == 0 | serverType > 1) {//na
-							AdmUserVO naInfo = CommonService.getInProxyVersion(na_ip, ConstUtil.LOC_N);
-							Map<String, Object> naInSysMap = ServerStateController.getNaInSocketData(na_ip);
+							AdmUserVO naInfo = CommonService.getInProxyVersion(na_ip, ConstUtil.LOC_H);
+							Map<String, Object> naInSysMap = ServerStateController.getNaHwData(ConstUtil.LOC_H);
 							
 							String naInfoStrArr[] = {naInfo.getVaccine(), naInfo.getVaccine_db(), naInSysMap.get("model").toString(), naInSysMap.get("temperature").toString()+"℃", naInSysMap.get("memory").toString()+"MB", naInSysMap.get("disk").toString()+"GB", naInSysMap.get("sud").toString()};
 							
@@ -188,7 +202,7 @@ public class ServiceDataMgmtController {
 							if(userVO.getNa_pairmode() > 0) { 
 								if(serverDomain == 0 | serverDomain == 2) {
 									AdmUserVO naOutInfo = CommonService.getNaOutProxyVersion(cds_ip, ConstUtil.LOC_N);
-									Map<String, Object> naOutSysMap = ServerStateController.getOutNaSocketData(cds_ip);
+									Map<String, Object> naOutSysMap = ServerStateController.getNaHwData(ConstUtil.LOC_N);
 									
 									String naOutInfoStrArr[] = {naOutInfo.getVaccine(), naOutInfo.getVaccine_db(), naOutSysMap.get("model").toString(), naOutSysMap.get("temperature").toString()+"℃", naOutSysMap.get("memory").toString()+"MB", naOutSysMap.get("disk").toString()+"GB", naOutSysMap.get("sud").toString()};
 									

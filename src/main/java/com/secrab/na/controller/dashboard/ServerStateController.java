@@ -1,17 +1,11 @@
 package com.secrab.na.controller.dashboard;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
 import java.net.UnknownHostException;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
-import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -19,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.servlet.ModelAndView;
 
 import com.secrab.na.elastic.ElasticService;
 import com.secrab.na.elastic.ElasticUtil;
@@ -50,30 +43,28 @@ public class ServerStateController {
 	private static Logger logger = LoggerFactory.getLogger(ServerStateController.class);
 	private final ElasticService elasticService;
 	
-	private static String os = System.getProperty("os.name").toLowerCase();
-	private static String inResult = "fail";
-	private static String inCpu = "0/0.0";
-	private static String inDisk = "0/0";
-	private static String inMemory = "0/0";
-	private static String outResult = "fail";
-	private static String outCpu = "0/0.0";
-	private static String outDisk = "0/0";
-	private static String outMemory = "0/0";
+	private static String naHResult = "fail";
+	private static String naHCpu = "0/0.0";
+	private static String naHDisk = "0/0";
+	private static String naHMemory = "0/0";
+	private static String naNResult = "fail";
+	private static String naNCpu = "0/0.0";
+	private static String naNDisk = "0/0";
+	private static String naNMemory = "0/0";
+	
+	private static String cdsHResult = "fail";
+	private static String cdsHCpu = "0/0.0";
+	private static String cdsHDisk = "0/0";
+	private static String cdsHMemory = "0/0";
+	private static String cdsNResult = "fail";
+	private static String cdsNCpu = "0/0.0";
+	private static String cdsNDisk = "0/0";
+	private static String cdsNMemory = "0/0";
 	
 	private static String inTcp = "0";
 	private static String inUdp = "0";
 	private static String outTcp = "0";
 	private static String outUdp = "0";
-	
-	private static String cdsInResult = "fail";
-	private static String cdsInCpu = "0/0.0";
-	private static String cdsInDisk = "0/0";
-	private static String cdsInMemory = "0/0";
-	
-	private static String naOutResult = "fail";
-	private static String naOutCpu = "0/0.0";
-	private static String naOutDisk = "0/0";
-	private static String naOutMemory = "0/0";
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
@@ -97,28 +88,28 @@ public class ServerStateController {
 		int logPercent = admPolicyMapper.selectLogDiskPercent("log_disk_percent");
 		int logMaxPercent = admPolicyMapper.selectLogDiskPercent("log_disk_max_percent");
 		
-		dataParsing(MultiThreadUtil.atomicCdsHData.toString(), MultiThreadUtil.atomicNaHData.get(), MultiThreadUtil.atomicCdsNData.toString(), MultiThreadUtil.atomicNaNData.toString());
+		dataParsing(MultiThreadUtil.atomicCdsHData.toString(), MultiThreadUtil.atomicNaHData.get(), MultiThreadUtil.atomicCdsNData.toString(), MultiThreadUtil.atomicNaNData.get());
 		
 		map.put("inTcp", inTcp);
 		map.put("inUdp", inUdp);
 		map.put("outTcp", outTcp);
 		map.put("outUdp", outUdp);
 		
-		map.put("inCpu", inCpu);
-		map.put("inDisk", inDisk);
-		map.put("inMemory", inMemory);
+		map.put("inCpu", naHCpu);
+		map.put("inDisk", naHDisk);
+		map.put("inMemory", naHMemory);
 		
-		map.put("cdsInCpu", cdsInCpu);
-		map.put("cdsInDisk", cdsInDisk);
-		map.put("cdsInMemory", cdsInMemory);
+		map.put("cdsInCpu", cdsHCpu);
+		map.put("cdsInDisk", cdsHDisk);
+		map.put("cdsInMemory", cdsHMemory);
 		
-		map.put("outCpu", outCpu);
-		map.put("outDisk", outDisk);
-		map.put("outMemory", outMemory);
+		map.put("outCpu", cdsNCpu);
+		map.put("outDisk", cdsNDisk);
+		map.put("outMemory", cdsNMemory);
 		
-		map.put("naOutCpu", naOutCpu);
-		map.put("naOutDisk", naOutDisk);
-		map.put("naOutMemory", naOutMemory);
+		map.put("naOutCpu", naNCpu);
+		map.put("naOutDisk", naNDisk);
+		map.put("naOutMemory", naNMemory);
 		
 		map.put("elastic", getElasticDisk(ConstUtil.NA));
 		map.put("cdsElastic", getElasticDisk(ConstUtil.CDS));
@@ -132,7 +123,6 @@ public class ServerStateController {
 	@RequestMapping(value={"/getServerState"}, method= {RequestMethod.POST})
 	public @ResponseBody Map<String, Object> serverState (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data) throws Exception {
 		Map<String, Object> map = new HashMap<>();
-			
 		int code = elasticService.searchIntegrityDashboard("secrab-integrity", 1, 1);
 		int naCode = elasticService.searchIntegrityDashboard("secrab-integrity", 1, 2);
 		
@@ -166,10 +156,10 @@ public class ServerStateController {
 		map.put("outConnSocket", (int) outMap.get("connSocket"));
 		map.put("outConnEtc", (int) outMap.get("connEtc"));
 		
-		map.put("inResult", inResult);
-		map.put("cdsInResult", cdsInResult);
-		map.put("outResult", outResult);
-		map.put("naOutResult", naOutResult);
+		map.put("inResult", naHResult);
+		map.put("cdsInResult", cdsHResult);
+		map.put("outResult", cdsNResult);
+		map.put("naOutResult", naNResult);
 		
 		return map;
 	}
@@ -266,265 +256,74 @@ public class ServerStateController {
 		return result;
 	}
 	
-	//H CDS 서비스 상태
-	public static Map<String, Object> getInSocketData(String ip) throws UnknownHostException {
-		String inInfo = "";
-		Map<String, Object> map = new HashMap<>();
+	//서비스 재기동 버튼 클릭
+	@RequestMapping(value={"/serverRestart"}, method= {RequestMethod.POST})
+	public @ResponseBody Map<String, Object> serverRestartProgress (HttpServletRequest req, HttpServletResponse res, 
+																	@RequestBody Map<String, Object> data, HttpSession httpSession) throws Exception {
+		String sourceIP = CommonUtil.getIp(req);
+		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		int server = (Integer)data.get("server"); // 1: cds_in / 2:na_in / 4: cds_out / 5: na_out
+		String msg = (String) data.get("msg");
+		String naIp = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
+		String cdsIp = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
+		String info = "";
+		String result = "fail";
+		String serverName = "";
+		Map<String, Object> retMap = new HashMap<>();
 		
-		logger.info("getInSocketData Start");
-		
-		if (os.contains("win")) { 
-			inInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
-		} else {
-			inInfo = SocketUtil.syncRequest(1022, "si hwstat\n", ip);
+		switch(server) {
+			case 1:
+				serverName = "범용보안통제서버 H";
+				result = SocketUtil.syncRequest(1022, "restart\n", cdsIp);
+				break;
+			case 2:
+				serverName = "체계연동통제서버 H";
+				result = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_RESTART, naIp, ConstUtil.CONNECT_FAIL_CNT4);
+				break;
+			case 3:
+				serverName = "범용보안통제서버 H / 체계연동통제서버 H";
+				info = SocketUtil.syncRequest(1022, "restart\n", cdsIp);
+				result = info;
+				info = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_RESTART, naIp, ConstUtil.CONNECT_FAIL_CNT4);
+				result = (result.contains("\"ok\"")&&info.contains("\"ok\"")) ? "ok" : "fail";
+				break;
+			case 4:
+				serverName = "범용보안통제서버 N";
+				result = SocketUtil.syncRequest(1023, "restart\n", cdsIp);
+				break;
+			case 5:
+				serverName = "체계연동통제서버 N";
+				result = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.RPC_RESTART, cdsIp, ConstUtil.CONNECT_FAIL_CNT4);
+				break;
+			case 6:
+				serverName = "범용보안통제서버 N / 체계연동통제서버 N";
+				info = SocketUtil.syncRequest(1023, "restart\n", cdsIp);
+				result = info;
+				info = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.RPC_RESTART, cdsIp, ConstUtil.CONNECT_FAIL_CNT4);
+				result = (result.equals(info)) ? "ok" : "fail";
+				break;
 		}
-			
-		if(inInfo == "error") {
-			inInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
-		}
 		
-		try {
-			JSONParser jsonParser = new JSONParser();
-			JSONObject inJsonObject = (JSONObject) jsonParser.parse(inInfo);
-			JSONObject cpuObject = (JSONObject) jsonParser.parse(inJsonObject.get("cpu").toString());
-			JSONObject memObject = (JSONObject) jsonParser.parse(inJsonObject.get("memory").toString());
-			JSONObject diskObject = (JSONObject) jsonParser.parse(inJsonObject.get("storage").toString());
-			JSONObject sudObject = (JSONObject) jsonParser.parse(inJsonObject.get("sud").toString());
-			
-			double diskTotal = Double.parseDouble(diskObject.get("total").toString());
-			double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
-			
-			cdsInResult = inJsonObject.get("result").toString();
-			inCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
-			inDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
-			inMemory = memObject.get("total")+"/"+memObject.get("usage");
-			
-			map.put("model", cpuObject.get("model").toString());
-			map.put("temperature", cpuObject.get("temperature").toString());
-			map.put("memory", memObject.get("total"));
-			map.put("disk", String.format("%.1f", diskTotal/1024));
-			map.put("sud", sudObject.get("mounted").toString());
-			
-			
-		} catch (ParseException e) {
-			e.printStackTrace();
-		} finally {
-			//logger.info("inInfo >> " +inInfo);
-		}
-		
-		logger.info("getInSocketData End");
-		
-		return map;
+		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Demand", msg+serverName));
+		retMap.put("result", (result.contains("\"ok\"") ?  "ok" : result));
+		return retMap;
 	}
 	
-	//H Na 서비스 상태
-	public static Map<String, Object> getNaInSocketData(String ip) throws UnknownHostException {
-		logger.info("ip : {}", ip);		String inInfo = "";
-		Map<String, Object> map = new HashMap<>();
-		
-		logger.info("getInSocketData Start");
-		
-		if (os.contains("win")) { 
-			inInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
-		} else {
-			inInfo = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_SWSTATUS, ip, ConstUtil.CONNECT_FAIL_CNT0);
-		}
+	/**
+	 * Multi Thread에 있는 정보 가져와서 파싱하기
+	 * @param cdsHInfo
+	 * @param naHInfo
+	 * @param cdsNInfo
+	 * @param naNInfo
+	 * @throws UnknownHostException
+	 */
+	public static void dataParsing(String cdsHInfo, HashMap<String, Object> naHInfo, String cdsNInfo, HashMap<String, Object> naNInfo) throws UnknownHostException {
 			
-		if(inInfo == "error") {
-			inInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
-		}
-		
-		try {
-			JSONParser jsonParser = new JSONParser();
-			JSONObject inJsonObject = (JSONObject) jsonParser.parse(inInfo);
-			JSONObject cpuObject = (JSONObject) jsonParser.parse(inJsonObject.get("cpu").toString());
-			JSONObject memObject = (JSONObject) jsonParser.parse(inJsonObject.get("memory").toString());
-			JSONObject diskObject = (JSONObject) jsonParser.parse(inJsonObject.get("storage").toString());
-			JSONObject sudObject = (JSONObject) jsonParser.parse(inJsonObject.get("sud").toString());
-			
-			double diskTotal = Double.parseDouble(diskObject.get("total").toString());
-			double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
-			
-			inResult = inJsonObject.get("result").toString();
-			inCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
-			inDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
-			inMemory = memObject.get("total")+"/"+memObject.get("usage");
-			
-			map.put("model", cpuObject.get("model").toString());
-			map.put("temperature", cpuObject.get("temperature").toString());
-			map.put("memory", memObject.get("total"));
-			map.put("disk", String.format("%.1f", diskTotal/1024));
-			map.put("sud", sudObject.get("mounted").toString());
-			
-			
-		} catch (ParseException e) {
-			e.printStackTrace();
-		} finally {
-			//logger.info("inInfo >> " +inInfo);
-		}
-		
-		logger.info("getInSocketData End");
-		
-		return map;
-	}
-	
-	//N CDS 서비스 상태
-	public static Map<String, Object> getOutSocketData(String ip) throws UnknownHostException {
-		String outInfo = "";
-		Map<String, Object> map = new HashMap<>();
-		
-		logger.info("getOutSocketData Start");
-		outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);		
-
-		if(outInfo == "error") {
-			outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
-		}
-		
-		try {
-			JSONParser jsonParser = new JSONParser();
-			JSONObject outJsonObject = (JSONObject) jsonParser.parse(outInfo);
-			JSONObject cpuObject = (JSONObject) jsonParser.parse(outJsonObject.get("cpu").toString());
-			JSONObject memObject = (JSONObject) jsonParser.parse(outJsonObject.get("memory").toString());
-			JSONObject diskObject = (JSONObject) jsonParser.parse(outJsonObject.get("storage").toString());
-			JSONObject sudObject = (JSONObject) jsonParser.parse(outJsonObject.get("sud").toString());
-			
-			double diskTotal = Double.parseDouble(diskObject.get("total").toString());
-			double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
-			
-			outResult = outJsonObject.get("result").toString();
-			outCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
-			outDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
-			outMemory = memObject.get("total")+"/"+memObject.get("usage");
-			
-			map.put("model", cpuObject.get("model").toString());
-			map.put("temperature", cpuObject.get("temperature").toString());
-			map.put("memory", memObject.get("total"));
-			map.put("disk", String.format("%.1f", diskTotal/1024));
-			map.put("sud", sudObject.get("mounted").toString());
-		} catch (ParseException e) {
-			e.printStackTrace();
-		} finally {
-			logger.debug("outInfo >> " +outInfo);
-		} 
-		
-		logger.info("getOutSocketData End");
-		
-		return map;
-	}
-	
-	//N Na 서비스 상태
-		public static Map<String, Object> getOutNaSocketData(String ip) throws UnknownHostException {
-			String outInfo = "";
-			Map<String, Object> map = new HashMap<>();
-			
-			logger.info("getOutSocketData Start");
-			
-			if (os.contains("win")) { 
-				outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
-			} else {
-				outInfo = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.RPC_SWSTATUS, ip, ConstUtil.CONNECT_FAIL_CNT0);				
-			}
-				
-			if(outInfo == "error") {
-				outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"model\":\"unknown\", \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" }, \"sud\":{ \"mounted\":\"false\" } }";
-			}
-			
+		JSONParser jsonParser = new JSONParser();
+		//cds H
+		if(!cdsHInfo.equals("null")) {
 			try {
-				JSONParser jsonParser = new JSONParser();
-				JSONObject outJsonObject = (JSONObject) jsonParser.parse(outInfo);
-				JSONObject cpuObject = (JSONObject) jsonParser.parse(outJsonObject.get("cpu").toString());
-				JSONObject memObject = (JSONObject) jsonParser.parse(outJsonObject.get("memory").toString());
-				JSONObject diskObject = (JSONObject) jsonParser.parse(outJsonObject.get("storage").toString());
-				JSONObject sudObject = (JSONObject) jsonParser.parse(outJsonObject.get("sud").toString());
-				
-				double diskTotal = Double.parseDouble(diskObject.get("total").toString());
-				double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
-				
-				naOutResult = outJsonObject.get("result").toString();
-				naOutCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
-				naOutDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
-				naOutMemory = memObject.get("total")+"/"+memObject.get("usage");
-				
-				map.put("model", cpuObject.get("model").toString());
-				map.put("temperature", cpuObject.get("temperature").toString());
-				map.put("memory", memObject.get("total"));
-				map.put("disk", String.format("%.1f", diskTotal/1024));
-				map.put("sud", sudObject.get("mounted").toString());
-			} catch (ParseException e) {
-				e.printStackTrace();
-			} finally {
-				//logger.info("outInfo >> " +outInfo);
-			} 
-			
-			logger.info("getOutSocketData End");
-			
-			return map;
-		}
-	
-	public static int getNaStatus() {
-		
-		int result = 0;
-		try {
-			if (os.contains("win")) { 
-				result = 1;
-			}
-			else {
-				Process p = Runtime.getRuntime().exec(new String[] {"sh", "-c", "ps -ef | grep na_mng | grep -v grep"});
-				BufferedReader input = new BufferedReader(new InputStreamReader(p.getInputStream()));
-				if ( input.readLine() != null) {
-					result = 1;
-				}
-			}
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-		
-		logger.info("Status >> " +result);
-		
-		return result;
-	}
-	
-	//내부 세션 접속 현황
-	public static void getInSessionData(String ip, String na_ip) throws UnknownHostException {
-		String inInfo = "", cdsInInfo = "";
-		
-		inInfo = SocketUtil.nasyncRequestTest(1022, na_ip);
-		cdsInInfo = SocketUtil.syncRequest(1022, "si hwstat\n", ip);
-		
-		if(inInfo == "error") {
-			inInfo = "[{ \"result\": \"fail\", \"origin_tcp\":\"0\", \"origin_udp\":\"0\", \"opposite_tcp\":\"0\", \"opposite_udp\":\"0\" },{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" } }]";
-		}
-		if(cdsInInfo == "error") {
-			cdsInInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" } }";
-		}
-		
-		try {
-			JSONParser jsonParser = new JSONParser();
-			JSONArray array = (JSONArray) jsonParser.parse(inInfo);
-			
-			JSONObject jsonObj = (JSONObject) array.get(0); 
-			JSONObject jsonObj2 = (JSONObject) array.get(1); 
-			
-			//_int > 내부 정책, _svc > 고객사 정책
-			inResult = (String) jsonObj2.get("result");
-			inTcp = (String) jsonObj.get("origin_tcp_svc");
-			inUdp = (String) jsonObj.get("origin_udp_svc");
-			outTcp = (String) jsonObj.get("opposite_tcp_svc");
-			outUdp = (String) jsonObj.get("opposite_udp_svc");
-			
-			JSONObject cpuObject = (JSONObject) jsonObj2.get("cpu");
-			JSONObject memObject = (JSONObject) jsonObj2.get("memory");
-			JSONObject diskObject = (JSONObject) jsonObj2.get("storage");
-			
-			double diskTotal = Double.parseDouble(diskObject.get("total").toString());
-			double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
-			
-			inCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
-			inDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
-			inMemory = memObject.get("total")+"/"+memObject.get("usage");
-			
-			//cds
-			JSONObject cdsJsonObject = (JSONObject) jsonParser.parse(cdsInInfo);
+			JSONObject cdsJsonObject = (JSONObject) jsonParser.parse(cdsHInfo);
 			JSONObject cdsCpuObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("cpu").toString());
 			JSONObject cdsMemObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("memory").toString());
 			JSONObject cdsDiskObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("storage").toString());
@@ -532,236 +331,165 @@ public class ServerStateController {
 			double cdsDiskTotal = Double.parseDouble(cdsDiskObject.get("total").toString());
 			double cdsDiskUsage = Double.parseDouble(cdsDiskObject.get("usage").toString());
 			
-			cdsInResult = (String) cdsJsonObject.get("result");
-			cdsInCpu = cdsCpuObject.get("usage").toString()+"/"+cdsCpuObject.get("temperature").toString();
-			cdsInDisk = cdsDiskTotal/1024+"/"+String.format("%.1f", cdsDiskUsage/1024);
-			cdsInMemory = cdsMemObject.get("total")+"/"+cdsMemObject.get("usage");
-			
-		} catch (ParseException e) {
-			e.printStackTrace();
-		} finally {
-			//logger.info("inInfo >> " +inInfo);
-		}
-	}
-	
-	//외부 세션 접속 현황
-	public static void getOutSessionData(String ip, String naPairmode) throws UnknownHostException {
-		String outInfo = "", naOutInfo = "";
-		
-		outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
-		
-		if (naPairmode.equals("1")) {
-			naOutInfo = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.RPC_HW_STATUS, ip, ConstUtil.CONNECT_FAIL_CNT0);
-		}
-
-		if(outInfo == "error") {
-			outInfo = "{ \"result\": \"fail\", \"cpu\":{ \"usage\":\"0\", \"temperature\":\"0.0\" }, \"memory\":{ \"total\":\"0\", \"usage\":\"0\" }, \"storage\":{ \"total\":\"0\", \"usage\":\"0\" } }";
-		}
-		
-		try {
-			JSONParser jsonParser = new JSONParser();
-			JSONObject outJsonObject = (JSONObject) jsonParser.parse(outInfo);
-			JSONObject cpuObject = (JSONObject) jsonParser.parse(outJsonObject.get("cpu").toString());
-			JSONObject memObject = (JSONObject) jsonParser.parse(outJsonObject.get("memory").toString());
-			JSONObject diskObject = (JSONObject) jsonParser.parse(outJsonObject.get("storage").toString());
-			
-			double diskTotal = Double.parseDouble(diskObject.get("total").toString());
-			double diskUsage = Double.parseDouble(diskObject.get("usage").toString());
-			
-			outResult = outJsonObject.get("result").toString();
-			outCpu = cpuObject.get("usage").toString()+"/"+cpuObject.get("temperature").toString();
-			outDisk = diskTotal/1024+"/"+String.format("%.1f", diskUsage/1024);
-			outMemory = memObject.get("total")+"/"+memObject.get("usage");
-			
-			//na
-			if (naPairmode.equals("1")) {
-				JSONObject naJsonObject = (JSONObject) jsonParser.parse(naOutInfo);
-				JSONObject naCpuObject = (JSONObject) jsonParser.parse(naJsonObject.get("cpu").toString());
-				JSONObject naMemObject = (JSONObject) jsonParser.parse(naJsonObject.get("memory").toString());
-				JSONObject naDiskObject = (JSONObject) jsonParser.parse(naJsonObject.get("storage").toString());
-				
-				double naDiskTotal = Double.parseDouble(naDiskObject.get("total").toString());
-				double naDiskUsage = Double.parseDouble(naDiskObject.get("usage").toString());
-				
-				naOutResult = naJsonObject.get("result").toString();
-				naOutCpu = naCpuObject.get("usage").toString()+"/"+naCpuObject.get("temperature").toString();
-				naOutDisk = naDiskTotal/1024+"/"+String.format("%.1f", naDiskUsage/1024);
-				naOutMemory = naMemObject.get("total")+"/"+naMemObject.get("usage");
+			cdsHResult = "ok";
+			cdsHCpu = cdsCpuObject.get("usage").toString()+"/"+cdsCpuObject.get("temperature").toString();
+			cdsHDisk = cdsDiskTotal/1024+"/"+String.format("%.1f", cdsDiskUsage/1024);
+			cdsHMemory = cdsMemObject.get("total")+"/"+cdsMemObject.get("usage");
+			}catch(Exception e) {
+				naHResult = "fail";
+				logger.debug("cdsHInfo Err : " + e.getMessage());
 			}
-			
-		} catch (ParseException e) {
-			e.printStackTrace();
-		} finally {
-			//logger.info("inInfo >> " +inInfo);
 		}
+		
+		//na H
+		if(naHInfo!= null) {
+			try {
+				if ( naHInfo.get("sysinfo") != null ) {
+					JSONObject naSysObj = (JSONObject) naHInfo.get("sysinfo");
+					JSONObject naCpuObject = (JSONObject)jsonParser.parse(naSysObj.get("cpu").toString());
+					JSONObject naMemObject = (JSONObject) jsonParser.parse(naSysObj.get("memory").toString());
+					JSONObject naDiskObject = (JSONObject) jsonParser.parse(naSysObj.get("storage").toString());
+					double naDiskTotal = Double.parseDouble(naDiskObject.get("total").toString());
+					double naDiskUsage = Double.parseDouble(naDiskObject.get("usage").toString());
+					naHCpu = naCpuObject.get("usage").toString()+"/"+naCpuObject.get("temperature").toString();
+					naHDisk = naDiskTotal/1024+"/"+String.format("%.1f", naDiskUsage/1024);
+					naHMemory = naMemObject.get("total")+"/"+naMemObject.get("usage");
+				}
+				if ( naHInfo.get("connection") != null) {
+					JSONObject naConObj = (JSONObject) naHInfo.get("connection");
+					//_int > 내부 정책, _svc > 고객사 정책
+					inTcp = (String) naConObj.get("origin_tcp_svc");
+					inUdp = (String) naConObj.get("origin_udp_svc");
+					outTcp = (String) naConObj.get("opposite_tcp_svc");
+					outUdp = (String) naConObj.get("opposite_udp_svc");
+				}
+				naHResult = "ok";
+			}catch(Exception e) {
+				naHResult = "fail";
+				logger.error("naHInfo Err : " + e.getMessage()+"/"+naHInfo);
+			}
+		}
+		
+		//cds N
+		if( cdsNInfo!= null && !cdsNInfo.equals("null")) {
+			try {
+				JSONObject cdsNJsonObject = (JSONObject) jsonParser.parse(cdsNInfo);
+				JSONObject cdsNCpuObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("cpu").toString());
+				JSONObject cdsNMemObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("memory").toString());
+				JSONObject cdsNDiskObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("storage").toString());
+				
+				double cdsNDiskTotal = Double.parseDouble(cdsNDiskObject.get("total").toString());
+				double cdsNDiskUsage = Double.parseDouble(cdsNDiskObject.get("usage").toString());
+				cdsNResult = "ok";
+				cdsNCpu = cdsNCpuObject.get("usage").toString()+"/"+cdsNCpuObject.get("temperature").toString();
+				cdsNDisk = cdsNDiskTotal/1024+"/"+String.format("%.1f", cdsNDiskUsage/1024);
+				cdsNMemory = cdsNMemObject.get("total")+"/"+cdsNMemObject.get("usage");
+			}catch (Exception e) {
+				cdsNResult = "fail";
+				logger.debug("cdsNResult Err : " +e.getMessage());
+			}
+		}
+		else {
+			logger.error("cdsNInfo is NULL!!!!");
+		}
+		
+		//na N
+		if(naNInfo!= null) { //pairmoad single mode 일 시 null
+			try {
+				if ( naNInfo.get("sysinfo") != null ) {
+					JSONObject naSysObj = (JSONObject) naHInfo.get("sysinfo");
+					JSONObject naCpuObject = (JSONObject)jsonParser.parse(naSysObj.get("cpu").toString());
+					JSONObject naMemObject = (JSONObject) jsonParser.parse(naSysObj.get("memory").toString());
+					JSONObject naDiskObject = (JSONObject) jsonParser.parse(naSysObj.get("storage").toString());
+					double naDiskTotal = Double.parseDouble(naDiskObject.get("total").toString());
+					double naDiskUsage = Double.parseDouble(naDiskObject.get("usage").toString());
+					naNCpu = naCpuObject.get("usage").toString()+"/"+naCpuObject.get("temperature").toString();
+					naNDisk = naDiskTotal/1024+"/"+String.format("%.1f", naDiskUsage/1024);
+					naNMemory = naMemObject.get("total")+"/"+naMemObject.get("usage");
+				}
+				naNResult = "ok";
+			}catch(Exception e) {
+				naNResult = "fail";
+				logger.error("naNResult Err : " + e.getMessage()+"/"+naHInfo);
+			}
+		}
+		else{
+			logger.debug("naNInfo is NULL!!!!");
+		}
+		logger.debug("test >> naHResult : "+naHResult+"/ naNResult : "+naNResult+"/ cdsHResult : "+cdsHResult+"/ cdsNResult : "+cdsNResult);
 	}
 	
-	//서비스 재기동 버튼 클릭
-	@SuppressWarnings("unchecked")
-	@RequestMapping(value={"/serverRestart"}, method= {RequestMethod.POST})
-	public ModelAndView serverRestartProgress (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> data, HttpSession httpSession) throws Exception {
-		String sourceIP = CommonUtil.getIp(req);
-		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		int server = (Integer)data.get("server"); // 1: cds_in / 2:na_in / 4: cds_out / 5: na_out\
-		String msg = (String) data.get("msg");
-		String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
-		String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
-		String info = "";
-		String result = "fail";
-		String serverName = "";
-		
-		switch(server) {
-			case 1:
-				serverName = "범용보안통제서버 H";
-				info = SocketUtil.syncRequest(1022, "restart\n", ip);
-				break;
-			case 2:
-				serverName = "체계연동통제서버 H";
-				info = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_RESTART, na_ip, ConstUtil.CONNECT_FAIL_CNT4);
-				break;
-			case 3:
-				serverName = "범용보안통제서버 H / 체계연동통제서버 H";
-				info = SocketUtil.syncRequest(1022, "restart\n", ip);
-				result = info;
-				info = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_RESTART, na_ip, ConstUtil.CONNECT_FAIL_CNT4);
-				info = (result.contains("\"ok\"")&&info.contains("\"ok\"")) ? info : "fail";
-				break;
-			case 4:
-				serverName = "범용보안통제서버 N";
-				info = SocketUtil.syncRequest(1023, "restart\n", ip);
-				break;
-			case 5:
-				serverName = "체계연동통제서버 N";
-				info = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.RPC_RESTART, ip, ConstUtil.CONNECT_FAIL_CNT4);
-				break;
-			case 6:
-				serverName = "범용보안통제서버 N / 체계연동통제서버 N";
-				info = SocketUtil.syncRequest(1023, "restart\n", ip);
-				result = info;
-				info = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.RPC_RESTART, ip, ConstUtil.CONNECT_FAIL_CNT4);
-				info = (result.equals(info)) ? info : "fail";
-				break;
-		}
-		
-		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Demand", msg+serverName));
-		
-		if(info == "error") {
-			info = "{ \"result\": \"error\" }";
-        } 
-		
+	/**
+	 * CDS 서비스 데이터 관리 데이터 전달
+	 * @param loc
+	 * @return
+	 */
+	public static Map<String, Object> getCdsHwData(int loc) {
+		Map<String, Object> map = new HashMap<>();
 		JSONParser jsonParser = new JSONParser();
-		logger.info("info : " + info);
-        JSONObject jsonObject = (JSONObject) jsonParser.parse(info);
-        result = jsonObject.get("result").toString();
-        
-		JSONObject jsonObj = new JSONObject();
-		jsonObj.put("result", result);
-		
-		PrintWriter out = res.getWriter(); 
-		out.print(jsonObj.toJSONString());
-		out.flush();
-		out.close();
-		
-		return new ModelAndView("main/dashboard");
+		String data = (loc == ConstUtil.LOC_H ?  MultiThreadUtil.atomicCdsHData.toString():MultiThreadUtil.atomicCdsNData.toString());
+		if(!data.equals("null")) {
+			try {
+				JSONObject inJsonObject = (JSONObject) jsonParser.parse(data);
+				JSONObject cpuObject = (JSONObject) jsonParser.parse(inJsonObject.get("cpu").toString());
+				JSONObject memObject = (JSONObject) jsonParser.parse(inJsonObject.get("memory").toString());
+				JSONObject diskObject = (JSONObject) jsonParser.parse(inJsonObject.get("storage").toString());
+				JSONObject sudObject = (JSONObject) jsonParser.parse(inJsonObject.get("sud").toString());
+
+				double diskTotal = Double.parseDouble(diskObject.get("total").toString());
+				map.put("model", cpuObject.get("model").toString());
+				map.put("temperature", cpuObject.get("temperature").toString());
+				map.put("memory", memObject.get("total"));
+				map.put("disk", String.format("%.1f", diskTotal/1024));
+				map.put("sud", sudObject.get("mounted").toString());
+			}catch(Exception e) {
+				logger.debug("getCdsHwData["+loc+"] Err : " + e.getMessage());
+			}
+		}
+		else {
+			map.put("model", "Unknown");
+			map.put("temperature", "0.0");
+			map.put("memory", "0");
+			map.put("disk", "0");
+			map.put("sud", "false");
+		}
+		return map;
 	}
 	
-	public static void dataParsing(String cdsHInfo, HashMap<String, Object> naHInfo, String cdsNInfo, String naNInfo) throws UnknownHostException {
-		try {
-			JSONParser jsonParser = new JSONParser();
-			//cds H
-			if(!cdsHInfo.equals("null")) {
-				try {
-				JSONObject cdsJsonObject = (JSONObject) jsonParser.parse(cdsHInfo);
-				JSONObject cdsCpuObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("cpu").toString());
-				JSONObject cdsMemObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("memory").toString());
-				JSONObject cdsDiskObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("storage").toString());
-				
-				double cdsDiskTotal = Double.parseDouble(cdsDiskObject.get("total").toString());
-				double cdsDiskUsage = Double.parseDouble(cdsDiskObject.get("usage").toString());
-				
-				cdsInResult = "ok";
-				cdsInCpu = cdsCpuObject.get("usage").toString()+"/"+cdsCpuObject.get("temperature").toString();
-				cdsInDisk = cdsDiskTotal/1024+"/"+String.format("%.1f", cdsDiskUsage/1024);
-				cdsInMemory = cdsMemObject.get("total")+"/"+cdsMemObject.get("usage");
-				}catch(Exception e) {
-					inResult = "fail";
-					logger.debug("cdsHInfo Err : " + e.getMessage());
-				}
+	/**
+	 * NA 서비스 데이터 관리 데이터 전달
+	 * @param loc
+	 * @return
+	 */
+	public static Map<String, Object> getNaHwData(int loc) {
+		Map<String, Object> map = new HashMap<>();
+		JSONParser jsonParser = new JSONParser();
+		HashMap<String, Object> data = (loc == ConstUtil.LOC_H ?  MultiThreadUtil.atomicNaHData.get():MultiThreadUtil.atomicNaNData.get());
+		if(data.get("sysinfo") != null ) {
+			try {
+				JSONObject naSysObj = (JSONObject) data.get("sysinfo");
+				JSONObject cpuObject = (JSONObject) jsonParser.parse(naSysObj.get("cpu").toString());
+				JSONObject memObject = (JSONObject) jsonParser.parse(naSysObj.get("memory").toString());
+				JSONObject diskObject = (JSONObject) jsonParser.parse(naSysObj.get("storage").toString());
+				JSONObject sudObject = (JSONObject) jsonParser.parse(naSysObj.get("sud").toString());
+
+				double diskTotal = Double.parseDouble(diskObject.get("total").toString());
+				map.put("model", cpuObject.get("model").toString());
+				map.put("temperature", cpuObject.get("temperature").toString());
+				map.put("memory", memObject.get("total"));
+				map.put("disk", String.format("%.1f", diskTotal/1024));
+				map.put("sud", sudObject.get("mounted").toString());
+			}catch(Exception e) {
+				logger.debug("getNaHwData ["+loc+"] Err : " + e.getMessage());
 			}
-			
-			//na H
-			if(naHInfo!= null && !naHInfo.equals("null")) {
-				try {
-				
-				JSONObject naSysObj = (JSONObject) naHInfo.get("sysinfo");
-				JSONObject naConObj = (JSONObject) naHInfo.get("connection");
-				
-				//_int > 내부 정책, _svc > 고객사 정책
-				inTcp = (String) naConObj.get("origin_tcp_svc");
-				inUdp = (String) naConObj.get("origin_udp_svc");
-				outTcp = (String) naConObj.get("opposite_tcp_svc");
-				outUdp = (String) naConObj.get("opposite_udp_svc");
-				
-				JSONObject naCpuObject = (JSONObject)jsonParser.parse(naSysObj.get("cpu").toString());
-				JSONObject naMemObject = (JSONObject) jsonParser.parse(naSysObj.get("memory").toString());
-				JSONObject naDiskObject = (JSONObject) jsonParser.parse(naSysObj.get("storage").toString());
-					
-				double naDiskTotal = Double.parseDouble(naDiskObject.get("total").toString());
-				double naDiskUsage = Double.parseDouble(naDiskObject.get("usage").toString());
-		
-				inResult = "ok";
-				inCpu = naCpuObject.get("usage").toString()+"/"+naCpuObject.get("temperature").toString();
-				inDisk = naDiskTotal/1024+"/"+String.format("%.1f", naDiskUsage/1024);
-				inMemory = naMemObject.get("total")+"/"+naMemObject.get("usage");
-				//}
-				
-				}catch(Exception e) {
-					inResult = "fail";
-					logger.error("naHInfo Err : " + e.getMessage());
-				}
-			}
-			
-			//cds N
-			cdsNInfo = cdsNInfo.trim().replaceAll("(\r\n|\n)", "");
-			if(!cdsNInfo.equals("null")) {
-				try {
-					JSONObject cdsNJsonObject = (JSONObject) jsonParser.parse(cdsNInfo);
-					JSONObject cdsNCpuObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("cpu").toString());
-					JSONObject cdsNMemObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("memory").toString());
-					JSONObject cdsNDiskObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("storage").toString());
-					
-					double cdsNDiskTotal = Double.parseDouble(cdsNDiskObject.get("total").toString());
-					double cdsNDiskUsage = Double.parseDouble(cdsNDiskObject.get("usage").toString());
-					
-					outResult = "ok";
-					outCpu = cdsNCpuObject.get("usage").toString()+"/"+cdsNCpuObject.get("temperature").toString();
-					outDisk = cdsNDiskTotal/1024+"/"+String.format("%.1f", cdsNDiskUsage/1024);
-					outMemory = cdsNMemObject.get("total")+"/"+cdsNMemObject.get("usage");
-				}catch (Exception e) {
-					outResult = "fail";
-					logger.debug("cdsNInfo Err : " +e.getMessage());
-				}
-			}
-			
-			//na N
-			if(!naNInfo.equals("null")) { //pairmoad single mode 일 시 null
-				JSONObject naNJsonObject = (JSONObject) jsonParser.parse(naNInfo);
-				JSONObject naNCpuObject = (JSONObject) jsonParser.parse(naNJsonObject.get("cpu").toString());
-				JSONObject naNMemObject = (JSONObject) jsonParser.parse(naNJsonObject.get("memory").toString());
-				JSONObject naNDiskObject = (JSONObject) jsonParser.parse(naNJsonObject.get("storage").toString());
-				
-				double naNDiskTotal = Double.parseDouble(naNDiskObject.get("total").toString());
-				double naNDiskUsage = Double.parseDouble(naNDiskObject.get("usage").toString());
-				
-				naOutResult = "ok";
-				naOutCpu = naNCpuObject.get("usage").toString()+"/"+naNCpuObject.get("temperature").toString();
-				naOutDisk = naNDiskTotal/1024+"/"+String.format("%.1f", naNDiskUsage/1024);
-				naOutMemory = naNMemObject.get("total")+"/"+naNMemObject.get("usage");
-			}
-		} catch (ParseException e) {
-			e.printStackTrace();
-		} finally {
-			//logger.info("inInfo >> " +inInfo);
 		}
+		else {
+			map.put("model", "unknown");
+			map.put("temperature", "0.0");
+			map.put("memory", "0");
+			map.put("disk", "0");
+			map.put("sud", "false");
+		}
+		return map;
 	}
 }

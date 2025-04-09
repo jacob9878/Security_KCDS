@@ -145,7 +145,7 @@ public class ElasticUtil {
 		ElasticsearchTransport transport = null;
 		try {
 			String host = (type==ConstUtil.CDS) ? CDS_HOST : NA_HOST;
-			logger.info("Elastic getClient :>> " +host+":"+PORT);
+			logger.debug("Elastic getClient :>> " +host+":"+PORT);
 
 			// client 설정 
 			RestClient restClient = RestClient.builder( 

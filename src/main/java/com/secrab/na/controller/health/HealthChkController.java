@@ -3,16 +3,14 @@ package com.secrab.na.controller.health;
 import java.util.Map;
 
 import org.apache.commons.collections4.map.HashedMap;
+import org.json.simple.JSONObject;
+import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
-
-import com.secrab.na.controller.dashboard.ServerStateController;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.util.CommonUtil;
@@ -23,7 +21,7 @@ import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 public class HealthChkController {
-	private static Logger logger = LoggerFactory.getLogger(ServerStateController.class);
+	private static Logger logger = LoggerFactory.getLogger(HealthChkController.class);
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();

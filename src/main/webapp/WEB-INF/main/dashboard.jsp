@@ -324,7 +324,7 @@
 			      </div>
 			      <div class="modal-footer2">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalRestartBtn()">확인</button>
+			        <button type="button" class="btn btn-default" onclick="modalRestartBtn()">확인</button>
 			      </div>
 			    </div>
 			  </div>

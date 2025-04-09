@@ -1212,7 +1212,6 @@ function dashboard(){
 		},
 		success: function(responseData) {
 			//console.log(responseData);
-			
 			$(".cdsInResult > .states").empty();
 			$(".cdsInIntegrityStatus > .states").empty();
 			$(".naInResult > .states").empty();
@@ -1377,20 +1376,14 @@ function modalRestartBtn(){
 				alert("재기동 요청에 실패하였습니다.");
 			},
 			success: function(responseData) {
-				var myJObject = eval(responseData);
-				var result = myJObject.result;
-				
+				var result = responseData.result;
 				if(result == "ok"){
-					alert("재기동 요청에 성공하였습니다.");
-					window.location.reload();
+					alert("재기동 요청에 성공하였습니다. \n 재기동은 최대 1분정도 시간이 소요될 수 있습니다.");
+					$("#serviceRestartModal").modal("hide");
 				} else {
 					alert("재기동 요청에 실패하였습니다. Result >> "+result);
 				} 
 			}
 		});
-		
-	} else {
-		event.stopPropagation();
-        event.preventDefault();
 	}
 }
