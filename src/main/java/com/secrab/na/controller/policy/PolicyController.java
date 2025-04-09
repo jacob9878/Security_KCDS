@@ -294,22 +294,22 @@ public class PolicyController {
 									}
 							}
 							//출발지 , 목적지 Option 텍스트 생성
-							pVO.setSrc_options_text(getOptionText(pVO.getSrc_options(), "SRC_OPTIONS"));
-							pVO.setDst_options_text(getOptionText(pVO.getDst_options(), "DST_OPTIONS"));
+							pVO.setSrc_options_text(getEndPointOptionText(pVO.getSrc_options(), "SRC_OPTIONS"));
+							pVO.setDst_options_text(getEndPointOptionText(pVO.getDst_options(), "DST_OPTIONS"));
 							commonPolicyList.set(i, pVO);
 						}
 						
 						//NA Option 설정
 						for (int i = 0; i < naPolicyList.size(); i++) {
 							//출발지 , 목적지 Option 텍스트 생성
-							naPolicyList.get(i).setSrc_options_text(getOptionText(naPolicyList.get(i).getSrc_options(), "SRC_OPTIONS"));
-							naPolicyList.get(i).setDst_options_text(getOptionText(naPolicyList.get(i).getDst_options(), "DST_OPTIONS"));
+							naPolicyList.get(i).setSrc_options_text(getEndPointOptionText(naPolicyList.get(i).getSrc_options(), "SRC_OPTIONS"));
+							naPolicyList.get(i).setDst_options_text(getEndPointOptionText(naPolicyList.get(i).getDst_options(), "DST_OPTIONS"));
 						}
 						//CDS Option 설정
 						for (int i = 0; i < cdsPolicyList.size(); i++) {
 							//출발지 , 목적지 Option 텍스트 생성
-							cdsPolicyList.get(i).setSrc_options_text(getOptionText(cdsPolicyList.get(i).getSrc_options(), "SRC_OPTIONS"));
-							cdsPolicyList.get(i).setDst_options_text(getOptionText(cdsPolicyList.get(i).getDst_options(), "DST_OPTIONS"));
+							cdsPolicyList.get(i).setSrc_options_text(getEndPointOptionText(cdsPolicyList.get(i).getSrc_options(), "SRC_OPTIONS"));
+							cdsPolicyList.get(i).setDst_options_text(getEndPointOptionText(cdsPolicyList.get(i).getDst_options(), "DST_OPTIONS"));
 						}
 						
 						vo.setPolicyList(commonPolicyList);
@@ -389,21 +389,47 @@ public class PolicyController {
 		}
 		return str.toString();
 	}
+	
 	/**
 	 * 비트 연산 텍스트 출력
 	 * @param options
 	 * @param grpName
 	 * @return
 	 */
-	private String getOptionText( int options, String grpName) {
+//	private String getOptionText( int options, String grpName) {
+//		StringBuilder str = new StringBuilder();
+//		try {
+//			List<CodeVO> optionCodeList = codeMapper.selectPolicyCodeList(grpName);
+//			for (CodeVO codeVO : optionCodeList) {
+//				int flag = Integer.parseInt(codeVO.getKey_code());
+//				if ((options & flag) == flag) {
+//					str.append(codeVO.getMsg_code()).append("<br/>");
+//		        }
+//			}
+//		} catch (Exception e) {
+//			e.printStackTrace();
+//		}
+//		return str.toString();
+//	}
+	
+	/**
+	 * 비트 연산 텍스트 출력
+	 * 내부 옵션 제외
+	 * @param options
+	 * @param grpName
+	 * @return
+	 */
+	private String getEndPointOptionText( int options, String grpName) {
 		StringBuilder str = new StringBuilder();
 		try {
 			List<CodeVO> optionCodeList = codeMapper.selectPolicyCodeList(grpName);
 			for (CodeVO codeVO : optionCodeList) {
 				int flag = Integer.parseInt(codeVO.getKey_code());
-				if ((options & flag) == flag) {
-					str.append(codeVO.getMsg_code()).append("<br/>");
-		        }
+				if ( flag != ConstUtil.SRC_OPTION_KCDS && flag!= ConstUtil.SRC_OPTION_IN_TLS && flag != ConstUtil.SRC_OPTION_LABEL ) {
+					if ((options & flag) == flag) {
+						str.append(codeVO.getMsg_code()).append("<br/>");
+			        }
+				}
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
