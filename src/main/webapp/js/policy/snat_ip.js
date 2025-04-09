@@ -395,6 +395,7 @@ function modalSyncBtn(){
 function modalClear(){
 	reg_mode = 0;	
 	
+	$("#modalSelectNaLocation").val("");
 	$(".modalWarnText").hide();
 	$("#modalLabel").val("");
 	$("#modalSourceIp").val("");

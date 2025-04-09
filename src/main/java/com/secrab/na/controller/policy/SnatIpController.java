@@ -326,37 +326,33 @@ public class SnatIpController {
 		String strResult = "fail";
 		String tabId = (String) snat.get("tabId");
 		
-		try {
-			logger.info("SnatIp Insert Start");
-
-			int idx = CommonUtil.getIntToIntDefault(snatIpMapper.selectMaxIdx(), 0);
-			int cdsIdx = CommonUtil.getIntToIntDefault(cdsSnatIpMapper.selectMaxIdx(), 0);
-				
-			snat.replace("idx", "");
-			snat.put("idx", (idx >= cdsIdx ? ++idx : ++cdsIdx));
-			strResult = "success";
-			logger.debug("final idx : " + snat.get("idx").toString());
-		} catch (Exception e) {
-			logger.error("SnatIp Insert Err 1 : " + e);
-			strResult = "fail";
-		}
-		if (strResult == "success") {
 			try {
+				
+				logger.info("tabId : " + tabId);
 				//공통일 경우 변경
-				if (!tabId.equals("#nasnatip") ) {
-					cdsSnatIpMapper.insCdsSnatIp(snat);
+				if (tabId.equals("#nasnatip") ) {
+					snatIpMapper.insNaSnatIp(snat);
 					
 				}
-				if(!tabId.equals("#cdssnatip")) {
-					snatIpMapper.insNaSnatIp(snat);
+				else if(tabId.equals("#cdssnatip")) {		
+					cdsSnatIpMapper.insCdsSnatIp(snat);
+				}else {
+					logger.info("SnatIp Insert Start");
 
+					int idx = CommonUtil.getIntToIntDefault(snatIpMapper.selectMaxIdx(), 0);
+					int cdsIdx = CommonUtil.getIntToIntDefault(cdsSnatIpMapper.selectMaxIdx(), 0);
+						
+					snat.replace("idx", "");
+					snat.put("idx", (idx >= cdsIdx ? ++idx : ++cdsIdx));
+					logger.debug("final idx : " + snat.get("idx").toString());
+					snatIpMapper.insNaSnatIp(snat);
+					cdsSnatIpMapper.insCdsSnatIp(snat);
 				}
 				strResult = "success";
 			}catch (Exception e) {
 				logger.error("SnatIp Insert Err 2 " + e);
 				strResult = "fail";
 			}
-		}
 		
 		try {
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
