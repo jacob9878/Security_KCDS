@@ -118,9 +118,9 @@
 													<col width="2%" />
 													<col width="6%" />
 													<col width="6%" />
-													<col width="35%" />
-													<col width="35%" />
 													<col width="%" />
+													<col width="35%" />
+													<col width="35%" />
 												</colgroup>
 												<thead>
 											          <tr class="title">
@@ -128,9 +128,9 @@
 											            <th width="2%">No</th>
 											            <th width="6%">${msgs.TX038}</th>
 											            <th width="6%">${msgs.TX098}</th>
+											            <th width="%">${msgs.TX101}</th>
 											            <th width="35%">${msgs.TX034}</th>
 											            <th width="35%">${msgs.TX091}</th>
-											            <th width="%">${msgs.TX101}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
@@ -158,9 +158,9 @@
 																<c:if test="${ipMacList.enabled eq '1'}">
 																	<td>${msgs.TX099}</td>
 																</c:if>
+																<td><c:out value="${ipMacList.label}" /></td>
 																<td><c:out value="${ipMacList.ip}" /></td>
 																<td><c:out value="${ipMacList.mac}" /></td>
-																<td><c:out value="${ipMacList.label}" /></td>
 															</tr>
 															<c:set var="index" value="${index+1}"/>
 														</c:forEach>
@@ -254,9 +254,9 @@
 													<col width="2%" />
 													<col width="6%" />
 													<col width="6%" />
-													<col width="35%" />
-													<col width="35%" />
 													<col width="%" />
+													<col width="35%" />
+													<col width="35%" />
 												</colgroup>
 												<thead>
 											          <tr class="title">
@@ -264,9 +264,9 @@
 											            <th width="2%">No</th>
 											            <th width="6%">${msgs.TX038}</th>
 											            <th width="6%">${msgs.TX098}</th>
+											            <th width="%">${msgs.TX101}</th>
 											            <th width="35%">${msgs.TX034}</th>
 											            <th width="35%">${msgs.TX091}</th>
-											            <th width="%">${msgs.TX101}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
@@ -294,9 +294,9 @@
 																<c:if test="${ipMacList.enabled eq '1'}">
 																	<td>${msgs.TX098}</td>
 																</c:if>
+																<td><c:out value="${ipMacList.label}" /></td>
 																<td><c:out value="${ipMacList.ip}" /></td>
 																<td><c:out value="${ipMacList.mac}" /></td>
-																<td><c:out value="${ipMacList.label}" /></td>
 															</tr>
 															<c:set var="index" value="${index+1}"/>
 														</c:forEach>
@@ -389,9 +389,9 @@
 													<col width="2%" />
 													<col width="6%" />
 													<col width="6%" />
-													<col width="35%" />
-													<col width="35%" />
 													<col width="%" />
+													<col width="35%" />
+													<col width="35%" />
 												</colgroup>
 												<thead>
 											          <tr class="title">
@@ -399,9 +399,9 @@
 											            <th width="2%">No</th>
 											            <th width="6%">${msgs.TX038}</th>
 											            <th width="6%">${msgs.TX098}</th>
+											            <th width="%">${msgs.TX101}</th>
 											            <th width="35%">${msgs.TX034}</th>
 											            <th width="35%">${msgs.TX091}</th>
-											            <th width="%">${msgs.TX101}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
@@ -429,9 +429,9 @@
 																<c:if test="${ipMacList.enabled eq '1'}">
 																	<td>${msgs.TX098}</td>
 																</c:if>
+																<td><c:out value="${ipMacList.label}" /></td>
 																<td><c:out value="${ipMacList.ip}" /></td>
 																<td><c:out value="${ipMacList.mac}" /></td>
-																<td><c:out value="${ipMacList.label}" /></td>
 															</tr>
 															<c:set var="index" value="${index+1}"/>
 														</c:forEach>

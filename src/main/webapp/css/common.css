@@ -2956,3 +2956,26 @@ tr.modalSubTitle.modalSvrKeySubTitle.modalSrcIpTitle{
 .modalSrcIpcListTableSubDiv{
 	height: 355px;
 }
+.tdEllipsis{
+	text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    max-width: 165px;
+}
+td.tooltip-col {
+    cursor: help;
+}
+
+.custom-tooltip {
+    display: none;
+    position: absolute;
+    background-color: #212121;
+    color: #ffffff;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+    z-index: 9999;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    pointer-events: none;
+}

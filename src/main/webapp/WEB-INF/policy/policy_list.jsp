@@ -142,6 +142,7 @@
 										</div>
 										
 										<div class="tableSubDiv">
+											<div class="custom-tooltip" id="tooltip"></div>
 											<table class="table-bordered tableList" id="selectTable">
 												<colgroup>
 													<col width="1%" />
@@ -219,7 +220,7 @@
 																<td><c:out value="${policyList.protocol_text}" /></td>
 																<td><c:out value="${policyList.flow_out_ver}" /></td>
 																<td><c:out value="${policyList.flow_in_ver}" /></td>
-																<td><c:out value="${policyList.s_ip}" /></td>
+																<td class="tdEllipsis tooltip-col" data-tooltip="${policyList.s_ip}"><c:out value="${policyList.s_ip}" /></td>
 																<td><c:out value="${policyList.b_ip}" /></td>
 																<td><c:out value="${policyList.b_port}" /></td>
 																<td><c:out value="${policyList.src_options_text}" escapeXml="false"/></td>
@@ -880,10 +881,16 @@
 			        	<li class="modalSrcIpListDiv">
 			        		<div class="modalSrcIpcListTableSubDiv">
 								<table class="modalIpMacTable tableList" id="selectSrcTable">
+									<colgroup>
+										<col width="2%" />
+										<col width="38%" />
+										<col width="60%" />
+									</colgroup>
 									<thead>
 								    	<tr class="modalSubTitle modalSvrKeySubTitle modalSrcIpTitle">
-								        	<th>&nbsp;</th>
-								            <th>${msgs.TX034}</th>
+								        	<th width="2%">&nbsp;</th>
+								            <th width="38%">${msgs.TX101}</th>
+								            <th width="60%">${msgs.TX034}</th>
 								        </tr>
 								     </thead>
 								     <tbody></tbody>

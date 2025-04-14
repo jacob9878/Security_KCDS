@@ -21,6 +21,7 @@
 	<select id="selectCommonProxyConfigCnt" resultType="int">
 		SELECT count(*) FROM config_proxy
 		WHERE 1=1
+		AND pkey !='vaccine_enabled'
 		<if test="selectCommonProxyLocation > 0">AND location = #{selectCommonProxyLocation}</if>
 		<if test="commonInputProxyConfigKey != '' and commonInputProxyConfigKey != null">AND pkey like CONCAT('%',#{commonInputProxyConfigKey},'%')</if>
 	</select>
@@ -28,12 +29,12 @@
 	<select id="selectCommonProxyConfig" resultType="CommonConfigProxyVO">
 		SELECT * FROM config_proxy
 		WHERE 1=1
+		AND pkey !='vaccine_enabled'
 		<if test="selectCommonProxyLocation > 0">AND location = #{selectCommonProxyLocation}</if>
 		<if test="commonInputProxyConfigKey != '' and commonInputProxyConfigKey != null">AND pkey like CONCAT('%',#{commonInputProxyConfigKey},'%')</if>
 		ORDER BY idx
 		LIMIT #{pageIndex}, #{listCount}
 	</select>
-	
 	
 	<select id="uptProxyConfig" parameterType="NaConfigProxyVO">
 		UPDATE config_proxy SET

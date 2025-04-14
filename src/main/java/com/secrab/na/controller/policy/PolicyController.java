@@ -186,15 +186,16 @@ public class PolicyController {
 						else {
 							nTotalCount = policyMapper.selectPolicyCnt(vo);
 						}
-						int nTotalPages = (nTotalCount%vo.getNaListCount()) > 0 ? (nTotalCount/vo.getNaListCount()) + 1 : (nTotalCount/vo.getNaListCount());
+						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
 						if ( nTotalPages < vo.getNaPage() ) {
 							vo.setPage(1);
 						}
-						vo.setPageIndex(vo.getPageIndex());
+						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 						vo.setListCount(vo.getListCount());
 						List<PolicyVO> commonPolicyList = new ArrayList<>();
 						if (userVO2.getNa_pairmode() == ConstUtil.SINGLE_MODE && searchFlag) {
 							List<PolicyVO> naList = policyMapper.selectUnionPolicy(vo);
+							
 							try {
 								List<PolicyVO> cdsList= cdsPolicyMapper.selectUnionPolicy(vo);
 								if ( (vo.getSelectPolicySrcIp() != "" || vo.getSelectPolicySrcPort() != "")
@@ -233,11 +234,11 @@ public class PolicyController {
 						
 						//NA
 						int naTotalCount = policyMapper.selectPolicyCnt(vo);
-						int naTotalPages = (naTotalCount%vo.getListCount()) > 0 ? (naTotalCount/vo.getListCount()) + 1 : (naTotalCount/vo.getListCount());
+						int naTotalPages = (naTotalCount%vo.getNaListCount()) > 0 ? (naTotalCount/vo.getNaListCount()) + 1 : (naTotalCount/vo.getNaListCount());
 						if ( naTotalPages < vo.getNaPage() ) {
 							vo.setNaPage(1);
 						}
-						vo.setPageIndex(vo.getNaPageIndex());
+						vo.setPageIndex((vo.getNaPage() - 1) * vo.getNaListCount());
 						vo.setListCount(vo.getNaListCount());
 						List<PolicyVO> naPolicyList =  policyMapper.selectPolicy(vo);
 						

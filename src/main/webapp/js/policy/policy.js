@@ -3,6 +3,11 @@ var mode = 0;
 var demandMode = 0; //0: 정지, 1: 기동
 
 $(document).ready(function (){
+	$('.tooltip-col').each(function() {
+        var tooltip = $(this).data('tooltip');
+        $(this).attr('title', tooltip);
+    });
+        
 	//메뉴 클릭 이벤트
 	var sBtn = $(".sidebar-menu > .treeview");
 	sBtn.find("a").click(function(){
@@ -507,7 +512,9 @@ $(function() {
 														"<td>"+
 														"<input type='checkbox' id='"+i+"' name='modalSrcIpData' "+
 														"value='"+ arr[i].ip + "' " + isChecked + "/>"+"</td>"+
-														 "<td>"+arr[i].ip+"</td></tr>");
+														 "<td>"+arr[i].label+"</td>"+
+														 "<td>"+arr[i].ip+"</td>"+
+														 "</tr>");
 				});
 				$(".modalIpDiv").show();
 				$(".modal-footer").hide();
