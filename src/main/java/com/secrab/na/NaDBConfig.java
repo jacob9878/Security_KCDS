@@ -41,7 +41,7 @@ public class NaDBConfig {
     @Bean(name = "datasource")
     public DataSource createDataSource() {
         String database = "na";
-        HashMap<String, String> config = ConfigUtil.getConfigData("mysql");
+        HashMap<String, String> config = ConfigUtil.getConfigData("maria");
         String[] hostList = CommonUtil.getStringDefault(config.get("host"), "localhost").split(",");
         String url = "jdbc:mariadb://" + hostList[0] + ":" + config.get("port") + "/" + database + "?characterEncoding=UTF-8&serverTimezone=UTC";
         InetAddress[] address;
@@ -69,6 +69,38 @@ public class NaDBConfig {
         dataSource.setDataSourceProperties(dsProperties);
         
         return dataSource;
+    }
+    
+    public DataSource naDatasource(String file, String password) throws UnknownHostException {
+    	String database = "na";
+    	HashMap<String, String> config = ConfigUtil.getConfigData(file);
+    	
+        String url = null;
+        String[] hostList = config.get("host").split(",");
+        //서버 ip형식 체크
+        InetAddress[] Adress = InetAddress.getAllByName(hostList[0]);
+        for (InetAddress inetAddress : Adress) {
+        	if(inetAddress instanceof Inet6Address) {
+        		url = "jdbc:mariadb://address=(protocol=tcp)(host="+inetAddress.getHostAddress()+")(port="+config.get("port")+")/"+database;
+        		break;
+        	}
+        	else if(url == null)
+        		url = "jdbc:mariadb://"+inetAddress.getHostAddress()+":"+config.get("port")+"/"+database+"?characterEncoding=UTF-8&serverTimezone=UTC";
+        }
+        
+        //ssl set
+        Properties dsProperties = new Properties();
+        dsProperties.setProperty("sslMode", "verify-ca");
+        dsProperties.setProperty("tlsSocketType", "Custom");
+        
+		HikariDataSource dataSource = new HikariDataSource();
+		dataSource.setDriverClassName("org.mariadb.jdbc.Driver");
+		dataSource.setUsername(config.get("user"));
+        dataSource.setPassword(password);
+        dataSource.setDataSourceProperties(dsProperties);
+        dataSource.setJdbcUrl(url);
+        
+		return dataSource;
     }
 
     @Primary

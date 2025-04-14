@@ -32,7 +32,7 @@ public class CdsRootDBConfig {
 	
     @Bean(name = "cdsRootDatasource")
     public DataSource dataSource() throws UnknownHostException {
-        HashMap<String, String> config = ConfigUtil.getConfigData("mysql");
+        HashMap<String, String> config = ConfigUtil.getConfigData("maria_root");
         String url = null;
         
         String sql = "SELECT"

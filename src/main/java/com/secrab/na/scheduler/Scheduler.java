@@ -500,7 +500,7 @@ public class Scheduler {
 			//NA Pairmode default : 0, N 존재 시 : 1
 			int pairMode = userMapper.selNaPairMode();
 			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
-			String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
+			String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
 			
 			inInfo = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_HW_STATUS, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
 			if(inInfo != "error") {

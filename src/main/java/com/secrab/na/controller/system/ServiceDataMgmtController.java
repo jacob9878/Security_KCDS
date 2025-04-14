@@ -129,7 +129,7 @@ public class ServiceDataMgmtController {
 						int serverDomain = vo.getSelectServiceDataMgmtDomain();
 						
 						String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
-						String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
+						String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
 						String svrStrArr[] = {"범용보안통제서버", "체계연동통제서버"};
 						String domainStrArr[] = {"H", "N"};
 						String cdsNameStrArr[] = {"백신 버전 정보", "백신 업데이트 정보", "SCM 버전 정보", "CPU 모델 정보", "CPU 온도 정보", "Memory Total 정보", "Disk Total 정보", "SUD Mount 정보"};

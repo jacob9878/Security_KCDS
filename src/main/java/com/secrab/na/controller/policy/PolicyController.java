@@ -859,7 +859,7 @@ public class PolicyController {
 		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
-			String[] na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",");
+			String[] na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",");
 			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 			String command = ConstUtil.getCommand("db", "policy");
 			String socketRet = "fail";

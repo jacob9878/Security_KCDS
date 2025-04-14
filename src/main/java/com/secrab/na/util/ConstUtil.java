@@ -92,6 +92,7 @@ public class ConstUtil {
 	public static final String SERVER_KEY = "secrab-server.key";
 	public static final String CA_CERT = "secrab-ca.cert";
 	public static final String CONFIG_MARIA = "mysql.conf";
+	public static final String CONFIG_MARIA_ROOT = "mysql-root.conf";
 	public static final String CONFIG_ELASTIC = "elastic.conf";
 	public static final String CONFIG_PROXY = "na-proxy.conf";
 	public static final String CONFIG_SUD = "na-sud.conf";

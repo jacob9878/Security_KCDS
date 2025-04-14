@@ -424,7 +424,7 @@ public class JsonUriController {
 			AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 			String msg = "ReloadPolicy_config\n";
 			String strResult = "fail";
-			String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
+			String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
 			String cds_ip = serverInfoMapper.selectCdsIp();
 			//na pair mode 확인 0 : single, 1: pair
             int pairMode = userMapper.selNaPairMode();

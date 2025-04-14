@@ -22,10 +22,9 @@ public class NaRootDBConfig {
 	
     @Bean(name = "naRootDatasource")
     public DataSource dataSource() throws UnknownHostException {
-    	HashMap<String, String> config = ConfigUtil.getConfigData("mysql");
+    	HashMap<String, String> config = ConfigUtil.getConfigData("maria_root");
         String url = null;
         
-        //url = "jdbc:mariadb://localhost/mysql?localSocket=/var/lib/mysql/mysql.sock&user=root&password=system";
         String[] hostList = CommonUtil.getStringDefault(config.get("host"), "localhost").split(",");
         //서버 ip형식 체크
         InetAddress[] Adress = InetAddress.getAllByName(hostList[0]);
@@ -40,15 +39,13 @@ public class NaRootDBConfig {
         
         
         Properties dsProperties = new Properties();
-        dsProperties.setProperty("sslMode", "trust");
-//        dsProperties.setProperty("useSsl", "true");
-//        dsProperties.setProperty("trustServerCertificate", "true");
-//        dsProperties.setProperty("disableSslHostnameVerification", "true");
+        dsProperties.setProperty("sslMode", "verify-ca");
+        dsProperties.setProperty("tlsSocketType", "Custom");
   
 		com.zaxxer.hikari.HikariDataSource dataSource = new com.zaxxer.hikari.HikariDataSource();
 		dataSource.setDriverClassName("org.mariadb.jdbc.Driver");
 		dataSource.setUsername("root");
-        dataSource.setPassword("");
+        dataSource.setPassword(config.get("password"));
         dataSource.setDataSourceProperties(dsProperties);
         dataSource.setJdbcUrl(url);
 		return dataSource;

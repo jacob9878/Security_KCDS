@@ -929,7 +929,7 @@ public class CvipController {
 			//na pair mode 확인 0 : single, 1: pair
             int pairMode = userMapper.selNaPairMode();
 			
-			String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
+			String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
 			String cds_ip = serverInfoMapper.selectCdsIp();
 			
 			if(pairMode == ConstUtil.PAIR_MODE) { //pair

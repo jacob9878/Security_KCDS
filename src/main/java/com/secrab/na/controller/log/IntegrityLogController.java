@@ -347,7 +347,7 @@ public class IntegrityLogController {
 				jsonObj.put("outResult", outResult);
 				
 			} else {
-				String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
+				String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
 				String in = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_INTEGRITY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
 				JSONParser jsonParser = new JSONParser();
 				JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);

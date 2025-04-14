@@ -29,6 +29,7 @@ $(function() {
 		$('#modalDataMgmtCommand').val("db");
 		$('#modalDataMgmtMsg').val("DB Password 변경");
 		
+		$('#userLi').show();
 		$('#dataMgmtPswdModal').modal('show');
 	});
 	
@@ -38,7 +39,7 @@ $(function() {
 		
 		$('#modalDataMgmtCommand').val("es");
 		$('#modalDataMgmtMsg').val("ElasticSearch Password 변경");
-		
+		$('#userLi').hide();
 		$('#dataMgmtPswdModal').modal('show');
 	});
 	
@@ -67,10 +68,8 @@ function goPage(page) {
 }
 
 function dataMgmtPswdChkModalBtn(){
-	event.stopPropagation();
-    event.preventDefault();
-	
-	var pswd = $("#modalDataMgmtPswd").val(),
+	var user = $("#dataMngtModalSelect").val(),
+		pswd = $("#modalDataMgmtPswd").val(),
 		pswd_chk = $("#modalDataMgmtPswdChk").val(),
 		command = $("#modalDataMgmtCommand").val(),
 		msg = $("#modalDataMgmtMsg").val(),
@@ -82,10 +81,9 @@ function dataMgmtPswdChkModalBtn(){
 	//RSA 암호화 생성
 	var rsa = new RSAKey();
 	rsa.setPublic($("#RSAModulus").val(), $("#RSAExponent").val());
-	
 	var encPswd = rsa.encrypt(pswd);
-	
 	var dataObj = {
+		user : user,
 		pswd: encPswd,
 		command: command,
 		msg: msg
@@ -99,21 +97,14 @@ function dataMgmtPswdChkModalBtn(){
 	
 	var retObj = nullChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-	    event.preventDefault();
-		
 		$(".dataMgmtPswdChkModalWarnText").show();
 		$(".dataMgmtPswdChkModalWarnText > span").text(retObj.msg);
-		
 		return;
 	}
 	
 	//유효성 검사
 	retObj = validChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-        
 		$(".dataMgmtPswdChkModalWarnText").show();
 		$(".dataMgmtPswdChkModalWarnText > span").text(retObj.msg);
 		
@@ -123,9 +114,6 @@ function dataMgmtPswdChkModalBtn(){
 	
 	//Password 일치 여부 체크
 	if(pswd != pswd_chk) {
-		event.stopPropagation();
-        event.preventDefault();
-        
 		$(".dataMgmtPswdChkModalWarnText").show();
 		$(".dataMgmtPswdChkModalWarnText > span").text("Password가 일치하지 않습니다.");
 		
@@ -133,14 +121,9 @@ function dataMgmtPswdChkModalBtn(){
 	} else {
 		//Password 유효성 검사
 		$(".pswdModalWarnText").hide();
-		event.stopPropagation();
-        event.preventDefault();
 		
 		//Password 길이 체크
 		if(pswd.length < 9 || pswd.length > pswdLen) {
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".dataMgmtPswdChkModalWarnText").show();
 			$(".dataMgmtPswdChkModalWarnText > span").text("Password는 9~"+pswdLen+"자를 사용하세요.");
 			
@@ -149,9 +132,6 @@ function dataMgmtPswdChkModalBtn(){
 		
 		//Password ID 포함여부 체크
 		if (pswd.search(id) > -1 ){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".dataMgmtPswdChkModalWarnText").show();
 			$(".dataMgmtPswdChkModalWarnText > span").text("Password에 ID가 포함되어 있습니다.");
 			
@@ -160,9 +140,6 @@ function dataMgmtPswdChkModalBtn(){
 		
 		//Password 키보드 연속문자 포함여부 체크
 		if(!vaildKeyBoard(pswd)) {
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".dataMgmtPswdChkModalWarnText").show();
 			$(".dataMgmtPswdChkModalWarnText > span").text("Password에 연속되는 문자가 포함되어 있습니다.");
 			
@@ -189,7 +166,6 @@ function dataMgmtPswdChkModalBtn(){
 			
 			if ( result == "success" ){
 				alert(msg+"에 성공하였습니다.");
-				window.location.reload();
 				
 				//로그아웃
 				var form = $('<form></form>');
@@ -205,6 +181,7 @@ function dataMgmtPswdChkModalBtn(){
 				alert("이전에 사용하신 Password(은/는) 사용이 불가합니다.");
 			} else {
 				alert(msg+"에 실패하였습니다."+res.msg);
+				window.location.reload();
 			}
 		}
 	});

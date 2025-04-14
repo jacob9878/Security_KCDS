@@ -447,7 +447,7 @@ public class ProxyConfigController {
 		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
-			String[] na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",");
+			String[] na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",");
 			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 			String command = ConstUtil.getCommand("db", "config_proxy");
 			String socketRet = "fail";

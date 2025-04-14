@@ -217,8 +217,8 @@
 																<c:if test="${policyList.flow_out != '2'}">송</c:if><c:if test="${policyList.flow_in != '2'}">수</c:if><c:if test="${policyList.flow_in != '2'||policyList.flow_out != '2'}">신</c:if>
 																</td>
 																<td><c:out value="${policyList.protocol_text}" /></td>
-																<td><c:out value="${policyList.flow_in_ver}" /></td>
 																<td><c:out value="${policyList.flow_out_ver}" /></td>
+																<td><c:out value="${policyList.flow_in_ver}" /></td>
 																<td><c:out value="${policyList.s_ip}" /></td>
 																<td><c:out value="${policyList.b_ip}" /></td>
 																<td><c:out value="${policyList.b_port}" /></td>
@@ -422,8 +422,8 @@
 																<c:if test="${naPolicyList.flow_out != '2'}">송</c:if><c:if test="${naPolicyList.flow_in != '2'}">수</c:if><c:if test="${naPolicyList.flow_in != '2'||naPolicyList.flow_out != '2'}">신</c:if>
 																</td>
 																<td><c:out value="${naPolicyList.protocol_text}" /></td>
-																<td><c:out value="${naPolicyList.flow_in_ver}" /></td>
 																<td><c:out value="${naPolicyList.flow_out_ver}" /></td>
+																<td><c:out value="${naPolicyList.flow_in_ver}" /></td>
 																<td><c:out value="${naPolicyList.s_ip}" /></td>
 																<td><c:out value="${naPolicyList.b_ip}" /></td>
 																<td><c:out value="${naPolicyList.b_port}" /></td>

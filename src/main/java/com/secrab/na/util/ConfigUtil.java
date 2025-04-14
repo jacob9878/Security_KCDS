@@ -24,12 +24,12 @@ import com.secrab.na.crypt.KISA_SEED_CBC;
  */
 public class ConfigUtil {
 
-	private static String MYSQL_FILE_NAME = ConstUtil.CONFIG_DIR+"mysql.conf";
-	private static String ELASTIC_FILE_NAME = ConstUtil.CONFIG_DIR+"elastic.conf";
-	@SuppressWarnings("unused")
-	private static String NAPROXY_FILE_NAME = ConstUtil.CONFIG_DIR+"na-proxy.conf";
-	private static String NASUD_FILE_NAME = ConstUtil.CONFIG_DIR+"na-sud.conf";
-	private static String WEB_FILE_NAME = ConstUtil.CONFIG_DIR+"web.conf";
+	private static String MARIA_FILE_NAME = ConstUtil.CONFIG_DIR+ConstUtil.CONFIG_MARIA;
+	private static String MARIA_ROOT_FILE_NAME = ConstUtil.CONFIG_DIR+ConstUtil.CONFIG_MARIA_ROOT;
+	private static String ELASTIC_FILE_NAME = ConstUtil.CONFIG_DIR+ConstUtil.CONFIG_ELASTIC;
+	private static String NAPROXY_FILE_NAME = ConstUtil.CONFIG_DIR+ConstUtil.CONFIG_PROXY;
+	private static String NASUD_FILE_NAME = ConstUtil.CONFIG_DIR+ConstUtil.CONFIG_SUD;
+	private static String WEB_FILE_NAME = ConstUtil.CONFIG_DIR+ConstUtil.CONFIG_WEB;
 	
 	private static String CHARSET ="utf-8";
 	private static byte[] KEY ="secrab$korea212$".getBytes(Charset.forName(CHARSET));
@@ -114,11 +114,11 @@ public class ConfigUtil {
 		return null;
 	}
 	
-	public static String setConfigData(String pswd, String type) {
+	public static String setConfigData(String data, String type) {
 		String fileName = "";
 		
 		if (type.equals("db")) {
-			fileName = MYSQL_FILE_NAME;
+			fileName = MARIA_FILE_NAME;
 		} else if (type.equals("es")) {
 			fileName = ELASTIC_FILE_NAME;
 		}
@@ -143,7 +143,7 @@ public class ConfigUtil {
 
 			//2. 삭제하고자 하는 데이터는 건너뛰기
 			br.readLine();
-			dummy += ("password="+pswd+"\n" );
+			dummy += ("password="+data+"\n" );
 			
 			//3. 삭제하고자 하는 position 이후부터 dummy에 저장
 			while((line = br.readLine())!=null) {
@@ -154,6 +154,60 @@ public class ConfigUtil {
 			FileWriter fw = new FileWriter(fileName);
 			fw.write(dummy);			
 
+			fw.close();
+			br.close();
+			
+			result = "success";
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+
+		}
+		
+		return result;
+	}
+	
+	public static String setConfigData(String fileName, String group, String key, String value) {
+		File file = new File(ConstUtil.CONFIG_DIR+fileName);
+		String dummy = "";
+		boolean groupFlag = false;
+		String result = "fail";
+		try {
+			BufferedReader br = new BufferedReader(new InputStreamReader(new FileInputStream(file)));
+            String line;
+            do {
+                line = br.readLine(); //읽으며 이동
+                System.out.println(line+"/"+line.contains("["+group+"]")+" / "+groupFlag);
+                if(!line.contains("["+group+"]") && !groupFlag) {
+                    dummy += (line + "\n" );
+                }
+                else {
+                	if (line.contains("["+group+"]")) {
+                    	groupFlag = true;
+                        dummy += (line + "\n" );
+                	}
+                	else if ( groupFlag && line.contains(key+"=")) {
+                		br.readLine();
+            			dummy += (key+"="+value+"\n" );
+            			break;
+                	}
+                	else if ( line.contains("[") ) {
+                		groupFlag = false;
+                		dummy += (line + "\n" );
+                	}
+                	else {
+                		dummy += (line + "\n" );
+                	}
+                }
+            } while(true);
+			
+			//3. 삭제하고자 하는 position 이후부터 dummy에 저장
+			while((line = br.readLine())!=null) {
+				dummy += (line + "\n" ); 
+			}
+			//4. FileWriter를 이용해서 덮어쓰기
+			FileWriter fw = new FileWriter(ConstUtil.CONFIG_DIR+fileName);
+			fw.write(dummy);
 			fw.close();
 			br.close();
 			
@@ -287,7 +341,7 @@ public class ConfigUtil {
 	
 	public static void main(String[] args) {
 		try {
-			System.out.println(encryptSEEDCBC("test"));
+			ConfigUtil.setConfigData(ConstUtil.CONFIG_PROXY, "global", "pair_mode", "2");
 		} catch (Exception e) {
 			e.printStackTrace();
 		} 

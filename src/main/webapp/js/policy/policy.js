@@ -201,9 +201,18 @@ $(function() {
 					}
 					if(policyData.flow_in != 2 ) {
 						$('#permissionReceive').prop("checked", true);
+						$("#modalRecvProtocolLi").show();
+					}
+					else{
+						$('#permissionReceive').prop("checked", false);
+						$("#modalRecvProtocolLi").hide();						
 					}
 					if(policyData.flow_out != 2 ) {
 						$('#permissionSend').prop("checked", true);
+						$("#modalSendProtocolLi").show();
+					}else{
+						$('#permissionReceive').prop("checked", false);
+						$("#modalSendProtocolLi").hide();
 					}
 					
 					$("#modalL7Protocol").find("option").remove().end().append("<option value=''>선택</option>");

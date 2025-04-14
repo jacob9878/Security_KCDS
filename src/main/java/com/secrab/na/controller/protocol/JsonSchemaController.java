@@ -428,7 +428,7 @@ public class JsonSchemaController {
 			Map<String, Object> map = new HashMap<>();
 			try {
 				
-				String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
+				String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
 				String msg = "";
 				logger.debug(jsonSchemaData.toString());
 				String schema = (jsonSchemaData.get("json_schema_data") == null ? "" : jsonSchemaData.get("json_schema_data").toString());

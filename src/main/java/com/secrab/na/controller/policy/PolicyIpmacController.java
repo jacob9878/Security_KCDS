@@ -456,7 +456,7 @@ public class PolicyIpmacController {
 		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
-			String[] na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",");
+			String[] na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",");
 			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 			String command = ConstUtil.getCommand("db", "ipmac");
 			String socketRet = "fail";
@@ -530,7 +530,7 @@ public class PolicyIpmacController {
 		try {
 			logger.info("netneighList Start");
 			String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
-			String[] naIp = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",");
+			String[] naIp = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",");
 			
 			// H:1, N:2
 			if(userVO.getNa_pairmode() == ConstUtil.SINGLE_MODE) {

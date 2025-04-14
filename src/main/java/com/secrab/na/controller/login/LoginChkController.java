@@ -211,7 +211,7 @@ public class LoginChkController {
 	            
 	            //na 프록시 버전
 	            //String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
-	            String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
+	            String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
 	            AdmUserVO naInVerVO = CommonService.getInProxyVersion(na_ip, 2);
 	            
 	            String naProxyVerH = naInVerVO.getProxy_h_ver();

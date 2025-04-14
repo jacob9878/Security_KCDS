@@ -170,6 +170,13 @@
 	        	        <ul class="modalDataMgmtMsgDiv">
                         	<li class="dataMgmtPswdChkModalText">변경 할 Password를 입력해주세요.<br/>Password 변경 시에는 로그아웃 후 서비스가 재기동됩니다.</li>
                         </ul>
+                        <li id="userLi">
+			        		<span class="dataMgmtPswdMadalSub">* User</span>
+							<select id="dataMngtModalSelect" class="form-control modalInput">
+								<option value="secrab" selected="selected">secrab</option>
+								<option value="root">root</option>
+							</select>
+						</li>
 			        	<li>
 			        		<span class="dataMgmtPswdMadalSub">* Password</span>
 							<input class="form-control modalInput" type="password" id="modalDataMgmtPswd" name="modalDataMgmtPswd" onkeyup="enterKeyEvent('pswd')" />
@@ -178,17 +185,18 @@
 			        		<span class="pswdMadalSub">* Password 확인</span>
 							<input class="form-control modalInput" type="password" id="modalDataMgmtPswdChk" name="modalDataMgmtPswdChk" onkeyup="enterKeyEvent('pswd')" />
 						</li>
-			        	
-			        	<input class="form-control modalInput" type="hidden" id="modalDataMgmtCommand" name="modalDataMgmtCommand" />
-			        	<input class="form-control modalInput" type="hidden" id="modalDataMgmtMsg" name="modalDataMgmtMsg" />
-			        	<input type="hidden" id="RSAModulus" value="${RSAModulus}" />
-						<input type="hidden" id="RSAExponent" value="${RSAExponent}" />
-			        	<p class="dataMgmtPswdChkModalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        	<li>
+				        	<input class="form-control modalInput" type="hidden" id="modalDataMgmtCommand" name="modalDataMgmtCommand" />
+				        	<input class="form-control modalInput" type="hidden" id="modalDataMgmtMsg" name="modalDataMgmtMsg" />
+				        	<input type="hidden" id="RSAModulus" value="${RSAModulus}" />
+							<input type="hidden" id="RSAExponent" value="${RSAExponent}" />
+				        	<p class="dataMgmtPswdChkModalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        	</li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="dataMgmtChkModalBtn" data-dismiss="modal" onclick="dataMgmtPswdChkModalBtn()">확인</button>
+			        <button type="button" class="btn btn-default" id="dataMgmtChkModalBtn" onclick="dataMgmtPswdChkModalBtn()">확인</button>
 			      </div>
 			    </div>
 			  </div>

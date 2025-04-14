@@ -354,7 +354,7 @@ public class ServerInfoController {
 		String msg = (String) kcdsIp.get("msg");
 		String strResult = "fail";
 		Map<String, Object> retMap= new HashMap<>();
-		String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
+		String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
 		String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 		String cdsIps = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIpNAll(), "localhost") ;
 		int mode = ConstUtil.SINGLE_MODE;

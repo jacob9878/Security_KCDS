@@ -405,7 +405,7 @@ public class ElasticUtil {
 			}
 			logger.info("Start insertDBData");
 			client = getClient(serverType);
-	        HashMap<String, String> config = ConfigUtil.getConfigData("mysql");
+	        HashMap<String, String> config = ConfigUtil.getConfigData("maria");
 	        ArrayList<DBBackupVO> bulkList = new ArrayList<DBBackupVO>();
 			//전체 Table 백업
 	        for(String table: dbList) {

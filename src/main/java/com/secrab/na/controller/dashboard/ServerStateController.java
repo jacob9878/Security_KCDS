@@ -200,7 +200,7 @@ public class ServerStateController {
 		} else {
 			String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 			
-			String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
+			String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
 			//pair_mode 적용
 			String naPairmode = (String) param.get("naPairmode");
 			
@@ -264,7 +264,7 @@ public class ServerStateController {
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		int server = (Integer)data.get("server"); // 1: cds_in / 2:na_in / 4: cds_out / 5: na_out
 		String msg = (String) data.get("msg");
-		String naIp = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
+		String naIp = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
 		String cdsIp = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 		String info = "";
 		String result = "fail";
@@ -465,7 +465,7 @@ public class ServerStateController {
 		Map<String, Object> map = new HashMap<>();
 		JSONParser jsonParser = new JSONParser();
 		HashMap<String, Object> data = (loc == ConstUtil.LOC_H ?  MultiThreadUtil.atomicNaHData.get():MultiThreadUtil.atomicNaNData.get());
-		if(data.get("sysinfo") != null ) {
+		if( data!= null && data.get("sysinfo") != null ) {
 			try {
 				JSONObject naSysObj = (JSONObject) data.get("sysinfo");
 				JSONObject cpuObject = (JSONObject) jsonParser.parse(naSysObj.get("cpu").toString());

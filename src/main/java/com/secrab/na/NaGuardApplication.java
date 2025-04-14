@@ -99,7 +99,7 @@ public class NaGuardApplication implements CommandLineRunner{
         	  
         	ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
           	//naIp = CommonUtil.getHostAddr("localhost");
-          	naIp = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("mysql", "host"), "localhost").split(",")[0];
+          	naIp = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
 
           	//na pair mode 0 : single, 1: pair
             pairMode = userMapper.selNaPairMode();
