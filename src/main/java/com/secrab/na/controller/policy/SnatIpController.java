@@ -327,8 +327,6 @@ public class SnatIpController {
 		String tabId = (String) snat.get("tabId");
 		
 			try {
-				
-				logger.info("tabId : " + tabId);
 				//공통일 경우 변경
 				if (tabId.equals("#nasnatip") ) {
 					snatIpMapper.insNaSnatIp(snat);

@@ -399,11 +399,19 @@ public class ProxyConfigController {
 		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
-			if ( !tabId.equals("#naproxy")) {
-				proxyMapper.uptProxy(proxy);
+			
+			logger.info("proxy : " + proxy.toString());
+			
+			if ( tabId.equals("#naproxy")) {
+				proxyConfigMapper.uptProxyConfig(proxy);
 			}
 			
-			if ( !tabId.equals("#cdsproxy")) {
+			if ( tabId.equals("#cdsproxy")) {
+				proxy.put("name", proxy.get("pkey").toString());
+				proxyMapper.uptProxy(proxy);
+			}else {
+				proxy.put("name", proxy.get("pkey").toString());
+				proxyMapper.uptProxy(proxy);
 				proxyConfigMapper.uptProxyConfig(proxy);
 			}
 			strResult = "success";
