@@ -289,10 +289,10 @@
 																	<td class="colorTdN">N</td>
 																</c:if>
 																<c:if test="${ipMacList.enabled eq '2'}">
-																	<td>${msgs.TX099}</td>
+																	<td>${msgs.TX100}</td>
 																</c:if>
 																<c:if test="${ipMacList.enabled eq '1'}">
-																	<td>${msgs.TX098}</td>
+																	<td>${msgs.TX099}</td>
 																</c:if>
 																<td><c:out value="${ipMacList.label}" /></td>
 																<td><c:out value="${ipMacList.ip}" /></td>
@@ -424,10 +424,10 @@
 																	<td class="colorTdN">N</td>
 																</c:if>
 																<c:if test="${ipMacList.enabled eq '2'}">
-																	<td>${msgs.TX099}</td>
+																	<td>${msgs.TX100}</td>
 																</c:if>
 																<c:if test="${ipMacList.enabled eq '1'}">
-																	<td>${msgs.TX098}</td>
+																	<td>${msgs.TX099}</td>
 																</c:if>
 																<td><c:out value="${ipMacList.label}" /></td>
 																<td><c:out value="${ipMacList.ip}" /></td>
