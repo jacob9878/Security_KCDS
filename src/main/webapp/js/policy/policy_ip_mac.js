@@ -446,6 +446,9 @@ function modalClear(){
 	$(".modal-title").text(msgs.MN016+msgs.TX008);
 	$("#modalRegistBtn").text(msgs.TX008);
 	$(".modalIpMacDiv").css("display","none");
+	$(".modal-ipmac-dialog").css({"width": "500px"});
+	$(".modalIpmacDiv").hide();
+	$(".modal-footer").show();
 	
 	$('#modalIpMacDomain').val("");
 	$('#modalIpMacIp').val("");
