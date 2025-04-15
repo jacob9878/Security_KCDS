@@ -99,7 +99,7 @@
 		SELECT
 			idx,
 			direct as location,
-			s_ip,
+			s_ip as ip,
 			s_mac as mac,
 			use_yn as enabled,
 			memo as label

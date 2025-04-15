@@ -332,7 +332,7 @@ public class PolicyIpmacController {
 			if ( tabId.equals("#cdsIpMac")) {
 				retMap.put("IpmacVO", cdsIpmacMapper.selectIpmacModifyView(ipMac));
 			}
-			if ( tabId.equals("#naIpMac")) {
+			else if ( tabId.equals("#naIpMac")) {
 				retMap.put("IpmacVO", naIpmacMapper.selectnaIpMacModifyView(ipMac));
 			}
 			else {

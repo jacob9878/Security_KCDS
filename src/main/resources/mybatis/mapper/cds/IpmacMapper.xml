@@ -33,7 +33,9 @@
 	</select>
 	
 	<select id="selectIpmacModifyView" resultType="IpmacVO" parameterType="IpmacVO">
-		SELECT * FROM ipmac
+		SELECT 
+			* 
+		FROM ipmac
 		WHERE idx = #{idx}
 	</select>
 	

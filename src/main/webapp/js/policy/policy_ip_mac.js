@@ -162,7 +162,6 @@ $(function() {
 				idx: Number(idx),
 				tabId : tabId
 		}
-		
 		if(!idx){
 			$('#policyWarnModal').modal('show');
 		} else {
@@ -177,7 +176,6 @@ $(function() {
 				},
 				success: function(data){
 					mode = 1;
-					console.log(data.IpmacVO[0]);
 					var vo = data.IpmacVO[0];
 					$(".modal-title").text(msgs.MN016+" "+msgs.TX009);
 					$("#modalRegistBtn").text(msgs.TX009);
