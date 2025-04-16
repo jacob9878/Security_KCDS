@@ -495,7 +495,7 @@
 											    <th>프로토콜</th>
 											    <td>
 											    	<select id="selectSrcProtocol" name="selectSrcProtocol" class="form-control form-control13">
-													  <option value="0">출발지</option>
+													  <option value="">출발지</option>
 													  	<c:forEach var="srcProtocols" items="${policyListInfo.srcProtocolList}" varStatus="srcOpt" >
 													  		<option value="<c:out value="${srcProtocols.key_code}" />"
 													  		<c:if test="${policyListInfo.selectSrcProtocol eq srcProtocols.key_code}">selected</c:if>>
@@ -505,7 +505,7 @@
 												</td>
 												<td>
 													<select id="selectDstProtocol" name="selectDstProtocol" class="form-control form-control13">
-													  <option value="0">목적지</option>
+													  <option value="">목적지</option>
 													  	<c:forEach var="dstProtocols" items="${policyListInfo.dstProtocolList}" varStatus="dstOpt" >
 													  		<option value="<c:out value="${dstProtocols.key_code}" />" 
 													  		<c:if test="${policyListInfo.selectDstProtocol eq dstProtocols.key_code}">selected</c:if>>
