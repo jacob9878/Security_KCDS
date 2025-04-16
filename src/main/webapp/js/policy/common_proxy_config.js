@@ -215,7 +215,7 @@ function naModalRegistBtn(){
 		filter = $("#valueFilter").val(),
 		note = $('#modalProxyConfigNote').val(),
 		location = $('#modalNaProxyLocation').val(),
-		msg = "Proxy 수정 : 도메인 = "+location+", key 이름 : "+pkey+", 값 = "+value+", Notes = "+note,
+		msg = "Proxy 수정 : 도메인 : "+location+", key 이름 : "+pkey+", Notes : "+note,
 		tabId = $("#tabId").val(),
 		locationValue;
 		

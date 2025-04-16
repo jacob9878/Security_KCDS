@@ -103,9 +103,9 @@ $(function() {
 								$('#modalCdsProxyLocation').val("N");
 							}
 							
-							$('#modalProxyName').val(data[0].name);
-							
 							console.log("filter : "+data[0].filter);
+							$('#modalProxyName').val(data[0].name);
+							$('#cdsValueFilter').val(data[0].filter);
 							
 							if(data[0].filter == "CODE-proxy-G_LOG_MASK-chk"){
 								$('#modalCdsProxyValue').hide();
@@ -201,7 +201,7 @@ function proxyModalRegistBtn(){
 		    value = String(value);
 		}
 		else if ( filter.includes('YN_PATTERN')){
-			value = ($("input:checkbox[name=cdsUseYNPatternValue]").is(":checked") == true) ? 1 : 2;
+			value = ($("input:checkbox[name=cdsUseYNPatternValue]").is(":checked") == true) ? '1' : '2';
 		}
 		else{
 			value = $("#modalCdsProxyValue").val();

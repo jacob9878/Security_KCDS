@@ -400,14 +400,11 @@ public class ProxyConfigController {
 		
 		try {
 			
-			logger.info("proxy : " + proxy.toString());
-			
 			if ( tabId.equals("#naproxy")) {
 				proxyConfigMapper.uptProxyConfig(proxy);
 			}
 			
-			if ( tabId.equals("#cdsproxy")) {
-				proxy.put("name", proxy.get("pkey").toString());
+			else if ( tabId.equals("#cdsproxy")) {
 				proxyMapper.uptProxy(proxy);
 			}else {
 				proxy.put("name", proxy.get("pkey").toString());
