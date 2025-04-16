@@ -216,7 +216,7 @@ $(function() {
 						$('#permissionSend').prop("checked", true);
 						$("#modalSendProtocolLi").show();
 					}else{
-						$('#permissionReceive').prop("checked", false);
+						$('#permissionSend').prop("checked", false);
 						$("#modalSendProtocolLi").hide();
 					}
 					
@@ -309,6 +309,8 @@ $(function() {
 						$('#modalPolicyBindIp').val(policyData.proxy_ip);
 						$('#modalPolicyBindPort').val(policyData.proxy_port);
 						$('#modalPolicyProxyPort').val("");
+						$("#modalSendProtocolLi").hide();
+						$("#modalRecvProtocolLi").hide();
 					}
 				    
 				    //상세정책 보기 열기
