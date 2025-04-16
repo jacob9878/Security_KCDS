@@ -133,7 +133,8 @@ function cdsModalRegistBtn(){
 		enabled = ($("input:checkbox[name=modalSelectCdsEnable]").is(":checked") == true) ? 1 : 0,
 		label = $("#modalCdsLabel").val(),
 		org_ip = $("#modalCdsSourceIp").val(),
-		nat_ip = $("#modalCdsNatIp").val();
+		nat_ip = $("#modalCdsNatIp").val(),
+		tabId = $("#tabId").val();
 		
 	var dataObj={
 		idx: Number(idx),
@@ -141,7 +142,8 @@ function cdsModalRegistBtn(){
 		enabled: Number(enabled),
 		label: label,
 		org_ip: org_ip,
-		nat_ip: nat_ip		
+		nat_ip: nat_ip,
+		tabId: tabId	
 	}
 	//필수 값 체크
 	var objArr = [

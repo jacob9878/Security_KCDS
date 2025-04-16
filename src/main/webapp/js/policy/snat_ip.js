@@ -403,6 +403,10 @@ function modalClear(){
 	$("#modalNaLabel").val("");
 	$("#modalNaSourceIp").val("");
 	$("#modalNaNatIp").val("");
+	$("#modalCdsLabel").val("");
+	$("#modalCdsSourceIp").val("");
+	$("#modalSelectCdsLocation").val("");
+	$("#modalCdsNatIp").val("");
 	
 	
 }

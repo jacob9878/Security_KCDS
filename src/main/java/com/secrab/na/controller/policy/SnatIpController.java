@@ -362,35 +362,6 @@ public class SnatIpController {
 		
 	}
 	
-	@RequestMapping(value={"/cdsSnatIpRegist"}, method = {RequestMethod.POST})
-	public ModelAndView cdsSnatIpRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) throws Exception {
-		String sourceIP = CommonUtil.getIp(req);
-		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String msg = (String) snat.get("msg");
-		String strResult = "fail";
-		
-		try {
-			//DB Conn Test
-			try (Connection connection = cdsDatasource.getConnection()) {
-				cdsSnatIpMapper.insCdsSnatIp(snat);
-				strResult = "success";
-				
-				JSONObject jsonObj1 = new JSONObject();
-				jsonObj1.put("result", strResult);
-				
-				PrintWriter out1 = res.getWriter(); 
-				out1.print(jsonObj1.toJSONString());
-				out1.flush();
-				out1.close();
-				logger.info("SnatIp Insert End");
-			}
-		}catch (Exception e) {
-			logger.error("SnatIp Insert Err " + e);
-		}
-		return new ModelAndView("policy/snat_ip_list");
-		
-	}
-	
 	@RequestMapping(value={"/snatModifyView"}, method= {RequestMethod.POST})
 	public @ResponseBody List<SnatIpVO> snatIpModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) throws Exception {
 		List<SnatIpVO> snatIpList = new ArrayList<SnatIpVO>();
