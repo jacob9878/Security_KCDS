@@ -431,10 +431,10 @@
 																<td><c:out value="${naPolicyList.src_options_text}" escapeXml="false"/></td>
 																<td><c:out value="${naPolicyList.d_ip}" /></td>
 																<c:if test="${naPolicyList.d_port eq '0'}">
-																	<td><c:out value="${policyList.b_port}" /></td>
+																	<td><c:out value="${naPolicyList.b_port}" /></td>
 																</c:if>
 																<c:if test="${naPolicyList.d_port != '0'}">
-																	<td><c:out value="${policyList.d_port}" /></td>
+																	<td><c:out value="${naPolicyList.d_port}" /></td>
 																</c:if>
 																<td><c:out value="${naPolicyList.dst_options_text}" escapeXml="false"/></td>
 															</tr>
