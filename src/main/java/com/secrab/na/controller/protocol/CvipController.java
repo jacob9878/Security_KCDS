@@ -196,8 +196,6 @@ public class CvipController {
 						vo.setProtocol_version(protocol_version);
 						vo.setProtocol(vo.getProtocol());
 						
-						System.out.println("CVIP Protocol ::::::::::::::"+vo.getProtocol());
-						
 						if(vo.getVersion_idx() > 0 && nTotalCount > 0) {
 							vo.setFrame_idx(cvipList.get(0).getFrame_idx());
 							

@@ -336,7 +336,7 @@ public class ServerStateController {
 			cdsHDisk = cdsDiskTotal/1024+"/"+String.format("%.1f", cdsDiskUsage/1024);
 			cdsHMemory = cdsMemObject.get("total")+"/"+cdsMemObject.get("usage");
 			}catch(Exception e) {
-				naHResult = "fail";
+				cdsHResult = "fail";
 				logger.debug("cdsHInfo Err : " + e.getMessage());
 			}
 		}
@@ -344,6 +344,9 @@ public class ServerStateController {
 		//na H
 		if(naHInfo!= null) {
 			try {
+				if ( naHInfo.isEmpty()) {
+					naHResult = "fail";
+				}
 				if ( naHInfo.get("sysinfo") != null ) {
 					JSONObject naSysObj = (JSONObject) naHInfo.get("sysinfo");
 					JSONObject naCpuObject = (JSONObject)jsonParser.parse(naSysObj.get("cpu").toString());
@@ -354,6 +357,7 @@ public class ServerStateController {
 					naHCpu = naCpuObject.get("usage").toString()+"/"+naCpuObject.get("temperature").toString();
 					naHDisk = naDiskTotal/1024+"/"+String.format("%.1f", naDiskUsage/1024);
 					naHMemory = naMemObject.get("total")+"/"+naMemObject.get("usage");
+					naHResult = "ok";
 				}
 				if ( naHInfo.get("connection") != null) {
 					JSONObject naConObj = (JSONObject) naHInfo.get("connection");
@@ -362,8 +366,8 @@ public class ServerStateController {
 					inUdp = (String) naConObj.get("origin_udp_svc");
 					outTcp = (String) naConObj.get("opposite_tcp_svc");
 					outUdp = (String) naConObj.get("opposite_udp_svc");
+					naHResult = "ok";
 				}
-				naHResult = "ok";
 			}catch(Exception e) {
 				naHResult = "fail";
 				logger.error("naHInfo Err : " + e.getMessage()+"/"+naHInfo);
@@ -396,6 +400,9 @@ public class ServerStateController {
 		//na N
 		if(naNInfo!= null) { //pairmoad single mode 일 시 null
 			try {
+				if ( naNInfo.isEmpty()) {
+					naHResult = "fail";
+				}
 				if ( naNInfo.get("sysinfo") != null ) {
 					JSONObject naSysObj = (JSONObject) naHInfo.get("sysinfo");
 					JSONObject naCpuObject = (JSONObject)jsonParser.parse(naSysObj.get("cpu").toString());
@@ -406,8 +413,8 @@ public class ServerStateController {
 					naNCpu = naCpuObject.get("usage").toString()+"/"+naCpuObject.get("temperature").toString();
 					naNDisk = naDiskTotal/1024+"/"+String.format("%.1f", naDiskUsage/1024);
 					naNMemory = naMemObject.get("total")+"/"+naMemObject.get("usage");
+					naNResult = "ok";
 				}
-				naNResult = "ok";
 			}catch(Exception e) {
 				naNResult = "fail";
 				logger.error("naNResult Err : " + e.getMessage()+"/"+naHInfo);

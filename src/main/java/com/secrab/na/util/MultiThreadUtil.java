@@ -167,12 +167,16 @@ public class MultiThreadUtil {
               int failCnt=0; // 재접속 요청 시간 통제 최대 10초 대기
             
               TTransport transport = null;
+              JSONParser jsonParser = new JSONParser();
+              HashMap<String, Object> hashMap = new HashMap<String, Object>();
                 
               while(true) {
                  try {
+                	 hashMap = new HashMap<String, Object>();
                       logger.debug("transport process start!! [loc:"+loc+"]");
                       if(transport == null || !transport.isOpen()) {
                          if ( failCnt > 0 ) {
+                        	 logger.info("NA Server Connect Fail then Start (loc : "+loc+")");
                             failCnt = ( failCnt > 10 ? 10 : failCnt);
                             Thread.sleep(1000 * failCnt);
                          } 
@@ -187,9 +191,6 @@ public class MultiThreadUtil {
                          String result = "";
                       
                          result = prox2Comm.Connection();
-      
-                         JSONParser jsonParser = new JSONParser();
-                         HashMap<String, Object> hashMap = new HashMap<String, Object>();
                          hashMap.put("connection", jsonParser.parse(result.trim()));
                          
                         if (loc == ConstUtil.LOC_H) {
@@ -201,38 +202,37 @@ public class MultiThreadUtil {
                          
                          result = prox2Comm.SysinfoHwstat();
                          hashMap.put("sysinfo", jsonParser.parse(result.trim()));
-                         if (loc == ConstUtil.LOC_H) {
-                        	 atomicNaHData.getAndSet(hashMap);
-                         }
-                         else {
-                        	 atomicNaNData.getAndSet(hashMap);
-                         }
-
                          Thread.sleep(1000);
                       }
                    } catch (TException x) {
                 	   logger.error("[loc:"+loc+"] TException : " + x.getMessage()+", cause : " + x.getCause());
-                	   transport.close();
+                	   if ( transport != null) transport.close();
                 	   failCnt++;
                    } catch (NumberFormatException e) {
                 	   logger.error("[loc:"+loc+"] NumberFormatException : "+ e.getMessage()+", cause : " + e.getCause());
-                	   transport.close();
+                	   if ( transport != null) transport.close();
                 	   failCnt++;
                    } catch (ParseException e) {
                 	   logger.error("[loc:"+loc+"] ParseException : " + e.getMessage()+", cause : " + e.getCause());
-                	   transport.close();
+                	   if ( transport != null) transport.close();
                 	   failCnt++;
                    } catch (InterruptedException e) {
-                 logger.error("[loc:"+loc+"] InterruptedException : " + e.getMessage() +", cause : " + e.getCause());
-                 transport.close();
-                //failCnt++;
-              }catch (Exception e) {
+	                 logger.error("[loc:"+loc+"] InterruptedException : " + e.getMessage() +", cause : " + e.getCause());
+	                 if ( transport != null) transport.close();
+	                 failCnt++;
+	              }catch (Exception e) {
                       logger.error("[loc:"+loc+"] InterruptedException : " + e.getMessage() +", cause : " + e.getCause());
-                 transport.close();
-                 //failCnt++;
-              }
-                }
-        }).start();
+                      if ( transport != null) transport.close();
+	                 failCnt++;
+	              }
+	             if (loc == ConstUtil.LOC_H) {
+	            	 atomicNaHData.getAndSet(hashMap);
+	             }
+	             else {
+	            	 atomicNaNData.getAndSet(hashMap);
+	             }
+        }
+    }).start();
 }
 	
 	public static Thread getCdsHThread() {
