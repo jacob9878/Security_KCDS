@@ -29,7 +29,7 @@ $(document).ready(function() {
 			
 			var selectVer = $("#protocol").val();
 			$.each(protocolData, function(i){
-				if(selectVer == protocolData[i].key_code){
+				if(selectVer == protocolData[i].msg_code){
 					$("#selectProtocol").append("<option value='"+protocolData[i].msg_code+"'selected='selected'>"+protocolData[i].msg_code+"</option>")
 				} else {
 					$("#selectProtocol").append("<option value='"+protocolData[i].msg_code+"'>"+protocolData[i].msg_code+"</option>")
