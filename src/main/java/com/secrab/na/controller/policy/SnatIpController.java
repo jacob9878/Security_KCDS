@@ -549,13 +549,15 @@ public class SnatIpController {
 					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, command, cds_ip);
 					if ( !socketRet.contains("ok") ) {
 						strResult = "ReloadPolicy config : Fail CDS (H)";
+					}else {
+						strResult = "success";
 					}
 				}else {
 					 strResult = "ReloadPolicy config : Fail CDS (N)";
 				}
 			}
 			//NA 동기화
-			if (snat.get("tabId").toString() != "#cdssnatip") {
+			if ( !snat.get("tabId").toString().equals("#cdssnatip")) {
 				logger.info("Policy Sync Start Mode("+userVO.getNa_pairmode()+")");
 				if ( socketRet.contains("ok") || snat.get("tabId").toString().equals("#naPolicy")) {
 					String reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_H_PORT,ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONNECT_FAIL_CNT0);
