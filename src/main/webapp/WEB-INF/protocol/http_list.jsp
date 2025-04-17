@@ -400,7 +400,7 @@
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalHttpMimeRegistBtn" data-dismiss="modal" onclick="modalHttpMimeRegistBtn()">등록</button>
+			        <button type="button" class="btn btn-default" id="modalHttpMimeRegistBtn" onclick="modalHttpMimeRegistBtn()">등록</button>
 			      </div>
 			    </div>
 			  </div>

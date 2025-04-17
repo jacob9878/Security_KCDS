@@ -434,6 +434,7 @@ function modalHttpMimeRegistBtn(){
 	var version_name = $("#selectProtocolVer option:selected").text();
 		
 	var	msg = "Http 확장자 유형 (Mime Type) 등록 - ["+version_name+" ] ";
+	var mimeCnt = 0;
 	var dataArr=[];
 	$('input:checkbox[name="modalHttpMimeChk"]').each(function() {
 		
@@ -446,11 +447,8 @@ function modalHttpMimeRegistBtn(){
 				filter_value : tr.eq(2).text(),
 				note : tr.eq(3).children().val()
 			}
-			msg += 
-				  //"[ 정책 : "+ tr.eq(1).children().children("option:selected").text()+
-			      ", 확장자 : "+dataObj.filter_extension+", Value : "+dataObj.filter_value +
-			      ", 비고 : "+ dataObj.note+"]";
-			      
+			
+			++mimeCnt;
 			//필수 값 체크
 			var filterArr = [
 				//{ key : "NUM", value : dataObj.filter_type, min:1, max:10, text:dataObj.filter_extension+"의 정책" },
@@ -459,9 +457,6 @@ function modalHttpMimeRegistBtn(){
 			
 			var retObj = nullChk(filterArr);
 			if (!retObj.ret){
-				event.stopPropagation();
-		        event.preventDefault();
-				
 				$(".modalHttpMimeWarnText").show();
 				$(".modalHttpMimeWarnText > span").text(retObj.msg);
 				return;
@@ -470,9 +465,6 @@ function modalHttpMimeRegistBtn(){
 			//유효성 검사
 			retObj = validChk(filterArr);
 			if (!retObj.ret){
-				event.stopPropagation();
-			    event.preventDefault();
-			    
 				$(".modalHttpMimeWarnText").show();
 				$(".modalHttpMimeWarnText > span").text(retObj.msg);
 				
@@ -484,7 +476,7 @@ function modalHttpMimeRegistBtn(){
 	
 	var dataObj = {
 		version_idx : Number(version_idx),
-		msg : msg,
+		msg : msg+"확장자 "+mimeCnt+"건",
 		"mimeList": dataArr
 		}; 
 		
