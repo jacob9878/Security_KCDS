@@ -3,6 +3,7 @@ package com.secrab.na.elastic;
 import java.net.UnknownHostException;
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashMap;
 
@@ -95,7 +96,9 @@ public class ElasticsearchClientConfig {
         		+ "		WHERE direct = 1";
         ResultSet rs = null;
         String cdsIp = "";
-        try (Connection connection = datasource.getConnection()){
+        Connection connection = null;
+		try {
+			connection =datasource.getConnection();
         	Statement statement = connection.createStatement();
         	rs = statement.executeQuery(sql);
         	
@@ -109,6 +112,15 @@ public class ElasticsearchClientConfig {
     		e.printStackTrace();
     	} catch (Exception e) {
 			e.printStackTrace();
+		}
+		finally {
+			if ( connection != null ) {
+				try {
+					connection.close();
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
 		}
 		PORT = CommonUtil.getStringtoIntDefault(map.get("port"), PORT);
 		ID = CommonUtil.getStringDefault(map.get("user"), ID);

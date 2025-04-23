@@ -435,8 +435,9 @@ public class LoginChkController {
 						// kcds_ip(서버 구성 정보)가 없는 경우 서버 구성 관리 페이지로 바로 이동한다.
 						// na db, cds db 둘다 체크한다.
 						// DB Conn Test 동기화 전 cds db에 na정보를 저장한다.
-						try (Connection connection = cdsDatasource.getConnection()) {
-							
+						Connection connection = null;
+						try {
+							connection= cdsDatasource.getConnection();
 							// cds db에 있는 kcds_ip count를 체크한다.
 							int cdsDbKcdsIpCount = cdsServerInfoMapper.selServerKcdsIpCnt();
 							
@@ -450,7 +451,11 @@ public class LoginChkController {
 							e.printStackTrace();
 							mav.setViewName("redirect:/main?"+encdeSessionID);
 						}
-						
+						finally {
+							if ( connection != null ) {
+								connection.close();
+							}
+						}
 						// na db에 있는 kcds_ip count를 체크한다.
 						int naDbKcdsIpCount = serverInfoMapper.selectKcdsIpCnt();
 						if(naDbKcdsIpCount == 0) {

@@ -193,7 +193,9 @@ public class ProxyConfigController {
 						vo.setNaPages(nTotalPages);
 					
 						//DB Conn Test
-						try (Connection connection = cdsDatasource.getConnection()) {
+						Connection connection = null;
+						try {
+							connection = cdsDatasource.getConnection();
 							// cds proxy_config list start
 							int cdsProxyTotalCount = proxyMapper.selectProxyCnt(cdsvo);
 							int cdsProxyPages = (cdsProxyTotalCount%cdsvo.getProxyListCount()) > 0 ? (cdsProxyTotalCount/cdsvo.getProxyListCount()) + 1 : (cdsProxyTotalCount/cdsvo.getProxyListCount()) ;
@@ -212,6 +214,9 @@ public class ProxyConfigController {
 							
 						 }catch (Exception e) {
 							vo.setErrCode(500);
+						}
+						finally {
+							if ( connection != null ) connection.close();
 						}
 						commonVo.setSyncTag((commonVo.getSyncTag() == null ? true : commonVo.getSyncTag()));
 						mav.addObject("commonConfigListInfo",commonVo);

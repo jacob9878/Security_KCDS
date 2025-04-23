@@ -137,7 +137,9 @@ public class ServerInfoController {
 				    cdsNVo.setCount(cdsNList.size());
 				    
 				    //CDS DB에 접속하여 NA 정보 불러오기
-				    try (Connection connection = cdsDatasource.getConnection()) {
+				    Connection connection = null;
+					try {
+						connection = cdsDatasource.getConnection();
 					    // NA H 정보
 					    List<KcdsIpVO> naHList =  cdsServerInfoMapper.selectKcdsIpDirect(ConstUtil.LOC_H);
 					    naHVo.setKcdsIpList(naHList);
@@ -153,6 +155,9 @@ public class ServerInfoController {
 				    	naHVo.setCount(0);
 				    	naNVo.setCount(0);
 				    	logger.error("cds connection fail."+e.getMessage());
+					}
+					finally {
+						if ( connection != null ) connection.close();
 					}
 				    
 				    req.getSession().setAttribute("mode",mode);
@@ -234,7 +239,9 @@ public class ServerInfoController {
 				retMap.put("msg", msg);
 			}
 			
-		    try (Connection connection = new CdsDBConfig().cdsDatasource(cdsIps).getConnection()) {
+			Connection connection = null;
+			try {
+				connection =  new CdsDBConfig().cdsDatasource(cdsIps).getConnection();
 		    	logger.info("Kcds ip Insert NA-H");
 		    	dataMap.clear();
 				if (kcdsIps.get("naHData") instanceof Map) {
@@ -284,6 +291,9 @@ public class ServerInfoController {
 				logger.error("Kcds Ip NA DB insert cds ip Err " + e);
 		    	retMap.put("msg", msg);
 			}
+			finally {
+				if ( connection != null ) connection.close();
+			}
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
 			retMap.put("result", strResult);
 		} catch (Exception e) {
@@ -320,11 +330,18 @@ public class ServerInfoController {
 			serverInfoMapper.delModeChangeServerInfo(modeVal);
 			policyMapper.uptUsedPolicy();
 		
+			Connection connection = null;
 			 //DB Conn Test 동기화 전 cds db에 존재하는 정보를 삭제한다.
-			try (Connection connection = cdsDatasource.getConnection()) {
+			try {
+				connection = cdsDatasource.getConnection();
 				cdsServerInfoMapper.delModeChangeServerInfo(modeVal);
 			}catch(Exception e) {
 				logger.error("Mode Chanage Delete Err1 " + e);
+			}
+			finally {
+				if ( connection != null ) {
+					connection.close();
+				}
 			}
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
 			strResult = "success";
@@ -363,7 +380,9 @@ public class ServerInfoController {
 			logger.info("Sync Kcds Ip Start");
 			int naCnt=0, cdsCnt=0;
 			cdsCnt = serverInfoMapper.selectKcdsIpCnt();
-			try (Connection connection = new CdsDBConfig().cdsDatasource(cds_ip).getConnection()) {
+			Connection connection = null;
+			try {
+				connection = new CdsDBConfig().cdsDatasource(cds_ip).getConnection();
 				Statement statement = connection.createStatement();
 				ResultSet rs = statement.executeQuery("select count(*) as cnt from kcds_ip");
 				while (rs.next()) {
@@ -373,6 +392,11 @@ public class ServerInfoController {
 			}catch(Exception e) {
 				logger.error("Sync Kcds ip cnt Err " + e);
 				msg = "Fail to Sync. Cause : Can't get Counts!";
+			}
+			finally {
+				if ( connection != null ) {
+					connection.close();
+				}
 			}
 			
 			//저장된 값이 없는 경우 fail

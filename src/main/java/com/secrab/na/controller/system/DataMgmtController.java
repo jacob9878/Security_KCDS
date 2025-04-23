@@ -288,7 +288,9 @@ public class DataMgmtController {
 					sql = "ALTER USER '"+user+"'@'localhost' IDENTIFIED VIA ed25519 USING PASSWORD('"+pswd+"');";
 					rollbackSql = "ALTER USER '"+user+"'@'localhost' IDENTIFIED VIA ed25519 USING PASSWORD('"+beforePswd+"');";
 					fileName = ConstUtil.CONFIG_MARIA_ROOT;
-					try (Connection connection = cdsDatasource.getConnection()) {
+					Connection connection = null;
+					try {
+						connection = cdsDatasource.getConnection();
 						statement = connection.createStatement();
 			            statement.addBatch(sql);
 			            updCnt = statement.executeBatch();
@@ -311,7 +313,9 @@ public class DataMgmtController {
                             		logger.info("CDS Mysql conf change  End ");
                                 	logger.info("NA Mysql conf change Start ");
                                 	Statement naStatement = null;
-                                	try (Connection naConnection = naDatasource.getConnection()){
+                                	Connection naConnection = null;
+                                	try {
+                                		naConnection = naDatasource.getConnection();
                                 		naStatement = naConnection.createStatement();
                 						naStatement.addBatch(sql);
                 						int naUpdCnt = naStatement.executeBatch().length;
@@ -363,6 +367,9 @@ public class DataMgmtController {
 										if ( naStatement != null) {
 											naStatement.close();
 										}
+										if ( naConnection != null ) {
+											naConnection.close();
+										}
 									}
                             	}
 	                        }
@@ -375,10 +382,13 @@ public class DataMgmtController {
 						if ( statement != null) {
 							statement.close();
 						}
+						if ( connection != null ) connection.close();
 					}
 				}
 				else { // secrab 계정인 경우
-					try (Connection connection = cdsDatasource.getConnection()) {
+					Connection connection = null;
+					try {
+						connection = cdsDatasource.getConnection();
 						statement = connection.createStatement();
 			            statement.addBatch(sql);
 			            updCnt = statement.executeBatch();
@@ -387,9 +397,13 @@ public class DataMgmtController {
 			        	logger.error(e.getMessage());
 						retMap.put("msg", e.getMessage());
 					}
+					finally {
+						if ( connection != null ) connection.close();
+					}
 					 if(updCnt!= null && updCnt.length > 0) {
 		            	logger.info("Reconnect CDS Start");
-						try (Connection connection = new CdsDBConfig().cdsDatasource("maria_root", pswd).getConnection()) {
+						try {
+							connection = new CdsDBConfig().cdsDatasource("maria_root", pswd).getConnection()
 							statement = connection.createStatement();
 							logger.info("Reconnect CDS End");
 	                        logger.info("CDS Mysql conf change Start ");
@@ -422,7 +436,9 @@ public class DataMgmtController {
                                 		retMap.put("msg", e.getMessage());
 									}
             			            if(naUpdCnt > 0) {
-            			            	try (Connection naConnection = new NaDBConfig().naDatasource("maria", pswd).getConnection()){
+            			            	Connection naConnection = null;
+            			            	try {
+            			            		naConnection= new NaDBConfig().naDatasource("maria", pswd).getConnection();
                                     		naStatement = naConnection.createStatement();
                     						naStatement.addBatch(sql);
                     			            naUpdCnt = naStatement.executeBatch().length;
@@ -469,11 +485,17 @@ public class DataMgmtController {
 	                                            statement.addBatch(rollbackSql);
 	                                            statement.executeBatch();
                                     		}
+            			            		if ( naConnection != null) {
+            			            			naConnection.close();
+            			            		}
     									}
             			            	finally {
             			            		if ( naStatement != null) {
                                     			naStatement.close();
                                     		}
+            			            		if ( naConnection != null) {
+            			            			naConnection.close();
+            			            		}
     	                					logger.info("MariaDB conf change NA End ");
 										}
             			            }
@@ -493,6 +515,7 @@ public class DataMgmtController {
 							if ( statement != null ) {
 								statement.close();
 							}
+							if ( connection != null ) connection.close();
 						}
 		            }
 				}

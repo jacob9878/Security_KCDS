@@ -1,6 +1,7 @@
 package com.secrab.na;
 
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.sql.Statement;
 
 import javax.sql.DataSource;
@@ -76,7 +77,10 @@ public class NaGuardApplication implements CommandLineRunner{
 					sql2 ="UPDATE adm_pswd_history SET adm_pswd='"+encString+"' WHERE adm_id='admin'",
 					sql3 = "UPDATE adm_policy SET value='"+encString+"' WHERE pkey='default_pswd'";
 				
-			try (Connection connection = datasource.getConnection()) {
+
+			Connection connection = null;
+			try {
+				connection = datasource.getConnection();
 				Statement statement = connection.createStatement();
 	            
 	            statement.addBatch(sql);
@@ -89,6 +93,15 @@ public class NaGuardApplication implements CommandLineRunner{
 	            statement.close();
 			} catch (Exception e) {
 				 e.printStackTrace();
+			}
+			finally {
+				if ( connection != null ) {
+					try {
+						connection.close();
+					} catch (SQLException e) {
+						e.printStackTrace();
+					}
+				}
 			}
 		}
 		

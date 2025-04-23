@@ -62,7 +62,6 @@ import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.CdsPolicyListVO;
-import com.secrab.na.vo.CdsPolicyVO;
 import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ConfigProxyVO;
 import com.secrab.na.vo.ElasticLogVO;
@@ -176,7 +175,9 @@ public class CdsPolicyController {
 						mav.setViewName("policy/cds_policy_list");
 						
 						//DB Conn Test
-						try (Connection connection = cdsDatasource.getConnection()) {
+						Connection connection = null;
+						try {
+							connection = cdsDatasource.getConnection();
 							int nTotalCount = cdsPolicyMapper.selectPolicyCnt(vo);
 							
 							int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
@@ -239,6 +240,11 @@ public class CdsPolicyController {
 							
 							connection.close();
 						}  catch (Exception e) {
+						}
+						finally {
+							if ( connection != null ) {
+								connection.close();
+							}
 						}
 						
 						mav.addObject("ipmacListInfo", ipmacVO);

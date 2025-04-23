@@ -5,13 +5,12 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.HashMap;
 import java.util.Properties;
 
 import javax.sql.DataSource;
-
-import jakarta.annotation.Resource;
 
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionTemplate;
@@ -22,6 +21,8 @@ import org.springframework.context.annotation.Configuration;
 
 import com.secrab.na.util.ConfigUtil;
 import com.zaxxer.hikari.HikariDataSource;
+
+import jakarta.annotation.Resource;
 
 @Configuration
 public class CdsRootDBConfig {
@@ -41,7 +42,10 @@ public class CdsRootDBConfig {
         		+ "		WHERE direct = 1";
         ResultSet rs = null;
         String cdsIp = "";
-        try (Connection connection = datasource.getConnection()){
+
+        Connection connection = null;
+		try {
+			connection = datasource.getConnection();
         	Statement statement = connection.createStatement();
         	rs = statement.executeQuery(sql);
         	
@@ -51,6 +55,15 @@ public class CdsRootDBConfig {
         	statement.close();
 		} catch (Exception e) {
 			e.printStackTrace();
+		}
+		finally {
+			if ( connection != null ) {
+				try {
+					connection.close();
+				} catch (SQLException e) {
+					e.printStackTrace();
+				}
+			}
 		}
         
         //url = "jdbc:mariadb://localhost/mysql?localSocket=/var/lib/mysql/mysql.sock&user=root&password=system";

@@ -184,7 +184,9 @@ public class SnatIpController {
 						navo.setNaPages(naSTotalPages);
 						
 						//DB Conn Test
-						try (Connection connection = cdsDatasource.getConnection()) {
+						Connection connection = null;
+						try  {
+							connection = cdsDatasource.getConnection();
 							// cds proxy_config list start
 							int cdsSTotalCount = cdsSnatIpMapper.selectCdsSnatIpCnt(cdsvo);
 							int cdsSnatPages = (cdsSTotalCount%cdsvo.getCdsListCount()) > 0 ? (cdsSTotalCount/cdsvo.getCdsListCount()) + 1 : (cdsSTotalCount/cdsvo.getCdsListCount()) ;
@@ -203,6 +205,9 @@ public class SnatIpController {
 							mav.addObject("cdsSnatIpListInfo", cdsvo);
 						}catch (Exception e) {
 							logger.error("Cds connection Fail");
+						}
+						finally {
+							if ( connection != null ) connection.close();
 						}
 						vo.setSyncTag(vo.getSyncTag() == null ? true : vo.getSyncTag());
 						mav.addObject("snatIpListInfo", vo);
@@ -450,8 +455,9 @@ public class SnatIpController {
 		try {
 			logger.info("cdsSnatModify Start");
 			//DB Conn Test
-			try (Connection connection = cdsDatasource.getConnection()) {
-			
+			Connection connection = null;
+			try  {
+				connection = cdsDatasource.getConnection();
 				cdsSnatIpMapper.cdsSnatIpModify(snat);
 				
 				strResult = "success";
@@ -463,6 +469,11 @@ public class SnatIpController {
 				out.print(jsonObj.toJSONString());
 				out.flush();
 				out.close();
+			}
+			catch (Exception e) {
+			}
+			finally {
+				if( connection != null) connection.close();
 			}
 			
 		}catch (Exception e) {
@@ -510,12 +521,19 @@ public class SnatIpController {
 		
 		try {
 			//DB Conn Test
-			try (Connection connection = cdsDatasource.getConnection()) {
+			Connection connection = null;
+			try {
+				connection = cdsDatasource.getConnection();
 				logger.info("Snat-IP Delete Start");
 				//snat-ip정보 삭제
 				cdsSnatIpMapper.cdsDelSnatIp(idx);
 
 				strResult = "success";
+			}
+			catch (Exception e) {
+			}
+			finally {
+				if ( connection != null ) connection.close();
 			}
 		} catch (Exception e) {
 			logger.error("Snat-IP Delete Err " + e);
