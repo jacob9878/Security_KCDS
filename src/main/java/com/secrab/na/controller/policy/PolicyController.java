@@ -757,7 +757,7 @@ public class PolicyController {
 			reqMap.put("grp", "protocol");
 			reqMap.put("grp_name", (pVO.getProtocol_text() != null ? pVO.getProtocol_text().split("_")[0] : ""));
 			map.put("l7List", codeMapper.selectCodeLists(reqMap));
-			reqMap.put("protocol", (pVO.getProtocol_text() != null ? pVO.getProtocol_text().split("_")[0] : ""));
+			reqMap.put("protocol", (pVO.getProtocol_text() != null ? pVO.getProtocol_text() : ""));
 			map.put("protocolVerList", protocolVerMapper.selectPolicyFilter(reqMap));
 			map.put("policyList", pVO);
 		} catch (Exception e) {
