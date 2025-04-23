@@ -270,7 +270,7 @@ $(function() {
         var name = $(this).val();
         var parentP = $(this).closest(".mt-10").find('p.modalWarnText');
 		if ( !isNull(name)){
-	        var obj = valideChk("TEXT_PATTERN",name, true, undefined, 32);
+	        var obj = valideChk("TEXT_PATTERN",name, true, undefined, 8);
 	        if ( obj.ret ){
 				$(this).css('background', '#e8e8e8');
 				parentP.css("display", "none");
