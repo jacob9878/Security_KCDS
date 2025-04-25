@@ -281,8 +281,9 @@ $(function() {
 				    
 					$('#modalPolicyBindIp').val(policyData.b_ip);
 					//$('#modalPolicyProxyIp').val(policyData.proxy_ip);
-					if ((Number(policyData.direct) == 1 && policyData.proxy_port == String(policyData.d_port) ||
-						(Number(policyData.direct) == 2 && policyData.proxy_port == policyData.b_port))
+					// H :1 N:2
+					if ((Number(policyData.direct) == 1 && policyData.proxy_port != policyData.b_port ||
+						(Number(policyData.direct) == 2 && policyData.proxy_port != policyData.b_port))
 						&& Number(policyData.proxy_port) != 0){
 						$('#modalPolicyProxyPort').val(policyData.proxy_port);
 						$("#proxyPortCheckbox").prop("checked", false);

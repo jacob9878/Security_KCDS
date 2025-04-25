@@ -735,6 +735,8 @@ public class PolicyController {
 							}
 							else {
 								pVO.setSrc_ip(cdsPolicyList.get(0).getSrc_ip());
+								pVO.setProxy_port(Integer.toString(cdsPolicyList.get(0).getDst_port()));
+								pVO.setB_port(cdsPolicyList.get(0).getProxy_port());
 								pVO.setProxy_options(pVO.getSrc_options());
 								pVO.setSrc_options(cdsPolicyList.get(0).getSrc_options());
 								pVO.setB_ip(cdsPolicyList.get(0).getProxy_ip());
