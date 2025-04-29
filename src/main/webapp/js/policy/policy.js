@@ -135,6 +135,10 @@ $(function() {
 					else{
 						$("#modalMultiCastIpLi").hide();
 					}
+					if ( id.includes('modal')){
+						$("#modalPolicyFlowOut").val("");
+						$("#modalPolicyFlowIn").val("");
+					}
 				}
 			});
 		}

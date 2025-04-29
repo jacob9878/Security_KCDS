@@ -557,6 +557,8 @@ public class PolicyController {
 						//* CDS DATA
 						//출발지가 NA이므로 KCDS_IP 볼 수 있도록 빈값 전달
 						cdsMap.replace("src_ip", "");
+						// multicast ip는 출발지에서만 사용하기 때문에 빈값으로 초기화
+						cdsMap.replace("multicast_ip", "");
 						//출발지가 NA 이므로 Bind IP(cds proxy_ip)는 빈값
 						cdsMap.replace("b_ip", "");
 						//내부 중계 port가 있는 경우 bind port (CDS policy의 proxy_port)변경
@@ -616,6 +618,9 @@ public class PolicyController {
 					cdsMap.replace("src_ip", "");
 					cdsMap.replace("b_ip", "");
 					cdsMap.replace("b_port", (policy.get("proxy_port").toString().equals("0") ? policy.get("b_port").toString() : policy.get("proxy_port").toString()));
+					// multicast ip는 출발지에서만 사용하기 때문에 빈값으로 초기화
+					cdsMap.replace("multicast_ip", "");
+					// 목적지 IP는 NA기 때문에 빈값으로 초기화
 					cdsMap.replace("dst_ip", "");
 					cdsMap.replace("dst_port", (policy.get("proxy_port").toString().equals("0") ? 0 : Integer.parseInt(policy.get("proxy_port").toString())));
 					cdsMap.replace("src_options", changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS));
@@ -634,11 +639,11 @@ public class PolicyController {
 				if (userVO.getNa_pairmode() == ConstUtil.SINGLE_MODE) {
 					if ( (int)policy.get("connection_dir") == ConstUtil.CONN_HN ) {
 						naMap.replace("dst_options", ((int)policy.get("dst_options")+(int)policy.get("proxy_options")));
-						cdsMap.replace("src_options", ((int)policy.get("src_options")+(int)policy.get("proxy_options")));
+						cdsMap.replace("src_options", ((int)policy.get("src_options")+changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS)));
 					}
 					else {
 						naMap.replace("src_options", ((int)policy.get("src_options")+(int)policy.get("proxy_options")));
-						cdsMap.replace("dst_options", ((int)policy.get("dst_options")+(int)policy.get("proxy_options")));
+						cdsMap.replace("dst_options", ((int)policy.get("dst_options")+changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS)));
 					}
 				}
 				else {
