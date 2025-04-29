@@ -568,11 +568,18 @@ $(function() {
 	$("#dstPortCheckbox").change(function(){
 		var isChecked = $(this).prop("checked");
 		if ( isChecked ){
-			$("#modalPolicyDstport").val("");
-			$("#modalPolicyDstport").prop("disabled", true);
+			if ( $("#proxyPortCheckbox").prop("checked")){
+				$("#modalPolicyDstport").val("");
+				$("#modalPolicyDstport").prop("disabled", true);
+			}else{
+				$(".modalWarnText").show();
+				$(".modalWarnText > span").text("내부 중계 PORT 설정 시 목적지에 중계 PORT와 동일로 사용이 불가합니다.");
+				$(this).prop("checked", false);
+			}
 		}
 		else{
 			$("#modalPolicyDstport").prop("disabled", false);
+			$(".modalWarnText").hide();
 		}
 	});
 	
@@ -584,6 +591,7 @@ $(function() {
 			$("#modalPolicyProxyPort").prop("disabled", true);
 		}
 		else{
+			$("#dstPortCheckbox").prop("checked", false).trigger('change');
 			$("#modalPolicyProxyPort").prop("disabled", false);
 		}
 	});
@@ -880,7 +888,7 @@ function modalClear(){
 	$('#modalPolicySrcIp').val("");
 	$('#modalPolicyBindIp').val("");
 	$('#modalPolicyBindPort').val("");
-	$("#naProxyPortLi").hide();
+	//$("#naProxyPortLi").hide();
 	$("input[name='srcOptions']").prop("checked", false); 
 	//$('#modalPolicyProxyIp').val("");
 	$('#modalPolicyProxyPort').val("");
@@ -897,6 +905,8 @@ function modalClear(){
 	$("input[name='proxyOptions']").prop("checked", true);
 	$(".modal-footer").show();
 	$("#modalDetailHideBtn").trigger('click');
+	$(".modalWarnText").hide();
+	$(".modalWarnText > span").text("");
 }
 
 //get bitMask data

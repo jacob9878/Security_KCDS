@@ -523,7 +523,7 @@
 											    <th>목적지 IP</th>
 											    <td><input class="form-control" type="text" id="selectCdsPolicyDstIp" name="selectPolicyDstIp" value="${policyListInfo.selectPolicyDstIp}" /></td>
 											    <th>목적지 PORT</th>
-											    <td><input class="form-control" type="text" id="selectPolicyDstPort" name="selectPolicyDstPort" value="${policyListInfo.selectPolicyDstPort}" /></td>
+											    <td><input class="form-control" type="text" id="selectCdsPolicyDstPort" name="selectPolicyDstPort" value="${policyListInfo.selectPolicyDstPort}" /></td>
 											</tr>
 										</tbody>
 									</table>
