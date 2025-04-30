@@ -34,18 +34,18 @@
 		WHERE 1=1
 		AND c.grp='protocol'
 		<if test="selectPolicyName != '' and selectPolicyName != null">AND name like CONCAT('%',#{selectPolicyName},'%')</if>
-		<if test="selectPolicyDirect > 0">AND direct = #{selectPolicyDirect}</if>
-		<if test="selectPolicyUse > 0">AND use_yn = #{selectPolicyUse}</if>
-		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND s_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
-		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND b_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
-		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
+		<if test="selectPolicyDirect > 0">AND p.direct = #{selectPolicyDirect}</if>
+		<if test="selectPolicyUse > 0">AND p.use_yn = #{selectPolicyUse}</if>
+		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p.s_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
+		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND p.b_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
+		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p.d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
 		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND c.grp_name like CONCAT('%',#{selectL4Protocol},'%')</if>
 		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND c.msg_code like CONCAT('%',#{selectL7Protocol},'%')</if>
 	</select>
 	
 	<select id="selectUnionPolicy" resultType="PolicyVO">
 		SELECT
-			*
+			p1.*
 			,concat(c.grp_name, '_',c.msg_code) AS protocol_text
 		FROM 
 		(
