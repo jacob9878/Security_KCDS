@@ -435,8 +435,9 @@ public class ServerStateController {
 		Map<String, Object> map = new HashMap<>();
 		JSONParser jsonParser = new JSONParser();
 		String data = (loc == ConstUtil.LOC_H ?  MultiThreadUtil.atomicCdsHData.toString():MultiThreadUtil.atomicCdsNData.toString());
-		if(!data.equals("null")) {
+		if(data != null && !data.equals("") && !data.equals("null")) {
 			try {
+				logger.info("data : " + data);
 				JSONObject inJsonObject = (JSONObject) jsonParser.parse(data);
 				JSONObject cpuObject = (JSONObject) jsonParser.parse(inJsonObject.get("cpu").toString());
 				JSONObject memObject = (JSONObject) jsonParser.parse(inJsonObject.get("memory").toString());
