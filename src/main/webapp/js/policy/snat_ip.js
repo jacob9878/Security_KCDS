@@ -185,7 +185,7 @@ function modalRegistBtn(){
 		org_ip = $("#modalSourceIp").val(),
 		nat_ip = $("#modalNatIp").val(),
 		tabId = $("#tabId").val(),
-		msg="S-NAT관리 "+(reg_mode == 1? "등록" : "수정")+"[ Source-IP : "+org_ip+", NAT-IP : "+nat_ip+"]";
+		msg="S-NAT관리 "+(reg_mode == 0? "등록" : "수정")+"[ Source-IP : "+org_ip+", NAT-IP : "+nat_ip+"]";
 		
 	var dataObj={
 		idx: Number(idx),

@@ -408,6 +408,7 @@ public class SnatIpController {
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String strResult = "fail";
 		String tabId = (String) snat.get("tabId");
+		String msg = (String) snat.get("msg");
 		try {
 			logger.info("snatModify Start");
 			
@@ -431,6 +432,7 @@ public class SnatIpController {
 			
 			JSONObject jsonObj = new JSONObject();
 			jsonObj.put("result", strResult);
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg+"/ Result : "+strResult));
 			
 			PrintWriter out = res.getWriter(); 
 			out.print(jsonObj.toJSONString());
