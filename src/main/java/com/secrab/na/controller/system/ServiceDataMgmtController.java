@@ -28,7 +28,6 @@ import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
-import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
@@ -137,8 +136,8 @@ public class ServiceDataMgmtController {
 						
 						//cds정보
 						if(serverType == 0 | serverType == 1) {
-							AdmUserVO info = CommonService.getInProxyVersion(cds_ip, 1);
-							AdmUserVO outInfo = CommonService.getOutProxyVersion(cds_ip, 1);
+							AdmUserVO info = CommonService.getInProxyVersion(cds_ip, ConstUtil.CDS);
+							AdmUserVO outInfo = CommonService.getOutProxyVersion(cds_ip, ConstUtil.CDS);
 							Map<String, Object> inSysMap = ServerStateController.getCdsHwData(ConstUtil.LOC_H);
 							Map<String, Object> outSysMap = ServerStateController.getCdsHwData(ConstUtil.LOC_N);
 							
@@ -183,7 +182,7 @@ public class ServiceDataMgmtController {
 						}
 						
 						if(serverType == 0 | serverType > 1) {//na
-							AdmUserVO naInfo = CommonService.getInProxyVersion(na_ip, ConstUtil.LOC_H);
+							AdmUserVO naInfo = CommonService.getInProxyVersion(na_ip, ConstUtil.NA);
 							Map<String, Object> naInSysMap = ServerStateController.getNaHwData(ConstUtil.LOC_H);
 							
 							String naInfoStrArr[] = {naInfo.getVaccine(), naInfo.getVaccine_db(), naInSysMap.get("model").toString(), naInSysMap.get("temperature").toString()+"℃", naInSysMap.get("memory").toString()+"MB", naInSysMap.get("disk").toString()+"GB", naInSysMap.get("sud").toString()};
@@ -201,7 +200,7 @@ public class ServiceDataMgmtController {
 							
 							if(userVO.getNa_pairmode() > 0) { 
 								if(serverDomain == 0 | serverDomain == 2) {
-									AdmUserVO naOutInfo = CommonService.getNaOutProxyVersion(cds_ip, ConstUtil.LOC_N);
+									AdmUserVO naOutInfo = CommonService.getNaOutProxyVersion(cds_ip, ConstUtil.NA);
 									Map<String, Object> naOutSysMap = ServerStateController.getNaHwData(ConstUtil.LOC_N);
 									
 									String naOutInfoStrArr[] = {naOutInfo.getVaccine(), naOutInfo.getVaccine_db(), naOutSysMap.get("model").toString(), naOutSysMap.get("temperature").toString()+"℃", naOutSysMap.get("memory").toString()+"MB", naOutSysMap.get("disk").toString()+"GB", naOutSysMap.get("sud").toString()};

@@ -403,7 +403,7 @@ public class DataMgmtController {
 					 if(updCnt!= null && updCnt.length > 0) {
 		            	logger.info("Reconnect CDS Start");
 						try {
-							connection = new CdsDBConfig().cdsDatasource("maria_root", pswd).getConnection()
+							connection = new CdsDBConfig().cdsDatasource("maria_root", pswd).getConnection();
 							statement = connection.createStatement();
 							logger.info("Reconnect CDS End");
 	                        logger.info("CDS Mysql conf change Start ");
