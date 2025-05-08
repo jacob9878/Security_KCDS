@@ -292,7 +292,6 @@ public class LoginChkController {
 					  04. 패스워드 만료체크
 					  05. 세션 확인
 					 */
-					
 					//미사용 사용자 로그인 실패 처리
 					if(admUserVO.getUse_yn()==ConstUtil.N) {
 						loginProcessChk = ConstUtil.FAIL;
@@ -351,7 +350,6 @@ public class LoginChkController {
 						retVO = new ReturnVO();
 						retVO.setId(reqUser.getId());
 						redirectAttributes.addFlashAttribute("adm_policy", new ObjectMapper().writeValueAsString(pswdPolicy));
-						
 						httpSession.setAttribute(SessionConfig.USER_INFO_KEY,  admUserVO);
 						String encdeSessionID = "";
 						try {
@@ -441,7 +439,7 @@ public class LoginChkController {
 							// cds db에 있는 kcds_ip count를 체크한다.
 							int cdsDbKcdsIpCount = cdsServerInfoMapper.selServerKcdsIpCnt();
 							
-							if(cdsDbKcdsIpCount == 0) {
+							if(cdsDbKcdsIpCount == 0 && admUserVO.getLevel() != ConstUtil.LV2 ) {
 								mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
 							}
 						}catch(SQLNonTransientConnectionException e) {
@@ -458,10 +456,8 @@ public class LoginChkController {
 						}
 						// na db에 있는 kcds_ip count를 체크한다.
 						int naDbKcdsIpCount = serverInfoMapper.selectKcdsIpCnt();
-						if(naDbKcdsIpCount == 0) {
-							//mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
+						if(naDbKcdsIpCount == 0 && admUserVO.getLevel() != ConstUtil.LV2) {
 							mav.setViewName("redirect:/serverInfo?"+encdeSessionID);
-							//mav.setViewName("system/server_info");
 						}else {
 						
 							mav.setViewName("redirect:/main?"+encdeSessionID);
