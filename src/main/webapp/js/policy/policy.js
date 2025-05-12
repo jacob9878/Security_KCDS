@@ -343,8 +343,8 @@ $(function() {
 		//필수 값 체크
 		var selectChk = $(":input:radio[name=select"+tabId+"No]:checked").val();
 		if(!selectChk){
-			$(".modalWarnMsg").text("정책을 선택하세요.");
-			$(".modalWarnSubMsg").text("* 정책 삭제 시 정책이 선택되어야 합니다.");
+			$(".modalWarnMsg").text("* 10개 이상의 항목이 복사되었습니다.");
+			$(".modalWarnSubMsg").text("* 복사된 항목은 다음 페이지에서 확인 가능합니다.");
 			$('#policyWarnModal').modal('show');
 		} else {
 			
@@ -628,6 +628,23 @@ function goPage(page) {
 		$('input[name="syncTag"]').val(syncTag);
 	}
 	document.getElementById("page").value = page;
+	form.submit();
+}
+
+function cdsGoPage(page) {
+	var form = document.getElementById(getFormId());
+	var syncTag = $("#syncTag").val();
+	if ($(form).find('input[name="syncTag"]').length === 0) {
+		const newInput = $('<input>', {
+			type: 'hidden',
+			name: 'syncTag',
+			value: syncTag
+		});
+		$(form).append(newInput);
+	}else{
+		$('input[name="syncTag"]').val(syncTag);
+	}
+	document.getElementById("cdsPage").value = page;
 	form.submit();
 }
 

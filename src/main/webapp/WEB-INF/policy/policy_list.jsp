@@ -668,7 +668,7 @@
 												<div class="paging">
 													<navi:pager totalCnt="${policyListInfo.cdsCount}" pg="${policyListInfo.cdsPage}"
 														groupSize="${policyListInfo.cdsListCount}" pagingSize="10"
-														jsFuncNm="goPage"
+														jsFuncNm="cdsGoPage"
 														prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
 														nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 														styleNo="1" />
@@ -948,13 +948,15 @@
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice_err.png" />
 			      	<p class="modalWarnMsg">정책을 선택하세요.</p>
-			      	<ul class="modalWarnSubMsgDiv">
+			      	 <ul class="modalWarnSubMsgDiv">
 			      		<li class="modalWarnSubMsg">* 정책 수정 시 정책이 선택되어야 합니다.</li>
-			      	</ul>
+			      	</ul> 
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>
+			      	<button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">확인</button>
+			       <!--  <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button> -->
 			      </div>
 			    </div>
 			  </div>
