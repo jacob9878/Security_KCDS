@@ -2979,3 +2979,16 @@ td.tooltip-col {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
     pointer-events: none;
 }
+
+.option-group {
+    display: flex;
+    align-items: flex-start;
+}
+
+.option-group-row2{
+    padding-top: 10px;
+}
+
+.option-group-row label, .option-group-row2 label {
+    height: 18px;
+}

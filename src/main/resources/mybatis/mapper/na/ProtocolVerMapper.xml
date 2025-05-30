@@ -12,7 +12,7 @@
 		AND version_idx > 2
 		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND protocol like CONCAT(#{selectL4Protocol},'%')</if>
 		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND protocol like CONCAT(#{selectL4Protocol},'%',#{selectL7Protocol},'%')</if>
-		<if test="selectProtocolVerUse > 0">AND use_yn = #{selectProtocolVerUse}</if>
+		<if test="selectProtocolVer != '' and selectProtocolVer != null">AND version like CONCAT('%',#{selectProtocolVer},'%')</if>
 		ORDER BY version_idx
 		LIMIT #{pageIndex}, #{listCount}
 	</select>
@@ -23,14 +23,14 @@
 		AND version_idx > 2
 		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND protocol like CONCAT(#{selectL4Protocol},'%')</if>
 		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND protocol like CONCAT(#{selectL4Protocol},'%',#{selectL7Protocol},'%')</if>
-		<if test="selectProtocolVerUse > 0">AND use_yn = #{selectProtocolVerUse}</if>
+		<if test="selectProtocolVer != '' and selectProtocolVer != null">AND version like CONCAT('%',#{selectProtocolVer},'%')</if>
 	</select>
 	
 	<select id="insProtocolVer" parameterType="ProtocolVersionVO">
 		INSERT INTO protocol_version
-		(protocol, version, use_yn, note, ins_date, upd_date) 
+		(protocol, version, common_options, detail_options, ins_date) 
 		VALUES 
-		(#{protocol}, #{version}, #{use_yn}, #{note}, now(), now())
+		(#{protocol}, #{version}, #{common_options}, #{detail_options}, now())
 	</select>
 	
 	<select id="selectProtocolVerModifyView" resultType="ProtocolVersionVO" parameterType="ProtocolVersionVO">
@@ -40,7 +40,7 @@
 	
 	<select id="uptProtocolVer" parameterType="ProtocolVersionVO">
 		UPDATE protocol_version SET
-		protocol = #{protocol}, version = #{version}, use_yn = #{use_yn}, note = #{note}, upd_date =now()
+		protocol = #{protocol}, version = #{version}, common_options = #{common_options}, detail_options = #{detail_options}, upd_date =now()
 		WHERE version_idx = #{version_idx}
 	</select>
 	

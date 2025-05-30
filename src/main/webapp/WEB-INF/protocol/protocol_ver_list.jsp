@@ -27,8 +27,8 @@
 					<section class="content-header">
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-						    <li><a href="#"><span>/ 프로토콜 설정</span></a></li>
-						    <li><a href="#"><span>/ 프로토콜 버전 관리</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN003}</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN013}</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -36,7 +36,7 @@
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">프로토콜 버전 관리</h3>
+							<h3 class="box-title">${msgs.MN013}</h3>
 							<!-- <div class="excelDiv">
 								<span id="protocolExportBtn" class="exportBtn" onclick="doExcel()"></span>
 	                			<span id="protocolImportBtn" class="importBtn"></span>
@@ -49,10 +49,10 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
-											    <th>프로토콜</th>
+											    <th>${msgs.TX107}</th>
 											    <td>
 											    	<select id="selectL4Protocol" name="selectL4Protocol" class="form-control form-control11 l4Selectbox">
-													  <option value="">전체</option>
+													  <option value="">${msgs.TX036}</option>
 													  	<c:forEach var="l4Options" items="${protocolVerListInfo.l4ProtocolCodeList}" varStatus="l4Opt" >
 													  		<option value="<c:out value="${l4Options.msg_code}" />" <c:if test="${l4Options.msg_code == protocolVerListInfo.selectL4Protocol}">selected</c:if>><c:out value="${l4Options.msg_code}" /></option>
 									        			</c:forEach>
@@ -60,48 +60,42 @@
 												</td>
 												<td>
 													<select id="selectL7Protocol" name="selectL7Protocol" class="form-control form-control12 l7Selectbox">
-													  <option value="">전체</option>
+													  <option value="">${msgs.TX036}</option>
 													  <c:forEach var="l7Options" items="${protocolVerListInfo.l7ProtocolCodeList}" varStatus="l7Opt" >
 													  		<option value="<c:out value="${l7Options.msg_code}" />" <c:if test="${l7Options.msg_code == protocolVerListInfo.selectL7Protocol}">selected</c:if>><c:out value="${l7Options.msg_code}" /></option>
 									        			</c:forEach>
 													</select>
 										    	</td>
-											    <th>사용여부</th>
+											    <th>${msgs.TX040}</th>
 											    <td>
-													<select id="selectProtocolVerUse" name="selectProtocolVerUse" class="form-control">
-													  <option value="0">전체</option>
-													  <option value="2" <c:if test="${protocolVerListInfo.selectProtocolVerUse eq 2}">selected</c:if>>미사용</option>
-													  <option value="1" <c:if test="${protocolVerListInfo.selectProtocolVerUse eq 1}">selected</c:if>>사용</option>
-													</select>
+													<input class="form-control" type="text" id="selectProtocolVer" name="selectProtocolVer" value="${protocolVerListInfo.selectProtocolVer}" >
 											    </td>
 											</tr>
-											
-											<input type="hidden" id="selectProtocolVerValue" value="${protocolVerListInfo.protocol_version}" />
 										</tbody>
 									</table>
-		                       	
+									<input type="hidden" id="selectProtocolVerValue" value="${protocolVerListInfo.protocol_version}" />
 		                       		<div class="search_btn">
-										<button class="btn" onclick="search()">검색</button>
+										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
 	                       		</div>
 		                       	
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
-	                            		<span id="protocolRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
-			                            <span id="protocolModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
-			                            <span id="protocolDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
+	                            		<span id="protocolRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX008}"></span>
+			                            <span id="protocolModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
+			                            <span id="protocolDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
 	                          			<div class="page_count">
-										  	<div class="total_box">Total <c:out value="${protocolVerListInfo.count}" /></div>
+										  	<div class="total_box">${msgs.TX033} <c:out value="${protocolVerListInfo.count}" /></div>
 										  	
 										  	<select class="page_box" id="pageNumList" name="listCount">
-												<option value="10" <c:out value="${protocolVerListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
-												<option value="20" <c:out value="${protocolVerListInfo.listCount eq '20'?'selected':''}"/>>20개씩</option>
-												<option value="30" <c:out value="${protocolVerListInfo.listCount eq '30'?'selected':''}"/>>30개씩</option>
-												<option value="40" <c:out value="${protocolVerListInfo.listCount eq '40'?'selected':''}"/>>40개씩</option>
-												<option value="50" <c:out value="${protocolVerListInfo.listCount eq '50'?'selected':''}"/>>50개씩</option>												
+												<option value="10" <c:out value="${protocolVerListInfo.listCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+												<option value="20" <c:out value="${protocolVerListInfo.listCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
+												<option value="30" <c:out value="${protocolVerListInfo.listCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>
+												<option value="40" <c:out value="${protocolVerListInfo.listCount eq '40'?'selected':''}"/>>40${msgs.TX032}</option>
+												<option value="50" <c:out value="${protocolVerListInfo.listCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>												
 											</select>
 										</div>
 										
@@ -115,45 +109,37 @@
 													<col width="10%" />
 													<col />
 													<col width="10%" />
-													<col width="10%" />
 													<col />
 												</colgroup>
 												<thead>
 											          <tr class="title">
 											          	<th width="1%">&nbsp;</th>
 											            <th width="4%">No</th>
-											            <th width="20%">프로토콜</th>
-											            <th width="20%">프로토콜 버전</th>
-											            <th width="10%">사용여부</th>
-											            <th>비고</th>
-											            <th width="10%">등록일시</th>
-											            <th width="10%">수정일시</th>
+											            <th width="20%">${msgs.TX107}</th>
+											            <th width="20%">${msgs.TX040}</th>
+											            <th width="10%">${msgs.TX108}</th>
+											            <th>${msgs.TX109}</th>
+											            <th width="10%">${msgs.TX020}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
 												<c:choose>
 													<c:when test="${protocolVerListInfo.count eq 0 }">
 														<tr>
-															<td colspan="8" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="8" class="nosearch_row">${msgs.TX022}</td>
 														</tr>
 													</c:when>
 													<c:otherwise>
 														<c:set var="index" value="${1 + ((protocolVerListInfo.page - 1) * protocolVerListInfo.listCount)}"/>
 														<c:forEach var="protocolVerList" items="${protocolVerListInfo.protocolVerList}" varStatus="protocol" >
 															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectProtocolVerIdx")'>	
-																<td class="hiddenRadio"><input type=radio id="selectProtocolVerIdx" class="hiddenRadio" name="selectProtocolVerIdx" value="${protocolVerList.version_idx}"></td>
+																<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectProtocolVerIdx" value="${protocolVerList.version_idx}"></td>
 																<td><c:out value="${protocol.count}" /></td>
 																<td><c:out value="${protocolVerList.protocol}" /></td>
 																<td><c:out value="${protocolVerList.version}" /></td>
-																<c:if test="${protocolVerList.use_yn eq '2'}">
-																	<td>미사용</td>
-																</c:if>
-																<c:if test="${protocolVerList.use_yn eq '1'}">
-																	<td>사용</td>
-																</c:if>
-																<td><c:out value="${protocolVerList.note}" /></td>
+																<td><c:out value="${protocolVerList.common_options_text}" /></td>
+																<td><c:out value="${protocolVerList.detail_options_text}" /></td>
 																<td><c:out value="${protocolVerList.ins_date}" /></td>
-																<td><c:out value="${protocolVerList.upd_date}" /></td>
 															</tr>
 															<c:set var="index" value="${index+1}"/>
 														</c:forEach>
@@ -169,8 +155,8 @@
 													<navi:pager totalCnt="${protocolVerListInfo.count}" pg="${protocolVerListInfo.page}"
 														groupSize="${protocolVerListInfo.listCount}" pagingSize="10"
 														jsFuncNm="goPage"
-														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+														prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+														nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 														styleNo="1" />
 												</div>
 											</c:if>
@@ -189,105 +175,69 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">프로토콜 버전 등록</h4>
+			        <h4 class="modal-title">${msgs.TX040} ${msgs.TX008}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			        <ul>
 			        	<li>
-			        		<span class="madalSub">* 프로토콜</span>
+			        		<span class="madalSub">* ${msgs.TX107}</span>
 							<select class="form-control modalInput modalInput11 l4Selectbox" id="modalL4Protocol" name="modalL4Protocol">
-								<option value="">선택</option>
+								<option value="">${msgs.TX041}</option>
 								<c:forEach var="l4Options" items="${protocolVerListInfo.l4ProtocolCodeList}" varStatus="l4Opt" >
 							  		<option value="<c:out value="${l4Options.msg_code}" />"><c:out value="${l4Options.msg_code}" /></option>
 			        			</c:forEach>
 							</select>
 							<select class="form-control modalInput modalInput2 l7Selectbox" id="modalL7Protocol" name="modalL7Protocol">
-								<option value="">선택</option>
+								<option value="">${msgs.TX041}</option>
 							</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 프로토콜 버전</span>
+			        		<span class="madalSub">* ${msgs.TX040}</span>
 			        		<input class="form-control modalInput modalInput2" type="text" id="modalProtocolVer" name="modalProtocolVer" />
-			        		<button type="button" class="btn modalChkBtn">중복확인</button>
-			        		
+			        		<button type="button" class="btn modalChkBtn">${msgs.TX110}</button>
 			        		<p class="modalChkText modalProtocolChkText" style="display: none;"></p>
 			        	</li>
-			        	<li>
-			        		<span class="madalSub">사용여부</span>
-			        		<label class="switch modalInput">
-								<input class="switch-input" type="checkbox" id="modalProtocolUse" name="modalProtocolUse" checked="checked"/>
-								<span class="switch-label"></span> 
-								<span class="switch-handle"></span> 
-							</label>
+			        	<li class="options" id="commonOptions">
+			        		<div class="option-group">
+				        		<span class="madalSub">* ${msgs.TX108}</span>
+				        		<div class="option-group-row">
+					        		<c:forEach var="commonOptions" items="${protocolVerListInfo.commonOptions}" varStatus="commonOpt" >
+								  		<label>
+				        				<input type='checkbox' name='commonOptions' value='<c:out value="${commonOptions.key_code}" />'>
+				        				<span><c:out value="${commonOptions.msg_code}" /></span>
+				        				</label>
+				        			</c:forEach>
+			        			</div>
+		        			</div>
+			        	</li>
+			        	<li class="options" id="detailOptions">
+			        		<div class="option-group">
+				        		<span class="madalSub">* ${msgs.TX109}</span>
+				        		<div class="option-group-row2">
+					        		<c:forEach var="detailOptions" items="${protocolVerListInfo.detailOptions}" varStatus="detailOpt" >
+								  		<label>
+				        				<input type='checkbox' name='detailOptions' value='<c:out value="${detailOptions.key_code}" />'>
+				        				<span><c:out value="${detailOptions.msg_code}" /></span>
+				        				</label>
+				        			</c:forEach>
+			        			</div>
+		        			</div>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">비고</span>
-			        		<input class="form-control modalInput" type="text" id="modalProtocolNote" name="modalProtocolNote" />
+				        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
+				        	<input class="form-control modalInput" type="hidden" id="modalProtocolVerIdx" />
 			        	</li>
-			        	
-			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-			        	
-			        	<input class="form-control modalInput" type="hidden" id="modalProtocolVerIdx" name="modalProtocolVerIdx" />
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="modalRegistBtn()">등록</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn">${msgs.TX008}</button>
 			      </div>
 			    </div>
 			  </div>
 			</div>
-			
-			<!-- 삭제 Modal -->
-			<div class="modal fade" id="protocolVerDelModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog2">
-			    <div class="modal-content">
-			      <div class="modal-header">
-			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
-			        <hr class="modal-hr"/>
-			      </div>
-			      <div class="modal-body">
-			      	<img class="modalImg" src="/img/img-notice.png" />
-			      	<p class="modalDelMsg">삭제하시겠습니까?</p>
-			      	<ul class="modalDelSubMsgDiv">
-			      		<li class="modalDelSubMsg">* 삭제한 프로토콜 버전(은/는) 복구하실 수 없습니다.</li>
-			      	</ul>
-			      	<hr class="modal-hr2"/>
-			      </div>
-			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalDeleteBtn()">확인</button>
-			      </div>
-			    </div>
-			  </div>
-			</div>
-			
-			<!-- 경고 Modal -->
-			<div class="modal fade" id="protocolVerWarnModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog2">
-			    <div class="modal-content">
-			      <div class="modal-header">
-			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
-			        <hr class="modal-hr"/>
-			      </div>
-			      <div class="modal-body">
-			      	<img class="modalImg" src="/img/img-notice_err.png" />
-			      	<p class="modalWarnMsg">프로토콜 버전을 선택하세요.</p>
-			      	<ul class="modalWarnSubMsgDiv">
-			      		<li class="modalWarnSubMsg">* 프로토콜 버전 수정 시 프로토콜 버전이 선택되어야 합니다.</li>
-			      	</ul>
-			      	<hr class="modal-hr2"/>
-			      </div>
-			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>
-			      </div>
-			    </div>
-			  </div>
-			</div>
-			
+			<%@include file="/WEB-INF/includes/modal.jsp"%>
 			<%@include file="/WEB-INF/includes/footer.jsp"%>
 		</div>
 	</body>

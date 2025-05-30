@@ -3,16 +3,10 @@ package com.secrab.na.controller.protocol;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
@@ -27,7 +21,6 @@ import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,6 +56,11 @@ import com.secrab.na.vo.ProtocolVerListVO;
 import com.secrab.na.vo.ProtocolVersionVO;
 import com.secrab.na.vo.ReturnVO;
 
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
+
 
 @Controller
 public class ProtocolVerController {
@@ -91,7 +89,8 @@ public class ProtocolVerController {
 	
 	//페이지 호출 시 리스트
 	@RequestMapping(value={"/protocolVer"}, method= {RequestMethod.GET})
-	public @ResponseBody ModelAndView protocolVerListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("protocolVerListInfo") ProtocolVerListVO vo, HttpSession httpSession) throws Exception {
+	public @ResponseBody ModelAndView protocolVerListView (HttpServletRequest req, HttpServletResponse res, 
+														   @ModelAttribute("protocolVerListInfo") ProtocolVerListVO vo, HttpSession httpSession) {
 		int menuLevel = 0;
 		MenuVO menuVO = new MenuVO();
 		ModelAndView mav = new ModelAndView();
@@ -105,86 +104,104 @@ public class ProtocolVerController {
 		AdmUserVO userVO2 = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String sessonIp = (userVO2.getIp());
 		
-		if(req.getHeader("referer") != "") {
-			logger.info("protocolVerList Session ID Check Start");
-			
-			List<AdmSessionVO> sessionList = userMapper.selAdmSessionIp(sessonIp);
-			String sessionId = sessionList.get(0).getAdm_session_id();
-			
-			boolean isValidSessionID = false;
-			try {
-				isValidSessionID = Pbkdf2PasswordEncoderUtil.matches(sessionId, urlStr[1]);
-			} catch (Exception e) {
+		try {
+			if(req.getHeader("referer") != "") {
+				logger.info("protocolVerList Session ID Check Start");
+				
+				List<AdmSessionVO> sessionList = userMapper.selAdmSessionIp(sessonIp);
+				String sessionId = sessionList.get(0).getAdm_session_id();
+				
+				boolean isValidSessionID = false;
 				try {
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
-				} catch (IOException ioe) {
-					logger.error(ioe.getMessage());
-				}
-			}
-			
-			if(isValidSessionID == false) {
-				mav.setViewName("error/405");
-			} else {
-				logger.info("protocolVerList Session ID Check End");
-		
-				if(sessionChk.equals("OK")) {
-					AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-					
-					menuVO.setUrl("/protocolVer");
-					menuLevel = menuMapper.chkUserAuth(menuVO);
-					
-					if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
-						logger.info("protocolVerList Start");
-						
-						mav.setViewName("protocol/protocol_ver_list");
-						
-						int nTotalCount = protocolVerMapper.selectProtocolVerCnt(vo);
-						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-						
-						if ( nTotalPages < vo.getPage() ) {
-							vo.setPage(1);
-						}
-						
-						// 현재 페이지 시작점
-						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
-						
-						List<ProtocolVersionVO> protocolVerList =  protocolVerMapper.selectProtocolVer(vo);
-						List<CodeVO> l4ProtocolCodeList = codeMapper.selectPolicyCodeList("L4_PROTOCOL");
-						HashMap<String, Object> codeMap = new HashMap<>();
-						codeMap.put("grp", "protocol");
-						codeMap.put("grp_name", vo.getSelectL4Protocol());
-						List<CodeVO> l7ProtocolCodeList = codeMapper.selectCodeLists(codeMap);
-						vo.setProtocolVerList(protocolVerList);
-						vo.setL4ProtocolCodeList(l4ProtocolCodeList);
-						vo.setL7ProtocolCodeList(l7ProtocolCodeList);
-						vo.setCount(nTotalCount);
-						vo.setPages(nTotalPages);
-						vo.setProtocol_version("0");
-						mav.addObject("protocolVerListInfo", vo);
-						
-						logger.info("protocolVerList End");
-					} else {
-						mav.setViewName("error/405");
+					isValidSessionID = Pbkdf2PasswordEncoderUtil.matches(sessionId, urlStr[1]);
+				} catch (Exception e) {
+					try {
+						elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+						         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+					} catch (IOException ioe) {
+						logger.error(ioe.getMessage());
 					}
+				}
+				
+				if(isValidSessionID == false) {
+					mav.setViewName("error/405");
 				} else {
-					if(sessionChk.equals("duplicate")) {
-						//사용자 세션 삭제
-				    	userMapper.delAdmSession(userVO2.getId());
-				    	
-				    	ReturnVO retVO = new ReturnVO();
-						SessionConfig.removeSession(req.getSession().getId());
-		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
-		    			req.getSession().setAttribute("ret", retVO);
-		    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO2.getId(), userVO2.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
-						req.getSession().removeAttribute("user");
-						mav.setViewName("login/duplicate");
+					logger.info("protocolVerList Session ID Check End");
+			
+					if(sessionChk.equals("OK")) {
+						AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+						
+						menuVO.setUrl("/protocolVer");
+						menuLevel = menuMapper.chkUserAuth(menuVO);
+						
+						if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
+							logger.info("protocolVerList Start");
+							
+							mav.setViewName("protocol/protocol_ver_list");
+							
+							int nTotalCount = protocolVerMapper.selectProtocolVerCnt(vo);
+							int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
+							
+							if ( nTotalPages < vo.getPage() ) {
+								vo.setPage(1);
+							}
+							
+							// 현재 페이지 시작점
+							vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
+							
+							List<ProtocolVersionVO> protocolVerList =  protocolVerMapper.selectProtocolVer(vo);
+							List<CodeVO> l4ProtocolCodeList = codeMapper.selectPolicyCodeList("L4_PROTOCOL");
+							HashMap<String, Object> codeMap = new HashMap<>();
+							codeMap.put("grp", "protocol");
+							codeMap.put("grp_name", vo.getSelectL4Protocol());
+							List<CodeVO> l7ProtocolCodeList = codeMapper.selectCodeLists(codeMap);
+							codeMap.put("grp", "protocol_ver_options");
+							codeMap.put("grp_name", "common");
+							vo.setL4ProtocolCodeList(l4ProtocolCodeList);
+							vo.setL7ProtocolCodeList(l7ProtocolCodeList);
+							List<CodeVO> commonOptions = codeMapper.selectCodeLists(codeMap);
+							codeMap.put("grp_name", "detail");
+							vo.setCommonOptions(commonOptions);
+							List<CodeVO> detailOptions = codeMapper.selectCodeLists(codeMap);
+							vo.setDetailOptions(detailOptions);
+
+							for (ProtocolVersionVO retVo : protocolVerList) {
+								retVo.setCommon_options_text(getOptionText(retVo.getCommon_options(), commonOptions));
+								retVo.setDetail_options_text(getOptionText(retVo.getDetail_options(), detailOptions));
+							}
+							vo.setProtocolVerList(protocolVerList);
+							vo.setCount(nTotalCount);
+							vo.setPages(nTotalPages);
+							vo.setProtocol_version("0");
+							mav.addObject("protocolVerListInfo", vo);
+							
+							logger.info("protocolVerList End");
+						} else {
+							mav.setViewName("error/405");
+						}
 					} else {
-						mav.setViewName(sessionChk);
+						if(sessionChk.equals("duplicate")) {
+							//사용자 세션 삭제
+					    	userMapper.delAdmSession(userVO2.getId());
+					    	
+					    	ReturnVO retVO = new ReturnVO();
+							SessionConfig.removeSession(req.getSession().getId());
+			    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
+			    			req.getSession().setAttribute("ret", retVO);
+			    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO2.getId(), userVO2.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
+							req.getSession().removeAttribute("user");
+							mav.setViewName("login/duplicate");
+						} else {
+							mav.setViewName(sessionChk);
+						}
 					}
 				}
+			} else {
+				mav.setViewName("error/405");
 			}
-		} else {
+		}catch (Exception e) {
+			e.printStackTrace();
+			logger.error("protocolverList select Error : "+e.getMessage());
 			mav.setViewName("error/405");
 		}
 		
@@ -192,19 +209,13 @@ public class ProtocolVerController {
 	}
 	
 	@RequestMapping(value={"/protocolVer"}, method= {RequestMethod.POST})
-	public String protocolVerListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("protocolVerListInfo") ProtocolVerListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
+	public String protocolVerListView (HttpServletRequest req, HttpServletResponse res, 
+										@ModelAttribute("protocolVerListInfo") ProtocolVerListVO vo, RedirectAttributes redirectAttributes, HttpSession httpSession) {
 		logger.info("protocolVerList Redirect Start");
-		
-		if(null != params) {
-			vo = (ProtocolVerListVO) params.get("protocolVerListInfo");
-		}
-		
 		redirectAttributes.addFlashAttribute("protocolVerListInfo", vo);
-		
 		String encdeSessionID = "";
 		try {
 			encdeSessionID = Pbkdf2PasswordEncoderUtil.encode(httpSession.getId());
-			
 		} catch (Exception e) {
 			try {
 				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
@@ -213,10 +224,23 @@ public class ProtocolVerController {
 				logger.error(ioe.getMessage());
 			}
 		}
-		
 		logger.info("protocolVerList Redirect End");
-		
 		return "redirect:/protocolVer?"+encdeSessionID;
+	}
+	
+	private String getOptionText(int options, List<CodeVO> optionList) {
+		StringBuilder str = new StringBuilder();
+		for (CodeVO codeVO : optionList) {
+			String hex = codeVO.getKey_code();
+			if (hex.startsWith("0x") || hex.startsWith("0X")) {
+			    hex = hex.substring(2); // "0x" 제거
+			}
+			int flag = Integer.parseInt(hex, 16);;
+			if ((options & flag) == flag) {
+				str.append(codeVO.getMsg_code()).append(",");
+	        }
+		}
+		return str.toString().endsWith(",")? str.toString().substring(0, str.length() - 1) : str.toString();
 	}
 	
 	//프로토콜 선택 Select Box
@@ -260,36 +284,26 @@ public class ProtocolVerController {
 	}
 	
 	@RequestMapping(value={"/protocolVerRegist"}, method=RequestMethod.POST)
-	public ModelAndView protocolVerRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> protocolVer, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> protocolVerRegistProcess (HttpServletRequest req, HttpServletResponse res, 
+												 @RequestBody Map<String, Object> protocolVer, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		HashMap<String, String> retMap = new HashMap<>();
 		String msg = (String) protocolVer.get("msg");
 		String strResult = "fail";
-		
 		try {
 			logger.info("Protocol Version Insert Start");
-			
 			protocolVerMapper.insProtocolVer(protocolVer);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-			
 		} catch (Exception e) {
 			logger.error("Protocol Version Insert Err " + e);
+			msg = e.getMessage();
 		}
-		
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Protocol Version Insert End");
-		
-		return new ModelAndView("protocol/protocol_ver_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/protocolVerModifyView"}, method=RequestMethod.POST)
@@ -311,65 +325,49 @@ public class ProtocolVerController {
 	}
 	
 	@RequestMapping(value={"/protocolVerModify"}, method=RequestMethod.POST)
-	public ModelAndView protocolVerModifyProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> protocolVer, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> protocolVerModify (HttpServletRequest req, HttpServletResponse res, 
+												 @RequestBody Map<String, Object> protocolVer, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		HashMap<String, String> retMap = new HashMap<>();
 		String msg = (String) protocolVer.get("msg");
 		String strResult = "fail";
-		
 		try {
 			logger.info("Protocol Version Modify Start");
-			
 			protocolVerMapper.uptProtocolVer(protocolVer);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Protocol Version Modify Err " + e);
+			msg = e.getMessage();
 		}
-		
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Protocol Version Modify End");
-		
-		return new ModelAndView("protocol/protocol_ver_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/protocolVerDelete"}, method=RequestMethod.POST)
-	public ModelAndView protocolVerDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> protocolVer, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> protocolVerDelete (HttpServletRequest req, HttpServletResponse res, 
+												 @RequestBody Map<String, Object> protocolVer, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		HashMap<String, String> retMap = new HashMap<>();
 		String msg = (String) protocolVer.get("msg");
 		String strResult = "fail";
-		
 		try {
 			logger.info("Protocol Version Delete Start");
-			
 			protocolVerMapper.delProtocolVer(protocolVer);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Protocol Version Delete Err " + e);
+			msg = e.getMessage();
 		}
-		
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Protocol Version Delete End");
-		
-		return new ModelAndView("protocol/protocol_ver_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value = "/protocolVerExcel", method = RequestMethod.POST)
@@ -468,18 +466,6 @@ public class ProtocolVerController {
 				cell.setCellValue(vo.getVersion());
 				cell.setCellStyle(cellStyle);
 
-				cell = row.createCell(2);
-				if (vo.getUse_yn() == 1 ) {
-		        	cell.setCellValue("사용");
-		        } else {
-		        	cell.setCellValue("미사용");
-		        }
-				cell.setCellStyle(cellStyle);
-				
-				cell = row.createCell(3);
-				cell.setCellValue(vo.getNote());
-				cell.setCellStyle(cellStyle);
-				
 				cell = row.createCell(4);
 				cell.setCellValue(vo.getIns_date());
 				cell.setCellStyle(cellStyle);

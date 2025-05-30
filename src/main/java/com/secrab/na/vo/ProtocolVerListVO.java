@@ -15,11 +15,13 @@ public class ProtocolVerListVO {
 	private List<ProtocolVersionVO> protocolVerList;
 	private List<CodeVO> l4ProtocolCodeList;
 	private List<CodeVO> l7ProtocolCodeList;
+	private List<CodeVO> commonOptions;
+	private List<CodeVO> detailOptions;
 	//private String filterLanguage;
 	
 	private String selectL4Protocol;
 	private String selectL7Protocol;
-	private int selectProtocolVerUse;
+	private String selectProtocolVer;
 
 	/* 현재 페이지 */
 	private int page = 1;
