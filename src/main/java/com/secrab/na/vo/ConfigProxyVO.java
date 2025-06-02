@@ -18,4 +18,8 @@ public class ConfigProxyVO {
 	private String filter;
 	private String description;
 	private String upd_date;
+	
+	/* na에서 따로 사용 */
+	private String pkey;
+	private String note;
 }

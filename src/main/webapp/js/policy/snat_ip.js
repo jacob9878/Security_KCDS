@@ -159,7 +159,7 @@ function search() {
 }
 
 function goPage(page) {
-	var form = document.getElementById("snatIpForm");
+	var form = document.getElementById(getFormId());
 	var syncTag = $("#syncTag").val();
 	if ($(form).find('input[name="syncTag"]').length === 0) {
 		const newInput = $('<input>', {
@@ -173,6 +173,41 @@ function goPage(page) {
 	}
 	document.getElementById("page").value = page;
 	
+	form.submit();
+}
+
+function naGoPage(page) {
+	var form = document.getElementById(getFormId());
+	var syncTag = $("#syncTag").val();
+	if ($(form).find('input[name="syncTag"]').length === 0) {
+		const newInput = $('<input>', {
+			type: 'hidden',
+			name: 'syncTag',
+			value: syncTag
+		});
+		$(form).append(newInput);
+	}else{
+		$('input[name="syncTag"]').val(syncTag);
+	}
+	document.getElementById("naPage").value = page;
+	
+	form.submit();
+}
+
+function cdsGoPage(page) {
+	var form = document.getElementById(getFormId());
+	var syncTag = $("#syncTag").val();
+	if ($(form).find('input[name="syncTag"]').length === 0) {
+		const newInput = $('<input>', {
+			type: 'hidden',
+			name: 'syncTag',
+			value: syncTag
+		});
+		$(form).append(newInput);
+	}else{
+		$('input[name="syncTag"]').val(syncTag);
+	}
+	document.getElementById("cdsPage").value = page;
 	form.submit();
 }
 
@@ -407,6 +442,15 @@ function modalClear(){
 	$("#modalCdsSourceIp").val("");
 	$("#modalSelectCdsLocation").val("");
 	$("#modalCdsNatIp").val("");
-	
-	
+}
+
+function getFormId(){
+	var activeTab = $("#tabId").val(), retStr="snatIpForm";
+	if(activeTab=="#cdssnatip"){
+		retStr = "cdsSnatIpForm";
+	} 
+	else if (activeTab=="#nasnatip"){
+		retStr = "naSnatIpForm";
+	}
+	return retStr;
 }

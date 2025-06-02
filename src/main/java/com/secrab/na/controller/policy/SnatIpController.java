@@ -44,12 +44,10 @@ import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
-import com.secrab.na.vo.CdsSnatIpListVO;
-import com.secrab.na.vo.CdsSnatIpVO;
+
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
-import com.secrab.na.vo.NaSnatIpListVO;
-import com.secrab.na.vo.NaSnatIpVO;
+
 import com.secrab.na.vo.ReturnVO;
 import com.secrab.na.vo.SnatIpListVO;
 import com.secrab.na.vo.SnatIpVO;
@@ -102,8 +100,6 @@ public class SnatIpController {
 	@RequestMapping(value={"/snatIp"}, method= {RequestMethod.GET})
 	public @ResponseBody ModelAndView snatIpListView (HttpServletRequest req, HttpServletResponse res, 
 													  @ModelAttribute("snatIpListInfo")SnatIpListVO vo, 
-													  @ModelAttribute("naSnatIpListInfo") NaSnatIpListVO navo, 
-													  @ModelAttribute("cdsSnatIpListInfo") CdsSnatIpListVO cdsvo, 
 													  HttpSession httpSession) throws Exception {
 		int menuLevel = 0;
 		MenuVO menuVO = new MenuVO();
@@ -169,49 +165,38 @@ public class SnatIpController {
 						vo.setCount(sTotalCount);
 						vo.setPages(sTotalPages);
 						
-						int naSTotalCount = snatIpMapper.selectNaSnatCnt(navo);
+						int naSTotalCount = snatIpMapper.selectNaSnatCnt(vo);
 						
-						int naSTotalPages = (naSTotalCount%navo.getNaListCount()) > 0 ?(naSTotalCount/navo.getNaListCount()) + 1 : (naSTotalCount/navo.getNaListCount());
+						int naSTotalPages = (naSTotalCount%vo.getNaListCount()) > 0 ?(naSTotalCount/vo.getNaListCount()) + 1 : (naSTotalCount/vo.getNaListCount());
 						
-						if(naSTotalPages < navo.getNaPage()) {
-							navo.setNaPage(1);
+						if(naSTotalPages < vo.getNaPage()) {
+							vo.setNaPage(1);
 						}
 						
-						List<NaSnatIpVO> naSnatIpList = snatIpMapper.selectNaSnatIp(navo);
+						List<SnatIpVO> naSnatIpList = snatIpMapper.selectNaSnatIp(vo);
 						
-						navo.setNaSnatIpList(naSnatIpList);
-						navo.setNaCount(naSTotalCount);
-						navo.setNaPages(naSTotalPages);
+						vo.setNaSnatIpList(naSnatIpList);
+						vo.setNaCount(naSTotalCount);
+						vo.setNaPages(naSTotalPages);
 						
-						//DB Conn Test
-						Connection connection = null;
-						try  {
-							connection = cdsDatasource.getConnection();
-							// cds proxy_config list start
-							int cdsSTotalCount = cdsSnatIpMapper.selectCdsSnatIpCnt(cdsvo);
-							int cdsSnatPages = (cdsSTotalCount%cdsvo.getCdsListCount()) > 0 ? (cdsSTotalCount/cdsvo.getCdsListCount()) + 1 : (cdsSTotalCount/cdsvo.getCdsListCount()) ;
+						// cds proxy_config list start
+						int cdsSTotalCount = cdsSnatIpMapper.selectCdsSnatIpCnt(vo);
+						int cdsSnatPages = (cdsSTotalCount%vo.getCdsListCount()) > 0 ? (cdsSTotalCount/vo.getCdsListCount()) + 1 : (cdsSTotalCount/vo.getCdsListCount()) ;
 							
-							if ( cdsSnatPages < cdsvo.getCdsPage() ) {
-								cdsvo.setCdsPage(1);
-							}
-							
-							cdsvo.setCdsPageIndex((cdsvo.getCdsPage() - 1) * cdsvo.getCdsListCount());
-							
-							List<CdsSnatIpVO> cdsSnatIpList = cdsSnatIpMapper.selectCdsSnatIp(cdsvo);
-							
-							cdsvo.setCdsSnatIpList(cdsSnatIpList);
-							cdsvo.setCdsCount(cdsSTotalCount);
-							cdsvo.setCdsPages(cdsSnatPages);
-							mav.addObject("cdsSnatIpListInfo", cdsvo);
-						}catch (Exception e) {
-							logger.error("Cds connection Fail");
+						if ( cdsSnatPages < vo.getCdsPage() ) {
+							vo.setCdsPage(1);
 						}
-						finally {
-							if ( connection != null ) connection.close();
-						}
+							
+						vo.setCdsPageIndex((vo.getCdsPage() - 1) * vo.getCdsListCount());
+						
+						List<SnatIpVO> cdsSnatIpList = cdsSnatIpMapper.selectCdsSnatIp(vo);
+							
+						vo.setCdsSnatIpList(cdsSnatIpList);
+						vo.setCdsCount(cdsSTotalCount);
+						vo.setCdsPages(cdsSnatPages);
+						
 						vo.setSyncTag(vo.getSyncTag() == null ? true : vo.getSyncTag());
 						mav.addObject("snatIpListInfo", vo);
-						mav.addObject("naSnatIpListInfo", navo);
 					}
 				}else {
 					if(sessionChk.equals("duplicate")) {
@@ -246,62 +231,6 @@ public class SnatIpController {
 		}
 		
 		redirectAttributes.addFlashAttribute("snatIpListInfo", vo);
-		
-		String encdeSessionID = "";
-		try {
-			encdeSessionID = Pbkdf2PasswordEncoderUtil.encode(httpSession.getId());
-			
-		} catch (Exception e) {
-			try {
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
-			} catch (IOException ioe) {
-				logger.error(ioe.getMessage());
-			}
-		}
-		
-		logger.info("snatIpList Redirect End");
-		
-		return "redirect:/snatIp?"+encdeSessionID;
-	}
-	
-	@RequestMapping(value={"/naSnatIp"}, method= {RequestMethod.POST})
-	public String naSnatIpListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("naSnatIpListInfo") NaSnatIpListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
-		logger.info("snatIpList Redirect Start");
-		
-		if(null != params) {
-			vo = (NaSnatIpListVO) params.get("naSnatIpListInfo");
-		}
-		
-		redirectAttributes.addFlashAttribute("naSnatIpListInfo", vo);
-		
-		String encdeSessionID = "";
-		try {
-			encdeSessionID = Pbkdf2PasswordEncoderUtil.encode(httpSession.getId());
-			
-		} catch (Exception e) {
-			try {
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
-			} catch (IOException ioe) {
-				logger.error(ioe.getMessage());
-			}
-		}
-		
-		logger.info("snatIpList Redirect End");
-		
-		return "redirect:/snatIp?"+encdeSessionID;
-	}
-	
-	@RequestMapping(value={"/cdsSnatIp"}, method= {RequestMethod.POST})
-	public String cdsSnatIpListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("cdsSnatIpListInfo") CdsSnatIpListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
-		logger.info("snatIpList Redirect Start");
-		
-		if(null != params) {
-			vo = (CdsSnatIpListVO) params.get("cdsSnatIpListInfo");
-		}
-		
-		redirectAttributes.addFlashAttribute("cdsSnatIpListInfo", vo);
 		
 		String encdeSessionID = "";
 		try {
@@ -385,8 +314,8 @@ public class SnatIpController {
 	}
 	
 	@RequestMapping(value={"/cdsSnatModifyView"}, method= {RequestMethod.POST})
-	public @ResponseBody List<CdsSnatIpVO> cdsSnatIpModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) throws Exception {
-		List<CdsSnatIpVO> cdsSnatIpList = new ArrayList<CdsSnatIpVO>();
+	public @ResponseBody List<SnatIpVO> cdsSnatIpModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) throws Exception {
+		List<SnatIpVO> cdsSnatIpList = new ArrayList<SnatIpVO>();
 		
 		try {
 			logger.info("CDS snatModifyView Start");

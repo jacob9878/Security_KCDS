@@ -49,12 +49,8 @@ import com.secrab.na.util.CommonUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.CodeVO;
-import com.secrab.na.vo.CommonConfigProxyListVO;
-import com.secrab.na.vo.CommonConfigProxyVO;
 import com.secrab.na.vo.ConfigProxyVO;
 import com.secrab.na.vo.MenuVO;
-import com.secrab.na.vo.NaConfigProxyListVO;
-import com.secrab.na.vo.NaConfigProxyVO;
 import com.secrab.na.vo.ProxyListVO;
 import com.secrab.na.vo.ReturnVO;
 import com.secrab.na.vo.AdmSessionVO;
@@ -104,9 +100,7 @@ public class ProxyConfigController {
 	//페이지 호출 시 리스트
 	@RequestMapping(value={"/proxyConfig"}, method= {RequestMethod.GET})
 	public @ResponseBody ModelAndView proxyConfigListView (HttpServletRequest req, HttpServletResponse res, 
-															@ModelAttribute("commonConfigListInfo")CommonConfigProxyListVO commonVo, 
-															@ModelAttribute("proxyConfigListInfo") NaConfigProxyListVO vo, 
-															@ModelAttribute("cdsProxyConfigListInfo") ProxyListVO cdsvo, 
+															@ModelAttribute("proxyConfigListInfo") ProxyListVO vo, 
 															HttpSession httpSession) throws Exception {
 		int menuLevel = 0;
 		MenuVO menuVO = new MenuVO();
@@ -157,21 +151,21 @@ public class ProxyConfigController {
 
 						
 						// 공통 config_proxy list start 
-						int commonTotalCount = proxyConfigMapper.selectCommonProxyConfigCnt(commonVo);
-						int commonTotalPages = (commonTotalCount%commonVo.getListCount()) > 0 ? (commonTotalCount/commonVo.getListCount()) + 1 : (commonTotalCount/commonVo.getListCount());
+						int commonTotalCount = proxyConfigMapper.selectCommonProxyConfigCnt(vo);
+						int commonTotalPages = (commonTotalCount%vo.getListCount()) > 0 ? (commonTotalCount/vo.getListCount()) + 1 : (commonTotalCount/vo.getListCount());
 						
-						if ( commonTotalPages < commonVo.getPage() ) {
-							commonVo.setPage(1);
+						if ( commonTotalPages <vo.getPage() ) {
+							vo.setPage(1);
 						}
 						
 						// 현재 페이지 시작점
-						commonVo.setPageIndex((commonVo.getPage() - 1) * commonVo.getListCount());
+						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 						
-						List<CommonConfigProxyVO> commonProxyConfigList = proxyConfigMapper.selectCommonProxyConfig(commonVo);
+						List<ConfigProxyVO> commonProxyConfigList = proxyConfigMapper.selectCommonProxyConfig(vo);
 						
-						commonVo.setProxyConfigList(commonProxyConfigList);
-						commonVo.setCount(commonTotalCount);
-						commonVo.setPages(commonTotalPages);
+						vo.setProxyConfigList(commonProxyConfigList);
+						vo.setCount(commonTotalCount);
+						vo.setPages(commonTotalPages);
 						
 						
 						
@@ -186,40 +180,29 @@ public class ProxyConfigController {
 						// 현재 페이지 시작점
 						vo.setNaPageIndex((vo.getNaPage() - 1) * vo.getNaListCount());
 						
-						List<NaConfigProxyVO> proxyConfigList = proxyConfigMapper.selectProxyConfig(vo);
+						List<ConfigProxyVO> naProxyConfigList = proxyConfigMapper.selectProxyConfig(vo);
 						
-						vo.setProxyConfigList(proxyConfigList);
+						vo.setNaProxyConfigList(naProxyConfigList);
 						vo.setNaCount(nTotalCount);
 						vo.setNaPages(nTotalPages);
 					
-						//DB Conn Test
-						Connection connection = null;
-						try {
-							connection = cdsDatasource.getConnection();
-							// cds proxy_config list start
-							int cdsProxyTotalCount = proxyMapper.selectProxyCnt(cdsvo);
-							int cdsProxyPages = (cdsProxyTotalCount%cdsvo.getProxyListCount()) > 0 ? (cdsProxyTotalCount/cdsvo.getProxyListCount()) + 1 : (cdsProxyTotalCount/cdsvo.getProxyListCount()) ;
+
+						// cds proxy_config list start
+						int cdsProxyTotalCount = proxyMapper.selectProxyCnt(vo);
+						int cdsProxyPages = (cdsProxyTotalCount%vo.getProxyListCount()) > 0 ? (cdsProxyTotalCount/vo.getProxyListCount()) + 1 : (cdsProxyTotalCount/vo.getProxyListCount()) ;
 							
-							if ( cdsProxyPages < cdsvo.getProxyPage() ) {
-								cdsvo.setProxyPage(1);
-							}
-							cdsvo.setProxyPageIndex((cdsvo.getProxyPage() - 1) * cdsvo.getProxyListCount());
-							List<ConfigProxyVO> cdsProxyConfigList = proxyMapper.selectProxy(cdsvo);
-							
-							cdsvo.setProxyList(cdsProxyConfigList);
-							cdsvo.setProxyCount(cdsProxyTotalCount);
-							cdsvo.setProxyPages(cdsProxyPages);
-							
-							mav.addObject("cdsProxyConfigListInfo", cdsvo);
-							
-						 }catch (Exception e) {
-							vo.setErrCode(500);
+						if ( cdsProxyPages < vo.getProxyPage() ) {
+							vo.setProxyPage(1);
 						}
-						finally {
-							if ( connection != null ) connection.close();
-						}
-						commonVo.setSyncTag((commonVo.getSyncTag() == null ? true : commonVo.getSyncTag()));
-						mav.addObject("commonConfigListInfo",commonVo);
+						vo.setProxyPageIndex((vo.getProxyPage() - 1) * vo.getProxyListCount());
+						List<ConfigProxyVO> cdsProxyConfigList = proxyMapper.selectProxy(vo);
+							
+						vo.setCdsProxyConfigList(cdsProxyConfigList);
+						vo.setProxyCount(cdsProxyTotalCount);
+						vo.setProxyPages(cdsProxyPages);
+							
+							
+						vo.setSyncTag((vo.getSyncTag() == null ? true : vo.getSyncTag()));
 						mav.addObject("proxyConfigListInfo", vo);
 						
 						logger.info("proxyConfigList End");
@@ -293,14 +276,14 @@ public class ProxyConfigController {
 	}
 	
 	@RequestMapping(value={"/proxyConfig"}, method= {RequestMethod.POST})
-	public String proxyConfigListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("commonConfigListInfo") CommonConfigProxyListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
+	public String proxyConfigListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("proxyConfigListInfo") ProxyListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
 		logger.info("proxyConfigList Redirect Start");
 		
 		if(null != params) {
-			vo = (CommonConfigProxyListVO) params.get("commonConfigListInfo");
+			vo = (ProxyListVO) params.get("proxyConfigListInfo");
 		}
 		
-		redirectAttributes.addFlashAttribute("commonConfigListInfo", vo);
+		redirectAttributes.addFlashAttribute("proxyConfigListInfo", vo);
 		
 		String encdeSessionID = "";
 		try {
@@ -321,11 +304,11 @@ public class ProxyConfigController {
 	}
 	
 	@RequestMapping(value={"/naproxyconfig"}, method= {RequestMethod.POST})
-	public String naProxyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("proxyConfigListInfo") NaConfigProxyListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
+	public String naProxyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("proxyConfigListInfo") ProxyListVO  vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
 		logger.info("naProxyList Redirect Start");
 		
 		if(null != params) {
-			vo = (NaConfigProxyListVO) params.get("proxyConfigListInfo");
+			vo = (ProxyListVO) params.get("proxyConfigListInfo");
 		}
 		
 		redirectAttributes.addFlashAttribute("proxyConfigListInfo", vo);
@@ -348,14 +331,14 @@ public class ProxyConfigController {
 		return "redirect:/proxyConfig?"+encdeSessionID;
 	}
 	@RequestMapping(value={"/cdsproxy"}, method= {RequestMethod.POST})
-	public String cdsProxyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("cdsProxyConfigListInfo") ProxyListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
+	public String cdsProxyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("proxyConfigListInfo") ProxyListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
 		logger.info("proxyList Redirect Start");
 		
 		if(null != params) {
-			vo = (ProxyListVO) params.get("cdsProxyConfigListInfo");
+			vo = (ProxyListVO) params.get("proxyConfigListInfo");
 		}
 		
-		redirectAttributes.addFlashAttribute("cdsProxyConfigListInfo", vo);
+		redirectAttributes.addFlashAttribute("proxyConfigListInfo", vo);
 		
 		String encdeSessionID = "";
 		try {
@@ -377,8 +360,8 @@ public class ProxyConfigController {
 	
 	
 	@RequestMapping(value={"/proxyConfigModifyView"}, method=RequestMethod.POST)
-	public @ResponseBody List<NaConfigProxyVO> proxyConfigModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy) throws Exception {
-		List<NaConfigProxyVO> proxyConfigList = new ArrayList<NaConfigProxyVO>();
+	public @ResponseBody List<ConfigProxyVO> proxyConfigModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy) throws Exception {
+		List<ConfigProxyVO> proxyConfigList = new ArrayList<ConfigProxyVO>();
 		
 		try {
 			logger.info("ProxyConfigModifyView Start");

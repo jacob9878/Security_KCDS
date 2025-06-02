@@ -81,7 +81,6 @@ $(function() {
 	$("#proxyConfigModifyBtn").click(function(){
 		//필수 값 체크
 		var proxyConfigKey = $(":input:radio[name=selectCommonProxyConfigKey]:checked").val();
-		console.log("proxyConfigKey : " + proxyConfigKey);
 		
 		var dataObj = {
 				idx: Number(proxyConfigKey)
@@ -116,7 +115,6 @@ $(function() {
 							console.log("proxyConfigModifyView err : "+e.responseText);
 						},
 						success: function(data){
-							console.log(data);
 							
 							if(data[0].location == 1){
 								$('#modalNaProxyLocation').val("H");

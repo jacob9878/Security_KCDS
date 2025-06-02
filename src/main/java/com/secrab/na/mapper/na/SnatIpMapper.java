@@ -15,11 +15,11 @@ public interface SnatIpMapper {
 	
 	public List<SnatIpVO> selectSnatIp(SnatIpListVO vo) throws Exception;
 	
-	public List<NaSnatIpVO> selectNaSnatIp(NaSnatIpListVO vo) throws Exception;
+	public List<SnatIpVO> selectNaSnatIp(SnatIpListVO vo) throws Exception;
 	
 	public int selectSnatCnt(SnatIpListVO vo) throws Exception;
 	
-	public int selectNaSnatCnt(NaSnatIpListVO vo) throws Exception;
+	public int selectNaSnatCnt(SnatIpListVO vo) throws Exception;
 	
 	List<SnatIpVO> selectSnatIpModifyView(Map<String, Object> snat)throws Exception; 
 	

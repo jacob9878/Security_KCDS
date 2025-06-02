@@ -8,8 +8,6 @@
 		<meta name="_csrf" content="${_csrf.token}"/>
 		<%@ include file="/WEB-INF/includes/common.jsp" %>
 		<script src="/js/policy/snat_ip.js"></script>
-		<script src="/js/policy/na_snat_ip.js"></script>
-		<script src="/js/policy/cds_snat_ip.js"></script>
 	</head>
 	<body>
 		<div class="wrapper">
@@ -196,10 +194,10 @@
 			          	</div>
 			          	
 			          	<div class="box-body tab-pane fade" id="nasnatip" >
-				          	<form id="naSnatIpForm" commandName="naSnatIpInfo" action="naSnatIp" method="POST">
+				          	<form id="naSnatIpForm" commandName="naSnatIpInfo" action="snatIp" method="POST">
 				          		<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-				          		<input type="hidden" id="naPage" name="naPage" value="${naSnatIpListInfo.naPage}"/>
-								<input type="hidden" id="naSnatIpTab" name="naSnatIpTab" value="${naSnatIpListInfo.naSnatIpTab}"/>
+				          		<input type="hidden" id="naPage" name="naPage" value="${snatIpListInfo.naPage}"/>
+								<input type="hidden" id="naSnatIpTab" name="naSnatIpTab" value="${snatIpListInfo.naSnatIpTab}"/>
 			                       	<div class="content">
 			                       		<div class="tableDiv">
 			                       			<table class="table">
@@ -208,27 +206,27 @@
 														<th>도메인</th>
 													    <td><select id="selectNaSnatIpLocation" name="selectNaSnatIpLocation" class="form-control">
 																<option value="0">전체</option>
-															  	<option value="1" <c:if test="${naSnatIpListInfo.selectNaSnatIpLocation eq 1}">selected</c:if>>H</option>
-															  	<option value="2" <c:if test="${naSnatIpListInfo.selectNaSnatIpLocation eq 2}">selected</c:if>>N</option>
+															  	<option value="1" <c:if test="${snatIpListInfo.selectNaSnatIpLocation eq 1}">selected</c:if>>H</option>
+															  	<option value="2" <c:if test="${snatIpListInfo.selectNaSnatIpLocation eq 2}">selected</c:if>>N</option>
 															</select></td>
 													    <th>사용여부</th>
 														<td>
 															<select id="selectNaSnatIpEnable" name="selectNaSnatIpEnable" class="form-control">
-																<option value="1" <c:if test="${naSnatIpListInfo.selectNaSnatIpEnable eq 1}">selected</c:if>>사용</option>
+																<option value="1" <c:if test="${snatIpListInfo.selectNaSnatIpEnable eq 1}">selected</c:if>>사용</option>
 																<option value="0">미사용</option> 
 															</select>
 														</td>
 														<th>Source-IP</th>
 														<td>
-															<input class="form-control" type="text" id="inputNaSourceIp" name="inputNaSourceIp" value="${naSnatIpListInfo.inputNaSourceIp}">
+															<input class="form-control" type="text" id="inputNaSourceIp" name="inputNaSourceIp" value="${snatIpListInfo.inputNaSourceIp}">
 														</td>
 														<th>NAT-IP</th>
 														<td>
-															<input class="form-control" type="text" id="inputNaNATIp" name="inputNaNATIp" value="${naSnatIpListInfo.inputNaNATIp}">
+															<input class="form-control" type="text" id="inputNaNATIp" name="inputNaNATIp" value="${snatIpListInfo.inputNaNATIp}">
 														</td>
 														<th>이름</th>
 														<td>
-															<input class="form-control" type="text" id="inputNaName" name="inputNaName" value="${naSnatIpListInfo.inputNaName}">
+															<input class="form-control" type="text" id="inputNaName" name="inputNaName" value="${snatIpListInfo.inputNaName}">
 														</td>
 													</tr>
 												</tbody>
@@ -252,11 +250,11 @@
 												  	<div class="total_box">Total <c:out value="${naSnatIpListInfo.naCount}" /></div>
 												  	
 												  	<select class="page_box" id="naPageNumList" name="naListCount">
-														<option value="10" <c:out value="${naSnatIpListInfo.naListCount eq '10'?'selected':''}"/>>10개씩</option>
-														<option value="20" <c:out value="${naSnatIpListInfo.naListCount eq '20'?'selected':''}"/>>20개씩</option>
-														<option value="30" <c:out value="${naSnatIpListInfo.naListCount eq '30'?'selected':''}"/>>30개씩</option>
-														<option value="40" <c:out value="${naSnatIpListInfo.naListCount eq '40'?'selected':''}"/>>40개씩</option>
-														<option value="50" <c:out value="${naSnatIpListInfo.naListCount eq '50'?'selected':''}"/>>50개씩</option>												
+														<option value="10" <c:out value="${snatIpListInfo.naListCount eq '10'?'selected':''}"/>>10개씩</option>
+														<option value="20" <c:out value="${snatIpListInfo.naListCount eq '20'?'selected':''}"/>>20개씩</option>
+														<option value="30" <c:out value="${snatIpListInfo.naListCount eq '30'?'selected':''}"/>>30개씩</option>
+														<option value="40" <c:out value="${snatIpListInfo.naListCount eq '40'?'selected':''}"/>>40개씩</option>
+														<option value="50" <c:out value="${snatIpListInfo.naListCount eq '50'?'selected':''}"/>>50개씩</option>												
 													</select>
 												</div>
 												
@@ -284,14 +282,14 @@
 													     </thead>
 													     <tbody>
 															 <c:choose>
-																<c:when test="${naSnatIpListInfo.naCount eq 0 }">
+																<c:when test="${snatIpListInfo.naCount eq 0 }">
 																	<tr>
 																		<td colspan="7" class="nosearch_row">검색 결과가 없습니다.</td>
 																	</tr>
 																</c:when>
 																<c:otherwise>
-																	<c:set var="index" value="${1 + ((naSnatIpListInfo.naPage - 1) * naSnatIpListInfo.naListCount)}"/>
-																	<c:forEach var="naSnatIpList" items="${naSnatIpListInfo.naSnatIpList}" varStatus="policy" >
+																	<c:set var="index" value="${1 + ((snatIpListInfo.naPage - 1) * snatIpListInfo.naListCount)}"/>
+																	<c:forEach var="naSnatIpList" items="${snatIpListInfo.naSnatIpList}" varStatus="policy" >
 																		<tr id="row-${index}" onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick="clickListEventHN(this,'selectNaSnatIpIdx')">	
 																			<td class="hiddenRadio"><input type=radio id="selectNaSnatIpIdx" class="hiddenRadio" name="selectNaSnatIpIdx" value="${naSnatIpList.idx}"></td>
 																			<td><c:out value="${index}" /></td>
@@ -320,10 +318,10 @@
 												</div>
 												
 												<div class="pagingWrap">
-													 <c:if test="${naSnatIpListInfo.naCount ne 0}">
+													 <c:if test="${snatIpListInfo.naCount ne 0}">
 														<div class="paging">
-															<navi:pager totalCnt="${naSnatIpListInfo.naCount}" pg="${naSnatIpListInfo.naPage}"
-																groupSize="${naSnatIpListInfo.naListCount}" pagingSize="10"
+															<navi:pager totalCnt="${snatIpListInfo.naCount}" pg="${snatIpListInfo.naPage}"
+																groupSize="${snatIpListInfo.naListCount}" pagingSize="10"
 																jsFuncNm="naGoPage"
 																prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
 																nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
@@ -337,10 +335,10 @@
 				                </form>
 			          	</div>
 			          	<div class="box-body tab-pane fade" id="cdssnatip" >
-			          		<form id="cdsSnatIpForm" commandName="cdsSnatIpInfo" action="cdsSnatIp" method="POST">
+			          		<form id="cdsSnatIpForm" commandName="cdsSnatIpInfo" action="snatIp" method="POST">
 			          			<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-								<input type="hidden" id="cdsPage" name="cdsPage" value="${cdsSnatIpListInfo.cdsPage}"/>
-								<input type="hidden" id="cdsSnatIpTab" name="cdsSnatIpTab" value="${cdsSnatIpListInfo.cdsSnatIpTab}"/>
+								<input type="hidden" id="cdsPage" name="cdsPage" value="${snatIpListInfo.cdsPage}"/>
+								<input type="hidden" id="cdsSnatIpTab" name="cdsSnatIpTab" value="${snatIpListInfo.cdsSnatIpTab}"/>
 			          			<div class="content">
 			          				<div class="tableDiv">
 			          					<table class="table">
@@ -349,27 +347,27 @@
 													<th>도메인</th>
 												    <td><select id="selectCdsSnatIpLocation" name="selectCdsSnatIpLocation" class="form-control">
 															<option value="0">전체</option>
-														  	<option value="1" <c:if test="${cdsSnatIpListInfo.selectCdsSnatIpLocation eq 1}">selected</c:if>>H</option>
-														  	<option value="2" <c:if test="${cdsSnatIpListInfo.selectCdsSnatIpLocation eq 2}">selected</c:if>>N</option>
+														  	<option value="1" <c:if test="${snatIpListInfo.selectCdsSnatIpLocation eq 1}">selected</c:if>>H</option>
+														  	<option value="2" <c:if test="${snatIpListInfo.selectCdsSnatIpLocation eq 2}">selected</c:if>>N</option>
 														</select></td>
 												     <th>사용여부</th>
 													 <td>
 														<select id="selectCdsSnatIpEnable" name="selectCdsSnatIpEnable" class="form-control">
-															<option value="1" <c:if test="${cdsSnatIpListInfo.selectCdsSnatIpEnable eq 1}">selected</c:if>>사용</option>
+															<option value="1" <c:if test="${snatIpListInfo.selectCdsSnatIpEnable eq 1}">selected</c:if>>사용</option>
 															<option value="0">미사용</option> 
 														</select>
 													</td>
 													<th>Source-IP</th>
 													<td>
-														<input class="form-control" type="text" id="inputCdsSourceIp" name="inputCdsSourceIp" value="${cdsSnatIpListInfo.inputCdsSourceIp}">
+														<input class="form-control" type="text" id="inputCdsSourceIp" name="inputCdsSourceIp" value="${snatIpListInfo.inputCdsSourceIp}">
 													</td>
 													<th>NAT-IP</th>
 													<td>
-														<input class="form-control" type="text" id="inputCdsNATIp" name="inputCdsNATIp" value="${cdsSnatIpListInfo.inputCdsNATIp}">
+														<input class="form-control" type="text" id="inputCdsNATIp" name="inputCdsNATIp" value="${snatIpListInfo.inputCdsNATIp}">
 													</td>
 													<th>이름</th>
 													<td>
-														<input class="form-control" type="text" id="inputCdsName" name="inputCdsName" value="${cdsSnatIpListInfo.inputCdsName}">
+														<input class="form-control" type="text" id="inputCdsName" name="inputCdsName" value="${snatIpListInfo.inputCdsName}">
 													</td>
 												</tr>
 			          						</tbody>				
@@ -386,13 +384,13 @@
 			                            </div>
 			                            <div class="listBox">
 			                            	<div class="page_count">
-											<div class="total_box">Total <c:out value="${cdsSnatIpListInfo.cdsCount}" /></div>  	
+											<div class="total_box">Total <c:out value="${snatIpListInfo.cdsCount}" /></div>  	
 												<select class="page_box" id="cdsPageNumList" name="cdsListCount">
-													<option value="10" <c:out value="${cdsSnatIpListInfo.cdsListCount eq '10'?'selected':''}"/>>10개씩</option>
-													<option value="20" <c:out value="${cdsSnatIpListInfo.cdsListCount eq '20'?'selected':''}"/>>20개씩</option>
-													<option value="30" <c:out value="${cdsSnatIpListInfo.cdsListCount eq '30'?'selected':''}"/>>30개씩</option>
-													<option value="40" <c:out value="${cdsSnatIpListInfo.cdsListCount eq '40'?'selected':''}"/>>40개씩</option>
-													<option value="50" <c:out value="${cdsSnatIpListInfo.cdsListCount eq '50'?'selected':''}"/>>50개씩</option>												
+													<option value="10" <c:out value="${snatIpListInfo.cdsListCount eq '10'?'selected':''}"/>>10개씩</option>
+													<option value="20" <c:out value="${snatIpListInfo.cdsListCount eq '20'?'selected':''}"/>>20개씩</option>
+													<option value="30" <c:out value="${snatIpListInfo.cdsListCount eq '30'?'selected':''}"/>>30개씩</option>
+													<option value="40" <c:out value="${snatIpListInfo.cdsListCount eq '40'?'selected':''}"/>>40개씩</option>
+													<option value="50" <c:out value="${snatIpListInfo.cdsListCount eq '50'?'selected':''}"/>>50개씩</option>												
 												</select>
 											</div>
 											<div class="tableSubDiv">
@@ -419,14 +417,14 @@
 												     </thead>
 													 <tbody>
 														<c:choose>
-															<c:when test="${cdsSnatIpListInfo.cdsCount eq 0 }">
+															<c:when test="${snatIpListInfo.cdsCount eq 0 }">
 																<tr>
 																	<td colspan="7" class="nosearch_row">검색 결과가 없습니다.</td>
 																</tr>
 															</c:when>
 															<c:otherwise>
-																<c:set var="index" value="${1 + ((cdsSnatIpListInfo.cdsPage - 1) * cdsSnatIpListInfo.cdsListCount)}"/>
-																<c:forEach var="cdsSnatIpList" items="${cdsSnatIpListInfo.cdsSnatIpList}" varStatus="policy" >
+																<c:set var="index" value="${1 + ((snatIpListInfo.cdsPage - 1) * snatIpListInfo.cdsListCount)}"/>
+																<c:forEach var="cdsSnatIpList" items="${snatIpListInfo.cdsSnatIpList}" varStatus="policy" >
 																	<tr id="row-${index}" onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick="clickListEventHN(this,'selectCdsSnatIpIdx')">	
 																		<td class="hiddenRadio"><input type=radio id="selectCdsSnatIpIdx" class="hiddenRadio" name="selectCdsSnatIpIdx" value="${cdsSnatIpList.idx}"></td>
 																		<td><c:out value="${index}" /></td>
@@ -454,10 +452,10 @@
 												</table>
 											</div>
 											<div class="pagingWrap">
-												<c:if test="${cdsSnatIpListInfo.cdsCount ne 0}">
+												<c:if test="${snatIpListInfo.cdsCount ne 0}">
 													<div class="paging">
-														<navi:pager totalCnt="${cdsSnatIpListInfo.cdsCount}" pg="${cdsSnatIpListInfo.cdsPage}"
-															groupSize="${cdsSnatIpListInfo.cdsListCount}" pagingSize="10"
+														<navi:pager totalCnt="${snatIpListInfo.cdsCount}" pg="${snatIpListInfo.cdsPage}"
+															groupSize="${snatIpListInfo.cdsListCount}" pagingSize="10"
 															jsFuncNm="cdsGoPage"
 															prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
 															nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"

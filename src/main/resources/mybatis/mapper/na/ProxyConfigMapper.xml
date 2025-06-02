@@ -2,11 +2,11 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
     
 <mapper namespace="com.secrab.na.mapper.na.ProxyConfigMapper">
-	<select id="selectProxyConfig" resultType="NaConfigProxyVO">
+	<select id="selectProxyConfig" resultType="ConfigProxyVO">
 		SELECT * FROM config_proxy
 		WHERE 1=1
 		<if test="selectNaProxyLocation > 0">AND location = #{selectNaProxyLocation}</if>
-		<if test="inputProxyConfigKey != '' and inputProxyConfigKey != null">AND pkey like CONCAT('%',#{inputProxyConfigKey},'%')</if>
+		<if test="naInputProxyConfigKey != '' and naInputProxyConfigKey != null">AND pkey like CONCAT('%',#{naInputProxyConfigKey},'%')</if>
 		ORDER BY idx
 		LIMIT #{naPageIndex}, #{naListCount}
 	</select>
@@ -15,28 +15,28 @@
 		SELECT count(*) FROM config_proxy
 		WHERE 1=1
 		<if test="selectNaProxyLocation > 0">AND location = #{selectNaProxyLocation}</if>
-		<if test="inputProxyConfigKey != '' and inputProxyConfigKey != null">AND pkey like CONCAT('%',#{inputProxyConfigKey},'%')</if>
+		<if test="naInputProxyConfigKey != '' and naInputProxyConfigKey != null">AND pkey like CONCAT('%',#{naInputProxyConfigKey},'%')</if>
 	</select>
 	
 	<select id="selectCommonProxyConfigCnt" resultType="int">
 		SELECT count(*) FROM config_proxy
 		WHERE 1=1
 		AND pkey !='vaccine_enabled'
-		<if test="selectCommonProxyLocation > 0">AND location = #{selectCommonProxyLocation}</if>
-		<if test="commonInputProxyConfigKey != '' and commonInputProxyConfigKey != null">AND pkey like CONCAT('%',#{commonInputProxyConfigKey},'%')</if>
+		<if test="selectProxyLocation > 0">AND location = #{selectProxyLocation}</if>
+		<if test="inputProxyConfigKey != '' and inputProxyConfigKey != null">AND pkey like CONCAT('%',#{inputProxyConfigKey},'%')</if>
 	</select>
 	
-	<select id="selectCommonProxyConfig" resultType="CommonConfigProxyVO">
+	<select id="selectCommonProxyConfig" resultType="ConfigProxyVO">
 		SELECT * FROM config_proxy
 		WHERE 1=1
 		AND pkey !='vaccine_enabled'
-		<if test="selectCommonProxyLocation > 0">AND location = #{selectCommonProxyLocation}</if>
-		<if test="commonInputProxyConfigKey != '' and commonInputProxyConfigKey != null">AND pkey like CONCAT('%',#{commonInputProxyConfigKey},'%')</if>
+		<if test="selectProxyLocation > 0">AND location = #{selectProxyLocation}</if>
+		<if test="inputProxyConfigKey != '' and inputProxyConfigKey != null">AND pkey like CONCAT('%',#{inputProxyConfigKey},'%')</if>
 		ORDER BY idx
 		LIMIT #{pageIndex}, #{listCount}
 	</select>
 	
-	<select id="uptProxyConfig" parameterType="NaConfigProxyVO">
+	<select id="uptProxyConfig" parameterType="ConfigProxyVO">
 		UPDATE config_proxy SET
 		value = #{value}, upd_date =now()
 		WHERE location =#{location} AND pkey = #{pkey}
@@ -56,7 +56,7 @@
 		WHERE pkey = 'pswd_length'
 	</select>
 	
-	<select id="selectProxyConfigModifyView" resultType="NaConfigProxyVO" parameterType="NaConfigProxyVO">
+	<select id="selectProxyConfigModifyView" resultType="ConfigProxyVO" parameterType="ConfigProxyVO">
 		SELECT * FROM config_proxy
 		WHERE idx = #{idx}
 	</select>

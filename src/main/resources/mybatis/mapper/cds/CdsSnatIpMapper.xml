@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
     
 <mapper namespace="com.secrab.na.mapper.cds.CdsSnatIpMapper">
-	<select id="selectCdsSnatIp" resultType="CdsSnatIpVO">
+	<select id="selectCdsSnatIp" resultType="SnatIpVO">
 		SELECT * FROM snat_ip
 		WHERE 1=1
 		<if test="selectCdsSnatIpLocation > 0">AND location = #{selectCdsSnatIpLocation}</if>
@@ -37,12 +37,12 @@
 		enabled = #{enabled}, location = #{location}, label = #{label}, org_ip = #{org_ip}, nat_ip = #{nat_ip}
 	</select>
 	
-	<select id="selectCdsSnatIpModifyView" resultType="CdsSnatIpVO" parameterType="CdsSnatIpVO">
+	<select id="selectCdsSnatIpModifyView" resultType="SnatIpVO" parameterType="SnatIpVO">
 		SELECT * FROM snat_ip
 		WHERE idx = #{idx}
 	</select>
 	
-	<select id="cdsSnatIpModify" parameterType="CdsSnatIpVO">
+	<select id="cdsSnatIpModify" parameterType="SnatIpVO">
 		UPDATE snat_ip SET
 		location = #{location}, enabled = #{enabled}, label = #{label}, org_ip = #{org_ip}, nat_ip = #{nat_ip}
 		WHERE idx = #{idx}
@@ -53,7 +53,7 @@
 		WHERE idx = #{idx}
 	</select>
 	
-	<select id="insUpdSnat" parameterType="CdsSnatIpVO">
+	<select id="insUpdSnat" parameterType="SnatIpVO">
 		INSERT INTO snat_ip
 		(idx, enabled, location, label, org_ip, nat_ip) 
 		VALUES 

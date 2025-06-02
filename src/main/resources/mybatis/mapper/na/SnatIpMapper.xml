@@ -25,7 +25,7 @@
 		ORDER BY idx
 	</select>
 	
-	<select id="selectNaSnatIp" resultType="NaSnatIpVO">
+	<select id="selectNaSnatIp" resultType="SnatIpVO">
 		SELECT * FROM snat_ip
 		WHERE 1=1
 		<if test="selectNaSnatIpLocation > 0">AND location = #{selectNaSnatIpLocation}</if>
@@ -51,7 +51,7 @@
 		SELECT IFNULL(MAX(idx),0) as idx FROM snat_ip
 	</select>
 	
-	<select id="insNaSnatIp" parameterType="NaSnatIpVO">
+	<select id="insNaSnatIp" parameterType="SnatIpVO">
 		INSERT INTO snat_ip
 		(idx,enabled, location, label, org_ip, nat_ip)
 		VALUES

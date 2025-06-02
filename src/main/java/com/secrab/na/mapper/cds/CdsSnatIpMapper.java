@@ -5,14 +5,14 @@ import java.util.Map;
 
 import org.springframework.stereotype.Repository;
 
-import com.secrab.na.vo.CdsSnatIpListVO;
-import com.secrab.na.vo.CdsSnatIpVO;
+import com.secrab.na.vo.SnatIpListVO;
+import com.secrab.na.vo.SnatIpVO;
 
 @Repository("com.secrab.na.mapper.cds.CdsSnatIpMapper")
 public interface CdsSnatIpMapper {
-	public List<CdsSnatIpVO> selectCdsSnatIp(CdsSnatIpListVO vo) throws Exception; 
+	public List<SnatIpVO> selectCdsSnatIp(SnatIpListVO vo) throws Exception; 
 	
-	public int selectCdsSnatIpCnt(CdsSnatIpListVO vo) throws Exception; 
+	public int selectCdsSnatIpCnt(SnatIpListVO vo) throws Exception; 
 	
 	public void cdsSnatIpModify(Map<String, Object> snat)throws Exception; 
 	
@@ -24,6 +24,6 @@ public interface CdsSnatIpMapper {
 	
 	public void cdsDelSnatIp(int idx) throws Exception;
 	
-	public List<CdsSnatIpVO> selectCdsSnatIpModifyView(Map<String, Object> snat)throws Exception;
+	public List<SnatIpVO> selectCdsSnatIpModifyView(Map<String, Object> snat)throws Exception;
 	
 }

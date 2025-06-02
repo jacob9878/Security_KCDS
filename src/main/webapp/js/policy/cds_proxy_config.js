@@ -1,8 +1,7 @@
 $(document).ready(function (){
 	var proxyTabName = "#cdsproxy";
 	var mTab = $(".nav.menu-tab > .nav-item");
-	
-	console.log("tabId : " +$("#proxyTab").val());
+
 	if($("#proxyTab").val()==proxyTabName){
 		mTab.removeClass("active");
 		mTab.children().removeClass("active");
@@ -103,7 +102,6 @@ $(function() {
 								$('#modalCdsProxyLocation').val("N");
 							}
 							
-							console.log("filter : "+data[0].filter);
 							$('#modalProxyName').val(data[0].name);
 							$('#cdsValueFilter').val(data[0].filter);
 							
@@ -155,9 +153,7 @@ function cdsProxysearch() {
 	var form = document.getElementById("cdsProxyForm");
 	
 	var selectTab = $('#tabId').val();
-		
-	console.log("tabId : " + selectTab);
-		
+				
 	document.getElementById('proxyTab').value = selectTab;
 
 	form.submit();

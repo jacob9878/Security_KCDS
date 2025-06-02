@@ -50,12 +50,12 @@
 					<div class="excelDiv tabDiv">
 						<span id="proxyConfigSyncBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
 						<input type="hidden" id="tabId" name="tabId" value="#commonproxy"/>
-						<input type="hidden" id="syncTag" name="syncTag" value="${commonConfigListInfo.syncTag}"/>
+						<input type="hidden" id="syncTag" name="syncTag" value="${proxyConfigListInfo.syncTag}"/>
 					</div>
 						
 					<div class="box-body tab-pane fade show active in" id="commonproxy">
 						<form id="commonProxyForm" commandName="proxyConfigVO" action="proxyConfig" method="POST">
-						<input type="hidden" id="page" name="page" value="${commonConfigListInfo.page}"/>
+						<input type="hidden" id="page" name="page" value="${proxyConfigListInfo.page}"/>
 						<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 		                     <div class="content">
 		                       	<div class="tableDiv">
@@ -64,15 +64,15 @@
 											<tr>
 												<th>도메인</th>
 												<td>
-													<select id="selectCommonProxyLocation" name="selectCommonProxyLocation" class="form-control">
+													<select id="selectCommonProxyLocation" name="selectProxyLocation" class="form-control">
 														<option value="0">전체</option>
-														<option value="1" <c:if test="${commonConfigListInfo.selectCommonProxyLocation eq 1}">selected</c:if>>H</option>
-														<option value="2" <c:if test="${commonConfigListInfo.selectCommonProxyLocation eq 2}">selected</c:if>>N</option>
+														<option value="1" <c:if test="${proxyConfigListInfo.selectProxyLocation eq 1}">selected</c:if>>H</option>
+														<option value="2" <c:if test="${proxyConfigListInfo.selectProxyLocation eq 2}">selected</c:if>>N</option>
 													</select>
 												</td>
 												<th>key</th>
 												<td>
-													<input class="form-control" type="text" id="commonInputProxyConfigKey" name="commonInputProxyConfigKey" value="${commonConfigListInfo.commonInputProxyConfigKey}">
+													<input class="form-control" type="text" id="commonInputProxyConfigKey" name="inputProxyConfigKey" value="${proxyConfigListInfo.inputProxyConfigKey}">
 												</td>
 											</tr>
 										</tbody>
@@ -90,14 +90,14 @@
 		                            	
 		                          		<div class="listBox">
 		                          			<div class="page_count">
-											  	<div class="total_box">Total <c:out value="${commonConfigListInfo.count}" /></div>
+											  	<div class="total_box">Total <c:out value="${proxyConfigListInfo.count}" /></div>
 											  	
 											  	<select class="page_box" id="pageNumList" name="listCount">
-													<option value="10" <c:out value="${commonConfigListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
-													<option value="20" <c:out value="${commonConfigListInfo.listCount eq '20'?'selected':''}"/>>20개씩</option>
-													<option value="30" <c:out value="${commonConfigListInfo.listCount eq '30'?'selected':''}"/>>30개씩</option>
-													<option value="40" <c:out value="${commonConfigListInfo.listCount eq '40'?'selected':''}"/>>40개씩</option>
-													<option value="50" <c:out value="${commonConfigListInfo.listCount eq '50'?'selected':''}"/>>50개씩</option>												
+													<option value="10" <c:out value="${proxyConfigListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
+													<option value="20" <c:out value="${proxyConfigListInfo.listCount eq '20'?'selected':''}"/>>20개씩</option>
+													<option value="30" <c:out value="${proxyConfigListInfo.listCount eq '30'?'selected':''}"/>>30개씩</option>
+													<option value="40" <c:out value="${proxyConfigListInfo.listCount eq '40'?'selected':''}"/>>40개씩</option>
+													<option value="50" <c:out value="${proxyConfigListInfo.listCount eq '50'?'selected':''}"/>>50개씩</option>												
 												</select>
 											</div>
 											
@@ -125,27 +125,27 @@
 												      </thead>
 												      <tbody>
 													<c:choose>
-														<c:when test="${commonConfigListInfo.count eq 0 }">
+														<c:when test="${proxyConfigListInfo.count eq 0 }">
 															<tr>
 																<td colspan="7" class="nosearch_row">검색 결과가 없습니다.</td>
 															</tr>
 														</c:when>
 														<c:otherwise>
-															<c:set var="index" value="${1 + ((commonConfigListInfo.page - 1) * commonConfigListInfo.listCount)}"/>
-															<c:forEach var="commonProxyConfigList" items="${commonConfigListInfo.proxyConfigList}" varStatus="policy" >
+															<c:set var="index" value="${1 + ((proxyConfigListInfo.page - 1) * proxyConfigListInfo.listCount)}"/>
+															<c:forEach var="proxyConfigList" items="${proxyConfigListInfo.proxyConfigList}" varStatus="policy" >
 																<tr id="row-${index}" onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick="clickListEventHN(this,'selectCommonProxyConfigKey')">	
-																	<td class="hiddenRadio"><input type=radio id="selectCommonProxyConfigKey" class="hiddenRadio" name="selectCommonProxyConfigKey" value="${commonProxyConfigList.idx}"></td>
+																	<td class="hiddenRadio"><input type=radio id="selectCommonProxyConfigKey" class="hiddenRadio" name="selectCommonProxyConfigKey" value="${proxyConfigList.idx}"></td>
 																	<td><c:out value="${index}" /></td>
-																	<c:if test="${commonProxyConfigList.location eq '1'}">
+																	<c:if test="${proxyConfigList.location eq '1'}">
 																		<td class="colorTdH">H</td>
 																	</c:if>
-																	<c:if test="${commonProxyConfigList.location eq '2'}">
+																	<c:if test="${proxyConfigList.location eq '2'}">
 																		<td class="colorTdN">N</td>
 																	</c:if>
-																	<td><c:out value="${commonProxyConfigList.pkey}" /></td>
-																	<td><c:out value="${commonProxyConfigList.value}" /></td>
-																	<td><c:out value="${commonProxyConfigList.note}" /></td>
-																	<td><c:out value="${commonProxyConfigList.upd_date}" /></td>
+																	<td><c:out value="${proxyConfigList.pkey}" /></td>
+																	<td><c:out value="${proxyConfigList.value}" /></td>
+																	<td><c:out value="${proxyConfigList.note}" /></td>
+																	<td><c:out value="${proxyConfigList.upd_date}" /></td>
 																</tr>
 																<c:set var="index" value="${index+1}"/>
 															</c:forEach>
@@ -156,10 +156,10 @@
 											</div>
 											
 											<div class="pagingWrap">
-												<c:if test="${commonConfigListInfo.count ne 0}">
+												<c:if test="${proxyConfigListInfo.count ne 0}">
 													<div class="paging">
-														<navi:pager totalCnt="${commonConfigListInfo.count}" pg="${commonConfigListInfo.page}"
-															groupSize="${commonConfigListInfo.listCount}" pagingSize="10"
+														<navi:pager totalCnt="${proxyConfigListInfo.count}" pg="${proxyConfigListInfo.page}"
+															groupSize="${proxyConfigListInfo.listCount}" pagingSize="10"
 															jsFuncNm="goPage"
 															prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
 															nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
@@ -191,7 +191,7 @@
 															</select></td>
 													     <th>key</th>
 													    <td>
-															<input class="form-control" type="text" id="inputProxyConfigKey" name="inputProxyConfigKey" value="${proxyConfigListInfo.inputProxyConfigKey}">
+															<input class="form-control" type="text" id="inputProxyConfigKey" name="inputProxyConfigKey" value="${proxyConfigListInfo.naInputProxyConfigKey}">
 													    </td>
 													</tr>
 												</tbody>
@@ -251,20 +251,20 @@
 															</c:when>
 															<c:otherwise>
 																<c:set var="index" value="${1 + ((proxyConfigListInfo.naPage - 1) * proxyConfigListInfo.naListCount)}"/>
-																<c:forEach var="proxyConfigList" items="${proxyConfigListInfo.proxyConfigList}" varStatus="policy" >
+																<c:forEach var="naProxyConfigList" items="${proxyConfigListInfo.naProxyConfigList}" varStatus="policy" >
 																	<tr id="row-${index}" onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick="clickListEventHN(this,'selectProxyConfigKey')">	
-																		<td class="hiddenRadio"><input type=radio id="selectProxyConfigKey" class="hiddenRadio" name="selectProxyConfigKey" value="${proxyConfigList.idx}"></td>
+																		<td class="hiddenRadio"><input type=radio id="selectProxyConfigKey" class="hiddenRadio" name="selectProxyConfigKey" value="${naProxyConfigList.idx}"></td>
 																		<td><c:out value="${index}" /></td>
-																		<c:if test="${proxyConfigList.location eq '1'}">
+																		<c:if test="${naProxyConfigList.location eq '1'}">
 																			<td class="colorTdH">H</td>
 																		</c:if>
-																		<c:if test="${proxyConfigList.location eq '2'}">
+																		<c:if test="${naProxyConfigList.location eq '2'}">
 																			<td class="colorTdN">N</td>
 																		</c:if>
-																		<td><c:out value="${proxyConfigList.pkey}" /></td>
-																		<td><c:out value="${proxyConfigList.value}" /></td>
-																		<td><c:out value="${proxyConfigList.note}" /></td>
-																		<td><c:out value="${proxyConfigList.upd_date}" /></td>
+																		<td><c:out value="${naProxyConfigList.pkey}" /></td>
+																		<td><c:out value="${naProxyConfigList.value}" /></td>
+																		<td><c:out value="${naProxyConfigList.note}" /></td>
+																		<td><c:out value="${naProxyConfigList.upd_date}" /></td>
 																	</tr>
 																	<c:set var="index" value="${index+1}"/>
 																</c:forEach>
@@ -294,22 +294,22 @@
 			          	<div class="box-body tab-pane fade" id="cdsproxy" >
 			          		<form id="cdsProxyForm" commandName="cdsProxyInfo" action="cdsproxy" method="POST">
 			          			<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
-								<input type="hidden" id="proxyPage" name="proxyPage" value="${cdsProxyConfigListInfo.proxyPage}"/>
-								<input type="hidden" id="proxyTab" name="proxyTab" value="${cdsProxyConfigListInfo.proxyTab}"/>
+								<input type="hidden" id="proxyPage" name="proxyPage" value="${proxyConfigListInfo.proxyPage}"/>
+								<input type="hidden" id="proxyTab" name="proxyTab" value="${proxyConfigListInfo.proxyTab}"/>
 			          			<div class="content">
 			          				<div class="tableDiv">
 			          					<table class="table">
 			          						<tbody>
 			          							<tr>
 													<th>도메인</th>
-												    <td><select id="selectProxyLocation" name="selectProxyLocation" class="form-control">
+												    <td><select id="selectCdsProxyLocation" name="selectCdsProxyLocation" class="form-control">
 															<option value="0">전체</option>
-														  	<option value="1" <c:if test="${cdsProxyConfigListInfo.selectProxyLocation eq 1}">selected</c:if>>H</option>
-														  	<option value="2" <c:if test="${cdsProxyConfigListInfo.selectProxyLocation eq 2}">selected</c:if>>N</option>
+														  	<option value="1" <c:if test="${proxyConfigListInfo.selectCdsProxyLocation eq 1}">selected</c:if>>H</option>
+														  	<option value="2" <c:if test="${proxyConfigListInfo.selectCdsProxyLocation eq 2}">selected</c:if>>N</option>
 														</select></td>
 												     <th>key</th>
 												    <td>
-														<input class="form-control" type="text" id="inputProxyConfigKey" name="inputProxyConfigKey" value="${cdsProxyConfigListInfo.inputProxyConfigKey}">
+														<input class="form-control" type="text" id="cdsInputProxyConfigKey" name="cdsInputProxyConfigKey" value="${proxyConfigListInfo.cdsInputProxyConfigKey}">
 												    </td>
 												</tr>
 			          						</tbody>				
@@ -324,13 +324,13 @@
 			                            </div>
 			                            <div class="listBox">
 			                            	<div class="page_count">
-											<div class="total_box">Total <c:out value="${cdsProxyConfigListInfo.proxyCount}" /></div>  	
+											<div class="total_box">Total <c:out value="${proxyConfigListInfo.proxyCount}" /></div>  	
 												<select class="page_box" id="cdsPageNumList" name="proxyListCount">
-													<option value="10" <c:out value="${cdsProxyConfigListInfo.proxyListCount eq '10'?'selected':''}"/>>10개씩</option>
-													<option value="20" <c:out value="${cdsProxyConfigListInfo.proxyListCount eq '20'?'selected':''}"/>>20개씩</option>
-													<option value="30" <c:out value="${cdsProxyConfigListInfo.proxyListCount eq '30'?'selected':''}"/>>30개씩</option>
-													<option value="40" <c:out value="${cdsProxyConfigListInfo.proxyListCount eq '40'?'selected':''}"/>>40개씩</option>
-													<option value="50" <c:out value="${cdsProxyConfigListInfo.proxyListCount eq '50'?'selected':''}"/>>50개씩</option>												
+													<option value="10" <c:out value="${proxyConfigListInfo.proxyListCount eq '10'?'selected':''}"/>>10개씩</option>
+													<option value="20" <c:out value="${proxyConfigListInfo.proxyListCount eq '20'?'selected':''}"/>>20개씩</option>
+													<option value="30" <c:out value="${proxyConfigListInfo.proxyListCount eq '30'?'selected':''}"/>>30개씩</option>
+													<option value="40" <c:out value="${proxyConfigListInfo.proxyListCount eq '40'?'selected':''}"/>>40개씩</option>
+													<option value="50" <c:out value="${proxyConfigListInfo.proxyListCount eq '50'?'selected':''}"/>>50개씩</option>												
 												</select>
 											</div>
 											<div class="tableSubDiv">
@@ -363,8 +363,8 @@
 																</tr>
 															</c:when>
 															<c:otherwise>
-																<c:set var="index" value="${1 + ((cdsProxyConfigListInfo.proxyPage - 1) * cdsConfigProxyListInfo.proxyListCount)}"/>
-																<c:forEach var="cdsConfigProxyList" items="${cdsProxyConfigListInfo.proxyList}" varStatus="policy" >
+																<c:set var="index" value="${1 + ((proxyConfigListInfo.proxyPage - 1) * proxyConfigListInfo.proxyListCount)}"/>
+																<c:forEach var="cdsConfigProxyList" items="${proxyConfigListInfo.cdsProxyConfigList}" varStatus="policy" >
 																	<tr id="row-${index}" onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick="clickListEventHN(this,'selectCdsProxyConfigKey')">	
 																		<td class="hiddenRadio"><input type=radio id="selectCdsProxyConfigKey" class="hiddenRadio" name="selectCdsProxyConfigKey" value="${cdsConfigProxyList.idx}"></td>
 																		<td><c:out value="${index}" /></td>
@@ -387,10 +387,10 @@
 												</table>
 											</div>
 											<div class="pagingWrap">
-												<c:if test="${cdsProxyConfigListInfo.proxyCount ne 0}">
+												<c:if test="${proxyConfigListInfo.proxyCount ne 0}">
 													<div class="paging">
-														<navi:pager totalCnt="${cdsProxyConfigListInfo.proxyCount}" pg="${cdsProxyConfigListInfo.proxyPage}"
-															groupSize="${cdsProxyConfigListInfo.proxyListCount}" pagingSize="10"
+														<navi:pager totalCnt="${proxyConfigListInfo.proxyCount}" pg="${proxyConfigListInfo.proxyPage}"
+															groupSize="${proxyConfigListInfo.proxyListCount}" pagingSize="10"
 															jsFuncNm="cdsGoPage"
 															prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
 															nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"

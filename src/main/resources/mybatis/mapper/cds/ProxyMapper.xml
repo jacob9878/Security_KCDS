@@ -5,16 +5,16 @@
 	<select id="selectProxy" resultType="ConfigProxyVO">
 		SELECT * FROM config_proxy
 		WHERE 1=1
-		<if test="selectProxyLocation > 0">AND location = #{selectProxyLocation}</if>
-		<if test="inputProxyConfigKey != '' and inputProxyConfigKey != null">AND name like CONCAT('%',#{inputProxyConfigKey},'%')</if>
+		<if test="selectCdsProxyLocation > 0">AND location = #{selectCdsProxyLocation}</if>
+		<if test="cdsInputProxyConfigKey != '' and cdsInputProxyConfigKey != null">AND name like CONCAT('%',#{cdsInputProxyConfigKey},'%')</if>
 		LIMIT #{proxyPageIndex}, #{proxyListCount}
 	</select>
 	
 	<select id="selectProxyCnt" resultType="int">
 		SELECT count(*) FROM config_proxy
 		WHERE 1=1
-		<if test="selectProxyLocation > 0">AND location = #{selectProxyLocation}</if>
-		<if test="selectProxyName != '' and selectProxyName != null">AND name like CONCAT('%',#{selectProxyName},'%')</if>
+		<if test="selectCdsProxyLocation > 0">AND location = #{selectCdsProxyLocation}</if>
+		<if test="selectCdsProxyName != '' and selectCdsProxyName != null">AND name like CONCAT('%',#{selectCdsProxyName},'%')</if>
 	</select>
 
 	<select id="insProxy" parameterType="ConfigProxyVO">
