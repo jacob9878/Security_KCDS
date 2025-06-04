@@ -100,7 +100,7 @@ public class SnatIpController {
 	@RequestMapping(value={"/snatIp"}, method= {RequestMethod.GET})
 	public @ResponseBody ModelAndView snatIpListView (HttpServletRequest req, HttpServletResponse res, 
 													  @ModelAttribute("snatIpListInfo")SnatIpListVO vo, 
-													  HttpSession httpSession) throws Exception {
+													  HttpSession httpSession){
 		int menuLevel = 0;
 		MenuVO menuVO = new MenuVO();
 		ModelAndView mav = new ModelAndView();
@@ -117,7 +117,12 @@ public class SnatIpController {
 		if(req.getHeader("referer") != "") {
 			logger.info("snatIpList Session ID Check Start");
 			
-			List<AdmSessionVO> sessionList = userMapper.selAdmSessionIp(sessonIp);
+			List<AdmSessionVO> sessionList = null;
+			try {
+				sessionList = userMapper.selAdmSessionIp(sessonIp);
+			} catch (Exception e) {			
+				logger.error(e.getMessage());
+			}
 			String sessionId = sessionList.get(0).getAdm_session_id();
 			
 			boolean isValidSessionID = false;
@@ -140,7 +145,11 @@ public class SnatIpController {
 					AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 					
 					menuVO.setUrl("/snatIp");
-					menuLevel = menuMapper.chkUserAuth(menuVO);
+					try {
+						menuLevel = menuMapper.chkUserAuth(menuVO);
+					} catch (Exception e) {
+						logger.error(e.getMessage());
+					}
 					
 					if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
 						logger.info("snatIpList Start");
@@ -148,7 +157,12 @@ public class SnatIpController {
 						mav.setViewName("policy/snat_ip_list");
 						
 						// snat_ip list start
-						int sTotalCount = snatIpMapper.selectSnatCnt(vo);
+						int sTotalCount = 0;
+						try {
+							sTotalCount = snatIpMapper.selectSnatCnt(vo);
+						} catch (Exception e) {
+							logger.error(e.getMessage());
+						}
 						
 						int sTotalPages = (sTotalCount%vo.getListCount()) > 0 ?(sTotalCount/vo.getListCount()) + 1 : (sTotalCount/vo.getListCount());
 					
@@ -159,13 +173,23 @@ public class SnatIpController {
 						// 현재 페이지 시작점
 						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 						
-						List<SnatIpVO> snatIpList = snatIpMapper.selectSnatIp(vo);
+						List<SnatIpVO> snatIpList = null;
+						try {
+							snatIpList = snatIpMapper.selectSnatIp(vo);
+						} catch (Exception e) {
+							logger.error(e.getMessage());
+						}
 						
 						vo.setSnatIpList(snatIpList);
 						vo.setCount(sTotalCount);
 						vo.setPages(sTotalPages);
 						
-						int naSTotalCount = snatIpMapper.selectNaSnatCnt(vo);
+						int naSTotalCount = 0;
+						try {
+							naSTotalCount = snatIpMapper.selectNaSnatCnt(vo);
+						} catch (Exception e) {
+							logger.error(e.getMessage());
+						}
 						
 						int naSTotalPages = (naSTotalCount%vo.getNaListCount()) > 0 ?(naSTotalCount/vo.getNaListCount()) + 1 : (naSTotalCount/vo.getNaListCount());
 						
@@ -173,14 +197,24 @@ public class SnatIpController {
 							vo.setNaPage(1);
 						}
 						
-						List<SnatIpVO> naSnatIpList = snatIpMapper.selectNaSnatIp(vo);
+						List<SnatIpVO> naSnatIpList = null;
+						try {
+							naSnatIpList = snatIpMapper.selectNaSnatIp(vo);
+						} catch (Exception e) {
+							logger.error(e.getMessage());
+						}
 						
 						vo.setNaSnatIpList(naSnatIpList);
 						vo.setNaCount(naSTotalCount);
 						vo.setNaPages(naSTotalPages);
 						
 						// cds proxy_config list start
-						int cdsSTotalCount = cdsSnatIpMapper.selectCdsSnatIpCnt(vo);
+						int cdsSTotalCount = 0;
+						try {
+							cdsSTotalCount = cdsSnatIpMapper.selectCdsSnatIpCnt(vo);
+						} catch (Exception e) {
+							logger.error(e.getMessage());
+						}
 						int cdsSnatPages = (cdsSTotalCount%vo.getCdsListCount()) > 0 ? (cdsSTotalCount/vo.getCdsListCount()) + 1 : (cdsSTotalCount/vo.getCdsListCount()) ;
 							
 						if ( cdsSnatPages < vo.getCdsPage() ) {
@@ -189,7 +223,12 @@ public class SnatIpController {
 							
 						vo.setCdsPageIndex((vo.getCdsPage() - 1) * vo.getCdsListCount());
 						
-						List<SnatIpVO> cdsSnatIpList = cdsSnatIpMapper.selectCdsSnatIp(vo);
+						List<SnatIpVO> cdsSnatIpList = null;
+						try {
+							cdsSnatIpList = cdsSnatIpMapper.selectCdsSnatIp(vo);
+						} catch (Exception e) {
+							logger.error(e.getMessage());
+						}
 							
 						vo.setCdsSnatIpList(cdsSnatIpList);
 						vo.setCdsCount(cdsSTotalCount);
@@ -201,12 +240,20 @@ public class SnatIpController {
 				}else {
 					if(sessionChk.equals("duplicate")) {
 						//사용자 세션 삭제
-				    	userMapper.delAdmSession(userVO2.getId());
+				    	try {
+							userMapper.delAdmSession(userVO2.getId());
+						} catch (Exception e) {
+							logger.error(e.getMessage());
+						}
 				    	ReturnVO retVO = new ReturnVO();
 						SessionConfig.removeSession(req.getSession().getId());
 		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
 		    			req.getSession().setAttribute("ret", retVO);
-		    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO2.getId(), userVO2.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
+		    			try {
+							logMapper.insAdmActionLog(new AdmActionLogVO(userVO2.getId(), userVO2.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
+						} catch (Exception e) {
+							logger.error(e.getMessage());
+						}
 						req.getSession().removeAttribute("user");
 						mav.setViewName("login/duplicate");
 					} else {
@@ -223,7 +270,7 @@ public class SnatIpController {
 	}
 	
 	@RequestMapping(value={"/snatIp"}, method= {RequestMethod.POST})
-	public String snatIpListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("snatIpListInfo") SnatIpListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
+	public String snatIpListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("snatIpListInfo") SnatIpListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) {
 		logger.info("snatIpList Redirect Start");
 		
 		if(null != params) {
@@ -297,7 +344,7 @@ public class SnatIpController {
 	}
 	
 	@RequestMapping(value={"/snatModifyView"}, method= {RequestMethod.POST})
-	public @ResponseBody List<SnatIpVO> snatIpModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) throws Exception {
+	public @ResponseBody List<SnatIpVO> snatIpModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) {
 		List<SnatIpVO> snatIpList = new ArrayList<SnatIpVO>();
 		
 		try {
@@ -314,7 +361,7 @@ public class SnatIpController {
 	}
 	
 	@RequestMapping(value={"/cdsSnatModifyView"}, method= {RequestMethod.POST})
-	public @ResponseBody List<SnatIpVO> cdsSnatIpModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) throws Exception {
+	public @ResponseBody List<SnatIpVO> cdsSnatIpModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession){
 		List<SnatIpVO> cdsSnatIpList = new ArrayList<SnatIpVO>();
 		
 		try {
@@ -331,7 +378,7 @@ public class SnatIpController {
 	}
 	
 	@RequestMapping(value={"/snatModify"}, method= {RequestMethod.POST})
-	public ModelAndView snatIpModify (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) throws Exception {
+	public ModelAndView snatIpModify (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession){
 
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
@@ -378,34 +425,25 @@ public class SnatIpController {
 	}
 	
 	@RequestMapping(value={"/cdsSnatModify"}, method= {RequestMethod.POST})
-	public ModelAndView cdsSnatIpModify (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) throws Exception {
+	public ModelAndView cdsSnatIpModify (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) {
 
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String strResult = "fail";
 		try {
 			logger.info("cdsSnatModify Start");
-			//DB Conn Test
-			Connection connection = null;
-			try  {
-				connection = cdsDatasource.getConnection();
-				cdsSnatIpMapper.cdsSnatIpModify(snat);
+
+			cdsSnatIpMapper.cdsSnatIpModify(snat);
 				
-				strResult = "success";
+			strResult = "success";
 				
-				JSONObject jsonObj = new JSONObject();
-				jsonObj.put("result", strResult);
+			JSONObject jsonObj = new JSONObject();
+			jsonObj.put("result", strResult);
 				
-				PrintWriter out = res.getWriter(); 
-				out.print(jsonObj.toJSONString());
-				out.flush();
-				out.close();
-			}
-			catch (Exception e) {
-			}
-			finally {
-				if( connection != null) connection.close();
-			}
+			PrintWriter out = res.getWriter(); 
+			out.print(jsonObj.toJSONString());
+			out.flush();
+			out.close();
 			
 		}catch (Exception e) {
 			logger.error("cdsSnatModify Err " + e);
@@ -417,7 +455,7 @@ public class SnatIpController {
 	}
 	
 	@RequestMapping(value={"/snatDelete"}, method=RequestMethod.POST)
-	public @ResponseBody Map<String, String> snatDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> snatDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession){
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		int idx = (int) snat.get("idx");
@@ -442,7 +480,7 @@ public class SnatIpController {
 	}
 	
 	@RequestMapping(value={"/cdsSnatDelete"}, method=RequestMethod.POST)
-	public @ResponseBody Map<String, String> cdsSnatDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> cdsSnatDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		int idx = (int) snat.get("idx");
@@ -451,21 +489,13 @@ public class SnatIpController {
 		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
-			//DB Conn Test
-			Connection connection = null;
-			try {
-				connection = cdsDatasource.getConnection();
+		
 				logger.info("Snat-IP Delete Start");
 				//snat-ip정보 삭제
 				cdsSnatIpMapper.cdsDelSnatIp(idx);
 
 				strResult = "success";
-			}
-			catch (Exception e) {
-			}
-			finally {
-				if ( connection != null ) connection.close();
-			}
+			
 		} catch (Exception e) {
 			logger.error("Snat-IP Delete Err " + e);
 			retMap.put("msg", e.getMessage());
@@ -478,7 +508,7 @@ public class SnatIpController {
 	
 	@RequestMapping(value={"/snatSync"}, method=RequestMethod.POST)
 	public @ResponseBody Map<String, String> policySyncProcess (HttpServletRequest req, HttpServletResponse res, 
-																@RequestBody Map<String, Object> snat, HttpSession httpSession) throws Exception {
+																@RequestBody Map<String, Object> snat, HttpSession httpSession){
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) snat.get("msg");
