@@ -360,26 +360,11 @@ public class SnatIpController {
 		return snatIpList;
 	}
 	
-	@RequestMapping(value={"/cdsSnatModifyView"}, method= {RequestMethod.POST})
-	public @ResponseBody List<SnatIpVO> cdsSnatIpModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession){
-		List<SnatIpVO> cdsSnatIpList = new ArrayList<SnatIpVO>();
-		
-		try {
-			logger.info("CDS snatModifyView Start");
-			cdsSnatIpList = cdsSnatIpMapper.selectCdsSnatIpModifyView(snat);
-			
-		}catch (Exception e) {
-			logger.error("CDS snatModifyView Err " + e);
-		} 
-		
-		logger.info("CDS snatModifyView End");
-		
-		return cdsSnatIpList;
-	}
-	
 	@RequestMapping(value={"/snatModify"}, method= {RequestMethod.POST})
-	public ModelAndView snatIpModify (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession){
+	public @ResponseBody Map<String, String> snatIpModify (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession){
 
+		
+		HashMap<String, String> retMap = new HashMap<>();
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String strResult = "fail";
@@ -417,41 +402,12 @@ public class SnatIpController {
 			
 		}catch (Exception e) {
 			logger.error("snatModify Err " + e);
+			retMap.put("msg", e.getMessage());
 		} 
 		
 		logger.info("snatModify End");
-		
-		return new ModelAndView("policy/snat_ip_list");
-	}
-	
-	@RequestMapping(value={"/cdsSnatModify"}, method= {RequestMethod.POST})
-	public ModelAndView cdsSnatIpModify (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) {
-
-		String sourceIP = CommonUtil.getIp(req);
-		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String strResult = "fail";
-		try {
-			logger.info("cdsSnatModify Start");
-
-			cdsSnatIpMapper.cdsSnatIpModify(snat);
-				
-			strResult = "success";
-				
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-				
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-			
-		}catch (Exception e) {
-			logger.error("cdsSnatModify Err " + e);
-		} 
-		
-		logger.info("cdsSnatModify End");
-		
-		return new ModelAndView("policy/snat_ip_list");
+		retMap.put("result", strResult);
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/snatDelete"}, method=RequestMethod.POST)
