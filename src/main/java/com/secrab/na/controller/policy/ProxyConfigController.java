@@ -323,7 +323,7 @@ public class ProxyConfigController {
 	}
 	
 	@RequestMapping(value={"/proxyConfig"}, method= {RequestMethod.POST})
-	public String proxyConfigListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("proxyConfigListInfo") ProxyListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
+	public String proxyConfigListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("proxyConfigListInfo") ProxyListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) {
 		logger.info("proxyConfigList Redirect Start");
 		
 		if(null != params) {
@@ -465,7 +465,7 @@ public class ProxyConfigController {
 	}
 	
 	@RequestMapping(value={"/cdsProxyConfigModifyView"}, method=RequestMethod.POST)
-	public @ResponseBody List<ConfigProxyVO> proxyModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy) throws Exception {
+	public @ResponseBody List<ConfigProxyVO> proxyModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy) {
 		List<ConfigProxyVO> proxyList = new ArrayList<ConfigProxyVO>();
 		
 		try {
@@ -483,7 +483,7 @@ public class ProxyConfigController {
 	}
 	
 	@RequestMapping(value={"/proxyConfigSync"}, method=RequestMethod.POST)
-	public @ResponseBody Map<String, String> naproxySyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> naproxySyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) proxy.get("msg");

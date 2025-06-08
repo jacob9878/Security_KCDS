@@ -299,7 +299,7 @@ public class SnatIpController {
 	
 	@RequestMapping(value={"/snatIpRegist"}, method = {RequestMethod.POST})
 	public @ResponseBody Map<String, String> snatIpRegistProcess (HttpServletRequest req, HttpServletResponse res, 
-																  @RequestBody Map<String, Object> snat, HttpSession httpSession) throws Exception {
+																  @RequestBody Map<String, Object> snat, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		HashMap<String, String> retMap = new HashMap<>();
