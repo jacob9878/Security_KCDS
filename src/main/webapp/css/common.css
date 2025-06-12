@@ -91,7 +91,8 @@ tr { background-color: none; }
 .daterangepicker.dropdown-menu { height: 271px; }
 
 .mt-20 { margin-top: 20px; }
-.mt-10 { position: relative; }
+.mt-10, .mt-15 { position: relative; }
+.mt-15 { height : 85%; }
 #text-left { text-align: left; }
 
 /* Sidebar */
@@ -225,6 +226,15 @@ li.treeview.adm.focus > a > .tree_icon {
 li.treeview.protocol.focus > a > .tree_icon {
 	background: url(/img/k_protocol_set_over.png) no-repeat left top;
 }
+.treeview.verification > a > .tree_icon {
+	background: url(/img/k_verification_set.png) no-repeat left top;
+}
+li.treeview.verification.focus > a > .tree_icon {
+	width: 28px;
+	height: 23px;
+	-webkit-mask-image: url(/img/k_verification_set-over.png);
+}
+
 .treeview.policy > a > .tree_icon {
 	background: url(/img/k-policy-set.png) no-repeat left top;
 }
@@ -404,6 +414,12 @@ li.treeview.focus > a > .tree_drop {
 }
 .tableDiv {
 	margin-bottom: 44px;
+}
+.tableDiv2 {
+	margin-bottom: 22px;
+}
+.tableDiv3 {
+	margin-bottom: 15px;
 }
 .btnDiv {
 	position: absolute;

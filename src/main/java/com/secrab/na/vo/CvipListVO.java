@@ -26,8 +26,9 @@ public class CvipListVO {
 	
 	private int version_idx = 0;
 	private int frame_idx = 0;
-	private int member_idx = 0;
+	private int frame_member_idx = 0;
 	private int type_idx = 0;
+	private int type_member_idx = 0;
 	private String protocol_version = "";
 	private String type = "";
 	private String protocol = "";

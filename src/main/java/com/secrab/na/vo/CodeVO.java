@@ -18,6 +18,8 @@ public class CodeVO {
 	String msg_code;
 	int sort;
 	String note;
+	String kor;
+	String eng;
 	String ins_date;
 	String upd_date;
 }

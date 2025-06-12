@@ -42,6 +42,15 @@
 	/* min-height: 888px; */ 
 	overflow-y: auto;
 }
+
+.content-wrapper2 {
+	height: 100%;
+    overflow: hidden;
+	overflow-y: auto;
+	background: #f5f5f5;
+    position: relative;
+}
+
 .content-wrapper, .main-footer {
     background: #f5f5f5;
     position: relative;
@@ -71,6 +80,7 @@
 .box-body {
 	margin: 10px 0px 0px 20px;
 }
+
 .main-footer {
 	bottom: 0;
 	border-top: 1px solid #dcdcdc;

@@ -1,5 +1,6 @@
 package com.secrab.na.util;
 
+import java.io.IOException;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
@@ -14,11 +15,21 @@ import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.secrab.na.elastic.ElasticUtil;
+import com.secrab.na.vo.AdmUserVO;
+import com.secrab.na.vo.ElasticLogVO;
+
+import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 public class CommonUtil {
 
 	private static Logger logger = LoggerFactory.getLogger(CommonUtil.class);
+	
+	@Resource(name="com.secrab.na.elastic.ElasticUtil")
+	private static ElasticUtil elasticUtils = new ElasticUtil();
+	
 	/**
 	 * 
 	 * @param request
@@ -280,5 +291,77 @@ public class CommonUtil {
 			return true;
 		}
 		return false;
+	}
+	
+	/**
+	 * 
+	 * @param errorCode
+	 * @return
+	 */
+	public static String errorPage( int errorCode) {
+		String retStr="";
+		switch (errorCode) {
+		case 404:case 405:case 400: {
+			retStr="error/"+errorCode;
+			break;
+		}
+		case 409:
+			retStr="login/duplicate";
+			break;
+		case 403:
+			retStr="/login";
+			break;
+		default:
+			retStr="";
+		}
+		return retStr;
+	}
+	
+	
+	/**
+	 * 
+	 * @param req
+	 * @param res
+	 * @param httpSession
+	 * @return 200 ok, 405 error, 409 duplicate, 403 login
+	 * @throws Exception
+	 */
+	public static int checkSecurity(HttpServletRequest req, HttpServletResponse res, AdmUserVO userVO, String sessionId, int menuLevel) throws Exception {
+		//referer Check
+		String refererURL = req.getHeader("referer");
+		String urlStr[] = refererURL.split("\\?");
+		
+		if(req.getHeader("referer") != "") {
+			boolean isValidSessionID = false;
+			try {
+				isValidSessionID = Pbkdf2PasswordEncoderUtil.matches(sessionId, urlStr[1]);
+			} catch (Exception e) {
+				try {
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
+					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
+				} catch (IOException ioe) {
+					logger.error(ioe.getMessage());
+				}
+			}
+			
+			if(isValidSessionID == false) {
+				return 405;
+			} else {
+				logger.info("protocolDetailList Session ID Check End");
+				if ( menuLevel > 0) {
+					if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
+						return 200;
+					}
+					else {
+						return 405;
+					}
+				}
+				else {
+					return 200;
+				}
+			}
+		} else {
+			return 405;
+		}
 	}
 }

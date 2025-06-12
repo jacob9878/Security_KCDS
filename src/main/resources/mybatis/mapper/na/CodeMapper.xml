@@ -52,14 +52,17 @@
 	
 	<select id="selectCodeLists" resultType="CodeVO">
 		SELECT 
-		* 
-		FROM code
+			c.*,
+			m.*
+		FROM code c
+		LEFT JOIN messages m
+		ON c.msg_code = m.code
 		WHERE 1=1
-		AND grp = #{grp}
-		AND grp_name = #{grp_name}
-		<if test="key_code != '' and key_code != null">AND key_code = #{key_code}</if>
-		<if test="msg_code != '' and msg_code != null">AND msg_code = #{msg_code}</if>
-		AND use_yn = 1
+		AND c.grp = #{grp}
+		AND c.grp_name = #{grp_name}
+		<if test="key_code != '' and key_code != null">AND c.key_code = #{key_code}</if>
+		<if test="msg_code != '' and msg_code != null">AND c.msg_code = #{msg_code}</if>
+		AND c.use_yn = 1
 	</select>
 	
 	<select id="selectCvipCode" resultType="CodeVO">

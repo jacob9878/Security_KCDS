@@ -3,7 +3,6 @@ var mode = 0;
 //1: header, 2: body
 var modalMode = 0;
 
-
 $(document).ready(function() {
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
@@ -11,111 +10,40 @@ $(document).ready(function() {
 			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
 		}
 	});
-	
-	//프로토콜 SelectBox
-	$.ajax({
-		url: "/protocolCvipSelectList",
-		contentType: "application/json",
-		type: "POST",
-		dataType: "json",
-		error: function(e){
-			console.log("search err : "+e.responseText);
-		},
-		success: function(result){
-			//select box 초기화
-			$("#selectProtocol").find("option").remove().end().append("<option value=''>선택</option>");
-			
-			var protocolData = result.protocolCvipSelectList;
-			
-			var selectVer = $("#protocol").val();
-			$.each(protocolData, function(i){
-				if(selectVer == protocolData[i].msg_code){
-					$("#selectProtocol").append("<option value='"+protocolData[i].msg_code+"'selected='selected'>"+protocolData[i].msg_code+"</option>")
-				} else {
-					$("#selectProtocol").append("<option value='"+protocolData[i].msg_code+"'>"+protocolData[i].msg_code+"</option>")
-				}
-			}); 
-		}
-	});
-	
-	var selectChk = $("#protocol").val();
-	if(selectChk != ""){
-		setProtocolVerBox(selectChk);
-	}
 });
 
 $(function() {
-	var frame_idx = document.getElementById("frame_idx").value,
-		type_idx = document.getElementById("type_idx").value;
-	
-	selectRow("selectCvipFrameIdx", frame_idx);
-	selectRow("selectCvipTypeIdx", type_idx);
-	
-	$("#selectProtocol").change(function(){
-		$("#protocol").val($("#selectProtocol option:selected").val());
-		var selectChk = $("#selectProtocol option:selected").val();
-		setProtocolVerBox(selectChk);
-	});
-	
-	/*$("#selectProtocolVer").click(function(){
-		var selectChk = $("#selectProtocol option:selected").val();
-		setProtocolVerBox(selectChk);
-	});*/
-	
-	//Cvip frame List
-	$("#selectProtocolVer").change(function(){
-		$("#version_idx").val($(this).find('option:selected').val());
-		searchType("cvipForm", "frame", null);
-	});
-
-	//Cvip Type / Frame Member List
-	$("#cvipFrameTable > tbody > tr").click(function(){
-		searchType("cvipForm", "frame", this.children[0].children[0].value);
-	});
-	
-	//Cvip Type Member List
+	//TYPE 선택시 Member조회
 	$("#cvipTypeTable > tbody > tr").click(function(){
-		searchType("cvipForm", "typeMember", $("input:radio[name=selectCvipFrameIdx]:checked").val(), this.children[0].children[0].value);
+		search_cvip();
 	});
-
+	
 	//Frame 등록 버튼
 	$("#frameRegistBtn").click(function(){
-		//필수 값 체크
-		var selectChk = $("#selectProtocolVer option:selected").val();
-		
-		if(!selectChk || selectChk < 0){
-			$(".modalWarnMsg").text("* 프로토콜 버전을 선택하세요.");
-			$(".modalWarnSubMsg").text("* CVIP Frame 등록 시 프로토콜 버전이 선택되어야 합니다.");
-			
-			$('#cvipWarnModal').modal('show');
-		} else {
-			var dataObj = {
-					version_idx: selectChk
-			}
-			
-			$.ajax({
-				url: "/cvipFrameCnt",
-				contentType: "application/json; charset=utf-8",
-				data: JSON.stringify(dataObj),
-				type: "POST",
-				error: function(e){
-					console.log("cvipFrameCnt err : "+e.responseText);
-				},
-				success: function(data){
-					if(data > 0){
-						$(".modalWarnMsg").text("* CVIP Frame이 존재합니다.");
-						$(".modalWarnSubMsg").text("* CVIP Frame은 1개만 등록 가능합니다.");
-						
-						$('#cvipWarnModal').modal('show');
-					} else {
-						modalClear();
-						$(".modal-title").text("CVIP Frame 등록");
-						
-						$('#cvipFrameModal').modal('show');
-					}
-				}
-			});
+		var dataObj = {
+				version_idx: $("#selectCvipProtocolVer").val()
 		}
+		
+		$.ajax({
+			url: "/cvipFrameCnt",
+			contentType: "application/json; charset=utf-8",
+			data: JSON.stringify(dataObj),
+			type: "POST",
+			error: function(e){
+				console.log("cvipFrameCnt err : "+e.responseText);
+			},
+			success: function(data){
+				if(data > 0){
+					$(".modalWarnMsg").text("* CVIP Frame이 존재합니다.");
+					$(".modalWarnSubMsg").text("* CVIP Frame은 1개만 등록 가능합니다.");
+					$('#warnModal').modal('show');
+				} else {
+					cvipModalClear(0);
+					$(".modal-title").text("CVIP Frame 등록");
+					$('#cvipFrameModal').modal('show');
+				}
+			}
+		});
 	});
 
 	//Frame Member 등록 버튼
@@ -329,37 +257,6 @@ $(function() {
 								$('#modalCvipFrameMemberVaildValue').show();
 								$('#modalCvipFrameMemberRegxGrpKey').hide();
 								break;
-							
-//								$(".modalCvipFrameMemberGrp").show();
-//								$('#modalCvipFrameMemberRegxGrpKey').show();
-//								$('#modalCvipFrameMemberVaildValue').hide();
-//								
-//								$.ajax({
-//									url: "/protocolFilterSelectList",
-//									contentType: "application/json",
-//									type: "POST",
-//									dataType: "json",
-//									error: function(e){
-//										console.log("search err : "+e.responseText);
-//									},
-//									success: function(result){
-//										//select box 초기화
-//										$("#modalCvipFrameMemberRegxGrpKey").find("option").remove().end().append("<option value=''>선택</option>");
-//										
-//										var filterData = result.protocolFilterSelectList;
-//	
-//										var selectVer = data[0].regx_grp_key;
-//										
-//										$.each(filterData, function(i){
-//											if(selectVer == filterData[i].grp_key){
-//												$("#modalCvipFrameMemberRegxGrpKey").append("<option value='"+filterData[i].grp_key+"'selected='selected'>"+filterData[i].grp_name+"</option>");
-//											} else {
-//												$("#modalCvipFrameMemberRegxGrpKey").append("<option value='"+filterData[i].grp_key+"'>"+filterData[i].grp_name+"</option>");
-//											}
-//										});
-//									}
-//								});
-//								break;
 							default:
 								$(".modalCvipFrameMemberGrp").hide();
 								$('#modalCvipFrameMemberVaildValue').hide();
@@ -368,8 +265,6 @@ $(function() {
 						}
 						
 						$('#modalCvipFrameMemberVaildValue').val(data[0].valid_value);
-						//$('#modalCvipFrameMemberRegxGrpKey').val(data[0].regx_grp_key);
-						
 						$('#modalCvipFrameMemberAllow').val(data[0].allow).prop("selected", true);
 						$('#modalCvipFrameMemberEndian').val(data[0].endian).prop("selected", true);
 						
@@ -632,11 +527,6 @@ $(function() {
 				$('#cvipDelModal').modal('show');
 			}
 		}
-	});
-
-	//동기화 버튼
-	$("#cvipSynctBtn").click(function(){
-		$('#cvipSyncModal').modal('show');
 	});
 	
 	$("#modalCvipFrameMemberColType").change(function(){
@@ -916,37 +806,6 @@ $(function() {
 				$('#modalCvipFrameMemberVaildValue').show();
 				$('#modalCvipFrameMemberRegxGrpKey').hide();
 				break;
-//			case 2: case "2":
-//				$(".modalCvipFrameMemberGrp").show();
-//				$('#modalCvipFrameMemberRegxGrpKey').show();
-//				$('#modalCvipFrameMemberVaildValue').hide();
-//				
-//				$.ajax({
-//					url: "/protocolFilterSelectList",
-//					contentType: "application/json",
-//					type: "POST",
-//					dataType: "json",
-//					error: function(e){
-//						console.log("search err : "+e.responseText);
-//					},
-//					success: function(result){
-//						//select box 초기화
-//						$("#modalCvipFrameMemberRegxGrpKey").find("option").remove().end().append("<option value=''>선택</option>");
-//						
-//						var filterData = result.protocolFilterSelectList;
-//	
-//						var selectVer = $("#modalCvipFrameMemberRegxGrpKey").val();
-//						
-//						$.each(filterData, function(i){
-//							if(selectVer == filterData[i].grp_key){
-//								$("#modalCvipFrameMemberRegxGrpKey").append("<option value='"+filterData[i].grp_key+"'selected='selected'>"+filterData[i].grp_name+"</option>");
-//							} else {
-//								$("#modalCvipFrameMemberRegxGrpKey").append("<option value='"+filterData[i].grp_key+"'>"+filterData[i].grp_name+"</option>");
-//							}
-//						});
-//					}
-//				});
-//				break;
 			default:
 				$(".modalCvipFrameMemberGrp").hide();
 				$('#modalCvipFrameMemberVaildValue').hide();
@@ -955,24 +814,6 @@ $(function() {
 		}
 	});
 });
-
-function search() {
-	var form = document.getElementById("cvipForm");
-
-	form.submit();
-
-	return false;
-}
-
-function doExcel() {
-	var form = document.getElementById("cvipForm");
-	
-	form.action = "/cvipExcel";
-	
-	form.submit();
-
-	return false;
-}
 
 //Frame 등록/수정 모달
 function modalFrameRegistBtn(){
@@ -1664,102 +1505,24 @@ function modalDeleteBtn(){
 	}
 }
 
-//기동/정지 모달
-function modalSyncBtn(){
-	var msg = "CVIP 동기화 요청";
-	
-	var dataObj = {
-			msg: msg
-	}
-	
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/cvipSync",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("cvipSync err : "+e.responseText);
-			alert("동기화 요청에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-			var result = myJObject.result;
-			
-			if(result == "success"){
-				alert("동기화 요청에 성공하였습니다.");
-				searchType("cvipForm", "type", null);
-			} else {
-				alert("동기화 요청에 실패하였습니다. Result >> "+result);
-			}
-		}
-	});
+function search_cvip(){
+	var frame_memb_idx = $("input[name='selectCvipFrameMemberIdx']:checked").val(),
+	    type_idx = $("input[name='selectCvipTypeIdx']:checked").val(),
+	    type_memeb_idx = $("input[name='selectCvipTypeMemberIdx']:checked").val();
+	var searchObj = {
+					"version_idx" : $("#selectCvipProtocolVer").val(),
+					"frame_member_idx" : frame_memb_idx,
+					"type_idx" : type_idx,
+					"type_memeb_idx" : type_memeb_idx };
+	$(".bodyContent").load("/protocol/cvip", searchObj);
 }
-
-//프로토콜 버전 SelectBox
-function setProtocolVerBox(selectChk) {
-	var dataObj = {
-			protocol: selectChk
-	}
-	$.ajax({
-		url: "/cvipProtocolVerSelectList",
-		contentType: "application/json",
-		data: JSON.stringify(dataObj),
-		type: "POST",
-		dataType: "json",
-		error: function(e){
-			console.log("search err : "+e.responseText);
-		},
-		success: function(result){
-			//select box 초기화
-			$("#selectProtocolVer").find("option").remove().end().append("<option value='-1'>선택</option>");
-			
-			var protocolData = result.protocolVerSelectList;
-			
-			var selectVer = $("#version_idx").val();
-			
-			$.each(protocolData, function(i){
-				if(selectVer == protocolData[i].version_idx){
-					$("#selectProtocolVer").append("<option value='"+protocolData[i].version_idx+"'selected='selected'>"+protocolData[i].version+"</option>");
-				} else {
-					$("#selectProtocolVer").append("<option value='"+protocolData[i].version_idx+"'>"+protocolData[i].version+"</option>");
-				}
-			});
-			$("#selectProtocol").val($("#protocol").val());
-
-		}
-	});
-}
-
-function searchType(formName, type, frame_idx, type_idx){
-	var version_idx = $("#selectProtocolVer option:selected").val();
-	
-	var form = document.getElementById(formName);
-	
-	var protocol = $("#selectProtocol option:selected").val();
-	
-	console.log("protocol : "+ protocol);
-	
-	document.getElementById("protocol").value = protocol;
-	document.getElementById("version_idx").value = version_idx;
-	document.getElementById("type").value = type;
-	if ( frame_idx != null){
-		document.getElementById("frame_idx").value = frame_idx;
-	}
-	if( type_idx > 0){
-		document.getElementById("type_idx").value = type_idx;
-	}
-	
-	form.submit();
-}
-
 
 //모달 초기화
-function modalClear(){
-	mode = 0;
-	
-	$("#modalFrameRegistBtn").text("등록");
+function cvipModalClear(getMode){
+	mode = getMode;
+	var regModeText = (reg_mode == 0? msgs.TX008:msgs.TX009);
+	$(".modal-title").text(msgs.PT006+" "+regModeText);
+	$("#modalFrameRegistBtn").text(regModeText);
 	
 	$('#modalCvipFrameLenColNo').val("");
 	$('#modalCvipFrameTypeColNo').val("");
@@ -1768,7 +1531,7 @@ function modalClear(){
 	$('#modalCvipFrameIdx').val("");
 	$('#modalCvipMinusLen').val("");
 	
-	$("#modalFrameMemberRegistBtn").text("등록");
+	$("#modalFrameMemberRegistBtn").text(regModeText);
 	
 	$('#modalCvipFrameMemberColNo').val("");
 	$('#modalCvipFrameMemberColName').val("");
@@ -1784,7 +1547,7 @@ function modalClear(){
 	$('#modalCvipFrameMemberIdx').val("");
 	$('#modalCvipMinusLen').val("");
 	
-	$("#modalTypeRegistBtn").text("등록");
+	$("#modalTypeRegistBtn").text(regModeText);
 	
 	$('#modalCvipTypeLenColNo').val("");
 	$('#modalCvipTypeColNo').val("");
@@ -1797,8 +1560,7 @@ function modalClear(){
 	$('#modalCvipTypeIdx2').val("");
 	$('#modalCvipTypeMinusLen').val("");
 	
-	$("#modalTypeMemRegistBtn").text("등록");
-	
+	$("#modalTypeMemRegistBtn").text(regModeText);
 	$('#modalCvipTypeMemberColKind').val("");
 	$('#modalCvipTypeMemberColNo').val("");
 	$('#modalCvipTypeMemberColName').val("");

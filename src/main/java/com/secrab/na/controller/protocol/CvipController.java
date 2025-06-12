@@ -9,11 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -61,19 +56,20 @@ import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
-import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
-import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.CvipFrameMembVO;
 import com.secrab.na.vo.CvipFrameVO;
 import com.secrab.na.vo.CvipListVO;
 import com.secrab.na.vo.CvipTypeMembVO;
 import com.secrab.na.vo.CvipTypeVO;
 import com.secrab.na.vo.ElasticLogVO;
-import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.ProtocolVersionVO;
 import com.secrab.na.vo.ReturnVO;
 
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class CvipController {
@@ -108,140 +104,56 @@ public class CvipController {
 	
 	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
 	ServerInfoMapper serverInfoMapper;
+	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
-	
-	//프로토콜 선택 Select Box
-	@RequestMapping(value={"/protocolCvipSelectList"}, method= {RequestMethod.POST})
-	public @ResponseBody Map<String, Object> selectAjaxView (HttpServletRequest req, HttpServletResponse res) throws Exception {
-		List<CodeVO> protocolSelectList = new ArrayList<CodeVO>();
-		Map<String, Object> map = new HashMap<>();
+	@RequestMapping(value={"/protocol/cvip"}, method= {RequestMethod.GET})
+	public @ResponseBody ModelAndView cvipListView (HttpServletRequest req, HttpServletResponse res, 
+													@ModelAttribute("cvipListInfo") CvipListVO vo, HttpSession httpSession){
+		ModelAndView mav = new ModelAndView();
+		String sessionChk = userSessionChk.getUserSessionInfo(req, res, httpSession);
+		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		
 		try {
-			logger.info("protocolCvipSelectList Start");
-			
-			protocolSelectList = codeMapper.selectCvipCode();
-			
-			map.put("protocolCvipSelectList", protocolSelectList);
-
-		} catch (Exception e) {
-			logger.error("protocolCvipSelectList Err " + e);
-		}
-		
-		logger.info("protocolCvipSelectList End");
-		
-		return map;
-	}
-	
-	@RequestMapping(value={"/cvip"}, method= {RequestMethod.GET})
-	public @ResponseBody ModelAndView cvipListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("cvipListInfo") CvipListVO vo, HttpSession httpSession) throws Exception {
-		int menuLevel = 0;
-		MenuVO menuVO = new MenuVO();
-		ModelAndView mav = new ModelAndView();
-		
-		String sessionChk = userSessionChk.getUserSessionInfo(req, res, httpSession);
-		
-		//referer Check
-		String refererURL = req.getHeader("referer");
-		String urlStr[] = refererURL.split("\\?");
-		
-		AdmUserVO userVO2 = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String sessonIp = (userVO2.getIp());
-		
-		if(req.getHeader("referer") != "") {
-			logger.info("cvipList Session ID Check Start");
-			
-			List<AdmSessionVO> sessionList = userMapper.selAdmSessionIp(sessonIp);
-			String sessionId = sessionList.get(0).getAdm_session_id();
-			
-			boolean isValidSessionID = false;
-			try {
-				isValidSessionID = Pbkdf2PasswordEncoderUtil.matches(sessionId, urlStr[1]);
-			} catch (Exception e) {
-				try {
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-					         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
-				} catch (IOException ioe) {
-					logger.error(ioe.getMessage());
-				}
-			}
-			
-			if(isValidSessionID == false) {
-				mav.setViewName("error/405");
-			} else {
-				logger.info("cvipList Session ID Check End");
-		
+			logger.info("cvipList Start");
+			String sessionId = userMapper.selAdmSessionIp(userVO.getIp()).get(0).getAdm_session_id();
+			int errCode = CommonUtil.checkSecurity(req, res, userVO, sessionId, 0);
+			if (  errCode > 200 ) {
+				mav.setViewName(CommonUtil.errorPage(errCode));
+			}else {
 				if(sessionChk.equals("OK")) {
-					AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-					
-					menuVO.setUrl("/cvip");
-					menuLevel = menuMapper.chkUserAuth(menuVO);
-					
-					if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
-						logger.info("cvipList Start");
-						
-						mav.setViewName("protocol/cvip_list");
-						
-						String type = vo.getType();
-						
-						int nTotalCount = cvipMapper.selectCvipFrameCnt(vo);
-						
-						List<CvipFrameVO> cvipList = cvipMapper.selectCvipFrame(vo);
-						
-						String protocol_version = protocolVerMapper.selectCvipProtocolVerName(vo);
-						
-						vo.setCvipFrameList(cvipList);
-						vo.setFrameCount(nTotalCount);
-						vo.setProtocol_version(protocol_version);
-						vo.setProtocol(vo.getProtocol());
-						
-						if(vo.getVersion_idx() > 0 && nTotalCount > 0) {
-							vo.setFrame_idx(cvipList.get(0).getFrame_idx());
-							
-							int nTotalCount2 = cvipMapper.selectCvipFrameMemberCnt(vo);
-							List<CvipFrameMembVO> cvipFrameMemberList = cvipMapper.selectCvipFrameMember(vo);
-							
-							int nTotalCount3 = cvipMapper.selectCvipTypeCnt(vo);
-							List<CvipTypeVO> cvipTypeList = cvipMapper.selectCvipType(vo);
-							
-							vo.setCvipFrameMemberList(cvipFrameMemberList);
-							vo.setCvipTypeList(cvipTypeList);
-							
-							vo.setFrameMemCount(nTotalCount2);
-							vo.setTypeCount(nTotalCount3);
-						} else {
-							vo.setFrameMemCount(0);
-							vo.setTypeCount(0);
+					mav.setViewName("protocol/cvip_list");
+					if ( vo.getVersion_idx() > 0) {
+						// frame
+						vo.setFrameCount(cvipMapper.selectCvipFrameCnt(vo));
+						List<CvipFrameVO> frameList = cvipMapper.selectCvipFrame(vo);
+						vo.setCvipFrameList(frameList);
+						//frame member
+						vo.setFrame_idx(frameList.get(0).getFrame_idx());
+						vo.setFrameMemCount(cvipMapper.selectCvipFrameMemberCnt(vo));
+						vo.setCvipFrameMemberList(cvipMapper.selectCvipFrameMember(vo));
+						//type
+						vo.setTypeCount(cvipMapper.selectCvipTypeCnt(vo));
+						vo.setCvipTypeList(cvipMapper.selectCvipType(vo));
+						if ( vo.getType_idx() > 0) {
+							vo.setTypeMemCount(cvipMapper.selectCvipTypeMemberCnt(vo));
+							vo.setCvipTypeMemberList(cvipMapper.selectCvipTypeMember(vo));
 						}
-						
-						if(type.equals("typeMember")) {
-							int nTotalCount4 = cvipMapper.selectCvipTypeMemberCnt(vo);
-							List<CvipTypeMembVO> cvipTypeMemberList = cvipMapper.selectCvipTypeMember(vo);
-							
-							vo.setCvipTypeMemberList(cvipTypeMemberList);
-							vo.setTypeMemCount(nTotalCount4);
-						} else {
+						else {
 							vo.setTypeMemCount(0);
 						}
-					
-						mav.addObject("cvipListInfo", vo);
-						
-						logger.info("cvipList End");
-						
-					} else {
-						mav.setViewName("error/405");
 					}
-				} else {
+					mav.addObject("cvipListInfo", vo);
+				}else {
 					if(sessionChk.equals("duplicate")) {
 						//사용자 세션 삭제
-				    	userMapper.delAdmSession(userVO2.getId());
-				    	
+				    	userMapper.delAdmSession(userVO.getId());
 				    	ReturnVO retVO = new ReturnVO();
 						SessionConfig.removeSession(req.getSession().getId());
 		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
 		    			req.getSession().setAttribute("ret", retVO);
-		    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO2.getId(), userVO2.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
+		    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), userVO.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
 						req.getSession().removeAttribute("user");
 						mav.setViewName("login/duplicate");
 					} else {
@@ -249,27 +161,24 @@ public class CvipController {
 					}
 				}
 			}
-		} else {
+		}
+		catch (Exception e) {
+			e.printStackTrace();
+			logger.error("cvipList select Error : "+e.getMessage());
 			mav.setViewName("error/405");
 		}
-		
+		logger.info("cvipList End");
 		return mav;
 	}
 	
-	@RequestMapping(value={"/cvip"}, method= {RequestMethod.POST})
-	public String cvipListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("cvipListInfo") CvipListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
+	@RequestMapping(value={"/protocol/cvip"}, method= {RequestMethod.POST})
+	public String cvipListView (HttpServletRequest req, HttpServletResponse res, 
+								@ModelAttribute("cvipListInfo") CvipListVO vo, RedirectAttributes redirectAttributes, HttpSession httpSession){
 		logger.info("cvipList Redirect Start");
-		
-		if(null != params) {
-			vo = (CvipListVO) params.get("cvipListInfo");
-		}
-		
 		redirectAttributes.addFlashAttribute("cvipListInfo", vo);
-		
 		String encdeSessionID = "";
 		try {
 			encdeSessionID = Pbkdf2PasswordEncoderUtil.encode(httpSession.getId());
-			
 		} catch (Exception e) {
 			try {
 				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
@@ -278,10 +187,8 @@ public class CvipController {
 				logger.error(ioe.getMessage());
 			}
 		}
-		
 		logger.info("cvipList Redirect End");
-		
-		return "redirect:/cvip?"+encdeSessionID;
+		return "redirect:/protocol/cvip?"+encdeSessionID;
 	}
 	
 	//CVIP 프로토콜 버전 선택 Select Box

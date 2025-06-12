@@ -344,7 +344,7 @@ function modalClear( getMode ){
 	$(".modalProtocolChkText").hide();
 	$(".modalProtocolChkText").text("");
 }
-
+// L7옵션 선택 시 L4 옵션 가져오기
 function getL7Protocol( l4Protocol, l7Protocol, selecteKey){
 	var dataObj = {
 		grp: "protocol",
@@ -369,7 +369,7 @@ function getL7Protocol( l4Protocol, l7Protocol, selecteKey){
 		}
 	});
 }
-
+// 공통 옵션 및 상세 옵션 프로토콜 별로 가져오기
 function getOptionsProtocol( l4Protocol ){
 	$("#commonOptions").hide();
 	$('input[name=commonOptions]').prop('checked', false);

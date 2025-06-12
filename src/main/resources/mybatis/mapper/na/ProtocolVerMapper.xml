@@ -49,13 +49,14 @@
 	</select>
 	
 	<select id="selectPolicyProtocolVer" resultType="ProtocolVersionVO">
-		SELECT version_idx, version FROM protocol_version
-		WHERE protocol = #{protocol}
+		SELECT * FROM protocol_version
+		WHERE 1=1
+		<if test="protocol != '' and protocol != null">AND protocol = #{protocol}</if>
 		AND version_idx > 2
 	</select>
 	
 	<select id="selectPolicyFilter" resultType="ProtocolVersionVO">
-		SELECT version_idx, version 
+		SELECT * 
 		FROM protocol_version
 		WHERE protocol = #{protocol}
 		OR version_idx = 1

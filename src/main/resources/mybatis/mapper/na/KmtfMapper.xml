@@ -3,13 +3,16 @@
     
 <mapper namespace="com.secrab.na.mapper.na.KmtfMapper">
 	<select id="selectKmtfList" resultType="KmtfVO">
-		SELECT * FROM kmtf_header WHERE version_idx = #{version_idx}
+		SELECT * FROM kmtf_header 
+		WHERE version_idx = #{version_idx}
+		<if test="selectMid != '' and selectMid != null">AND mid like CONCAT(#{selectMid},'%')</if>
 	</select>
 	
 	<select id="selectKmtfCnt" parameterType="KmtfListVO" resultType="int">
 		SELECT count(*) FROM kmtf_header 
 		<if test="version_idx != null">
 			WHERE version_idx = #{version_idx}
+		<if test="selectMid != '' and selectMid != null">AND mid like CONCAT(#{selectMid},'%')</if>
 		</if>
 	</select>
 	

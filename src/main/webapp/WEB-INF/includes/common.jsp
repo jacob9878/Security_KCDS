@@ -11,6 +11,7 @@
 <link href="/css/include/daterangepicker-bs3.css" rel="stylesheet">
 <link href="/css/common.css" rel="stylesheet">
 <link href="/css/layout.css" rel="stylesheet">
+<link href="/css/tabLayout.css" rel="stylesheet">
 
 <!-- JS -->
 <script src="/js/include/jquery-3.6.0.min.js"></script>

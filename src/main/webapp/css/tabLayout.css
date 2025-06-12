@@ -1,0 +1,62 @@
+.tab-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.tabs {
+    display: flex;
+    overflow: hidden;
+    width: 96%;
+}
+.tab {
+    flex: 0 0 auto;
+    padding: 4px 16px;
+    background: #eee;
+    cursor: pointer;
+    margin-right: 5px;
+    border-radius: 4px;
+    width: 24.7%;
+}
+.tab:hover{
+    flex: 0 0 auto;
+    padding: 4px 16px;
+    background: #e9e2c5;
+    cursor: pointer;
+    margin-right: 5px;
+    border-radius: 4px;
+    min-width: 400px;
+}
+
+.tab.active {
+    background: #007bff;
+    color: white;
+    font-weight: bold;
+}
+        
+.nav-btn {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.bodyContent {
+    width: 99%;
+    display: inline-block;
+    background-color: #fff;
+    background-image: url(/img/img-watermark.png);
+    background-repeat: no-repeat;
+    background-position-x: center;
+    background-position-y: center;
+    height: 70%;
+    margin-top: 5px;
+}
+.box-body-inner {
+	margin: 0px 0px 0px 20px;
+}
+.tableSubDiv20 {
+	overflow-y: scroll;
+    width: 100%;
+    max-height: 75%;
+    margin-top: 108px;
+    border-bottom: 1px solid #c3c3c3;
+    background: #fff;
+}

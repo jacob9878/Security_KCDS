@@ -1,13 +1,11 @@
 package com.secrab.na.controller.protocol;
 
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,7 +42,6 @@ import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.KmtfListVO;
 import com.secrab.na.vo.KmtfVO;
-import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.ProtocolVersionVO;
 
 import jakarta.annotation.Resource;
@@ -90,14 +87,10 @@ public class KmtfController {
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
-	@RequestMapping(value={"/kmtf"}, method = {RequestMethod.GET})
+	@RequestMapping(value={"/protocol/kmtf"}, method = {RequestMethod.GET})
 	public @ResponseBody ModelAndView kmtfListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("kmtfListInfo")KmtfListVO vo, HttpSession httpSession) throws Exception {
-		int menuLevel = 0;
-		MenuVO menuVO = new MenuVO();
 		ModelAndView mav = new ModelAndView();
-		
 		String sessionChk = userSessionChk.getUserSessionInfo(req, res, httpSession);
-		
 		//referer Check
 		String refererURL = req.getHeader("referer");
 		String urlStr[] = refererURL.split("\\?");
@@ -125,55 +118,27 @@ public class KmtfController {
 				mav.setViewName("error/405");
 			} else {
 				logger.info("kmtfList Session Id Check End");
-				
 				if(sessionChk.equals("OK")) {
-					AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-					
-					menuVO.setUrl("/kmtf");
-					menuLevel = menuMapper.chkUserAuth(menuVO);
-					
-					if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
-						logger.info("kmtfList Start");
-						
-						mav.setViewName("protocol/kmtf_list");
-						
-//						int version_idx = vo.getVersion_idx();
-//						ProtocolListVO protocol_vo = new ProtocolListVO();
-//						protocol_vo.setVersion_idx(version_idx);
-//						vo.setProtocol_version(protocolVerMapper.selectPolicyProtocolVerName(protocol_vo));
-						
-						// kmtf list 갯수
-						int nTotalCount = kmtfMapper.selectKmtfCnt(vo); 
-						
-						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-						
-						if ( nTotalPages < vo.getPage() ) {
-							vo.setPage(1);
-						}
-						
-						// 현재 페이지 시작점
-						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
-						
-						List<KmtfVO> kmtfList = kmtfMapper.selectKmtfList(vo);
-						
-						vo.setKmtfList(kmtfList);
-						vo.setCount(nTotalCount);
-						vo.setPages(nTotalPages);
-						
-						mav.addObject("kmtfListInfo", vo);
-						logger.info("kmtfList END !!");
-					}
+					logger.info("kmtfList Start");
+					mav.setViewName("protocol/kmtf_list");
+					// kmtf list 갯수
+					int nTotalCount = kmtfMapper.selectKmtfCnt(vo); 
+					// 현재 페이지 시작점
+					List<KmtfVO> kmtfList = kmtfMapper.selectKmtfList(vo);
+					vo.setKmtfList(kmtfList);
+					vo.setCount(nTotalCount);
+					mav.addObject("kmtfListInfo", vo);
+					logger.info("kmtfList END !!");
 				}
 			}
 			
 		}else {
 			mav.setViewName("error/405");
 		}
-		
 		return mav;
 	}
 	
-	@RequestMapping(value={"/kmtf"}, method= {RequestMethod.POST})
+	@RequestMapping(value={"/protocol/kmtf"}, method= {RequestMethod.POST})
 	public String kmtfListView(HttpServletRequest req, HttpServletResponse res, @ModelAttribute("kmtfListInfo") KmtfListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession)throws Exception {
 		logger.info("kmtfList Redirect Start");
 		
@@ -197,7 +162,7 @@ public class KmtfController {
 		
 		logger.info("kmtfList Redirect End");
 		
-		return "redirect:/kmtf?"+encdeSessionID;
+		return "redirect:/protocol/kmtf?"+encdeSessionID;
 	}
 	
 	//KMTF 프로토콜 버전 선택 Select Box
@@ -250,35 +215,26 @@ public class KmtfController {
 	}
 	
 	@RequestMapping(value= {"/kmtfRegist"}, method= {RequestMethod.POST})
-	public ModelAndView kmtfRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> kmtf, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> kmtfRegistProcess (HttpServletRequest req, HttpServletResponse res, 
+																@RequestBody Map<String, Object> kmtf, HttpSession httpSession){
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		HashMap<String, String> retMap = new HashMap<>();
 		String msg = (String) kmtf.get("msg");
 		String strResult = "fail";
-		
 		try {
 			logger.info("KMTF Insert Start");
-			
 			kmtfMapper.insKmtf(kmtf);
-			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "KmtfIns", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-			
 		}catch (Exception e) {
+			msg = e.getMessage();
 			logger.error("KMTF Insert Err " + e);
 		}
-		
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("KMTF Insert End");
-		return new ModelAndView("protocol/kmtf_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value= {"/kmtfModifyView"}, method= {RequestMethod.POST})
@@ -302,76 +258,58 @@ public class KmtfController {
 		return map;
 	}
 	
-	@SuppressWarnings("unchecked")
 	@RequestMapping(value={"/kmtfModify"}, method=RequestMethod.POST)
-	public ModelAndView kmtpModifyProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> kmtf, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, Object> kmtpModifyProcess (HttpServletRequest req, HttpServletResponse res, 
+																@RequestBody Map<String, Object> kmtf, HttpSession httpSession){
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		Map<String, Object> retMap = new HashMap<>();
 		String msg = (String) kmtf.get("msg");
 		String strResult = "fail";
 		
 		try {
 			logger.info("KMTF Modify Start");
-
 			kmtfMapper.uptKmtf(kmtf);
-			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("KMTF Modify Err " + e);
+			msg = e.getMessage();
 		}
-		
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("KMTF Modify End");
-		
-		return new ModelAndView("protocol/kmtf_list");
+		return retMap;
 	}
 	
 	// KMTF 삭제
-	@SuppressWarnings("unchecked")
 	@RequestMapping(value={"/kmtfDelete"}, method=RequestMethod.POST)
-	public ModelAndView kmtfDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> kmtf, HttpSession httpSession) throws Exception{
+	public @ResponseBody Map<String, Object> kmtfDeleteProcess (HttpServletRequest req, HttpServletResponse res, 
+																@RequestBody Map<String, Object> kmtf, HttpSession httpSession){
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		Map<String, Object> retMap = new HashMap<>();
 		String msg = (String) kmtf.get("msg");
 		String strResult = "fail";
 		
 		try {
 			logger.info("Kmtf Delete Start");
-			
-			logger.info("kmtf : " + kmtf.toString());
-			
 			kmtfMapper.delKmtf(kmtf);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Kmtf Delete Err " + e);
+			msg = e.getMessage();
 		}
-		
+
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Kmtf Delete End");
-		
-		return new ModelAndView("protocol/kmtf_list");	
+		return retMap;	
 	}	
 	
 	@RequestMapping(value={"/kmtfSync"}, method=RequestMethod.POST)
-	public @ResponseBody Map<String, Object> kmtfSyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> kmtf, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, Object> kmtfSyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> kmtf, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) kmtf.get("msg");

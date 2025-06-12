@@ -15,6 +15,7 @@ public class KmtfListVO {
 	private List<KmtfVO> kmtfList;	
 	private int version_idx = -1; 	/* 기존에 선택한 프로토콜 버전 유지 위함 (-1 : '선택' 기본 값) */
 	private String protocol_version = "";
+	private String selectMid;
 	
 	/* 현재 페이지 */
 	private int page = 1;
