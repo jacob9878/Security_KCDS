@@ -35,27 +35,30 @@
         <hr class="modal-hr"/>
       </div>
       <div class="modal-body">
-        <ul>
-        	<li>
-        		<span class="pswdMadalSub">* 이전 Password</span>
-				<input class="form-control modalInput" type="password" id="pswdModalBefore" name="pswdModalBefore" onkeyup="enterKeyEvent('infoPswd')" />
-			</li>
-        	<li>
-        		<span class="pswdMadalSub">* 변경 Password</span>
-				<input class="form-control modalInput" type="password" id="pswdModalAfter" name="pswdModalAfter" onkeyup="enterKeyEvent('infoPswd')" />
-			</li>
-        	<li>
-        		<span class="pswdMadalSub">* Password 확인</span>
-				<input class="form-control modalInput" type="password" id="pswdModalAfterChk" name="pswdModalAfterChk" onkeyup="enterKeyEvent('infoPswd')" />
-			</li>
-        	
-        	<p class="pswdModalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-        	<input class="form-control modalInput" type="hidden" id="modalPswdLen" name="modalPswdLen" value="<% out.print(vo.getPswd_len() == 0 ? 16 : vo.getPswd_len()); %>" />
-        </ul>
+      	<form>
+	        <ul>
+	        	<li>
+	        		<span class="pswdMadalSub">* 이전 Password</span>
+					<input class="form-control modalInput" type="password" id="pswdModalBefore" name="pswdModalBefore" autoComplete="off" onkeyup="enterKeyEvent('infoPswd')" />
+				</li>
+	        	<li>
+	        		<span class="pswdMadalSub">* 변경 Password</span>
+					<input class="form-control modalInput" type="password" id="pswdModalAfter" name="pswdModalAfter" autoComplete="off" onkeyup="enterKeyEvent('infoPswd')" />
+				</li>
+	        	<li>
+	        		<span class="pswdMadalSub">* Password 확인</span>
+					<input class="form-control modalInput" type="password" id="pswdModalAfterChk" name="pswdModalAfterChk" autoComplete="off" onkeyup="enterKeyEvent('infoPswd')" />
+				</li>
+	        	<li>
+		        	<p class="pswdModalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+		        	<input class="form-control modalInput" type="hidden" id="modalPswdLen" name="modalPswdLen" value="<% out.print(vo.getPswd_len() == 0 ? 16 : vo.getPswd_len()); %>" />
+	        	</li>
+	        </ul>
+        </form>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-        <button type="button" class="btn btn-default" id="pswdModalBtn" data-dismiss="modal" onclick="pswdModalBtn()">변경</button>
+        <button type="button" class="btn btn-default" id="pswdModalBtn" onclick="pswdModalBtn()">변경</button>
       </div>
     </div>
   </div>

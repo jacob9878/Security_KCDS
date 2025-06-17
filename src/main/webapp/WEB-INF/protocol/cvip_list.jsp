@@ -20,9 +20,8 @@
 	                          	<div class="mt-10 div_left">
 	                          		<div class="div_left_top"> <!-- leftListBox -->
 		                            	<div class="btnDiv">
-		                            		<span id="frameRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX008}"></span>
-				                            <span id="frameModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX009}"></span>
-				                            <span id="frameDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX010}"></span>
+		                            		<c:if test="${cvipListInfo.frameCount eq 0 }"><span id="frameRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX008}"></span></c:if>
+		                            		<c:if test="${cvipListInfo.frameCount > 0}"><span id="frameModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX009}"></span></c:if>
 		                            	</div>
 		                            	
 		                          		<div class="rightToplistBox">
@@ -75,10 +74,10 @@
 																	<td><c:out value="${cvipFrameList.frame_head_size}" /></td>
 																	<c:choose>
 																		<c:when test="${cvipFrameList.frame_memb_check eq 0 }">
-																			<td>Non Check</td>
+																			<td>${msgs.TX138}</td>
 																		</c:when>
 																		<c:when test="${cvipFrameList.frame_memb_check eq 1 }">
-																			<td>Check</td>
+																			<td>${msgs.TX137}</td>
 																		</c:when>
 																		<c:otherwise>
 																			<td><c:out value="${cvipFrameList.frame_memb_check}" /></td>
@@ -86,10 +85,10 @@
 																	</c:choose>
 																	<c:choose>
 																		<c:when test="${cvipFrameList.typeh_memb_check eq 0 }">
-																			<td>Non Check</td>
+																			<td>${msgs.TX138}</td>
 																		</c:when>
 																		<c:when test="${cvipFrameList.typeh_memb_check eq 1 }">
-																			<td>Check</td>
+																			<td>${msgs.TX137}</td>
 																		</c:when>
 																		<c:otherwise>
 																			<td><c:out value="${cvipFrameList.typeh_memb_check}" /></td>
@@ -97,10 +96,10 @@
 																	</c:choose>
 																	<c:choose>
 																		<c:when test="${cvipFrameList.typeb_memb_check eq 0 }">
-																			<td>Non Check</td>
+																			<td>${msgs.TX138}</td>
 																		</c:when>
 																		<c:when test="${cvipFrameList.typeb_memb_check eq 1 }">
-																			<td>Check</td>
+																			<td>${msgs.TX137}</td>
 																		</c:when>
 																		<c:otherwise>
 																			<td><c:out value="${cvipFrameList.typeb_memb_check}" /></td>
@@ -147,7 +146,7 @@
 													</colgroup>
 													<thead>
 														<tr id="tableTopTitle" class="topTitle">
-												          	<th colspan="11">${msgs.TX111} ${msgs.TX113}</th>
+												          	<th colspan="11">${msgs.TX111} ${msgs.TX119}</th>
 												        </tr>
 												        <tr class="subTitle">
 												          	<th width="1%">&nbsp;</th>
@@ -156,10 +155,10 @@
 												          	<th width="10%">${msgs.TX101}</th>
 												          	<th width="10%">${msgs.TX120}</th>
 												          	<th width="10%">${msgs.TX113}</th>
-												          	<th width="10%">${msgs.TX122} ${msgs.TX113}</th>
-												          	<th width="10%">${msgs.TX122} ${msgs.TX123}</th>
+												          	<th width="10%">${msgs.TX121} ${msgs.TX120}</th>
+												          	<th width="10%">${msgs.TX121} ${msgs.TX122}</th>
+												          	<th width="10%">${msgs.TX123}</th>
 												          	<th width="10%">${msgs.TX124}</th>
-												          	<th width="10%">${msgs.TX125}</th>
 												          	<th>${msgs.TX024}</th>
 												        </tr>
 												      </thead>
@@ -225,10 +224,10 @@
 																			<td>${msgs.TX100}</td>
 																		</c:when>
 																		<c:when test="${cvipFrameMemList.allow eq 1 }">
-																			<td>${msgs.TX126}</td>
+																			<td>${msgs.TX125}</td>
 																		</c:when>
 																		<c:when test="${cvipFrameMemList.allow eq 2 }">
-																			<td>${msgs.TX127}</td>
+																			<td>${msgs.TX126}</td>
 																		</c:when>
 																		<c:otherwise>
 																			<td><c:out value="${cvipFrameMemList.allow}" /></td>
@@ -258,12 +257,12 @@
 	                          	</div>
 	                          	
 	                          	<div class="mt-10 div_right" style="height: 88%">
-	                          		<div class="div_right_top div_cvip_right_top" style="height: 15%;">
+	                          		<div class="div_right_top div_cvip_right_top" style="height: 24%;">
 		                            	<div class="btnDiv">
-		                            		<span id="typeRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX008}"></span>
+		                            		<span id="typeRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX008}"></span>
 		                            		<!-- <span id="headerCopyBtn" class="copyBtn"></span> -->
-				                            <span id="typeModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
-				                            <span id="typeDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
+				                            <span id="typeModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX009}"></span>
+				                            <span id="typeDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX010}"></span>
 		                            	</div>
 		                            	
 		                          		<div class="rightToplistBox">
@@ -287,19 +286,19 @@
 													</colgroup>
 													<thead>
 														<tr id="tableTopTitle" class="topTitle">
-												          	<th colspan="10">${msgs.DI010}</th>
+												          	<th colspan="10">${msgs.TX114}</th>
 												        </tr>
 												        <tr class="subTitle">
 												          	<th width="1%">&nbsp;</th>
 												          	<th width="6%">${msgs.TX112}</th>
 												          	<th width="10%">${msgs.TX113}${msgs.TX116}</th>
-												          	<th width="10%">${msgs.TX114}${msgs.TX113}</th>
-												          	<th width="10%">${msgs.DI010}${msgs.TX123}</th>
+												          	<th width="10%">${msgs.TX114}${msgs.TX116}</th>
+												          	<th width="10%">${msgs.TX114}${msgs.TX122}</th>
+												          	<th width="10%">${msgs.TX127}${msgs.TX113}</th>
+												          	<th width="10%">${msgs.TX127}${msgs.TX130}</th>
 												          	<th width="10%">${msgs.TX128}${msgs.TX113}</th>
-												          	<th width="10%">${msgs.TX128}${msgs.TX131}</th>
-												          	<th width="10%">${msgs.TX129}${msgs.TX113}</th>
-												          	<th width="10%">${msgs.TX129}${msgs.TX131}</th>
-												          	<th width="10%">${msgs.TX120}</th>
+												          	<th width="10%">${msgs.TX128}${msgs.TX130}</th>
+												          	<th width="10%">${msgs.TX118}</th>
 												        </tr>
 												      </thead>
 												      <tbody>
@@ -324,10 +323,10 @@
 																	<td><c:out value="${cvipTypeList.head_size}" /></td>
 																	<c:choose>
 																		<c:when test="${cvipTypeList.head_repeat eq 0 }">
-																			<td>no repeat</td>
+																			<td>${msgs.TX134}</td>
 																		</c:when>
 																		<c:when test="${cvipTypeList.head_repeat eq 1 }">
-																			<td>repeat</td>
+																			<td>${msgs.TX135}</td>
 																		</c:when>
 																		<c:otherwise>
 																			<td><c:out value="${cvipTypeList.head_repeat}" /></td>
@@ -336,13 +335,13 @@
 																	<td><c:out value="${cvipTypeList.body_size}" /></td>
 																	<c:choose>
 																		<c:when test="${cvipTypeList.body_repeat eq 0 }">
-																			<td>no repeat</td>
+																			<td>${msgs.TX134}</td>
 																		</c:when>
 																		<c:when test="${cvipTypeList.body_repeat eq 1 }">
-																			<td>repeat</td>
+																			<td>${msgs.TX135}</td>
 																		</c:when>
 																		<c:when test="${cvipTypeList.body_repeat eq 2 }">
-																			<td>self repeat</td>
+																			<td>${msgs.TX136}</td>
 																		</c:when>
 																		<c:otherwise>
 																			<td><c:out value="${cvipTypeList.body_repeat}" /></td>
@@ -391,28 +390,28 @@
 													</colgroup>
 													<thead>
 														<tr id="tableTopTitle" class="topTitle">
-												          	<th colspan="12">${msgs.DI010} ${msgs.TX119}</th>
+												          	<th colspan="12">${msgs.TX114} ${msgs.TX119}</th>
 												        </tr>
 												        <tr class="subTitle">
 												          	<th width="1%">&nbsp;</th>
 												          	<th width="6%">${msgs.DI009}</th>
 												          	<th width="6%">${msgs.TX042}</th>
-												          	<th width="6%">${msgs.TX042}</th>
+												          	<th width="6%">${msgs.TX112}</th>
 												          	<th width="10%">${msgs.TX101}</th>
-												          	<th width="10%">${msgs.DI010}</th>
-												          	<th width="10%">${msgs.DI009}</th>
-												          	<th width="10%">${msgs.DI009}</th>
-												          	<th width="10%">${msgs.DI009}</th>
-												          	<th width="8%">${msgs.DI009}</th>
-												          	<th width="8%">${msgs.DI009}</th>
-												          	<th >${msgs.DI009}</th>
+												          	<th width="10%">${msgs.TX114}</th>
+												          	<th width="10%">${msgs.TX113}</th>
+												          	<th width="10%">${msgs.TX121}${msgs.TX120}</th>
+												          	<th width="10%">${msgs.TX121}${msgs.TX122}</th>
+												          	<th width="8%">${msgs.TX123}</th>
+												          	<th width="8%">${msgs.TX124}</th>
+												          	<th >${msgs.TX024}</th>
 												        </tr>
 												      </thead>
 												      <tbody>
 													<c:choose>
 														<c:when test="${cvipListInfo.typeMemCount eq 0 }">
 															<tr>
-																<td colspan="12" class="nosearch_row">검색 결과가 없습니다.</td>
+																<td colspan="12" class="nosearch_row">${msgs.TX022}</td>
 															</tr>
 															<tr><td></td></tr><tr><td></td></tr><tr><td></td></tr><tr><td></td></tr><tr><td></td></tr><tr><td></td></tr><tr><td></td></tr>
 														</c:when>
@@ -422,10 +421,10 @@
 																	<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectCvipTypeMemberIdx" value="${cvipTypeMemberList.member_idx}"></td>
 																	<c:choose>
 																		<c:when test="${cvipTypeMemberList.col_kind eq 1 }">
-																			<td>header</td>
+																			<td>${msgs.TX127}</td>
 																		</c:when>
 																		<c:when test="${cvipTypeMemberList.col_kind eq 2 }">
-																			<td>body</td>
+																			<td>${msgs.TX128}</td>
 																		</c:when>
 																		<c:otherwise>
 																			<td><c:out value="${cvipTypeMemberList.col_kind}" /></td>
@@ -487,24 +486,16 @@
 																			<td><c:out value="${cvipTypeMemberList.valid_type}" /></td>
 																		</c:otherwise>
 																	</c:choose>
-																	<%-- <c:choose>
-																		<c:when test="${cvipTypeMemberList.valid_type eq 2 }">
-																			<td><c:out value="${cvipTypeMemberList.regx_grp_key}" /></td>
-																		</c:when>
-																		<c:otherwise>
-																			<td><c:out value="${cvipTypeMemberList.valid_value}" /></td>
-																		</c:otherwise>
-																	</c:choose> --%>
 																	<td><c:out value="${cvipTypeMemberList.valid_value}" /></td>
 																	<c:choose>
 																		<c:when test="${cvipTypeMemberList.allow eq 0 }">
-																			<td>미사용</td>
+																			<td>${msgs.TX100}</td>
 																		</c:when>
 																		<c:when test="${cvipTypeMemberList.allow eq 1 }">
-																			<td>허용</td>
+																			<td>${msgs.TX125}</td>
 																		</c:when>
 																		<c:when test="${cvipTypeMemberList.allow eq 2 }">
-																			<td>차단</td>
+																			<td>${msgs.TX126}</td>
 																		</c:when>
 																		<c:otherwise>
 																			<td><c:out value="${cvipTypeMemberList.allow}" /></td>
@@ -543,25 +534,25 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">CVIP Frame 등록</h4>
+			        <h4 class="modal-title"></h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			        <ul>
 			        	<li>
-			        		<span class="madalSub cvipFrameSub">* Len col no </span>
+			        		<span class="madalSub cvipFrameSub">* ${msgs.TX113}${msgs.TX116} </span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipFrameLenColNo" name="modalCvipFrameLenColNo" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub cvipFrameSub">* Type col no</span>
+			        		<span class="madalSub cvipFrameSub">* ${msgs.TX114}${msgs.TX116}</span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipFrameTypeColNo" name="modalCvipFrameTypeColNo" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub cvipFrameSub">* Cnt col no</span>
+			        		<span class="madalSub cvipFrameSub">* ${msgs.TX115}${msgs.TX116}</span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipFrameCntColNo" name="modalCvipFrameCntColNo" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub cvipFrameSub">* Frame Member Check</span>
+			        		<span class="madalSub cvipFrameSub">* ${msgs.TX111}${msgs.TX119} ${msgs.TX117}</span>
 			        		<label class="switch modalInput">
 								<input class="switch-input" type="checkbox" id="modalCvipFrameMemberCheck" name="modalCvipFrameMemberCheck" checked="checked"/>
 								<span class="switch-label"></span> 
@@ -569,7 +560,7 @@
 							</label>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub cvipFrameSub">* Type Header Member Check</span>
+			        		<span class="madalSub cvipFrameSub">* ${msgs.TX114}${msgs.TX127} ${msgs.TX117}</span>
 			        		<label class="switch modalInput">
 								<input class="switch-input" type="checkbox" id="modalCvipFrameTypeHeaderMemberCheck" name="modalCvipFrameTypeHeaderMemberCheck" checked="checked"/>
 								<span class="switch-label"></span> 
@@ -577,7 +568,7 @@
 							</label>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub cvipFrameSub">* Type Body Member Check</span>
+			        		<span class="madalSub cvipFrameSub">* ${msgs.TX114}${msgs.TX128} ${msgs.TX117}</span>
 			        		<label class="switch modalInput">
 								<input class="switch-input" type="checkbox" id="modalCvipFrameTypeBodyMemberCheck" name="modalCvipFrameTypeBodyMemberCheck" checked="checked"/>
 								<span class="switch-label"></span> 
@@ -585,18 +576,18 @@
 							</label>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub cvipFrameSub">* Minus len</span>
+			        		<span class="madalSub cvipFrameSub">* ${msgs.TX118}</span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipMinusLen" name="modalCvipMinusLen" />
 			        	</li>
-			        	
-			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-			        	
-			        	<input class="form-control modalInput" type="hidden" id="modalCvipFrameIdx" name="modalCvipFrameIdx" />
+			        	<li>
+				        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030}<span></span></p>
+				        	<input class="form-control modalInput" type="hidden" id="modalCvipFrameIdx" name="modalCvipFrameIdx" />
+				        </li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalFrameRegistBtn" data-dismiss="modal" onclick="modalFrameRegistBtn()">등록</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" id="modalFrameRegistBtn">${msgs.TX008}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -608,23 +599,23 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">CVIP Frame Member 등록</h4>
+			        <h4 class="modal-title"></h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			        <ul>
 			        	<li>
-			        		<span class="madalSub">* No</span>
+			        		<span class="madalSub">* ${msgs.TX042}</span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipFrameMemberColNo" name="modalCvipFrameMemberColNo" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Name</span>
+			        		<span class="madalSub">* ${msgs.TX101}</span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipFrameMemberColName" name="modalCvipFrameMemberColName" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Type</span>
+			        		<span class="madalSub">* ${msgs.TX114}</span>
 			        		<select class="form-control modalInput" id="modalCvipFrameMemberColType" name="modalCvipFrameMemberColType">
-								<option value="">선택</option>
+								<option value="">${msgs.TX041}</option>
 							  	<option value="1">Integer</option>
 							  	<option value="2">Float</option>
 							  	<option value="3">Double</option>
@@ -635,9 +626,9 @@
 							</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 길이</span>
+			        		<span class="madalSub">* ${msgs.TX113}</span>
 			        		<select class="form-control modalInput" id="modalCvipFrameMemberColLen" name="modalCvipFrameMemberColLen">
-			        			<option value="">선택</option>
+			        			<option value="">${msgs.TX041}</option>
 							  	<option value="1">1</option>
 							  	<option value="2">2</option>
 							  	<option value="4">4</option>
@@ -646,51 +637,50 @@
 			        		<input class="form-control modalInput" type="text" id="modalCvipFrameMemberColLenInput" name="modalCvipFrameMemberColLenInput" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 필터 타입</span>
+			        		<span class="madalSub">* ${msgs.TX121}${msgs.TX120}</span>
 							<select class="form-control modalInput" id="modalCvipFrameMemberVaildType" name="modalCvipFrameMemberVaildType">
-			        			<option value="">선택</option>
+			        			<option value="">${msgs.TX041}</option>
 							  	<option value="0">None</option>
 							  	<option value="1">List</option>
 							  	<option value="2">Regx</option>
 			        		</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub modalCvipFrameMemberGrp">* 필터 값</span>
+			        		<span class="madalSub modalCvipFrameMemberGrp">* ${msgs.TX121} ${msgs.TX122}</span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipFrameMemberVaildValue" name="modalCvipFrameMemberVaildValue" />
 			        		<select class="form-control modalInput" id="modalCvipFrameMemberRegxGrpKey" name="modalCvipFrameMemberRegxGrpKey">
-								<option value="">선택</option>
+								<option value="">${msgs.TX041}</option>
 							</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 허용여부</span>
+			        		<span class="madalSub">* ${msgs.TX123}</span>
 							<select class="form-control modalInput" id="modalCvipFrameMemberAllow" name="modalCvipFrameMemberAllow">
-							  	<option value="0">미사용</option>
-							  	<option value="1">허용</option>
-							  	<option value="2">차단</option>
+							  	<option value="0">${msgs.TX100}</option>
+							  	<option value="1">${msgs.TX125}</option>
+							  	<option value="2">${msgs.TX126}</option>
 							</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub modalCvipFrameMemberEndianGrp">Endian</span>
+			        		<span class="madalSub modalCvipFrameMemberEndianGrp">${msgs.TX124}</span>
 			        		<select class="form-control modalInput" id="modalCvipFrameMemberEndian" name="modalCvipFrameMemberEndian">
-			        			<option value="">선택</option>
+			        			<option value="">${msgs.TX041}</option>
 							  	<option value="0">little</option>
 							  	<option value="1">big</option>
 			        		</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">비고</span>
+			        		<span class="madalSub">${msgs.TX024}</span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipFrameMemberNote" name="modalCvipFrameMemberNote" />
 			        	</li>
-			        	
-			        	<p class="modalFrameMemberWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-			        	
-			        	<input class="form-control modalInput" type="hidden" id="modalCvipFrameMemberFrameIdx" name="modalCvipFrameMemberFrameIdx" />
-			        	<input class="form-control modalInput" type="hidden" id="modalCvipFrameMemberIdx" name="modalCvipFrameMemberIdx" />
+			        	<li>
+				        	<p class="modalFrameMemberWarnText" style="display: none;">* ${msgs.TX030}<span></span></p>
+				        	<input class="form-control modalInput" type="hidden" id="modalCvipFrameMemberIdx" name="modalCvipFrameMemberIdx" />
+			        	</li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalFrameMemberRegistBtn" data-dismiss="modal" onclick="modalFrameMemberRegistBtn()">등록</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" id="modalFrameMemberRegistBtn">${msgs.TX008}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -702,53 +692,54 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">CVIP Type 등록</h4>
+			        <h4 class="modal-title"></h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			        <ul>
 			        	<li>
-			        		<span class="madalSub">* Len col no</span>
+			        		<span class="madalSub">* ${msgs.TX113}${msgs.TX116}</span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipTypeLenColNo" name="modalCvipTypeLenColNo" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Type col no</span>
+			        		<span class="madalSub">* ${msgs.TX114}${msgs.TX116}</span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipTypeColNo" name="modalCvipTypeColNo" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Type value</span>
+			        		<span class="madalSub">* ${msgs.TX114}${msgs.TX122}</span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipTypeValue" name="modalCvipTypeValue" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Head repeat</span>
+			        		<span class="madalSub">* ${msgs.TX127}${msgs.TX130}</span>
 			        		<select class="form-control modalInput" id="modalCvipTypeHeadRepeat" name="modalCvipTypeHeadRepeat">
-			        			<option value="">선택</option>
-							  	<option value="0">no repeat</option>
-							  	<option value="1">repeat</option>
+			        			<option value="">${msgs.TX041}</option>
+							  	<option value="0">${msgs.TX134}</option>
+							  	<option value="1">${msgs.TX135}</option>
 			        		</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Body repeat</span>
+			        		<span class="madalSub">* ${msgs.TX128}${msgs.TX130}</span>
 			        		<select class="form-control modalInput" id="modalCvipTypeBodyRepeat" name="modalCvipTypeBodyRepeat">
-			        			<option value="">선택</option>
-							  	<option value="0">no repeat</option>
-							  	<option value="1">repeat</option>
-							  	<option value="2">self repeat</option>
+			        			<option value="">${msgs.TX041}</option>
+							  	<option value="0">${msgs.TX134}</option>
+							  	<option value="1">${msgs.TX135}</option>
+							  	<option value="1">${msgs.TX136}</option>
 			        		</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Minus len</span>
+			        		<span class="madalSub">* ${msgs.TX118}</span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipTypeMinusLen" name="modalCvipTypeMinusLen" />
 			        	</li>
-			        	
-			        	<p class="modalTypeWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-			        	<input class="form-control modalInput" type="hidden" id="modalCvipTypeFrameIdx" name="modalCvipTypeFrameIdx" />
-			        	<input class="form-control modalInput" type="hidden" id="modalCvipTypeIdx2" name="modalCvipTypeIdx2" />
+			        	<li>
+				        	<p class="modalTypeWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
+				        	<input class="form-control modalInput" type="hidden" id="modalCvipTypeFrameIdx" name="modalCvipTypeFrameIdx" />
+				        	<input class="form-control modalInput" type="hidden" id="modalCvipTypeIdx" name="modalCvipTypeIdx" />
+			        	</li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalTypeRegistBtn" data-dismiss="modal" onclick="modalTypeRegistBtn()">등록</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" id="modalTypeRegistBtn">${msgs.TX008}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -760,25 +751,25 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">CVIP Type Member 등록</h4>
+			        <h4 class="modal-title"></h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			        <ul>
 			        	<li>
-			        		<span class="madalSub">* 구분</span>
+			        		<span class="madalSub">* ${msgs.DI009}</span>
 			        		<select class="form-control modalInput" id="modalCvipTypeMemberColKind" name="modalCvipTypeMemberColKind">
-			        			<option value="">선택</option>
-							  	<option value="1">header</option>
-							  	<option value="2">body</option>
+			        			<option value="">${msgs.TX041}</option>
+							  	<option value="1">${msgs.TX127}</option>
+							  	<option value="2">${msgs.TX128}</option>
 			        		</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* No</span>
+			        		<span class="madalSub">* ${msgs.TX042}</span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipTypeMemberColNo" name="modalCvipTypeMemberColNo" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Name</span>
+			        		<span class="madalSub">* ${msgs.TX101}</span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipTypeMemberColName" name="modalCvipTypeMemberColName" />
 			        	</li>
 			        	<li>
@@ -789,9 +780,9 @@
 							</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub modalCvipTypeMemberColType">* Type</span>
+			        		<span class="madalSub modalCvipTypeMemberColType">* ${msgs.TX114}</span>
 			        		<select class="form-control modalInput" id="modalCvipTypeMemberColType" name="modalCvipTypeMemberColType">
-								<option value="">선택</option>
+								<option value="">${msgs.TX041}</option>
 							  	<option value="1">Integer</option>
 							  	<option value="2">Float</option>
 							  	<option value="3">Double</option>
@@ -802,9 +793,9 @@
 							</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub modalCvipTypeMemberColType2">* Type(Size-Data)</span>
+			        		<span class="madalSub modalCvipTypeMemberColType2">* ${msgs.TX113}(Size-Data)</span>
 			        		<select class="form-control modalInput" id="modalCvipTypeMemberColType2" name="modalCvipTypeMemberColType2">
-								<option value="">선택</option>
+								<option value="">${msgs.TX041}</option>
 							  	<option value="1">Integer-Hexa</option>
 							  	<option value="2">Integer-Text</option>
 							  	<option value="3">Text-Hexa</option>
@@ -812,9 +803,9 @@
 							</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 길이</span>
+			        		<span class="madalSub">* ${msgs.TX113}</span>
 			        		<select class="form-control modalInput" id="modalCvipTypeMemberColLen" name="modalCvipTypeMemberColLen">
-			        			<option value="">선택</option>
+			        			<option value="">${msgs.TX041}</option>
 							  	<option value="1">1</option>
 							  	<option value="2">2</option>
 							  	<option value="4">4</option>
@@ -823,51 +814,51 @@
 			        		<input class="form-control modalInput" type="text" id="modalCvipTypeMemberColLenInput" name="modalCvipTypeMemberColLenInput" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 필터 타입</span>
+			        		<span class="madalSub">* ${msgs.TX121} ${msgs.TX120}</span>
 			        		<select class="form-control modalInput" id="modalCvipTypeMemberVaildType" name="modalCvipTypeMemberVaildType">
-			        			<option value="">선택</option>
+			        			<option value="">${msgs.TX041}</option>
 							  	<option value="0">None</option>
 							  	<option value="1">List</option>
 							  	<option value="2">Regx</option>
 			        		</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub modalCvipTypeMemberGrp">* 필터 값</span>
+			        		<span class="madalSub modalCvipTypeMemberGrp">* ${msgs.TX121} ${msgs.TX122}</span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipTypeMemberVaildValue" name="modalCvipTypeMemberVaildValue" />
 			        		<select class="form-control modalInput" id="modalCvipTypeMemberRegxGrpKey" name="modalCvipTypeMemberRegxGrpKey">
-								<option value="">선택</option>
+								<option value="">${msgs.TX041}</option>
 							</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 허용여부</span>
+			        		<span class="madalSub">* ${msgs.TX123}</span>
 							<select class="form-control modalInput" id="modalCvipTypeMemberAllow" name="modalCvipTypeMemberAllow">
-							  	<option value="0">미사용</option>
-							  	<option value="1">허용</option>
-							  	<option value="2">차단</option>
+							  	<option value="0" selected>${msgs.TX100}</option>
+							  	<option value="1">${msgs.TX125}</option>
+							  	<option value="2">${msgs.TX126}</option>
 							</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub modalCvipTypeMemberEndianGrp">Endian</span>
+			        		<span class="madalSub modalCvipTypeMemberEndianGrp">${msgs.TX124}</span>
 			        		<select class="form-control modalInput" id="modalCvipTypeMemberEndian" name="modalCvipTypeMemberEndian">
-			        			<option value="">선택</option>
+			        			<option value="">${msgs.TX041}</option>
 							  	<option value="0">little</option>
 							  	<option value="1">big</option>
 			        		</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">비고</span>
+			        		<span class="madalSub">${msgs.TX024}</span>
 			        		<input class="form-control modalInput" type="text" id="modalCvipTypeMemberNote" name="modalCvipTypeMemberNote" />
 			        	</li>
 			        	<li>
-				        	<p class="modalTypeMemberWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+				        	<p class="modalTypeMemberWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
 				        	<input class="form-control modalInput" type="hidden" id="modalCvipMemberTypeIdx" name="modalCvipMemberTypeIdx" />
 				        	<input class="form-control modalInput" type="hidden" id="modalCvipTypeMemberIdx" name="modalCvipTypeMemberIdx" />
 			        	</li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalTypeMemRegistBtn" data-dismiss="modal" onclick="modalTypeMemRegistBtn()">등록</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" id="modalTypeMemRegistBtn">${msgs.TX008}</button>
 			      </div>
 			    </div>
 			  </div>

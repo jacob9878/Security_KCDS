@@ -1,18 +1,16 @@
 //0: 등록, 1: 수정
 var mode = 0;
+var modeText = (mode == 0? msgs.TX008:msgs.TX009);
 //1: header, 2: body
 var modalMode = 0;
-
-$(document).ready(function() {
+$(function() {
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
 		if (options['type'].toLowerCase() === "post") {
 			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
 		}
 	});
-});
-
-$(function() {
+	
 	//TYPE 선택시 Member조회
 	$("#cvipTypeTable > tbody > tr").click(function(){
 		search_cvip();
@@ -20,47 +18,19 @@ $(function() {
 	
 	//Frame 등록 버튼
 	$("#frameRegistBtn").click(function(){
-		var dataObj = {
-				version_idx: $("#selectCvipProtocolVer").val()
-		}
-		
-		$.ajax({
-			url: "/cvipFrameCnt",
-			contentType: "application/json; charset=utf-8",
-			data: JSON.stringify(dataObj),
-			type: "POST",
-			error: function(e){
-				console.log("cvipFrameCnt err : "+e.responseText);
-			},
-			success: function(data){
-				if(data > 0){
-					$(".modalWarnMsg").text("* CVIP Frame이 존재합니다.");
-					$(".modalWarnSubMsg").text("* CVIP Frame은 1개만 등록 가능합니다.");
-					$('#warnModal').modal('show');
-				} else {
-					cvipModalClear(0);
-					$(".modal-title").text("CVIP Frame 등록");
-					$('#cvipFrameModal').modal('show');
-				}
-			}
-		});
+		cvipModalClear(0, msgs.TX111);
+		$('#cvipFrameModal').modal('show');
 	});
 
 	//Frame Member 등록 버튼
 	$("#frameMemRegistBtn").click(function(){
 		//필수 값 체크
 		var selectChk = $("input:radio[name=selectCvipFrameIdx]:checked").val(); 
-		
 		if(!selectChk){
-			$(".modalWarnMsg").text("CVIP Frame을 선택하세요.");
-			$(".modalWarnSubMsg").text("* CVIP Frame Member 등록 시 CVIP Frame이 선택되어야 합니다.");
-			
-			$('#cvipWarnModal').modal('show');
+			$(".modalWarnSubMsg").text("* "+msgs.TX111+msgs.DI019);
+			$('#warnModal').modal('show');
 		} else {
-			modalClear();
-			$('#modalCvipFrameMemberFrameIdx').val(selectChk);
-			$(".modal-title").text("CVIP Frame Member 등록");
-			
+			cvipModalClear(0, msgs.TX111+msgs.TX119);
 			$('#cvipFrameMemModal').modal('show');
 		}
 	});
@@ -71,15 +41,11 @@ $(function() {
 		var selectChk = $("input:radio[name=selectCvipFrameIdx]:checked").val(); 
 		
 		if(!selectChk){
-			$(".modalWarnMsg").text("CVIP Frame을 선택하세요.");
-			$(".modalWarnSubMsg").text("* CVIP Type 등록 시 CVIP Frame이 선택되어야 합니다.");
-			
-			$('#cvipWarnModal').modal('show');
+			$(".modalWarnSubMsg").text("* "+msgs.TX111+msgs.DI019);
+			$('#warnModal').modal('show');
 		} else {
-			modalClear();
+			cvipModalClear(0, msgs.TX114);
 			$('#modalCvipTypeFrameIdx').val(selectChk);
-			$(".modal-title").text("CVIP Type 등록");
-			
 			$('#cvipTypeModal').modal('show');
 		}
 	});
@@ -90,15 +56,11 @@ $(function() {
 		var selectChk = $("input:radio[name=selectCvipTypeIdx]:checked").val(); 
 		
 		if(!selectChk){
-			$(".modalWarnMsg").text("CVIP Type을 선택하세요.");
-			$(".modalWarnSubMsg").text("* CVIP Type Member 등록 시 CVIP Type이 선택되어야 합니다.");
-			
-			$('#cvipWarnModal').modal('show');
+			$(".modalWarnSubMsg").text("* "+msgs.TX114+msgs.DI019);
+			$('#warnModal').modal('show');
 		} else {
-			modalClear();
+			cvipModalClear(0, msgs.TX114+msgs.TX119);
 			$('#modalCvipMemberTypeIdx').val(selectChk);
-			$(".modal-title").text("CVIP Type Member 등록");
-			
 			$('#cvipTypeMemModal').modal('show');
 		}
 	});
@@ -115,16 +77,12 @@ $(function() {
 		}
 		
 		if(!selectChk || selectChk < 0){
-			$(".modalWarnMsg").text("* 프로토콜 버전을 선택하세요.");
-			$(".modalWarnSubMsg").text("* CVIP Frame 수정 시 프로토콜 버전이 선택되어야 합니다.");
-			
-			$('#cvipWarnModal').modal('show');
+			$(".modalWarnSubMsg").text("* "+msgs.TX040+msgs.DI019);
+			$('#warnModal').modal('show');
 		} else {
 			if(!frame_idx){
-				$(".modalWarnMsg").text("* CVIP Frame을 선택하세요.");
-				$(".modalWarnSubMsg").text("* CVIP Frame 수정 시 CVIP Frame이 선택되어야 합니다.");
-				
-				$('#cvipWarnModal').modal('show');
+				$(".modalWarnSubMsg").text("* "+msgs.TX111+msgs.DI019);
+				$('#warnModal').modal('show');
 			} else {
 				$.ajax({
 					url: "/cvipFrameModifyView",
@@ -135,11 +93,7 @@ $(function() {
 						console.log("cvipFrameModifyView err : "+e.responseText);
 					},
 					success: function(data){
-						mode = 1;
-						
-						$(".modal-title").text("CVIP Frame 수정");
-						$("#modalFrameRegistBtn").text("수정");
-						
+						cvipModalClear(1, msgs.TX111);
 						$('#modalCvipFrameLenColNo').val(data[0].len_col_no);
 						$('#modalCvipFrameTypeColNo').val(data[0].type_col_no);
 						$('#modalCvipFrameCntColNo').val(data[0].cnt_col_no);
@@ -185,16 +139,12 @@ $(function() {
 		}
 		
 		if(!frame_idx){
-			$(".modalWarnMsg").text("* CVIP Frame을 선택하세요.");
-			$(".modalWarnSubMsg").text("* CVIP Frame Member 수정 시 CVIP Frame이 선택되어야 합니다.");
-			
-			$('#cvipWarnModal').modal('show');
+			$(".modalWarnSubMsg").text("* "+msgs.TX111+msgs.DI019);
+			$('#warnModal').modal('show');
 		} else {
 			if(!member_idx){
-				$(".modalWarnMsg").text("* CVIP Frame Member를 선택하세요.");
-				$(".modalWarnSubMsg").text("* CVIP Frame Member 수정 시 CVIP Frame Member가 선택되어야 합니다.");
-				
-				$('#cvipWarnModal').modal('show');
+				$(".modalWarnSubMsg").text("* "+msgs.TX111+msgs.TX119+msgs.DI019);
+				$('#warnModal').modal('show');
 			} else {
 				$.ajax({
 					url: "/cvipFrameMemberModifyView",
@@ -205,11 +155,7 @@ $(function() {
 						console.log("cvipFrameMemberModifyView err : "+e.responseText);
 					},
 					success: function(data){
-						mode = 1;
-						
-						$(".modal-title").text("CVIP Frame Member 수정");
-						$("#modalFrameMemberRegistBtn").text("수정");
-						
+						cvipModalClear(1, msgs.TX111+msgs.TX119);
 						$('#modalCvipFrameMemberColNo').val(data[0].col_no);
 						$('#modalCvipFrameMemberColName').val(data[0].col_name);
 
@@ -242,8 +188,6 @@ $(function() {
 								break;
 						}
 						
-						//$('#modalCvipFrameMemberColLen').val(data[0].col_len);
-
 						$('#modalCvipFrameMemberVaildType').val(data[0].valid_type).prop("selected", true);
 						
 						switch (data[0].valid_type) {
@@ -295,16 +239,12 @@ $(function() {
 		}
 		
 		if(!frame_idx){
-			$(".modalWarnMsg").text("* CVIP Frame을 선택하세요.");
-			$(".modalWarnSubMsg").text("* CVIP Type 수정 시 CVIP Frame이 선택되어야 합니다.");
-			
-			$('#cvipWarnModal').modal('show');
+			$(".modalWarnSubMsg").text("* "+msgs.TX111+msgs.DI019);
+			$('#warnModal').modal('show');
 		} else {
 			if(!type_idx){
-				$(".modalWarnMsg").text("* CVIP Type을 선택하세요.");
-				$(".modalWarnSubMsg").text("* CVIP Type 수정 시 CVIP Type이 선택되어야 합니다.");
-				
-				$('#cvipWarnModal').modal('show');
+				$(".modalWarnSubMsg").text("* "+msgs.TX114+msgs.DI019);
+				$('#warnModal').modal('show');
 			} else {
                 $.ajax({
 					url: "/cvipTypeModifyView",
@@ -315,11 +255,7 @@ $(function() {
 						console.log("cvipTypeModifyView err : "+e.responseText);
 					},
 					success: function(data){
-						mode = 1;
-						
-						$(".modal-title").text("CVIP Type 수정");
-						$("#modalTypeRegistBtn").text("수정");
-						
+						cvipModalClear(1, msgs.TX114);
 						$('#modalCvipTypeLenColNo').val(data[0].len_col_no);
 						$('#modalCvipTypeColNo').val(data[0].type_col_no);
 						$('#modalCvipTypeValue').val(data[0].type_value);
@@ -332,7 +268,7 @@ $(function() {
 						$('#modalCvipTypeBodyRepeat').val(data[0].body_repeat).prop("selected", true);
 
 						$('#modalCvipTypeFrameIdx').val(data[0].frame_idx);
-						$('#modalCvipTypeIdx2').val(data[0].type_idx);
+						$('#modalCvipTypeIdx').val(data[0].type_idx);
 						$('#modalCvipTypeMinusLen').val(data[0].minus_len);
 					},
 					complete: function(response, textStatus) {
@@ -346,7 +282,7 @@ $(function() {
 	
 	//Type Member 수정 버튼
 	$("#typeMemModifyBtn").click(function(){
-		modalClear();
+		cvipModalClear(1, msgs.TX114+msgs.TX119);
 		//필수 값 체크
 		var type_idx = $(":input:radio[name=selectCvipTypeIdx]:checked").val(),
 			member_idx = $(":input:radio[name=selectCvipTypeMemberIdx]:checked").val();
@@ -357,16 +293,12 @@ $(function() {
 		}
 		
 		if(!type_idx){
-			$(".modalWarnMsg").text("* CVIP Type을 선택하세요.");
-			$(".modalWarnSubMsg").text("* CVIP Type Member 수정 시 CVIP Type이 선택되어야 합니다.");
-			
-			$('#cvipWarnModal').modal('show');
+			$(".modalWarnSubMsg").text("* "+msgs.TX114+msgs.DI019);
+			$('#warnModal').modal('show');
 		} else {
 			if(!member_idx){
-				$(".modalWarnMsg").text("* CVIP Type Member를 선택하세요.");
-				$(".modalWarnSubMsg").text("* CVIP Type Member 수정 시 CVIP Type Member가 선택되어야 합니다.");
-				
-				$('#cvipWarnModal').modal('show');
+				$(".modalWarnSubMsg").text("* "+msgs.TX114+msgs.TX119+msgs.DI019);
+				$('#warnModal').modal('show');
 			} else {
 				$.ajax({
 					url: "/cvipTypeMemberModifyView",
@@ -377,11 +309,8 @@ $(function() {
 						console.log("cvipTypeMemberModifyView err : "+e.responseText);
 					},
 					success: function(data){
-						mode = 1;
 						
-						$(".modal-title").text("Frame Type Member 수정");
-						$("#modalTypeMemRegistBtn").text("수정");
-						
+						cvipModalClear(1, msgs.TX114+msgs.TX119);
 						$('#modalCvipTypeMemberColKind').val(data[0].col_kind).prop("selected", true);
 						
 						$('#modalCvipTypeMemberColNo').val(data[0].col_no);
@@ -425,32 +354,6 @@ $(function() {
 		}
 	});
 	
-	//Frame 삭제 버튼
-	$("#frameDeleteBtn").click(function(){
-		//필수 값 체크
-		var version_idx = $("#selectProtocolVer option:selected").val(),
-			frame_idx = $(":input:radio[name=selectCvipFrameIdx]:checked").val();
-		
-		if(!version_idx || version_idx < 0){
-			$(".modalWarnMsg").text("프로토콜 버전을 선택하세요.");
-			$(".modalWarnSubMsg").text("* CVIP Frame 삭제 시 프로토콜 버전이 선택되어야 합니다.");
-			
-			$('#cvipWarnModal').modal('show');
-		} else {
-			if(!frame_idx) {
-				$(".modalWarnMsg").text("CVIP Frame을 선택하세요.");
-				$(".modalWarnSubMsg").text("* CVIP Frame 삭제 시 CVIP Frame이 선택되어야 합니다.");
-				
-				$('#cvipWarnModal').modal('show');
-			} else {
-				modalMode = 0;
-				$(".modalDelSubMsg").text("* 삭제한 CVIP Frame(은/는) 복구하실 수 없습니다.");
-				
-				$('#cvipDelModal').modal('show');
-			}
-		}
-	});
-	
 	//Frame Member삭제 버튼
 	$("#frameMemDeleteBtn").click(function(){
 		//필수 값 체크
@@ -458,21 +361,15 @@ $(function() {
 			frame_idx = $(":input:radio[name=selectCvipFrameIdx]:checked").val();
 
 		if(!frame_idx){
-			$(".modalWarnMsg").text("CVIP Frame을 선택하세요.");
-			$(".modalWarnSubMsg").text("* CVIP Frame Member 삭제 시 CVIP Frame이 선택되어야 합니다.");
-			
-			$('#cvipWarnModal').modal('show');
+			$(".modalWarnSubMsg").text("* "+msgs.TX111+msgs.DI019);
+			$('#warnModal').modal('show');
 		} else {
 			if(!member_idx) {
-				$(".modalWarnMsg").text("CVIP Frame Member를 선택하세요.");
-				$(".modalWarnSubMsg").text("* CVIP Frame Member 삭제 시 CVIP Frame Member가 선택되어야 합니다.");
-				
-				$('#cvipWarnModal').modal('show');
+				$(".modalWarnSubMsg").text("* "+msgs.TX111+msgs.TX119+msgs.DI019);
+				$('#warnModal').modal('show');
 			} else {
-				modalMode = 1;
-				$(".modalDelSubMsg").text("* 삭제한 CVIP Frame Member(은/는) 복구하실 수 없습니다.");
-				
-				$('#cvipDelModal').modal('show');
+				$('#deleteModal').modal('show');
+				$("#deleteModal  .btn-default").attr("id", "cvipFrameMemberDelete");
 			}
 		}
 	});
@@ -484,21 +381,15 @@ $(function() {
 			frame_idx = $(":input:radio[name=selectCvipFrameIdx]:checked").val();
 		
 		if(!frame_idx){
-			$(".modalWarnMsg").text("CVIP Frame을 선택하세요.");
-			$(".modalWarnSubMsg").text("* CVIP Type 삭제 시 CVIP Frame이 선택되어야 합니다.");
-			
-			$('#cvipWarnModal').modal('show');
+			$(".modalWarnSubMsg").text("* "+msgs.TX111+msgs.DI019);
+			$('#warnModal').modal('show');
 		} else {
 			if(!type_idx) {
-				$(".modalWarnMsg").text("CVIP Type을 선택하세요.");
-				$(".modalWarnSubMsg").text("* CVIP Type 삭제 시 CVIP Type이 선택되어야 합니다.");
-				
-				$('#cvipWarnModal').modal('show');
+				$(".modalWarnSubMsg").text("* "+msgs.TX114+msgs.DI019);
+				$('#warnModal').modal('show');
 			} else {
-				modalMode = 2;
-				$(".modalDelSubMsg").text("* 삭제한 CVIP Type(은/는) 복구하실 수 없습니다.");
-				
-				$('#cvipDelModal').modal('show');
+				$('#deleteModal').modal('show');
+				$("#deleteModal  .btn-default").attr("id", "cvipTypeDelete");
 			}
 		}
 	});
@@ -510,21 +401,15 @@ $(function() {
 			member_idx = $(":input:radio[name=selectCvipTypeMemberIdx]:checked").val();
 		
 		if(!type_idx){
-			$(".modalWarnMsg").text("CVIP Type을 선택하세요.");
-			$(".modalWarnSubMsg").text("* CVIP Type Member 삭제 시 CVIP Type이 선택되어야 합니다.");
-			
-			$('#cvipWarnModal').modal('show');
+			$(".modalWarnSubMsg").text("* "+msgs.TX114+msgs.DI019);
+			$('#warnModal').modal('show');
 		} else {
 			if(!member_idx) {
-				$(".modalWarnMsg").text("CVIP Type Member를 선택하세요.");
-				$(".modalWarnSubMsg").text("* 삭제 시 CVIP Type Member가 선택되어야 합니다.");
-
-				$('#cvipWarnModal').modal('show');
+				$(".modalWarnSubMsg").text("* "+msgs.TX114+msgs.TX119+msgs.DI019);
+				$('#warnModal').modal('show');
 			} else {
-				modalMode = 3;
-				$(".modalDelSubMsg").text("* 삭제한 CVIP Type Member(은/는) 복구하실 수 없습니다.");
-				
-				$('#cvipDelModal').modal('show');
+				$('#deleteModal').modal('show');
+				$("#deleteModal  .btn-default").attr("id", "cvipTypeMemberDelete");
 			}
 		}
 	});
@@ -709,8 +594,6 @@ $(function() {
 	
 	// Type Member Modal > Type change event
 	$("#modalCvipTypeMemberColType").change(function(){
-		
-		console.log("modalCvipTypeMemberColType change");
 		$("#modalCvipTypeMemberColLen").children("option").show();
 		$("#modalCvipTypeMemberVaildType").children("option").show();	
 		$("#modalCvipTypeMemberColLen").val("");
@@ -813,698 +696,441 @@ $(function() {
 				break;
 		}
 	});
-});
-
-//Frame 등록/수정 모달
-function modalFrameRegistBtn(){
-	var version_idx = $("#selectProtocolVer option:selected").val(),
-		frame_idx = $('#modalCvipFrameIdx').val(),
-		len_col_no = $("#modalCvipFrameLenColNo").val(),
-		type_col_no = $("#modalCvipFrameTypeColNo").val(),
-		cnt_col_no = $("#modalCvipFrameCntColNo").val(),
-		frame_head_size = $("#modalCvipFrameHeadSize").val(),
-		frame_memb_check = ($("input:checkbox[name=modalCvipFrameMemberCheck]").is(":checked") == true) ? 1 : 0,
-		typeh_memb_check = ($("input:checkbox[name=modalCvipFrameTypeHeaderMemberCheck]").is(":checked") == true) ? 1 : 0,
-		typeb_memb_check = ($("input:checkbox[name=modalCvipFrameTypeBodyMemberCheck]").is(":checked") == true) ? 1 : 0,
-		minus_len = $("#modalCvipMinusLen").val(),
-		mode_text = (mode < 1) ? "등록" : "수정",
-		msg = "CVIP Frame "+mode_text+" : Len col no = "+len_col_no+", Type col no = "+type_col_no+", Cnt col no = "+cnt_col_no+", Minus Len = "+minus_len;
 	
-	var dataObj = {
-			version_idx: Number(version_idx),
-			frame_idx: Number(frame_idx),
-			len_col_no: Number(len_col_no),
-			type_col_no: Number(type_col_no),
-			cnt_col_no: Number(cnt_col_no),
-			frame_memb_check: Number(frame_memb_check),
-			typeh_memb_check: Number(typeh_memb_check),
-			typeb_memb_check: Number(typeb_memb_check),
-			minus_len: Number(minus_len),
-			msg: msg
-	}
-	
-	//필수 값 체크
-	var objArr = [
-		{ key : "NUM", value : len_col_no, min:1, max:10, text:"Len col no" },
-		{ key : "NUM", value : type_col_no, min:1, max:10, text:"Type col no" },
-		{ key : "NUM", value : cnt_col_no, min:1, max:10, text:"Cnt col no" },
-		{ key : "NUM", value : minus_len, min:1, max:10, text:"Minus Len" }
-	 ];
-	
-	var retObj = nullChk(objArr);
-	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
+	//프레임 등록 /수정
+	$("#modalFrameRegistBtn").click(function(){
+		var version_idx = $("#selectProtocolVer option:selected").val(),
+			frame_idx = $('#modalCvipFrameIdx').val(),
+			len_col_no = $("#modalCvipFrameLenColNo").val(),
+			type_col_no = $("#modalCvipFrameTypeColNo").val(),
+			cnt_col_no = $("#modalCvipFrameCntColNo").val(),
+			frame_memb_check = ($("input:checkbox[name=modalCvipFrameMemberCheck]").is(":checked") == true) ? 1 : 0,
+			typeh_memb_check = ($("input:checkbox[name=modalCvipFrameTypeHeaderMemberCheck]").is(":checked") == true) ? 1 : 0,
+			typeb_memb_check = ($("input:checkbox[name=modalCvipFrameTypeBodyMemberCheck]").is(":checked") == true) ? 1 : 0,
+			minus_len = $("#modalCvipMinusLen").val(),
+			url =(mode < 1) ? "/cvipFrameRegist" : "/cvipFrameModify",
+			msg = msgs.PT005+" "+msgs.TX111+" "+modeText+
+				"[ "+msgs.TX113+msgs.TX116+" = "+len_col_no+", "+msgs.TX114+msgs.TX116+" = "+type_col_no+
+				", "+msgs.TX115+msgs.TX116+" = "+cnt_col_no+", "+msgs.TX118+" = "+minus_len;
 		
-		$(".modalWarnText").show();
-		$(".modalWarnText > span").text(retObj.msg);
+		var dataObj = {
+				version_idx: Number(version_idx),
+				frame_idx: Number(frame_idx),
+				len_col_no: Number(len_col_no),
+				type_col_no: Number(type_col_no),
+				cnt_col_no: Number(cnt_col_no),
+				frame_memb_check: Number(frame_memb_check),
+				typeh_memb_check: Number(typeh_memb_check),
+				typeb_memb_check: Number(typeb_memb_check),
+				minus_len: Number(minus_len),
+				msg: msg
+		}
 		
-		return;
-	}
-	
-	//유효성 검사
-	retObj = validChk(objArr);
-	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-        
-		$(".modalWarnText").show();
-		$(".modalWarnText > span").text(retObj.msg);
+		//필수 값 체크
+		var objArr = [
+			{ key : "NUM", value : len_col_no, min:1, max:10, text:"Len col no" },
+			{ key : "NUM", value : type_col_no, min:1, max:10, text:"Type col no" },
+			{ key : "NUM", value : cnt_col_no, min:1, max:10, text:"Cnt col no" },
+			{ key : "NUM", value : minus_len, min:1, max:10, text:"Minus Len" }
+		 ];
 		
-		return;
-    }
-	
-	//등록
-	if(mode < 1) {
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/cvipFrameRegist",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("regist err : "+e.responseText);
-				alert("등록에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			    
-			   	if(result == "success"){
-			   		alert("등록에 성공하였습니다.");
-			   		searchType("cvipForm", "frame", Number(frame_idx));
-			   	} else {
-			   		alert("등록에 실패하였습니다.");
-			   	}
-			}
-		});
-	} else { //수정
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/cvipFrameModify",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("modify err : "+e.responseText);
-				alert("수정에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			    
-			   	if(result == "success"){
-			   		alert("수정에 성공하였습니다.");
-			   		searchType("cvipForm", "frame", Number(frame_idx));
-			   	} else {
-			   		alert("수정에 실패하였습니다.");
-			   	}
-			}
-		});
-	}
-}
-
-//Frame Member 등록/수정 모달
-function modalFrameMemberRegistBtn(){
-	var allow_text;
-	var frame_idx = $("#modalCvipFrameMemberFrameIdx").val(), 
-		member_idx = $("#modalCvipFrameMemberIdx").val(),
-		col_no = $("#modalCvipFrameMemberColNo").val(),
-		col_name = $("#modalCvipFrameMemberColName").val(),
-		col_type = $("#modalCvipFrameMemberColType option:selected").val(),
-		col_len = ($("#modalCvipFrameMemberColLen").val() == "") ? $("#modalCvipFrameMemberColLenInput").val() : $("#modalCvipFrameMemberColLen option:selected").val(),
-		valid_type = $("#modalCvipFrameMemberVaildType option:selected").val(),
-		valid_value = ($("#modalCvipFrameMemberVaildType option:selected").val() == 0) ? "" : $("#modalCvipFrameMemberVaildValue").val(),
-		//regx_grp_key = $("#modalCvipFrameMemberRegxGrpKey option:selected").val(),
-		allow = $("#modalCvipFrameMemberAllow option:selected").val(),
-		endian = $("#modalCvipFrameMemberEndian option:selected").val(),
-		note = $("#modalCvipFrameMemberNote").val(),
-		mode_text = (mode < 1) ? "등록" : "수정";
-	
-	if(allow == 0){ allow_text = "미사용"; } else if (allow == 1){ allow_text = "허용"; } else { allow_text = "차단"; }
-	
-	var	msg = "CVIP Frame Member "+mode_text+" : No = "+col_no+", Name = "+col_name+", Type = "+col_type+", 길이 = "+col_len+", 필터 타입 = "+valid_type+", 필터 값 ="+valid_value+", 허용여부 ="+allow_text+", Endian ="+endian+", 비고 ="+note;
-	
-	var dataObj = {
-			member_idx: Number(member_idx),
-			type_idx: Number(type_idx),
-			frame_idx: Number(frame_idx),
-			col_no: Number(col_no),
-			col_name: col_name,
-			col_type: Number(col_type),
-			col_len: Number(col_len),
-			valid_type: Number(valid_type),
-			valid_value: valid_value,
-			//regx_grp_key: Number(regx_grp_key),
-			allow: Number(allow),
-			endian: Number(endian),
-			note: note,
-			msg: msg
-	}
-	
-	//필수 값 체크
-	var objArr = [
-		{ key : "NO_PATTERN", value : col_no, min:1, max:2, text:"No" },
-		{ key : "TEXT_PATTERN", value : col_name, min:2, max:32, text:"Name" },
-		{ key : "NUM", value : col_type, min:1, max:2, text:"Type" },
-		{ key : "NUM", value : col_len, min:1, max:10, text:"길이" },
-		{ key : "NUM", value : valid_type, min:1, max:2, text:"필터 타입" },
-		{ key : "TEXT02_PATTERN", value : valid_value, required:false, min:1, max:64, text:"필터 값" },
-//		{ key : "NUM", value : regx_grp_key, required:false, min:1, max:256, text:"필터 값" },
-		{ key : "NUM", value : allow, min:1, max:2, text:"허용여부" },
-		{ key : "NUM", value : endian, required:false, min:1, max:2, text:"Endian" },
-		{ key : "TEXT_PATTERN", value : note, required:false, min:2, max:256, text:"비고" }
-	 ];
-	
-	var retObj = nullChk(objArr);
-	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-		
-		$(".modalFrameMemberWarnText").show();
-		$(".modalFrameMemberWarnText > span").text(retObj.msg);
-		
-		return;
-	}
-	
-	//유효성 검사
-	retObj = validChk(objArr);
-	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-        
-		$(".modalFrameMemberWarnText").show();
-		$(".modalFrameMemberWarnText > span").text(retObj.msg);
-		
-		return;
-    }
-	
-	//등록
-	if(mode < 1) {
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/cvipFrameMemberRegist",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("regist err : "+e.responseText);
-				alert("등록에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-				var result = myJObject.result;
-				
-				if(result == "success"){
-					alert("등록에 성공하였습니다.");
-					searchType("cvipForm", "frame", Number(frame_idx));
-				} else {
-					alert("등록에 실패하였습니다.");
-				}
-			}
-		});
-	} else { //수정
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/cvipFrameMemberModify",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("modify err : "+e.responseText);
-				alert("수정에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-				var result = myJObject.result;
-				
-				if(result == "success"){
-					alert("수정에 성공하였습니다.");
-					searchType("cvipForm", "frame", Number(frame_idx));
-				} else {
-					alert("수정에 실패하였습니다.");
-				}
-			}
-		});
-	}
-}
-
-//Type 등록/수정 모달
-function modalTypeRegistBtn(){
-	var type_idx = $("#modalCvipTypeIdx2").val(),
-		frame_idx = $('#modalCvipTypeFrameIdx').val(),
-		len_col_no = $("#modalCvipTypeLenColNo").val(),
-		type_col_no = $("#modalCvipTypeColNo").val(),
-		type_value = $("#modalCvipTypeValue").val(),
-		head_repeat = $("#modalCvipTypeHeadRepeat option:selected").val(),
-		body_repeat = $("#modalCvipTypeBodyRepeat option:selected").val(),
-		minus_len = $("#modalCvipTypeMinusLen").val(),
-		mode_text = (mode < 1) ? "등록" : "수정",
-		msg = "CVIP Type "+mode_text+" : Len col no = "+len_col_no+", Type col no = "+type_col_no+", Type value = "+type_value+", Head repeat = "+head_repeat+", Body repeat = "+body_repeat+", Minus Len = "+minus_len;
-	
-	var dataObj = {
-			type_idx: Number(type_idx),
-			frame_idx: Number(frame_idx),
-			len_col_no: Number(len_col_no),
-			type_col_no: Number(type_col_no),
-			type_value: type_value,
-			head_repeat: Number(head_repeat),
-			body_repeat: Number(body_repeat),
-			minus_len: Number(minus_len),
-			msg: msg
-	}
-	
-	//필수 값 체크
-	var objArr = [
-		{ key : "NUM", value : len_col_no, min:1, max:10, text:"Len col no" },
-		{ key : "NUM", value : type_col_no, min:1, max: 10, text:"Type col no" },
-		{ key : "TYPE_PATTERN", value : type_value, min:1, max:32, text:"Type value" },
-		{ key : "NUM", value : head_repeat, min:1, max:10, text:"Head repeat" },
-		{ key : "NUM", value : body_repeat, min:1, max:10, text:"Body repeat" },
-		{ key : "NUM", value : minus_len, min:1, max:10, text:"Minus Len" }
-	 ];
-	
-	var retObj = nullChk(objArr);
-	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-		
-		$(".modalTypeWarnText").show();
-		$(".modalTypeWarnText > span").text(retObj.msg);
-		
-		return;
-	}
-	
-	//유효성 검사
-	retObj = validChk(objArr);
-	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-        
-		$(".modalTypeWarnText").show();
-		$(".modalTypeWarnText > span").text(retObj.msg);
-		
-		return;
-    }
-	
-	//등록
-	if(mode < 1) {
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/cvipTypeRegist",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("regist err : "+e.responseText);
-				alert("등록에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			    
-			   	if(result == "success"){
-			   		alert("등록에 성공하였습니다.");
-			   		searchType("cvipForm", "frame", Number(frame_idx));
-			   	} else {
-			   		alert("등록에 실패하였습니다.");
-			   	}
-			}
-		});
-	} else { //수정
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/cvipTypeModify",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("modify err : "+e.responseText);
-				alert("수정에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			    
-			   	if(result == "success"){
-			   		alert("수정에 성공하였습니다.");
-			   		searchType("cvipForm", "frame", Number(frame_idx));
-			   	} else {
-			   		alert("수정에 실패하였습니다.");
-			   	}
-			}
-		});
-	}
-}
-
-//Type Member 등록/수정 모달
-function modalTypeMemRegistBtn(){
-	var allow_text;
-	var frame_idx = $("#selectCvipFrameIdx").val();
-	var type_idx = $("#modalCvipMemberTypeIdx").val(), 
-		member_idx = $("#modalCvipTypeMemberIdx").val(),
-		col_kind = $("#modalCvipTypeMemberColKind option:selected").val(),
-		col_no = $("#modalCvipTypeMemberColNo").val(),
-		col_name = $("#modalCvipTypeMemberColName").val(),
-		col_fixed = $("#modalCvipTypeMemberColTypeFixed option:selected").val(),
-		col_type = ($("#modalCvipTypeMemberColType").val() == "" || $("#modalCvipTypeMemberColType").val() == null) ? $("#modalCvipTypeMemberColType2 option:selected").val() : $("#modalCvipTypeMemberColType option:selected").val(),
-		col_len = ($("#modalCvipTypeMemberColLen").val() == "" || $("#modalCvipTypeMemberColLen").val() == null) ? $("#modalCvipTypeMemberColLenInput").val() : $("#modalCvipTypeMemberColLen option:selected").val(),
-		valid_type = $("#modalCvipTypeMemberVaildType option:selected").val(),
-		valid_value = ($("#modalCvipTypeMemberVaildType option:selected").val() == 0) ? "" : $("#modalCvipTypeMemberVaildValue").val(),
-		//regx_grp_key = $("#modalCvipTypeMemberRegxGrpKey").val(),
-		allow = $("#modalCvipTypeMemberAllow option:selected").val(),
-		endian = $("#modalCvipTypeMemberEndian option:selected").val(),
-		note = $("#modalCvipTypeMemberNote").val(),
-		kind_text = (col_kind < 1) ? "body" : "header",
-		mode_text = (mode < 1) ? "등록" : "수정";
-	
-	col_type = Number(col_fixed)*10+Number(col_type);
-	if(allow == 0){ allow_text = "미사용"; } 
-	else if (allow == 1){ allow_text = "허용"; } 
-	else { allow_text = "차단"; }
-	
-	var	msg = "CVIP Type Member "+mode_text+
-			  " : 구분 = "+kind_text+
-			  ", No = "+col_no+
-			  ", Name = "+col_name+
-			  ", Type = "+col_type+
-			  ", 길이 = "+col_len+
-			  ", 필터 타입 = "+valid_type+
-			  ", 필터 값 = "+valid_value+
-			  ", 허용여부 = "+allow_text+
-			  ", Endian = "+endian+
-			  ", 비고 = "+note;
-	
-	var dataObj = {
-			member_idx: Number(member_idx),
-			type_idx: Number(type_idx),
-			col_kind: Number(col_kind),
-			col_no: Number(col_no),
-			col_name: col_name,
-			col_type: Number(col_type),
-			col_len: Number(col_len),
-			valid_type: Number(valid_type),
-			valid_value: valid_value,
-			//regx_grp_key: Number(regx_grp_key),
-			allow: Number(allow),
-			endian: Number(endian),
-			note: note,
-			msg: msg
-	}
-	console.log(dataObj);
-	//필수 값 체크
-	var objArr = [
-		{ key : "NUM", value : col_kind, min:1, max:32, text:"구분" },
-		{ key : "NO_PATTERN", value : col_no, min:1, max:10, text:"No" },
-		{ key : "TEXT_PATTERN", value : col_name, min:2, max:32, text:"Name" },
-		{ key : "NUM", value : col_type, min:1, max:2, text:"Type" },
-		{ key : "NUM", value : col_len, min:1, max:10, text:"길이" },
-		{ key : "NUM", value : valid_type, min:1, max:2, text:"필터 타입" },
-		{ key : "TEXT02_PATTERN", value : valid_value, required:false, min:1, max:64, text:"필터 값" },
-//		{ key : "NUM", value : regx_grp_key, required:false, min:1, max:256, text:"필터 값" },
-		{ key : "NUM", value : allow, min:1, max:2, text:"허용여부" },
-		{ key : "NUM", value : endian, required:false, min:1, max:2, text:"Endian" },
-		{ key : "TEXT_PATTERN", value : note, required:false, min:2, max:256, text:"비고" }
-	 ];
-	
-	var objArr2 = [
-		{ key : "NUM", value : col_kind, min:1, max:32, text:"구분" },
-		{ key : "NO_PATTERN", value : col_no, min:1, max:10, text:"No" },
-		{ key : "TEXT_PATTERN", value : col_name, min:2, max:32, text:"Name" },
-		{ key : "NUM", value : col_type, min:1, max:2, text:"Type" },
-		{ key : "NUM", value : col_len, min:1, max:10, text:"길이" },
-		{ key : "NUM", value : valid_type, min:1, max:2, text:"필터 타입" },
-		{ key : "TEXT02_PATTERN", value : valid_value, min:1, max:64, text:"필터 값" },
-//		{ key : "NUM", value : regx_grp_key, required:false, min:1, max:256, text:"필터 값" },
-		{ key : "NUM", value : allow, min:1, max:2, text:"허용여부" },
-		{ key : "NUM", value : endian, required:false, min:1, max:2, text:"Endian" },
-		{ key : "TEXT_PATTERN", value : note, required:false, min:2, max:256, text:"비고" }
-		];
-	
-	
-	if(valid_type > 0) {
-		var retObj = nullChk(objArr2);
+		var retObj = nullChk(objArr);
 		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-			
-			$(".modalTypeMemberWarnText").show();
-			$(".modalTypeMemberWarnText > span").text(retObj.msg);
+			$(".modalWarnText").show();
+			$(".modalWarnText > span").text(retObj.msg);
 			
 			return;
 		}
 		
-		retObj = validChk(objArr2);
 		//유효성 검사
+		retObj = validChk(objArr);
 		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
-			$(".modalTypeMemberWarnText").show();
-			$(".modalTypeMemberWarnText > span").text(retObj.msg);
+			$(".modalWarnText").show();
+			$(".modalWarnText > span").text(retObj.msg);
 			
 			return;
 	    }
-	} else {
+		
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: url,
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("regist err : "+e.responseText);
+				alert(modeText+msgs.AL002);
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+			    var result = myJObject.result;
+			    
+			   	if(result == "success"){
+			   		alert(modeText+msgs.AL001);
+			   		$("#cvipFrameModal").modal("hide");
+			   		search_cvip();
+			   	} else {
+			   		alert(modeText+msgs.AL002);
+			   	}
+			}
+		});
+	});
+	
+	//Frame Memeber 등록/수정
+	$("#modalFrameMemberRegistBtn").click(function(){
+		var allow_text;
+		var frame_idx = $("input:radio[name=selectCvipFrameIdx]:checked").val(), 
+			member_idx = $("input:radio[name=selectCvipFrameMemberIdx]:checked").val(),
+			col_no = $("#modalCvipFrameMemberColNo").val(),
+			col_name = $("#modalCvipFrameMemberColName").val(),
+			col_type = $("#modalCvipFrameMemberColType option:selected").val(),
+			col_len = ($("#modalCvipFrameMemberColLen").val() == "") ? $("#modalCvipFrameMemberColLenInput").val() : $("#modalCvipFrameMemberColLen option:selected").val(),
+			valid_type = $("#modalCvipFrameMemberVaildType option:selected").val(),
+			valid_value = ($("#modalCvipFrameMemberVaildType option:selected").val() == 0) ? "" : $("#modalCvipFrameMemberVaildValue").val(),
+			allow = $("#modalCvipFrameMemberAllow option:selected").val(),
+			endian = $("#modalCvipFrameMemberEndian option:selected").val(),
+			note = $("#modalCvipFrameMemberNote").val(),
+			url = (mode < 1) ? "/cvipFrameMemberRegist": "/cvipFrameMemberModify",
+			allow_text = $("#modalCvipFrameMemberAllow option:selected").text();
+		
+		var	msg = msgs.PT005+" "+msgs.TX111+msgs.TX119+" "+modeText+
+			" [ "+msgs.TX042+" = "+col_no+", "+msgs.TX101+" = "+col_name+", "+msgs.TX114+" = "+col_type+
+			", "+msgs.TX041+" = "+col_len+", "+msgs.TX121+msgs.TX120+" = "+valid_type+
+			", "+msgs.TX121+msgs.TX122+" ="+valid_value+", "+msgs.TX123+" ="+allow_text+
+			", "+msgs.TX124+" ="+endian+", "+msgs.TX024+" ="+note;
+		
+		var dataObj = {
+				member_idx: Number(member_idx),
+				frame_idx: Number(frame_idx),
+				col_no: Number(col_no),
+				col_name: col_name,
+				col_type: Number(col_type),
+				col_len: Number(col_len),
+				valid_type: Number(valid_type),
+				valid_value: valid_value,
+				allow: Number(allow),
+				endian: Number(endian),
+				note: note,
+				msg: msg
+		}
+		
+		//필수 값 체크
+		var objArr = [
+			{ key : "NO_PATTERN", value : col_no, min:1, max:2, text:msgs.TX042 },
+			{ key : "TEXT_PATTERN", value : col_name, min:2, max:32, text:msgs.TX101 },
+			{ key : "NUM", value : col_type, min:1, max:2, text:msgs.TX114 },
+			{ key : "NUM", value : col_len, min:1, max:10, text:msgs.TX041 },
+			{ key : "NUM", value : valid_type, min:1, max:2, text:msgs.TX121+msgs.TX120 },
+			{ key : "TEXT02_PATTERN", value : valid_value, required:false, min:1, max:64, text:msgs.TX121+msgs.TX122 },
+			{ key : "NUM", value : allow, min:1, max:2, text:msgs.TX123 },
+			{ key : "NUM", value : endian, required:false, min:1, max:2, text:msgs.TX124 },
+			{ key : "TEXT_PATTERN", value : note, required:false, min:2, max:256, text:msgs.TX024 }
+		 ];
+		
 		var retObj = nullChk(objArr);
 		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-			
+			$(".modalFrameMemberWarnText").show();
+			$(".modalFrameMemberWarnText > span").text(retObj.msg);
+			return;
+		}
+		
+		//유효성 검사
+		retObj = validChk(objArr);
+		if (!retObj.ret){
+			$(".modalFrameMemberWarnText").show();
+			$(".modalFrameMemberWarnText > span").text(retObj.msg);
+			return;
+	    }
+		
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: url,
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("regist err : "+e.responseText);
+				alert(modeText + msgs.AL002);
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+				var result = myJObject.result;
+				
+				if(result == "success"){
+					alert(modeText + msgs.AL001);
+					$("#cvipFrameMemModal").modal("hide");
+					search_cvip();
+				} else {
+					alert(modeText + msgs.AL002);
+				}
+			}
+		});
+	});
+	
+	// 타입 등록/수정
+	$("#modalTypeRegistBtn").click(function(){
+		var type_idx = $("#modalCvipTypeIdx").val(),
+			frame_idx = $('#modalCvipTypeFrameIdx').val(),
+			len_col_no = $("#modalCvipTypeLenColNo").val(),
+			type_col_no = $("#modalCvipTypeColNo").val(),
+			type_value = $("#modalCvipTypeValue").val(),
+			head_repeat = $("#modalCvipTypeHeadRepeat option:selected").val(),
+			body_repeat = $("#modalCvipTypeBodyRepeat option:selected").val(),
+			minus_len = $("#modalCvipTypeMinusLen").val(),
+			url = (mode < 1) ? "/cvipTypeRegist":"/cvipTypeModify",
+			msg = msgs.PT005+" "+msgs.TX114+" "+modeText+
+				"["+msgs.TX113+msgs.TX116+" = "+len_col_no+", "+msgs.TX114+msgs.TX116+" = "+type_col_no+
+				", "+msgs.TX114+msgs.TX122+" = "+type_value+", "+msgs.TX127+msgs.TX130+" = "+head_repeat+
+				", "+msgs.TX128+msgs.TX130+" = "+body_repeat+", "+msgs.TX118+" = "+minus_len+"]";
+	
+		var dataObj = {
+				type_idx: Number(type_idx),
+				frame_idx: Number(frame_idx),
+				len_col_no: Number(len_col_no),
+				type_col_no: Number(type_col_no),
+				type_value: type_value,
+				head_repeat: Number(head_repeat),
+				body_repeat: Number(body_repeat),
+				minus_len: Number(minus_len),
+				msg: msg
+		}
+		
+		//필수 값 체크
+		var objArr = [
+			{ key : "NUM", value : len_col_no, min:1, max:10, text:msgs.TX113+msgs.TX116 },
+			{ key : "NUM", value : type_col_no, min:1, max: 10, text:msgs.TX114+msgs.TX116 },
+			{ key : "TYPE_PATTERN", value : type_value, min:1, max:32, text:msgs.TX114+msgs.TX122 },
+			{ key : "NUM", value : head_repeat, min:1, max:10, text:msgs.TX127+msgs.TX130 },
+			{ key : "NUM", value : body_repeat, min:1, max:10, text:msgs.TX128+msgs.TX130 },
+			{ key : "NUM", value : minus_len, min:1, max:10, text:msgs.TX118 }
+		 ];
+		
+		var retObj = nullChk(objArr);
+		if (!retObj.ret){
+			$(".modalTypeWarnText").show();
+			$(".modalTypeWarnText > span").text(retObj.msg);
+			return;
+		}
+		
+		//유효성 검사
+		retObj = validChk(objArr);
+		if (!retObj.ret){
+			$(".modalTypeWarnText").show();
+			$(".modalTypeWarnText > span").text(retObj.msg);
+			return;
+	    }
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: url,
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("regist err : "+e.responseText);
+				alert(modeText+msgs.AL002);
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+			    var result = myJObject.result;
+			    
+			   	if(result == "success"){
+			   		alert(modeText+msgs.AL001);
+			   		$("cvipTypeModal").modal("hide");
+			   		search_cvip();
+			   	} else {
+			   		alert(modeText+msgs.AL002);
+			   	}
+			}
+		});
+	});
+	
+	//타입 멤버 등록/ 수정
+	$("#modalTypeMemRegistBtn").click(function(){
+		var allow_text;
+		var type_idx = $("#modalCvipMemberTypeIdx").val(), 
+			member_idx = $("#modalCvipTypeMemberIdx").val(),
+			col_kind = $("#modalCvipTypeMemberColKind option:selected").val(),
+			col_no = $("#modalCvipTypeMemberColNo").val(),
+			col_name = $("#modalCvipTypeMemberColName").val(),
+			col_fixed = $("#modalCvipTypeMemberColTypeFixed option:selected").val(),
+			col_type = ($("#modalCvipTypeMemberColType").val() == "" || $("#modalCvipTypeMemberColType").val() == null) ? $("#modalCvipTypeMemberColType2 option:selected").val() : $("#modalCvipTypeMemberColType option:selected").val(),
+			col_len = ($("#modalCvipTypeMemberColLen").val() == "" || $("#modalCvipTypeMemberColLen").val() == null) ? $("#modalCvipTypeMemberColLenInput").val() : $("#modalCvipTypeMemberColLen option:selected").val(),
+			valid_type = $("#modalCvipTypeMemberVaildType option:selected").val(),
+			valid_value = ($("#modalCvipTypeMemberVaildType option:selected").val() == 0) ? "" : $("#modalCvipTypeMemberVaildValue").val(),
+			allow = $("#modalCvipTypeMemberAllow option:selected").val(),
+			endian = $("#modalCvipTypeMemberEndian option:selected").val(),
+			note = $("#modalCvipTypeMemberNote").val(),
+			kind_text = $("#modalCvipTypeMemberColKind option:selected").text(),
+			col_type = Number(col_fixed)*10+Number(col_type),
+			allow_text = $("#modalCvipTypeMemberAllow option:selected").text(),
+			url = (mode < 1) ? "/cvipTypeMemberRegist":"/cvipTypeMemberModify",
+			requireds = (valid_type > 0) ? true : false,
+			msg = msgs.PT005+" "+msgs.TX114+" "+modeText+
+				  "[ "+msgs.DI009+" = "+kind_text+
+				  ", "+msgs.TX042+" = "+col_no+
+				  ", "+msgs.TX101+" = "+col_name+
+				  ", "+msgs.TX114+" = "+col_type+
+				  ", "+msgs.TX113+" = "+col_len+
+				  ", "+msgs.TX121+msgs.TX120+" = "+valid_type+
+				  ", "+msgs.TX121+msgs.TX122+" = "+valid_value+
+				  ", "+msgs.TX123+" = "+allow_text+
+				  ", "+msgs.TX124+" = "+endian+
+				  ", "+msgs.TX024+" = "+note+"]";
+		
+		var dataObj = {
+				member_idx: Number(member_idx),
+				type_idx: Number(type_idx),
+				col_kind: Number(col_kind),
+				col_no: Number(col_no),
+				col_name: col_name,
+				col_type: Number(col_type),
+				col_len: Number(col_len),
+				valid_type: Number(valid_type),
+				valid_value: valid_value,
+				allow: Number(allow),
+				endian: Number(endian),
+				note: note,
+				msg: msg
+		}
+
+		//필수 값 체크
+		var objArr = [
+			{ key : "NUM", value : col_kind, min:1, max:32, text:msgs.DI009},
+			{ key : "NO_PATTERN", value : col_no, min:1, max:10, text:msgs.TX042 },
+			{ key : "TEXT_PATTERN", value : col_name, min:2, max:32, text:msgs.TX101 },
+			{ key : "NUM", value : col_type, min:1, max:2, text:msgs.TX114},
+			{ key : "NUM", value : col_len, min:1, max:10, text:msgs.TX113 },
+			{ key : "NUM", value : valid_type, min:1, max:2, text:msgs.TX121+msgs.TX120 },
+			{ key : "TEXT02_PATTERN", value : valid_value, required:requireds, min:1, max:64, text:msgs.TX121+msgs.TX122 },
+			{ key : "NUM", value : allow, min:1, max:2, text:msgs.TX123 },
+			{ key : "NUM", value : endian, required:false, min:1, max:2, text:msgs.TX124 },
+			{ key : "TEXT_PATTERN", value : note, required:false, min:2, max:256, text:msgs.TX024 }
+		 ];
+		
+		var retObj = nullChk(objArr);
+		if (!retObj.ret){
 			$(".modalTypeMemberWarnText").show();
 			$(".modalTypeMemberWarnText > span").text(retObj.msg);
-			
 			return;
 		}
 		
 		retObj = validChk(objArr);
 		//유효성 검사
 		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".modalTypeMemberWarnText").show();
 			$(".modalTypeMemberWarnText > span").text(retObj.msg);
-			
 			return;
 	    }
-	}
-	
-	//등록
-	if(mode < 1) {
+		
 		$.ajax({
 			contentType: "application/json; charset=utf-8",
-			url: "/cvipTypeMemberRegist",
+			url: url,
 			type: "POST",
 			cache: false,
 			dataType: "json",
 			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("regist err : "+e.responseText);
-				alert("등록에 실패하였습니다.");
+		   		alert(modeText+msgs.AL002);
 			},
 			success: function(responseData) {
 				var myJObject = eval(responseData);
 				var result = myJObject.result;
 				
 				if(result == "success"){
-					alert("등록에 성공하였습니다.");
-					searchType("cvipForm", "typeMember", Number(frame_idx), Number(type_idx));
+		   			alert(modeText+msgs.AL001);
+					$("#cvipTypeMemModal").modal("hide");
+					search_cvip();
 				} else {
-					alert("등록에 실패하였습니다.");
+		   			alert(modeText+msgs.AL002);
 				}
 			}
 		});
-	} else { //수정
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/cvipTypeMemberModify",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("modify err : "+e.responseText);
-				alert("수정에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-				var result = myJObject.result;
-				
-				if(result == "success"){
-					alert("수정에 성공하였습니다.");
-					searchType("cvipForm", "typeMember", Number(frame_idx), Number(type_idx));
-				} else {
-					alert("수정에 실패하였습니다.");
-				}
-			}
-		});
-	}
-}
+	});
+});
 
-//삭제 모달
-function modalDeleteBtn(){
-	var frameIdx = $(":input:radio[name=selectCvipFrameIdx]:checked").val();
+//프레임 멤버 삭제
+$(document).on('click', '#cvipFrameMemberDelete', function(e) {
+	e.stopImmediatePropagation();
+  	//Frame Member 삭제
+	var frame_idx = $(":input:radio[name=selectCvipFrameIdx]:checked").val(),
+		member_idx = $(":input:radio[name=selectCvipFrameMemberIdx]:checked").val(),
+		msg = msgs.TX111+msgs.TX119+" "+msgs.TX010+" "+msgs.TX112+" = "+member_idx;
 	
-	switch (modalMode) {
-	case 0: case "0":
-		//Frame 삭제
-		var version_idx = $("#selectProtocolVer option:selected").val(),
-			idx = $(":input:radio[name=selectCvipFrameIdx]:checked").parent().parent().children().eq(1).text(),
-			msg = "CVIP Frame 삭제 : No = "+idx;
-		
-		var dataObj = {
-				frame_idx: Number(frameIdx),
-				version_idx: Number(version_idx),
-				msg: msg
-		}
-			
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/cvipFrameDelete",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("delete err : "+e.responseText);
-				alert("삭제에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			    
-			   	if(result == "success"){
-			   		alert("삭제에 성공하였습니다.");
-			   		searchType("cvipForm", "frame", null);
-			   	} else {
-			   		alert("삭제에 실패하였습니다.");
-			   	}
-			}
-		});
-		break;
-	case 1: case "1":
-		//Frame Member 삭제
-		var frame_idx = $(":input:radio[name=selectCvipFrameIdx]:checked").val(),
-			member_idx = $(":input:radio[name=selectCvipFrameMemberIdx]:checked").val(),
-			idx = $(":input:radio[name=selectCvipFrameMemberIdx]:checked").parent().parent().children().eq(2).text(),
-			msg = "CVIP Frame Member 삭제 : No = "+idx;
-		
-		var dataObj = {
-				frame_idx: Number(frameIdx),
-				member_idx: Number(member_idx),
-				msg: msg
-		}
-		
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/cvipFrameMemberDelete",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("delete err : "+e.responseText);
-				alert("삭제에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			    
-			   	if(result == "success"){
-			   		alert("삭제에 성공하였습니다.");
-			   		searchType("cvipForm", "frame", Number(frameIdx));
-			   	} else {
-			   		alert("삭제에 실패하였습니다.");
-			   	}
-			}
-		});
-		break;
-	case 2: case "2":
-		//Type 삭제
-		var frame_idx = $(":input:radio[name=selectCvipFrameIdx]:checked").val(),
-			type_idx = $(":input:radio[name=selectCvipTypeIdx]:checked").val(),
-			idx = $(":input:radio[name=selectCvipTypeIdx]:checked").parent().parent().children().eq(1).text(),
-			msg = "CVIP Type 삭제 : No = "+idx;
-		
-		var dataObj = {
-				frame_idx: Number(frameIdx),
-				type_idx: Number(type_idx),
-				msg: msg
-		}
-			
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/cvipTypeDelete",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("delete err : "+e.responseText);
-				alert("삭제에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			    
-			   	if(result == "success"){
-			   		alert("삭제에 성공하였습니다.");
-			   		searchType("cvipForm", "frame", Number(frameIdx));
-			   	} else {
-			   		alert("삭제에 실패하였습니다.");
-			   	}
-			}
-		});
-		break;
-	case 3: case "3":
-		//Type Member 삭제
-		var type_idx = $(":input:radio[name=selectCvipTypeIdx]:checked").val(),
-			member_idx = $(":input:radio[name=selectCvipTypeMemberIdx]:checked").val(),
-			col_kind = $(":input:radio[name=selectCvipTypeMemberIdx]:checked").parent().parent().children().eq(1).text(),
-			idx = $(":input:radio[name=selectCvipTypeMemberIdx]:checked").parent().parent().children().eq(3).text(),
-			msg = "CVIP Type Member 삭제 : No = "+idx;
-		
-		var dataObj = {
-				type_idx: Number(type_idx),
-				member_idx: Number(member_idx),
-				col_kind: (col_kind == "header") ? 1 : 2,
-				msg: msg
-		}
-		
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/cvipTypeMemberDelete",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("delete err : "+e.responseText);
-				alert("삭제에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			    
-			   	if(result == "success"){
-			   		alert("삭제에 성공하였습니다.");
-			   		searchType("cvipForm", "typeMember", Number(frameIdx), Number(type_idx));
-			   	} else {
-			   		alert("삭제에 실패하였습니다.");
-			   	}
-			}
-		});
-		break;
+	var dataObj = {
+			frame_idx: Number(frame_idx),
+			member_idx: Number(member_idx),
+			msg: msg
 	}
+	deleteAjax("/cvipFrameMemberDelete", dataObj);
+});
+
+//타입 삭제
+$(document).on('click', '#cvipTypeDelete', function(e) {
+	e.stopImmediatePropagation();
+  	//Type 삭제
+	var frame_idx = $(":input:radio[name=selectCvipFrameIdx]:checked").val(),
+		type_idx = $(":input:radio[name=selectCvipTypeIdx]:checked").val(),
+		msg = msgs.TX114+" "+msgs.TX010+" "+msgs.TX112+" = "+type_idx;
+	
+	var dataObj = {
+			frame_idx: Number(frame_idx),
+			type_idx: Number(type_idx),
+			msg: msg
+	}
+	deleteAjax("/cvipTypeDelete", dataObj);
+});
+
+//타입 멤버 삭제
+$(document).on('click', '#cvipTypeMemberDelete', function(e) {
+	e.stopImmediatePropagation();
+  	//Type Member 삭제
+	var type_idx = $(":input:radio[name=selectCvipTypeIdx]:checked").val(),
+		member_idx = $(":input:radio[name=selectCvipTypeMemberIdx]:checked").val(),
+		col_kind = $(":input:radio[name=selectCvipTypeMemberIdx]:checked").parent().parent().children().eq(1).text(),
+		idx = $(":input:radio[name=selectCvipTypeMemberIdx]:checked").parent().parent().children().eq(3).text(),
+		msg =  msgs.TX114+msgs.TX119+" "+msgs.TX010+" "+msgs.TX112+" = "+idx;
+	
+	var dataObj = {
+			type_idx: Number(type_idx),
+			member_idx: Number(member_idx),
+			col_kind: (col_kind == msgs.TX050) ? 1 : 2,
+			msg: msg
+	}
+	deleteAjax("/cvipTypeMemberDelete", dataObj);
+});
+
+//삭제 ajax 호출
+function deleteAjax(url, dataObj){
+	$.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: url,
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("delete err : "+e.responseText);
+		   	alert(msgs.TX010+msgs.AL002);
+		},
+		success: function(responseData) {
+			var myJObject = eval(responseData);
+		    var result = myJObject.result;
+		   	if(result == "success"){
+		   		alert(msgs.TX010+msgs.AL001);
+		   		$("#deleteModal").modal("hide");
+		   		search_cvip();
+		   	} else {
+		   		alert(msgs.TX010+msgs.AL002);
+		   	}
+		}
+	});
 }
 
+// 검색
 function search_cvip(){
 	var frame_memb_idx = $("input[name='selectCvipFrameMemberIdx']:checked").val(),
 	    type_idx = $("input[name='selectCvipTypeIdx']:checked").val(),
@@ -1518,20 +1144,18 @@ function search_cvip(){
 }
 
 //모달 초기화
-function cvipModalClear(getMode){
+function cvipModalClear(getMode, title){
 	mode = getMode;
-	var regModeText = (reg_mode == 0? msgs.TX008:msgs.TX009);
-	$(".modal-title").text(msgs.PT006+" "+regModeText);
-	$("#modalFrameRegistBtn").text(regModeText);
-	
+	modeText = (mode == 0? msgs.TX008:msgs.TX009);
+	$(".modal-title").text(msgs.PT005+" "+title+" "+modeText);
+	$("#modalFrameRegistBtn").text(modeText);
 	$('#modalCvipFrameLenColNo').val("");
 	$('#modalCvipFrameTypeColNo').val("");
 	$('#modalCvipFrameCntColNo').val("");
 	$('#modalCvipFrameHeadSize').val("");
 	$('#modalCvipFrameIdx').val("");
 	$('#modalCvipMinusLen').val("");
-	
-	$("#modalFrameMemberRegistBtn").text(regModeText);
+	$("#modalFrameMemberRegistBtn").text(modeText);
 	
 	$('#modalCvipFrameMemberColNo').val("");
 	$('#modalCvipFrameMemberColName').val("");
@@ -1546,8 +1170,7 @@ function cvipModalClear(getMode){
 	$('#modalCvipFrameMemberFrameIdx').val("");
 	$('#modalCvipFrameMemberIdx').val("");
 	$('#modalCvipMinusLen').val("");
-	
-	$("#modalTypeRegistBtn").text(regModeText);
+	$("#modalTypeRegistBtn").text(modeText);
 	
 	$('#modalCvipTypeLenColNo').val("");
 	$('#modalCvipTypeColNo').val("");
@@ -1557,10 +1180,10 @@ function cvipModalClear(getMode){
 	$('#modalCvipTypeBodySize').val("");
 	$('#modalCvipTypeBodyRepeat').val("");
 	$('#modalCvipTypeFrameIdx').val("");
-	$('#modalCvipTypeIdx2').val("");
+	$('#modalCvipTypeIdx').val("");
 	$('#modalCvipTypeMinusLen').val("");
+	$("#modalTypeMemRegistBtn").text(modeText);
 	
-	$("#modalTypeMemRegistBtn").text(regModeText);
 	$('#modalCvipTypeMemberColKind').val("");
 	$('#modalCvipTypeMemberColNo').val("");
 	$('#modalCvipTypeMemberColName').val("");

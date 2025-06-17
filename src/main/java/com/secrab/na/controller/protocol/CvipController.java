@@ -3,7 +3,6 @@ package com.secrab.na.controller.protocol;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -23,7 +22,6 @@ import org.apache.poi.xssf.usermodel.XSSFCellStyle;
 import org.apache.poi.xssf.usermodel.XSSFColor;
 import org.apache.poi.xssf.usermodel.XSSFFont;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
-import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -41,8 +39,6 @@ import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.mapper.na.CvipMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
-import com.secrab.na.mapper.na.ProtocolValidGrpMapper;
-import com.secrab.na.mapper.na.ProtocolVerMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
@@ -63,7 +59,6 @@ import com.secrab.na.vo.CvipListVO;
 import com.secrab.na.vo.CvipTypeMembVO;
 import com.secrab.na.vo.CvipTypeVO;
 import com.secrab.na.vo.ElasticLogVO;
-import com.secrab.na.vo.ProtocolVersionVO;
 import com.secrab.na.vo.ReturnVO;
 
 import jakarta.annotation.Resource;
@@ -83,12 +78,6 @@ public class CvipController {
 	
 	@Resource(name="com.secrab.na.mapper.na.MenuMapper")
 	MenuMapper menuMapper;
-	
-	@Resource(name="com.secrab.na.mapper.na.ProtocolVerMapper")
-	ProtocolVerMapper protocolVerMapper;
-	
-	@Resource(name="com.secrab.na.mapper.na.ProtocolValidGrpMapper")
-	ProtocolValidGrpMapper protocolValidGrpMapper;
 	
 	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
@@ -129,19 +118,22 @@ public class CvipController {
 						vo.setFrameCount(cvipMapper.selectCvipFrameCnt(vo));
 						List<CvipFrameVO> frameList = cvipMapper.selectCvipFrame(vo);
 						vo.setCvipFrameList(frameList);
-						//frame member
-						vo.setFrame_idx(frameList.get(0).getFrame_idx());
-						vo.setFrameMemCount(cvipMapper.selectCvipFrameMemberCnt(vo));
-						vo.setCvipFrameMemberList(cvipMapper.selectCvipFrameMember(vo));
-						//type
-						vo.setTypeCount(cvipMapper.selectCvipTypeCnt(vo));
-						vo.setCvipTypeList(cvipMapper.selectCvipType(vo));
-						if ( vo.getType_idx() > 0) {
-							vo.setTypeMemCount(cvipMapper.selectCvipTypeMemberCnt(vo));
-							vo.setCvipTypeMemberList(cvipMapper.selectCvipTypeMember(vo));
-						}
-						else {
-							vo.setTypeMemCount(0);
+						if (vo.getFrameCount() > 0 ) {
+							//frame member
+							vo.setFrame_idx(frameList.get(0).getFrame_idx());
+							vo.setFrameMemCount(cvipMapper.selectCvipFrameMemberCnt(vo));
+							vo.setCvipFrameMemberList(cvipMapper.selectCvipFrameMember(vo));
+							//type
+							vo.setTypeCount(cvipMapper.selectCvipTypeCnt(vo));
+							vo.setCvipTypeList(cvipMapper.selectCvipType(vo));
+							//type member
+							if ( vo.getType_idx() > 0) {
+								vo.setTypeMemCount(cvipMapper.selectCvipTypeMemberCnt(vo));
+								vo.setCvipTypeMemberList(cvipMapper.selectCvipTypeMember(vo));
+							}
+							else {
+								vo.setTypeMemCount(0);
+							}
 						}
 					}
 					mav.addObject("cvipListInfo", vo);
@@ -191,86 +183,34 @@ public class CvipController {
 		return "redirect:/protocol/cvip?"+encdeSessionID;
 	}
 	
-	//CVIP 프로토콜 버전 선택 Select Box
-	@RequestMapping(value={"/cvipProtocolVerSelectList"}, method= {RequestMethod.POST})
-	public @ResponseBody Map<String, Object> selectAjaxView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip) throws Exception {
-		List<ProtocolVersionVO> protocolVerSelectList = new ArrayList<ProtocolVersionVO>();
-		Map<String, Object> map = new HashMap<>();
-		
-		try {
-			logger.info("cvipProtocolVerSelectList Start");
-			
-			protocolVerSelectList = protocolVerMapper.selectCvipProtocolVer(cvip);
-			
-			map.put("protocolVerSelectList", protocolVerSelectList);
-
-		} catch (Exception e) {
-			logger.error("cvipProtocolVerSelectList Err " + e);
-		}
-		
-		logger.info("cvipProtocolVerSelectList End");
-		
-		return map;
-	}
-
-	//CVIP Frame Count
-	@RequestMapping(value={"/cvipFrameCnt"}, method= {RequestMethod.POST})
-	public @ResponseBody int cvipFrameCntProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip) throws Exception {
-		int count = 0;
-		
-		try {
-			logger.info("cvipFrameCnt Start");
-			
-			CvipListVO listVO = new CvipListVO();
-			listVO.setVersion_idx(Integer.parseInt(cvip.get("version_idx").toString()));
-			
-			count = cvipMapper.selectCvipFrameCnt(listVO);
-			
-		} catch (Exception e) {
-			logger.error("cvipFrameCnt Err " + e);
-		}
-		
-		logger.info("cvipFrameCnt End");
-		
-		return count;
-	}
-	
 	@RequestMapping(value={"/cvipFrameRegist"}, method=RequestMethod.POST)
-	public ModelAndView cvipFrameRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip, HttpSession httpSession) throws Exception {
+	public @ResponseBody HashMap<String, String> cvipFrameRegistProcess (HttpServletRequest req, HttpServletResponse res, 
+																	@RequestBody Map<String, Object> cvip, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) cvip.get("msg");
 		String strResult = "fail";
-		
+		HashMap<String, String> retMap = new HashMap<>();
+
+		logger.info("Cvip Frame Insert Start");
 		try {
-			logger.info("Cvip Frame Insert Start");
-			
 			cvipMapper.insCvipFrame(cvip);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 			
 		} catch (Exception e) {
 			logger.error("Cvip Frame Insert Err " + e);
 		}
-		
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Cvip Frame Insert End");
-		
-		return new ModelAndView("protocol/cvip_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/cvipFrameModifyView"}, method=RequestMethod.POST)
-	public @ResponseBody List<CvipFrameVO> cvipFrameModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip) throws Exception {
+	public @ResponseBody List<CvipFrameVO> cvipFrameModifyView (HttpServletRequest req, HttpServletResponse res, 
+																@RequestBody Map<String, Object> cvip) {
 		List<CvipFrameVO> cvipFrameList = new ArrayList<CvipFrameVO>();
-		
 		try {
 			logger.info("cvipFrameModifyView Start");
 			
@@ -279,189 +219,143 @@ public class CvipController {
 		} catch (Exception e) {
 			logger.error("cvipFrameModifyView Err " + e);
 		} 
-		
 		logger.info("cvipFrameModifyView End");
-		
 		return cvipFrameList;
 	}
 	
 	@RequestMapping(value={"/cvipFrameModify"}, method=RequestMethod.POST)
-	public ModelAndView cvipFrameModifyProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip, HttpSession httpSession) throws Exception {
+	public @ResponseBody HashMap<String, String> cvipFrameModifyProcess (HttpServletRequest req, HttpServletResponse res, 
+																		@RequestBody Map<String, Object> cvip, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) cvip.get("msg");
 		String strResult = "fail";
-		
+		HashMap<String, String> retMap = new HashMap<>();
+
+		logger.info("Cvip Frame Modify Start");
 		try {
-			logger.info("Cvip Frame Modify Start");
-			
 			cvipMapper.uptCvipFrame(cvip);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Cvip Frame Modify Err " + e);
 		}
-		
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Cvip Frame Modify End");
-		
-		return new ModelAndView("protocol/cvip_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/cvipFrameDelete"}, method=RequestMethod.POST)
-	public ModelAndView cvipFrameDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> cvipFrameDeleteProcess (HttpServletRequest req, HttpServletResponse res, 
+												@RequestBody Map<String, Object> cvip, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) cvip.get("msg");
 		String strResult = "fail";
-		
+		HashMap<String, String> retMap = new HashMap<>();
+
+		logger.info("Cvip Frame Delete Start");
 		try {
-			logger.info("Cvip Frame Delete Start");
-			
 			cvipMapper.delCvipFrame(cvip);
 			cvipMapper.delCvipTypeGrp(cvip);
 			cvipMapper.delCvipFrameMemberGrp(cvip);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Cvip Frame Delete Err " + e);
 		}
-		
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Cvip Frame Delete End");
-		
-		return new ModelAndView("protocol/cvip_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/cvipFrameMemberRegist"}, method=RequestMethod.POST)
-	public ModelAndView cvipFrameMemberRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> cvipFrameMemberRegistProcess (HttpServletRequest req, HttpServletResponse res, 
+														@RequestBody Map<String, Object> cvip, HttpSession httpSession){
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) cvip.get("msg");
 		String strResult = "fail";
-		
+		HashMap<String, String> retMap = new HashMap<>();
+
+		logger.info("Cvip Frame Member Insert Start");
 		try {
-			logger.info("Cvip Frame Member Insert Start");
-			
 			int frameIdx = Integer.parseInt(cvip.get("frame_idx").toString());
-			
 			cvipMapper.insCvipFrameMember(cvip);
-			
-			//cvipFrame table update TODO: Cvip Frame Member Check 직접 등록으로 인해 주석처리
-			//cvip.put("frame_memb_check", 1);
-			//cvipMapper.uptCvipFrameMemberCheck(cvip);
-			
 			//cvipFrame header size update
 			int len = cvipMapper.selectCvipFrameMemberHeadCnt(cvip);
-			
 			CvipFrameVO vo = new CvipFrameVO();
 			vo.setFrame_head_size(len);
 			vo.setFrame_idx(frameIdx);
 			cvipMapper.uptCvipFrameHeadSize(vo);
-			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-			
 		} catch (Exception e) {
 			logger.error("Cvip Frame Member Insert Err " + e);
+			msg = e.getMessage();
 		}
-		
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Cvip Frame Member Insert End");
-		
-		return new ModelAndView("protocol/cvip_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/cvipFrameMemberModifyView"}, method=RequestMethod.POST)
-	public @ResponseBody List<CvipFrameMembVO> cvipFrameMemberModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip) throws Exception {
+	public @ResponseBody List<CvipFrameMembVO> cvipFrameMemberModifyView (@RequestBody Map<String, Object> cvip) {
 		List<CvipFrameMembVO> cvipFrameMemberList = new ArrayList<CvipFrameMembVO>();
 		
 		try {
 			logger.info("cvipFrameMemberModifyView Start");
-			
 			cvipFrameMemberList = cvipMapper.selectCvipFrameMemberModifyView(cvip);
-			
 		} catch (Exception e) {
 			logger.error("cvipFrameMemberModifyView Err " + e);
 		} 
-		
 		logger.info("cvipFrameMemberModifyView End");
-		
 		return cvipFrameMemberList;
 	}
 	
 	@RequestMapping(value={"/cvipFrameMemberModify"}, method=RequestMethod.POST)
-	public ModelAndView cvipFrameMemberModifyProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> cvipFrameMemberModifyProcess (HttpServletRequest req, HttpServletResponse res, 
+																			@RequestBody Map<String, Object> cvip, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) cvip.get("msg");
 		String strResult = "fail";
-		
+		HashMap<String, String> retMap = new HashMap<>();
+
+		logger.info("Cvip Frame Member Modify Start");
 		try {
-			logger.info("Cvip Frame Member Modify Start");
-			
 			int frameIdx = Integer.parseInt(cvip.get("frame_idx").toString());
-			
 			cvipMapper.uptCvipFrameMember(cvip);
-			
 			//cvipFrame header size update
 			int len = cvipMapper.selectCvipFrameMemberHeadCnt(cvip);
-			
 			CvipFrameVO vo = new CvipFrameVO();
 			vo.setFrame_head_size(len);
 			vo.setFrame_idx(frameIdx);
 			cvipMapper.uptCvipFrameHeadSize(vo);
 			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Cvip Frame Member Modify Err " + e);
 		}
-		
+
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Cvip Frame Modify Member End");
-		
-		return new ModelAndView("protocol/cvip_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/cvipFrameMemberDelete"}, method=RequestMethod.POST)
-	public ModelAndView cvipFrameMemberDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> cvipFrameMemberDeleteProcess (HttpServletRequest req, HttpServletResponse res, 
+													 @RequestBody Map<String, Object> cvip, HttpSession httpSession){
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) cvip.get("msg");
 		String strResult = "fail";
+		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Cvip Frame Member Delete Start");
@@ -469,130 +363,94 @@ public class CvipController {
 			int frameIdx = Integer.parseInt(cvip.get("frame_idx").toString());
 			CvipListVO listVO = new CvipListVO();
 			listVO.setFrame_idx(frameIdx);
-			
 			cvipMapper.delCvipFrameMember(cvip);
 			
 			//cvipFrame header size update
 			int len = cvipMapper.selectCvipFrameMemberHeadCnt(cvip);
-			
 			CvipFrameVO vo = new CvipFrameVO();
 			vo.setFrame_head_size(len);
 			vo.setFrame_idx(frameIdx);
 			cvipMapper.uptCvipFrameHeadSize(vo);
-
-			//cvipFrame table update TODO: Cvip Frame Member Check 직접 등록으로 인해 주석처리 
-//			int memberCount = cvipMapper.selectCvipFrameMemberCnt(listVO);
-//			if(memberCount < 1) {
-//				cvip.put("frame_memb_check", 0);
-//				cvipMapper.uptCvipFrameMemberCheck(cvip);
-//			}
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
 			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Cvip Frame Member Delete Err " + e);
 		}
-		
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Cvip Frame Member Delete End");
-		
-		return new ModelAndView("protocol/cvip_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/cvipTypeRegist"}, method=RequestMethod.POST)
-	public ModelAndView cvipTypeRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> cvipTypeRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip, HttpSession httpSession){
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) cvip.get("msg");
 		String strResult = "fail";
-		
+		HashMap<String, String> retMap = new HashMap<>();
+
+		logger.info("Cvip Type Insert Start");
 		try {
-			logger.info("Cvip Type Insert Start");
-			
 			cvipMapper.insCvipType(cvip);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 			
 		} catch (Exception e) {
 			logger.error("Cvip Type Insert Err " + e);
 		}
-		
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Cvip Type Insert End");
-		
-		return new ModelAndView("protocol/cvip_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/cvipTypeModifyView"}, method=RequestMethod.POST)
-	public @ResponseBody List<CvipTypeVO> cvipTypeModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip) throws Exception {
+	public @ResponseBody List<CvipTypeVO> cvipTypeModifyView (@RequestBody Map<String, Object> cvip) {
 		List<CvipTypeVO> cvipTypeList = new ArrayList<CvipTypeVO>();
-		
 		try {
 			logger.info("cvipTypeModifyView Start");
-			
 			cvipTypeList = cvipMapper.selectCvipTypeModifyView(cvip);
-			
 		} catch (Exception e) {
 			logger.error("cvipTypeModifyView Err " + e);
 		} 
-		
 		logger.info("cvipTypeModifyView End");
-		
 		return cvipTypeList;
 	}
 	
 	@RequestMapping(value={"/cvipTypeModify"}, method=RequestMethod.POST)
-	public ModelAndView cvipTypeModifyProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> cvipTypeModifyProcess (HttpServletRequest req, HttpServletResponse res, 
+																	@RequestBody Map<String, Object> cvip, HttpSession httpSession){
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) cvip.get("msg");
 		String strResult = "fail";
+		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Cvip Type Modify Start");
-			
 			cvipMapper.uptCvipType(cvip);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
 			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Cvip Type Modify Err " + e);
 		}
-		
+
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Cvip Type Modify End");
-		
-		return new ModelAndView("protocol/cvip_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/cvipTypeDelete"}, method=RequestMethod.POST)
-	public ModelAndView cvipTypeDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> cvipTypeDeleteProcess (HttpServletRequest req, @RequestBody Map<String, Object> cvip, HttpSession httpSession){
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) cvip.get("msg");
 		String strResult = "fail";
+		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Cvip Type Delete Start");
@@ -601,38 +459,29 @@ public class CvipController {
 			//type member 삭제
 			cvipMapper.delCvipTypeMemberGrp(cvip);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Cvip Type Delete Err " + e);
 		}
-		
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Cvip Type Delete End");
-		
-		return new ModelAndView("protocol/cvip_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/cvipTypeMemberRegist"}, method=RequestMethod.POST)
-	public ModelAndView cvipTypeMemberRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> cvipTypeMemberRegistProcess (HttpServletRequest req, HttpServletResponse res, 
+																		 @RequestBody Map<String, Object> cvip, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) cvip.get("msg");
 		String strResult = "fail";
+		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Cvip Type Member Insert Start");
-			
 			int typeIdx = Integer.parseInt(cvip.get("type_idx").toString());
 			int colKind = Integer.parseInt(cvip.get("col_kind").toString());
-			
 			cvipMapper.insCvipTypeMember(cvip);
 			
 			//cvipFrame header size update
@@ -643,76 +492,52 @@ public class CvipController {
 			vo.setHead_size(len);
 			vo.setBody_size(len);
 			vo.setType_idx(typeIdx);
-
-			//cvipFrame table update TODO: Cvip Type Member Check 직접 등록으로 인해 주석처리
-//			if(colKind == 1) {
-//				cvip.put("typeh_memb_check", 1);
-//				cvipMapper.uptCvipTypeMemberHCheck(cvip);
-//				cvipMapper.uptCvipTypeHeadSize(vo);
-//			} else {
-//				cvip.put("typeb_memb_check", 1);
-//				cvipMapper.uptCvipTypeMemberBCheck(cvip);
-//				cvipMapper.uptCvipTypeBodySize(vo);
-//			}
 			
 			if(colKind == 1) {
 				cvipMapper.uptCvipTypeHeadSize(vo);
 			} else {
 				cvipMapper.uptCvipTypeBodySize(vo);
 			}
-			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
 			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-			
 		} catch (Exception e) {
 			logger.error("Cvip Type Member Insert Err " + e);
 		}
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		
 		logger.info("Cvip Type Member Insert End");
-		
-		return new ModelAndView("protocol/cvip_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/cvipTypeMemberModifyView"}, method=RequestMethod.POST)
-	public @ResponseBody List<CvipTypeMembVO> cvipTypeMemberModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip) throws Exception {
+	public @ResponseBody List<CvipTypeMembVO> cvipTypeMemberModifyView (@RequestBody Map<String, Object> cvip) {
 		List<CvipTypeMembVO> cvipTypeMemberList = new ArrayList<CvipTypeMembVO>();
 		
 		try {
 			logger.info("cvipTypeMemberModifyView Start");
-			
 			cvipTypeMemberList = cvipMapper.selectCvipTypeMemberModifyView(cvip);
-			
 		} catch (Exception e) {
 			logger.error("cvipTypeMemberModifyView Err " + e);
 		} 
-		
 		logger.info("cvipTypeMemberModifyView End");
-		
 		return cvipTypeMemberList;
 	}
 	
 	@RequestMapping(value={"/cvipTypeMemberModify"}, method=RequestMethod.POST)
-	public ModelAndView cvipTypeMemberModifyProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> cvipTypeMemberModifyProcess (HttpServletRequest req, HttpServletResponse res, 
+													@RequestBody Map<String, Object> cvip, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) cvip.get("msg");
 		String strResult = "fail";
-		
+		HashMap<String, String> retMap = new HashMap<>();
+
+		logger.info("Cvip Type Member Modify Start");
 		try {
-			logger.info("Cvip Type Member Modify Start");
-			
 			int typeIdx = Integer.parseInt(cvip.get("type_idx").toString());
 			int colKind = Integer.parseInt(cvip.get("col_kind").toString());
-			
 			cvipMapper.uptCvipTypeMember(cvip);
 			
 			//cvipFrame header size update
@@ -734,39 +559,31 @@ public class CvipController {
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
 			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Cvip Type Member Modify Err " + e);
 		}
-		
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Cvip Type Member Modify End");
-		
-		return new ModelAndView("protocol/cvip_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/cvipTypeMemberDelete"}, method=RequestMethod.POST)
-	public ModelAndView cvipTypeMemberDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> cvipTypeMemberDeleteProcess (HttpServletRequest req, HttpServletResponse res, 
+																		@RequestBody Map<String, Object> cvip, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) cvip.get("msg");
 		String strResult = "fail";
-		
+		HashMap<String, String> retMap = new HashMap<>();
+
+		logger.info("Cvip Type Member Delete Start");
 		try {
-			logger.info("Cvip Type Member Delete Start");
-			
 			int typeIdx = Integer.parseInt(cvip.get("type_idx").toString());
 			int colKind = Integer.parseInt(cvip.get("col_kind").toString());
 			
 			CvipListVO listVO = new CvipListVO();
 			listVO.setType_idx(typeIdx);
-			
 			cvipMapper.delCvipTypeMember(cvip);
 			
 			//cvipFrame header size update
@@ -778,23 +595,6 @@ public class CvipController {
 			vo.setBody_size(len);
 			vo.setType_idx(typeIdx);
 			
-			//cvipFrame table update TODO: Cvip Type Member Check 직접 등록으로 인해 주석처리
-//			if(colKind == 1) {
-//				cvipMapper.uptCvipTypeHeadSize(vo);
-//				
-//				if(len < 1) {
-//					cvip.put("typeh_memb_check", 0);
-//					cvipMapper.uptCvipTypeMemberHCheck(cvip);
-//				}
-//			} else {
-//				cvipMapper.uptCvipTypeBodySize(vo);
-//				
-//				if(len < 1) {
-//					cvip.put("typeb_memb_check", 0);
-//					cvipMapper.uptCvipTypeMemberBCheck(cvip);
-//				}
-//			}
-			
 			if(colKind == 1) {
 				cvipMapper.uptCvipTypeHeadSize(vo);
 			} else {
@@ -804,29 +604,23 @@ public class CvipController {
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
 			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Cvip Type Member Delete Err " + e);
 		}
-		
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Cvip Type Member Delete End");
-		
-		return new ModelAndView("protocol/cvip_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/cvipSync"}, method=RequestMethod.POST)
-	public ModelAndView cvipSyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> cvip, HttpSession httpSession) throws Exception {
+	public @ResponseBody HashMap<String, String> cvipSyncProcess (HttpServletRequest req, HttpServletResponse res, 
+															@RequestBody Map<String, Object> cvip, HttpSession httpSession){
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) cvip.get("msg");
 		String strResult = "fail";
+		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Cvip Sync Start");
@@ -857,27 +651,17 @@ public class CvipController {
 				if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
 					 strResult = "ReloadPolicy config : fail";
 				}else {
-		               strResult = "success";
+		             strResult = "success";
 		        }
 			}
-			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-			
 		} catch (Exception e) {
 			logger.error("Cvip Sync Err " + e);
 		}
-		
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
 		logger.info("Cvip Sync End");
-		
-		return new ModelAndView("protocol/cvip_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value = "/cvipExcel", method = RequestMethod.POST)
@@ -1016,29 +800,10 @@ public class CvipController {
 			sheet.addMergedRegion(new CellRangeAddress(0, 1, 0, 0));
 			sheet.addMergedRegion(new CellRangeAddress(0, 0, 1, 3));
 
-			int i = 1;
-			for (CvipFrameVO vo : listVO) {
+			for (int i = 1; i < listVO.size(); i++) {
 				row = sheet.createRow(i+1);
-
-//				Cell cell2 = row.createCell(0);
-//				cell2.setCellValue(vo.getHeader_size());
-//				cell2.setCellStyle(cellStyle);
-//
-//				cell2 = row.createCell(1);
-//				cell2.setCellValue(vo.getLen_col_no());
-//				cell2.setCellStyle(cellStyle);
-//				
-//				cell2 = row.createCell(2);
-//				cell2.setCellValue(vo.getType_col_no());
-//				cell2.setCellStyle(cellStyle);
-//				
-//				cell2 = row.createCell(3);
-//				cell2.setCellValue(vo.getType_value());
-//				cell2.setCellStyle(cellStyle);
-				
 				i++;
 			}
-			
 			File file = new File(filePath);
 			FileOutputStream fileOutput = new FileOutputStream(file);
 			workbook.write(fileOutput);
@@ -1128,29 +893,10 @@ public class CvipController {
 			sheet.addMergedRegion(new CellRangeAddress(0, 1, 0, 0));
 			sheet.addMergedRegion(new CellRangeAddress(0, 0, 1, 3));
 
-			int i = 1;
-			for (CvipFrameVO vo : listVO) {
+			for (int i = 1; i < listVO.size(); i++) {
 				row = sheet.createRow(i+1);
-
 				cell = row.createCell(0);
-//				cell.setCellValue(vo.getHeader_size());
-//				cell.setCellStyle(cellStyle);
-//
-//				cell = row.createCell(1);
-//				cell.setCellValue(vo.getLen_col_no());
-//				cell.setCellStyle(cellStyle);
-//				
-//				cell = row.createCell(2);
-//				cell.setCellValue(vo.getType_col_no());
-//				cell.setCellStyle(cellStyle);
-//				
-//				cell = row.createCell(3);
-//				cell.setCellValue(vo.getType_value());
-//				cell.setCellStyle(cellStyle);
-				
-				i++;
 			}
-			
 			row = sheet.createRow(5);
 			
 			// Cell 생성
@@ -1245,9 +991,6 @@ public class CvipController {
 			//for (RawsMemberVO vo : listVO2) {
 			for(int k = 0; k < totalLength; k++) {
 				List<CvipFrameMembVO> vo = listVO2;
-				List<CvipTypeVO> vo2 = listVO3;
-				List<CvipTypeMembVO> vo3 = listVO4;
-				
 				row = sheet.createRow(j+1);
 				
 				if(k != headerLength) {
@@ -1311,62 +1054,7 @@ public class CvipController {
 				//body
 				if(k != bodyLength) {
 					cell = row.createCell(7);
-//					cell.setCellValue(vo2.get(k).getCol_no());
-//					cell.setCellStyle(cellStyle);
-//					
-//					cell = row.createCell(8);
-//					if (vo2.get(k).getCol_type() == 1 ) {
-//						cell.setCellValue("Integer");
-//					} else if (vo2.get(k).getCol_type() == 2 ) {
-//						cell.setCellValue("Float");
-//					} else if (vo2.get(k).getCol_type() == 3 ) {
-//						cell.setCellValue("Double");
-//					} else if (vo2.get(k).getCol_type() == 4 ) {
-//						cell.setCellValue("Text");
-//					} else if (vo2.get(k).getCol_type() == 5 ) {
-//						cell.setCellValue("Hexa");
-//					} else {
-//						cell.setCellValue(vo2.get(k).getCol_type());
-//					}
-//					cell.setCellStyle(cellStyle);
-//					
-//					cell = row.createCell(9);
-//					cell.setCellValue(vo2.get(k).getCol_len());
-//					cell.setCellStyle(cellStyle);
-//					
-//					cell = row.createCell(10);
-//					cell.setCellValue(vo2.get(k).getCol_name());
-//					cell.setCellStyle(cellStyle);
-//					
-//					cell = row.createCell(11);
-//					if (vo2.get(k).getValid_type() == 0 ) {
-//						cell.setCellValue("None");
-//					} else if (vo2.get(k).getValid_type() == 1 ) {
-//						cell.setCellValue("List");
-//					} else if (vo2.get(k).getValid_type() == 2 ) {
-//						cell.setCellValue("Regx");
-//					} else {
-//						cell.setCellValue(vo2.get(k).getValid_type());
-//					}
-//					cell.setCellStyle(cellStyle);
-//					
-//					cell = row.createCell(12);
-//					cell.setCellValue(vo2.get(k).getValid_value());
-//					cell.setCellStyle(cellStyle);
-//					
-//					cell = row.createCell(13);
-//					if (vo2.get(k).getAllow() == 0) {
-//						cell.setCellValue("미사용");
-//					} else if (vo2.get(k).getAllow() == 1) {
-//						cell.setCellValue("허용");
-//					} else if (vo2.get(k).getAllow() == 2) {
-//						cell.setCellValue("차단");
-//					} else {
-//						cell.setCellValue(vo2.get(k).getAllow());
-//					}
-//					cell.setCellStyle(cellStyle);
 				}
-				
 				j++;
 			}
 			

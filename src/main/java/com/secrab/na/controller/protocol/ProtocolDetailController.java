@@ -108,7 +108,6 @@ public class ProtocolDetailController {
 						codeMap.put("grp_name", "detail");
 						List<CodeVO> detailOptionList = getOptionList(selectProtocolVer.get(0).getDetail_options(), codeMapper.selectCodeLists(codeMap));
 						vo.setDetailOptionList(detailOptionList);
-						logger.info("selectTabUrl :::::::::: "+Integer.toString(vo.getSelectTabIdx()));
 					}
 					mav.addObject("protocolDetailListInfo", vo);
 				} else {

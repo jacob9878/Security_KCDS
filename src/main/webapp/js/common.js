@@ -272,69 +272,43 @@ function pswdModalBtn(){
 	
 	var retObj = nullChk(pswdObjArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-		
 		$(".pswdModalWarnText").show();
 		$(".pswdModalWarnText > span").text(retObj.msg);
-		
 		return;
 	}
 	
 	//유효성 검사
 	retObj = validChk(pswdObjArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-        
 		$(".pswdModalWarnText").show();
 		$(".pswdModalWarnText > span").text(retObj.msg);
-		
 		return;
     }
 	
 	//Password 일치 여부 체크
 	if(pswd != pswd_chk) {
-		event.stopPropagation();
-        event.preventDefault();
-        
 		$(".pswdModalWarnText").show();
 		$(".pswdModalWarnText > span").text("Password가 일치하지 않습니다.");
-		
-		return;
 	} else {
 		//Password 유효성 검사
 		$(".pswdModalWarnText").hide();
-		event.stopPropagation();
-        event.preventDefault();
 		
 		//Password 길이 체크
 		if(pswd.length < 9 || pswd.length > pswdLen) {
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".pswdModalWarnText").show();
 			$(".pswdModalWarnText > span").text("Password는 9~"+pswdLen+"자를 사용하세요.");
-			
 			return;
 		}
 		
 		//Password ID 포함여부 체크
 		if (pswd.search(id) > -1 ){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".pswdModalWarnText").show();
 			$(".pswdModalWarnText > span").text("Password에 ID가 포함되어 있습니다.");
-			
 			return ;
 		}
 		
 		//Password 키보드 연속문자 포함여부 체크
 		if(!vaildKeyBoard(pswd)) {
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".pswdModalWarnText").show();
 			$(".pswdModalWarnText > span").text("Password에 연속되는 문자가 포함되어 있습니다.");
 			
@@ -342,7 +316,6 @@ function pswdModalBtn(){
 			return ;
 		}
 	}
-	
 	$(".pswdModalWarnText").hide();
 	
 	$.ajax({
@@ -359,7 +332,7 @@ function pswdModalBtn(){
 		success: function(result) {
 		   	if(result > 0){
 		   		alert("변경에 성공하였습니다.");
-		   		window.location.reload();
+		   		$("#pswdModal").modal("hide");
 		   	} else if(result > -2) {
 		   		alert("이전 Password가 일치하지 않습니다.");
 		   	} else if (result < -1){

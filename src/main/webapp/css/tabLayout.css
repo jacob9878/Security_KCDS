@@ -24,7 +24,6 @@
     cursor: pointer;
     margin-right: 5px;
     border-radius: 4px;
-    min-width: 400px;
 }
 
 .tab.active {
