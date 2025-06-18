@@ -29,7 +29,7 @@
 	
 	<select id="uptDomain" parameterType="DomainVO">
 		UPDATE filter_domain SET
-		#{division}, #{verifie_type}, #{blocked}
+		#{division}, #{verifie_type}, #{domain}, #{blocked}
 		WHERE idx = #{idx}
 	</select>
 	
