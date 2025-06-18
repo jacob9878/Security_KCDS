@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.secrab.na.mapper.na.DomainMapper">
+	<select id="selectDomainList" resultType="DomainVO">
+		SELECT * FROM filter_domain  
+		WHERE version_idx = #{version_idx}
+		<if test="selectDomain != '' and selectDomain != null">AND domain like CONCAT(#{selectDomain},'%')</if>
+	</select>
+	
+	<select id="selectDomainCnt" parameterType="DomainListVO" resultType="int">
+		SELECT count(*) FROM filter_domain  
+		<if test="version_idx != null">
+			WHERE version_idx = #{version_idx}
+		<if test="selectDomain != '' and selectDomain != null">AND domain like CONCAT(#{selectDomain},'%')</if>
+		</if>
+	</select>
+	
+	<select id="insDomain">
+		INSERT INTO filter_domain
+		(version_idx, division, verifie_type, domain, blocked, ins_date)
+		VALUES
+		(#{version_idx}, #{division}, #{verifie_type},#{domain}, #{blocked}, now())
+	</select>
+	
+	<select id="selectDomainModifyView" resultType="DomainVO" parameterType="DomainVO">
+		SELECT * FROM filter_domain
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="uptDomain" parameterType="DomainVO">
+		UPDATE filter_domain SET
+		#{division}, #{verifie_type}, #{blocked}
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="delDomain" parameterType="DomainVO">
+		DELETE FROM filter_domain WHERE idx= #{idx} AND version_idx = #{version_idx} 
+	</select>
+</mapper>
