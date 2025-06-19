@@ -474,7 +474,7 @@ public class SnatIpController {
 		try {
 			String[] na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",");
 			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
-			String command = ConstUtil.getCommand("db", "policy");
+			String command = ConstUtil.getCommand("db", "snat_ip");
 			String socketRet = "fail";
 			
 			//CDS 동기화
