@@ -106,7 +106,7 @@
 										<td>
 											<input class="form-control" type="text" id="selectUri" name="selectUri" value="${domainListInfo.selectUri}" />
 										</td>
-										<td class="modalWarnText"><span>* ${msgs.TX038}${msgs.DI024}</span></td>
+										<td><span class="warningText">* ${msgs.TX038}${msgs.DI024}</span></td>
 									</tr>
 								</tbody>
 							</table>

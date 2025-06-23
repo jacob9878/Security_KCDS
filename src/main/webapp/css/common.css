@@ -2924,7 +2924,7 @@ tr.modalSubTitle2{
 	padding-right:11px;
 }
 
-.modalIdChkText{
+.modalIdChkText, .warningText{
 	color : #e65454;
 }
 
