@@ -13,7 +13,9 @@ public class DomainVO {
 	private int idx;
 	private int version_idx;
 	private int division;
+	private String divisionText;
 	private int verifie_type;
+	private String verifieText;
 	private String domain;
 	private int blocked;
 	private String ins_date;

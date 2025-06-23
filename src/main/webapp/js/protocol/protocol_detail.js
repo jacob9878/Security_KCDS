@@ -95,7 +95,8 @@ $(function() {
         $tabs.removeClass('active');
         $(this).addClass('active');
         $("#selectTabIdx").val($tabs.index(this));
-        $(".bodyContent").load(url, {"version_idx" : $("#selectProtocolVer").val()});
+        var searchObj = {"version_idx" : $("#selectProtocolVer").val()};
+        $(".bodyContent").load(url, searchObj);
     });
 
     // 초기 렌더링

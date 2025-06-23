@@ -59,3 +59,12 @@
     border-bottom: 1px solid #c3c3c3;
     background: #fff;
 }
+
+.box-body-inner-left{
+	width: 48%;
+	display:inline-block;
+}
+.box-body-inner-right{
+	width: 47%;
+	display:inline-block;
+}

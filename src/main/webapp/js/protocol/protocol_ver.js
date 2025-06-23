@@ -191,7 +191,12 @@ $(function() {
 		  	detailOptions += parseInt($(this).val(), 16);
 		  	detailOptionsName+=$(this).siblings('span').text().trim()+",";
 		});
-		
+		//옵션은 최소 1개 이상 선택되어야 함.
+		if ( commonOptions == 0 && detailOptions == 0 ){
+			$(".modalWarnText").show();
+			$(".modalWarnText > span").text(msgs.TX139+msgs.DI023);
+			return;
+		}
 		var msg = msgs.TX040+mode_text+" : "+msgs.TX107+" = "+protocol+", "+msgs.TX040+" = "+version+", "+msgs.TX108+" = "+commonOptionsName+" "+msgs.TX109+" = "+detailOptionsName;
 		var dataObj = {
 			version_idx: Number(version_idx),
@@ -201,6 +206,7 @@ $(function() {
 			detail_options: Number(detailOptions),
 			msg: msg
 		}
+		
 		//필수 값 체크
 		var objArr = [
 			{ key : "TEXT_PATTERN", value : protocol.replace("_",""), min:1, max:32, text:msgs.TX107 },

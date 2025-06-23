@@ -154,10 +154,10 @@ public class ProtocolVerController {
 							HashMap<String, Object> codeMap = new HashMap<>();
 							codeMap.put("grp", "protocol");
 							codeMap.put("grp_name", vo.getSelectL4Protocol());
+							vo.setL4ProtocolCodeList(l4ProtocolCodeList);
 							List<CodeVO> l7ProtocolCodeList = codeMapper.selectCodeLists(codeMap);
 							codeMap.put("grp", "protocol_ver_options");
 							codeMap.put("grp_name", "common");
-							vo.setL4ProtocolCodeList(l4ProtocolCodeList);
 							vo.setL7ProtocolCodeList(l7ProtocolCodeList);
 							List<CodeVO> commonOptions = codeMapper.selectCodeLists(codeMap);
 							codeMap.put("grp_name", "detail");

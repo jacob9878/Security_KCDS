@@ -146,7 +146,7 @@ $(function() {
 	
 	// 상위메뉴 검색 버튼
 	$("#modalMenuTopSearchBtn").click(function(){
-		debugger;
+		//debugger;
 		var menu_div = $("#modalMenuDiv option:selected").val();
 		
 		if(!menu_div){ 				// '상위메뉴' 선택 시에는 '1', '메뉴' 선택 시에는 '2'

@@ -162,4 +162,22 @@
 		AND use_yn = 1
 		ORDER BY sort
 	</select>
+	
+	
+	<select id="selectCodeNoteOption" parameterType="CodeVO" resultType="CodeVO">
+		SELECT c.*,m.* 
+		FROM code c
+		LEFT JOIN messages m
+		ON c.msg_code = m.code
+		WHERE 1=1
+		AND c.grp=#{grp}
+		AND c.grp_name = #{grp_name}
+		<if test="version_idx != '0' and version_idx != null">
+		AND c.note like concat('%',(
+							SELECT substr(protocol,5)FROM protocol_version WHERE version_idx=#{version_idx})
+							,'%')
+		</if>
+		AND c.use_yn = 1
+		ORDER BY c.sort
+	</select>
 </mapper>

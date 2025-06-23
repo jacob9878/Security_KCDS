@@ -1,7 +1,6 @@
 package com.secrab.na.controller.protocol;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,8 +34,8 @@ import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.DomainListVO;
 import com.secrab.na.vo.DomainVO;
 import com.secrab.na.vo.ElasticLogVO;
-import com.secrab.na.vo.KmtfListVO;
 import com.secrab.na.vo.ReturnVO;
+import com.secrab.na.vo.UriVO;
 
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;
@@ -84,15 +83,25 @@ public class DomainController {
 				if(sessionChk.equals("OK")) {
 					mav.setViewName("protocol/domain_list");
 					
-					logger.info("domainInfo : " + vo.toString());
-					
-					// domain list 갯수
-					int nTotaCount = domainMapper.selectDomainCnt(vo);
 					// domain 목록
 					List<DomainVO> domainList = domainMapper.selectDomainList(vo);
-					vo.setDomainCount(nTotaCount);
+					vo.setDomainCount(domainList.size());
 					vo.setDomainList(domainList);
-					logger.info("domainList : " + domainList.toString());
+					vo.setUrlUsed(domainMapper.selectUrlUsed(vo.getVersion_idx()));
+					if ( vo.getUrlUsed() > 0  && vo.getSelectDomainIdx() > 0) {
+						//  URI 목록
+						List<UriVO> uriList = domainMapper.selectUriList(vo);
+						vo.setUriCount(uriList.size());
+						vo.setUriList(uriList);
+					}
+					Map<String, Object> codeMap = new HashMap<>();
+					codeMap.put("grp_name", "domain");
+					codeMap.put("grp", "verifie_type_options");
+					vo.setVerifieTypeOptions(codeMapper.selectCodeLists(codeMap));
+					codeMap.put("grp", "division_options");
+					codeMap.put("version_idx", Integer.toString(vo.getVersion_idx()));
+					vo.setDivisionOptions(codeMapper.selectCodeNoteOption(codeMap));
+					logger.info(vo.toString());
 					mav.addObject("domainListInfo", vo);
 				}else {
 					if(sessionChk.equals("duplicate")) {
@@ -119,12 +128,8 @@ public class DomainController {
 	}
 	
 	@RequestMapping(value={"/protocol/domain"}, method = {RequestMethod.POST})
-	public String domainListView(HttpServletRequest req, HttpServletResponse rep, @ModelAttribute("domainListInfo") DomainListVO vo,Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession){
+	public String domainListView(HttpServletRequest req, HttpServletResponse rep, @ModelAttribute("domainListInfo") DomainListVO vo, RedirectAttributes redirectAttributes, HttpSession httpSession){
 		logger.info("domainList Redirect Start");
-		
-		if(null != params) {
-			vo = (DomainListVO) params.get("domainListInfo");			
-		}
 		redirectAttributes.addFlashAttribute("domainListInfo", vo);
 		
 		String encdeSessionID = "";
@@ -139,25 +144,20 @@ public class DomainController {
 				logger.error(ioe.getMessage());
 			}
 		}
-		
 		logger.info("domainList Redirect End");
-		
 		return "redirect:/protocol/domain?"+encdeSessionID;
 	}
 	
 	@RequestMapping(value={"/domainRegist"}, method = {RequestMethod.POST})
-	public @ResponseBody Map<String, String> domainRegisistProcess (HttpServletRequest req, HttpServletResponse res, 
-																@RequestBody Map<String, Object> domain, HttpSession httpSession){
-		String sourceIP = CommonUtil.getIp(req);
+	public @ResponseBody Map<String, String> domainRegist (HttpServletRequest req, @RequestBody Map<String, Object> domain, HttpSession httpSession){
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		HashMap<String, String> retMap = new HashMap<>();
 		String msg = (String) domain.get("msg");
 		String strResult = "fail";
 		try {
 			logger.info("Domain Insert Start");
-			logger.info("domain string : "+ domain.toString());
 			domainMapper.insDomain(domain);
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "DomainIns", msg));
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), CommonUtil.getIp(req), ConstUtil.ADM_INS, msg));
 			strResult = "success";
 		}catch (Exception e) {
 			msg = e.getMessage();
@@ -168,32 +168,31 @@ public class DomainController {
 		logger.info("Domain Insert End");
 		return retMap;
 	}
-	
-	@RequestMapping(value= {"/domainModifyView"}, method= {RequestMethod.POST})
-	public @ResponseBody Map<String, Object> domainModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> domainIdx){
-		List<DomainVO> domainInfo = new ArrayList<DomainVO>();
-		Map<String, Object> map = new HashMap<>();
-		
+
+	@RequestMapping(value={"/domainModify"}, method = {RequestMethod.POST})
+	public @ResponseBody Map<String, String> domainModify (HttpServletRequest req, @RequestBody Map<String, Object> domain, HttpSession httpSession){
+		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		HashMap<String, String> retMap = new HashMap<>();
+		String msg = (String) domain.get("msg");
+		String strResult = "fail";
 		try {
-			logger.info("domainModifyView Start");
-			
-			domainInfo = domainMapper.selectDomainModifyView(domainIdx);
-			
-			map.put("domainData", domainInfo);
-			
+			logger.info("Domain Update Start");
+			domainMapper.uptDomain(domain);
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), CommonUtil.getIp(req), ConstUtil.ADM_UPD, msg));
+			strResult = "success";
 		}catch (Exception e) {
-			logger.error("domainModifyView Err " + e);
-		} 
-		
-		logger.info("domainModifyView End");
-		
-		return map;
+			msg = e.getMessage();
+			logger.error("Domain Update Err " + e);
+		}
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
+		logger.info("Domain Update End");
+		return retMap;
 	}
 	
 	@RequestMapping(value= {"/domainDelete"},  method=RequestMethod.POST)
 	public @ResponseBody Map<String, Object> domainDeleteProcess (HttpServletRequest req, HttpServletResponse res, 
 			@RequestBody Map<String, Object> domain, HttpSession httpSession){
-		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		Map<String, Object> retMap = new HashMap<>();
 		String msg = (String) domain.get("msg");
@@ -202,16 +201,82 @@ public class DomainController {
 		try {
 			logger.info("Domain Delete Start");
 			domainMapper.delDomain(domain);
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
+			domain.put("domain_idx", domain.get("idx"));
+			domain.remove("idx");
+			domainMapper.delUri(domain);
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), CommonUtil.getIp(req), ConstUtil.ADM_DEL, msg));
 			strResult = "success";
 		} catch (Exception e) {
 			logger.error("Domain Delete Err " + e);
 			msg = e.getMessage();
 		}
-
 		retMap.put("result", strResult);
 		retMap.put("msg", msg);
 		logger.info("Domain Delete End");
+		return retMap;
+	}
+	
+	@RequestMapping(value={"/uriRegist"}, method = {RequestMethod.POST})
+	public @ResponseBody Map<String, String> uriRegist (HttpServletRequest req, @RequestBody Map<String, Object> uri, HttpSession httpSession){
+		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		HashMap<String, String> retMap = new HashMap<>();
+		String msg = (String) uri.get("msg");
+		String strResult = "fail";
+		try {
+			logger.info("URI Insert Start");
+			domainMapper.insUri(uri);
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), CommonUtil.getIp(req), ConstUtil.ADM_INS, msg));
+			strResult = "success";
+		}catch (Exception e) {
+			msg = e.getMessage();
+			logger.error("URI Insert Err " + e);
+		}
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
+		logger.info("URI Insert End");
+		return retMap;
+	}
+
+	@RequestMapping(value={"/uriModify"}, method = {RequestMethod.POST})
+	public @ResponseBody Map<String, String> uriModify (HttpServletRequest req, @RequestBody Map<String, Object> uri, HttpSession httpSession){
+		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		HashMap<String, String> retMap = new HashMap<>();
+		String msg = (String) uri.get("msg");
+		String strResult = "fail";
+		try {
+			logger.info("URI Update Start");
+			domainMapper.uptUri(uri);
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), CommonUtil.getIp(req), ConstUtil.ADM_UPD, msg));
+			strResult = "success";
+		}catch (Exception e) {
+			msg = e.getMessage();
+			logger.error("URI Update Err " + e);
+		}
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
+		logger.info("URI Update End");
+		return retMap;
+	}
+	
+	@RequestMapping(value= {"/uriDelete"},  method=RequestMethod.POST)
+	public @ResponseBody Map<String, Object> uriDelete (HttpServletRequest req, @RequestBody Map<String, Object> uri, HttpSession httpSession){
+		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		Map<String, Object> retMap = new HashMap<>();
+		String msg = (String) uri.get("msg");
+		String strResult = "fail";
+		
+		try {
+			logger.info("URI Delete Start");
+			domainMapper.delUri(uri);
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), CommonUtil.getIp(req), ConstUtil.ADM_DEL, msg));
+			strResult = "success";
+		} catch (Exception e) {
+			logger.error("URI Delete Err " + e);
+			msg = e.getMessage();
+		}
+		retMap.put("result", strResult);
+		retMap.put("msg", msg);
+		logger.info("URI Delete End");
 		return retMap;
 	}
 }

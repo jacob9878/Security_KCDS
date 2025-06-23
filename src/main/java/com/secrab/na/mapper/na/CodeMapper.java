@@ -33,4 +33,8 @@ public interface CodeMapper {
 	public List<CodeVO> selectKmtfModeList(String grp_name) throws Exception;
 	public List<CodeVO> selectKmtfVersionList(String grp_name) throws Exception;
 	public List<CodeVO> selectKmtfSendTimeList(String grp_name) throws Exception;
+	
+	
+	//공통 영역
+	public List<CodeVO> selectCodeNoteOption(Map<String, Object> codeMap);
 }

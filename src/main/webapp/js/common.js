@@ -164,7 +164,7 @@ function clickListEventHN(obj, name){
 		} 
 	}
 	
-	$("input:radio[name="+name+"]:radio[value='"+objValue+"']").prop('checked', true);
+	$("input:radio[name="+name+"]:radio[value='"+objValue+"']").prop('checked', true).trigger('change');
 
 	if(obj.getElementsByClassName("colorTdH").length > 0) {
 		obj.style.backgroundColor = '#ede7d7';
@@ -179,7 +179,7 @@ function clickListEvent(obj, name){
 		$(obj).find('input[type="radio"]').prop('checked', true);
 	}
 	else{
-		$("input:radio[name="+name+"]:radio[value='"+objValue+"']").prop('checked', true);
+		$("input:radio[name="+name+"]:radio[value='"+objValue+"']").prop('checked', true).trigger('change');
 	}
 	for (var i = 0; i < obj.parentNode.children.length; i++) {
 		if(obj.parentNode.children[i].getElementsByClassName("colorTdGray").length > 0) {

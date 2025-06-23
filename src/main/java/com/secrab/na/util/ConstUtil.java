@@ -82,10 +82,10 @@ public class ConstUtil {
 	public static final int CONNECT_FAIL_CNT0 = 0;
 	public static final int CONNECT_FAIL_CNT4 = 4;
 	
-	public static final String CERT_DIR = "/opt/secrab/ssfs/cert/";
-//	public static final String CERT_DIR = "D:/workspace/cert/";
-	public static final String CONFIG_DIR = "/opt/secrab/ssfs/config/";
-//	public static final String CONFIG_DIR = "D:/workspace/conf/";
+//	public static final String CERT_DIR = "/opt/secrab/ssfs/cert/";
+	public static final String CERT_DIR = "D:/workspace/cert/";
+//	public static final String CONFIG_DIR = "/opt/secrab/ssfs/config/";
+	public static final String CONFIG_DIR = "D:/workspace/conf/";
 	public static final String CLIENT_CERT = "secrab-client.cert";
 	public static final String CLIENT_KEY = "secrab-client.key";
 	public static final String SERVER_CERT = "secrab-server.cert";
@@ -146,6 +146,19 @@ public class ConstUtil {
 	public static final int CDS_PROTOCOL_SCTP=3;
 	public static final int CDS_PROTOCOL_KCDS=151;
 	public static final int CDS_PROTOCOL_SIGNAL=241;
+	
+	
+	// adm log type
+	public static final String ADM_INS="Ins";
+	public static final String ADM_UPD="Upd";
+	public static final String ADM_DEL="Del";
+	public static final String ADM_SYNC="Sync";
+	public static final String ADM_LOGIN="Login";
+	public static final String ADM_LOGOUT="Logout";
+	public static final String ADM_INIT="Init";
+	public static final String ADM_DEMAND="Demand";
+	public static final String ADM_KEY="Key";
+	public static final String ADM_DATA="Data";
 	
 	public static String getCommand(String key, String ...strings) {
 		String ret = Commead.get(key);

@@ -46,7 +46,7 @@
 			                            
 			                          <!-- kmtf 관리 : div class="tableSubDiv10" -->
 			                          <div class="tableSubDiv20">
-										<table class="table-bordered tableList" id="jsonUriTable">
+										<table class="table-bordered tableList" id="kmtfTable">
 											<colgroup>
 												<col width="1%" />
 												<col width="2%" />

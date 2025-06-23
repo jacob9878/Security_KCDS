@@ -2,17 +2,32 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.secrab.na.mapper.na.DomainMapper">
 	<select id="selectDomainList" resultType="DomainVO">
-		SELECT * FROM filter_domain  
+		SELECT
+		*,
+		(select m.kor from code c left join messages m on c.msg_code=m.code where grp='division_options' and key_code=division) as divisionText,
+		(select m.kor from code c left join messages m on c.msg_code=m.code where grp='verifie_type_options' and key_code=verifie_type) as verifieText
+		FROM filter_domain
 		WHERE version_idx = #{version_idx}
-		<if test="selectDomain != '' and selectDomain != null">AND domain like CONCAT(#{selectDomain},'%')</if>
+		<if test="selectDomain != '' and selectDomain != null">AND domain like CONCAT('%',#{selectDomain},'%')</if>
 	</select>
 	
 	<select id="selectDomainCnt" parameterType="DomainListVO" resultType="int">
 		SELECT count(*) FROM filter_domain  
 		<if test="version_idx != null">
 			WHERE version_idx = #{version_idx}
-		<if test="selectDomain != '' and selectDomain != null">AND domain like CONCAT(#{selectDomain},'%')</if>
+			<if test="selectDomain != '' and selectDomain != null">AND domain like CONCAT('%',#{selectDomain},'%')</if>
 		</if>
+	</select>
+	
+	<select id="selectUrlUsed" parameterType="DomainVO" resultType="int">
+		SELECT count(*) FROM code 
+		WHERE grp='protocol_uri_used' 
+		AND grp_name=(
+						SELECT 
+							substr(protocol,5)
+						FROM protocol_version 
+						WHERE version_idx=#{version_idx}
+		)
 	</select>
 	
 	<select id="insDomain">
@@ -29,11 +44,41 @@
 	
 	<select id="uptDomain" parameterType="DomainVO">
 		UPDATE filter_domain SET
-		#{division}, #{verifie_type}, #{domain}, #{blocked}
+		division = #{division}, verifie_type = #{verifie_type}, domain = #{domain}, blocked = #{blocked}
 		WHERE idx = #{idx}
 	</select>
 	
 	<select id="delDomain" parameterType="DomainVO">
-		DELETE FROM filter_domain WHERE idx= #{idx} AND version_idx = #{version_idx} 
+		DELETE FROM filter_domain WHERE idx= #{idx}
+	</select>
+	
+	<select id="selectUriList" resultType="UriVO">
+		SELECT 
+			*,
+			(select m.kor from code c left join messages m on c.msg_code=m.code where grp='division_options' and key_code=division) as divisionText,
+			(select m.kor from code c left join messages m on c.msg_code=m.code where grp='verifie_type_options' and key_code=verifie_type) as verifieText
+		FROM filter_uri
+		WHERE domain_idx = #{selectDomainIdx}
+		<if test="selectUri != '' and selectUri != null">AND uri like CONCAT('%',#{selectUri},'%')</if>
+	</select>
+	
+	<select id="insUri" parameterType="UriVO">
+		INSERT INTO filter_uri
+		(domain_idx, division, verifie_type, uri, blocked, ins_date)
+		VALUES
+		(#{domain_idx}, #{division}, #{verifie_type},#{uri}, #{blocked}, now())
+	</select>
+	
+	<select id="uptUri" parameterType="UriVO">
+		UPDATE filter_uri SET
+		division = #{division}, verifie_type = #{verifie_type}, uri = #{uri}, blocked = #{blocked}
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="delUri" parameterType="UriVO">
+		DELETE FROM filter_uri 
+		WHERE 1=1
+		<if test="domain_idx != null and domain_idx != ''">AND domain_idx= #{domain_idx}</if>
+		<if test="idx != null and idx != ''">AND idx= #{idx}</if>
 	</select>
 </mapper>
