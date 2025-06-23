@@ -97,21 +97,20 @@ $(function() {
 		
 		switch(Number(division)){
 			case 1: filterDomain="DOMAIN"; break;
-			case 2: filterDomain="IPV46"; break;
-			case 3: filterDomain="MAIL"; break;
+			case 2: filterDomain="MAIL"; break;
+			case 3: filterDomain="IPV46"; break;
 			case 4: filterDomain="PHONE"; break;
 		}
 		switch(Number(verifie_type)){
 			case 2: filterDomain+="_ASTAR"; break;
 		}
-		
 		filterDomain+="_PATTERN";
 	
 		//필수 값 체크
 		var objArr = [	
-			{ key : "NUM", value : division, min:1, max:1, text:msgs.DI009},
-			{ key : "NUM", value : verifie_type, min:1, max:1, text:msgs.TX131},
-			{ key : filterDomain, value : domain, min:1, max:511, text:msgs.TX038},
+			{ key : "NUM", value : division, min:1, max:2, text:msgs.DI009},
+			{ key : "NUM", value : verifie_type, min:1, max:2, text:msgs.TX131},
+			{ key : filterDomain, value : domain, min:3, max:511, text:msgs.TX038},
 			{ key : "NUM", value : blocked, min:1, max:1, required:false, text:msgs.TX123},
 		];
 		var retObj = nullChk(objArr);
@@ -156,13 +155,25 @@ $(function() {
 	
 	// URI 등록 버튼
 	$("#uriRegistBtn").click(function(){
-		domainModalClear(0, msgs.TX140);
-		$("#uriRegistModal").modal('show');
+		var domainIdx = $("input[type=radio][name=selectDomainIdx]:checked");
+		if ( domainIdx.length === 0 ){
+			$("#warnModal .modalWarnSubMsg").text(msgs.TX038+msgs.DI019);
+			$("#warnModal").modal("show");
+		}else{
+			domainModalClear(0, msgs.TX140);
+			$("#uriRegistModal").modal('show');
+		}
 	});
 	
 	// URI 수정 버튼
 	$("#uriModifyBtn").click(function(){
 		domainModalClear(1, msgs.TX140);
+		var domainIdx = $("input[type=radio][name=selectDomainIdx]:checked");
+		if ( domainIdx.length === 0 ){
+			$("#warnModal .modalWarnSubMsg").text(msgs.TX038+msgs.DI019);
+			$("#warnModal").modal("show");
+			return;
+		}
 		var idx = $("input[type=radio][name=selectUriIdx]:checked");
 		if ( idx.length === 0 ){
 			$("#warnModal .modalWarnSubMsg").text(msgs.TX009+msgs.DI008);
