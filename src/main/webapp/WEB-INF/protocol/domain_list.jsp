@@ -56,7 +56,7 @@
 											</tr>
 											<tr class="subTitle4">
 												<th width="1%">&nbsp;</th>
-												<th width="8%">${msgs.TX112}</th>
+												<th width="8%">${msgs.TX042}</th>
 												<th width="20%">${msgs.DI009}</th>
 												<th width="20%">${msgs.TX131}</th>
 												<th width="%">${msgs.TX038}</th>
@@ -71,11 +71,12 @@
 													</tr>
 					         					</c:when>
 					         					<c:otherwise>
+													<c:set var="index" value="1"/>
 					         						<c:forEach var="domainList" items="${domainListInfo.domainList}" varStatus="domain">
 					         							<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectDomainIdx")'
 					         								style=" <c:if test="${domainListInfo.selectDomainIdx eq domainList.idx}">background-color:#F0F0D0</c:if>">	
 					         							<td class="hiddenRadio"><input type="radio" class="hiddenRadio" name="selectDomainIdx" value="${domainList.idx}" <c:if test="${domainListInfo.selectDomainIdx eq domainList.idx}">checked</c:if>></td>
-					         							<td><c:out value="${domainList.idx}" /></td>
+					         							<td><c:out value="${index}" /></td>
 					         							<td class="<c:out value="${domainList.division}" />"><c:out value="${domainList.divisionText}" /></td>
 					         							<td class="<c:out value="${domainList.verifie_type}" />"><c:out value="${domainList.verifieText}" /></td>
 					         							<td><c:out value="${domainList.domain}" /></td>
@@ -85,6 +86,7 @@
 						         								<c:when test="${domainList.blocked eq 2}">${msgs.TX126}</c:when>
 						         							</c:choose>
 					         							</td>
+					         							<c:set var="index" value="${index+1}"/>
 					         						</c:forEach>
 					         					</c:otherwise>
 					         				</c:choose>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.BlockWordMapper">
+	<select id="selectBlockWordList" resultType="BlockWordVO">
+		SELECT 
+			*,
+			(select m.kor from code c left join messages m on c.msg_code=m.code where grp='division_options' and grp_name like '%blockWord%' and key_code=division) as divisionText,
+			(select m.kor from code c left join messages m on c.msg_code=m.code where grp='verifie_type_options' and grp_name like '%blockWord%' and key_code=verifie_type) as verifieText 
+		FROM filter_block_word 
+		WHERE version_idx = #{version_idx}
+		<if test="selectBlockWord != '' and selectBlockWord != null">AND word like CONCAT('%',#{selectBlockWord},'%')</if>
+	</select>
+	
+	<select id="insBlockWord" parameterType="BlockWordVO">
+		INSERT INTO filter_block_word
+		(version_idx, division, verifie_type, word, ins_date)
+		VALUES
+		(#{version_idx}, #{division}, #{verifie_type}, #{word}, now())
+	</select>
+	
+	<select id="uptBlockWord" parameterType="BlockWordVO">
+		UPDATE filter_block_word SET
+		division = #{division}, verifie_type = #{verifie_type}, word = #{word}
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="delBlockWord" parameterType="BlockWordVO">
+		DELETE FROM filter_block_word WHERE idx= #{idx}
+	</select>
+</mapper>

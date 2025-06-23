@@ -111,7 +111,7 @@ public class DomainController {
 						SessionConfig.removeSession(req.getSession().getId());
 		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
 		    			req.getSession().setAttribute("ret", retVO);
-		    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), userVO.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
+		    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), userVO.getIp(), ConstUtil.ADM_LOGOUT, MsgUtil.getCodeMsg("LO021")));
 						req.getSession().removeAttribute("user");
 						mav.setViewName("login/duplicate");
 					} else {

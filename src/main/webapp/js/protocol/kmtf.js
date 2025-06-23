@@ -331,7 +331,8 @@ $(function() {
 });
 
 //삭제 확인 버튼 클릭 시
-$(document).on('click', '#kmtfDelete', function() {
+$(document).on('click', '#kmtfDelete', function(e) {
+	e.stopImmediatePropagation();
   	var version_idx = $("#selectKmtfProtocolVer").val(),
   		idx = $(":input:radio[name=selectKmtfIdx]:checked").val();
 	var msg = msgs.PT006+" "+msgs.TX010+" : " + idx;

@@ -170,7 +170,7 @@
 			        		<select class="form-control modalInput" id="modalSelectKmtfSendTime" name="modalSelectKmtfSendTime"></select>				
 			        	</li>
 			        	<li>
-				        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+				        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030}<span></span></p>
 				        	<input class="form-control modalInput" type="hidden" id="modalKmtfIdx" name="modalKmtfIdx" />
 			        	</li>
 			        </ul>

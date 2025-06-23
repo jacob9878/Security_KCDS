@@ -225,7 +225,7 @@ public class KmtfController {
 		try {
 			logger.info("KMTF Insert Start");
 			kmtfMapper.insKmtf(kmtf);
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "KmtfIns", msg));
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, ConstUtil.ADM_INS, msg));
 			strResult = "success";
 		}catch (Exception e) {
 			msg = e.getMessage();
@@ -270,7 +270,7 @@ public class KmtfController {
 		try {
 			logger.info("KMTF Modify Start");
 			kmtfMapper.uptKmtf(kmtf);
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, ConstUtil.ADM_UPD, msg));
 			strResult = "success";
 		} catch (Exception e) {
 			logger.error("KMTF Modify Err " + e);
@@ -295,7 +295,7 @@ public class KmtfController {
 		try {
 			logger.info("Kmtf Delete Start");
 			kmtfMapper.delKmtf(kmtf);
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, ConstUtil.ADM_DEL, msg));
 			strResult = "success";
 		} catch (Exception e) {
 			logger.error("Kmtf Delete Err " + e);
@@ -353,7 +353,7 @@ public class KmtfController {
 			//parameter.put("event", "na_proxy2");
 			
 			//policyMapper.insTableSync(parameter);
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, ConstUtil.ADM_SYNC, msg));
 			
 			
 		}catch (Exception e) {

@@ -4,8 +4,8 @@
 	<select id="selectDomainList" resultType="DomainVO">
 		SELECT
 		*,
-		(select m.kor from code c left join messages m on c.msg_code=m.code where grp='division_options' and key_code=division) as divisionText,
-		(select m.kor from code c left join messages m on c.msg_code=m.code where grp='verifie_type_options' and key_code=verifie_type) as verifieText
+		(select m.kor from code c left join messages m on c.msg_code=m.code where grp='division_options' and grp_name like '%domain%' and key_code=division) as divisionText,
+		(select m.kor from code c left join messages m on c.msg_code=m.code where grp='verifie_type_options' and grp_name like '%domain%' and key_code=verifie_type) as verifieText
 		FROM filter_domain
 		WHERE version_idx = #{version_idx}
 		<if test="selectDomain != '' and selectDomain != null">AND domain like CONCAT('%',#{selectDomain},'%')</if>
