@@ -91,8 +91,9 @@ tr { background-color: none; }
 .daterangepicker.dropdown-menu { height: 271px; }
 
 .mt-20 { margin-top: 20px; }
-.mt-10, .mt-15 { position: relative; }
+.mt-10, .mt-15, .mt-20 { position: relative; }
 .mt-15 { height : 85%; }
+.mt-20 { height : 90%; }
 #text-left { text-align: left; }
 
 /* Sidebar */

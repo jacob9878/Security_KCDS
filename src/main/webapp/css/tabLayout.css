@@ -11,30 +11,40 @@
 .tab {
     flex: 0 0 auto;
     padding: 4px 16px;
-    background: #eee;
+    background: #f5f5f5;
     cursor: pointer;
-    margin-right: 5px;
-    border-radius: 4px;
+    border-bottom: solid;
+    border-bottom-width: thin;
+    border-bottom-color:c4c4c4;
     width: 24.7%;
 }
 .tab:hover{
     flex: 0 0 auto;
-    padding: 4px 16px;
     background: #e9e2c5;
     cursor: pointer;
-    margin-right: 5px;
-    border-radius: 4px;
+    border-bottom: none;
 }
 
 .tab.active {
-    background: #007bff;
-    color: white;
+    background: #f5f5f5;
+    color: #9e8100;
+    padding-top:2px;
     font-weight: bold;
+    border-top: solid;
+    border-top-width: thick;
+    border-bottom: none;
+    border-left: solid;
+    border-left-color: #413425;
+    border-left-width: thin;
+    border-right: solid;
+    border-right-color: #413425;
+    border-right-width: thin;
 }
         
 .nav-btn {
     cursor: pointer;
     font-weight: bold;
+    color: #9e8100;
 }
 
 .bodyContent {

@@ -16,7 +16,7 @@
 					<section class="content">
 						<div class="box-body-inner">    
 		                	<div class="content">
-			                   <div class="mt-15">
+			                   <div class="mt-20">
 			                   		<div class="btnDiv">
 					               		<span id="resCodeModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="buttom" title="${msgs.TX009}"></span>
 			                      	</div>
