@@ -115,7 +115,6 @@
 			        	</li>
 			        	<li>
 				        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030}<span></span></p>
-				        	<input class="form-control modalInput" type="hidden" id="modalKmtfIdx" name="modalKmtfIdx" />
 			        	</li>
 			        </ul>
 			      </div>

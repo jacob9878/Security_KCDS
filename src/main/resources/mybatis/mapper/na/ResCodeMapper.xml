@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.ResCodeMapper">
+	<select id="selectResCodeList" resultType="ResCodeVO">
+		SELECT 
+			fc.idx,
+			fc.code,
+			c.key_code,
+		    c.msg_code,
+		    CASE
+		        WHEN (fc.code &amp; c.key_code) = c.key_code THEN 1
+		        WHEN c.key_code IS NULL THEN 2
+		        ELSE 2
+		    END AS blocked,
+		    fc.ins_date
+		FROM code c
+		LEFT JOIN filter_code fc
+		    ON fc.version_idx = #{version_idx}
+		WHERE c.grp = 'res_code_options'
+		ORDER BY c.sort
+	</select>
+	
+	<select id="insUptResCode" parameterType="ResCodeVO">
+		INSERT INTO filter_code
+		VALUES(
+		IF( #{idx} = 0, NULL, #{idx}), 
+		#{version_idx}, 
+		#{division}, 
+		#{verifie_type}, 
+		#{code}, 
+		now()
+		)
+		ON DUPLICATE KEY UPDATE
+		division = #{division}, verifie_type = #{verifie_type}, code = #{code}
+	</select>
+	
+	<select id="delResCode" parameterType="ResCodeVO">
+		DELETE FROM filter_code WHERE idx= #{idx}
+	</select>
+</mapper>
