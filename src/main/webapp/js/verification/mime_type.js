@@ -72,7 +72,7 @@ $(function() {
 		//필수 값 체크
 		var objArr = [
 			{ key : "TEXT02_PATTERN", value : grp_name, min:1, max:32, text:msgs.TX102 },
-			{ key : "TEXT02_PATTERN", value : mime, min:1, max:256, text:msgs.TX103 }
+			{ key : "MIME_PATTERN", value : mime, min:1, max:256, text:msgs.TX103 }
 		];
 		
 		var retObj = nullChk(objArr);
