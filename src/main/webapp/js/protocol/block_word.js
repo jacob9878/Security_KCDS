@@ -64,7 +64,7 @@ $(function() {
 		//필수 값 체크
 		var objArr = [
 			{ key : "NUM", value : division, min:1, max:2, text:msgs.DI009},
-			{ key : "TEXT_PATTERN", value : word, min:1, max:256, text:msgs.TX143}
+			{ key : "BLOCK_WORD_PATTERN", value : word, min:1, max:256, text:msgs.TX143}
 		 ];
 		 var retObj = nullChk(objArr);
 		if (!retObj.ret){
