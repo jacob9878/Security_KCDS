@@ -51,7 +51,7 @@
 	<select id="selectPolicyProtocolVer" resultType="ProtocolVersionVO">
 		SELECT * FROM protocol_version
 		WHERE 1=1
-		<if test="protocol != '' and protocol != null">AND protocol = #{protocol}</if>
+		<if test="protocol != '' and protocol != null">AND protocol LIKE CONCAT(#{protocol}, '%')</if>
 		AND version_idx > 2
 	</select>
 	

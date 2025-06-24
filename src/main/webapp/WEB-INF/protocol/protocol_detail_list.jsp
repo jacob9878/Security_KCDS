@@ -40,6 +40,23 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
+												<th>${msgs.TX107}</th>
+											    <td>
+											    	<select id="selectL4Protocol" name="selectL4Protocol" class="form-control form-control11 l4Selectbox">
+													  <option value="">${msgs.TX036}</option>
+													  	<c:forEach var="l4Options" items="${protocolDetailListInfo.l4ProtocolCodeList}" varStatus="l4Opt" >
+													  		<option value="<c:out value="${l4Options.msg_code}" />" <c:if test="${l4Options.msg_code == protocolDetailListInfo.selectL4Protocol}">selected</c:if>><c:out value="${l4Options.msg_code}" /></option>
+									        			</c:forEach>
+													</select>
+												</td>
+												<td>
+													<select id="selectL7Protocol" name="selectL7Protocol" class="form-control form-control12 l7Selectbox">
+													  <option value="">${msgs.TX036}</option>
+													  <c:forEach var="l7Options" items="${protocolDetailListInfo.l7ProtocolCodeList}" varStatus="l7Opt" >
+													  		<option value="<c:out value="${l7Options.msg_code}" />" <c:if test="${l7Options.msg_code == protocolDetailListInfo.selectL7Protocol}">selected</c:if>><c:out value="${l7Options.msg_code}" /></option>
+									        			</c:forEach>
+													</select>
+										    	</td>
 											    <th>${msgs.TX040}</th>
 											    <td>
 											    	<select id="selectProtocolVer" name="selectProtocolVer" class="form-control">

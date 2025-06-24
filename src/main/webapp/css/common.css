@@ -572,7 +572,7 @@ li.treeview.focus > a > .tree_drop {
 	vertical-align: middle;
 	line-height: 1.42857143;
 	display: inline-block;
-	min-width: 100px;
+	min-width: 85px;
 }
 .table > tbody > tr > td {
 	padding: 5px 3px;
@@ -2295,6 +2295,7 @@ p.top_na {
 	display: inline-block;
 	text-align: right;
 	margin-right: 16px;
+	vertical-align: top;
 }
 .cvipFrameSub {
 	width: 166px;

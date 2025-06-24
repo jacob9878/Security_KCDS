@@ -25,7 +25,7 @@
 										<div class="total_box2">${msgs.TX033} <c:out value="${resCodeListInfo.count}" /></div>
 									  </div>
 			                          <div class="tableSubDiv20">
-										<table class="table-bordered tableList" id="blockWordTable">
+										<table class="table-bordered tableList" id="resCodeTable">
 											<colgroup>
 												<col width="1%" />
 												<col width="2%" />
@@ -91,13 +91,18 @@
 			      <div class="modal-body">
 			        <ul>
 			        	<li>
-							<span class="madalSub domainSub">* ${msgs.TX145}</span>
-		        			<c:forEach var="options" items="${resCodeListInfo.resCodeList}" varStatus="CodeList" >
-		        				<label>
-		        				<input type='checkbox' name='codeOptions' value='${options.key_code}' class="<c:if test="${options.blocked eq 1}">isChecked</c:if>"<c:if test="${options.blocked eq 1}">checked</c:if>>
-		        				${options.msg_code}
+							<span class="madalSub">* ${msgs.TX145}</span>
+							<div class='modalOptionsDiv'>
+								<label>
+		        					<input type='checkbox' id='codeAllOptions' value='-1'>${msgs.TX036} 
 		        				</label>
-		        			</c:forEach>
+			        			<c:forEach var="options" items="${resCodeListInfo.resCodeList}" varStatus="CodeList" >
+			        				<label>
+			        				<input type='checkbox' name='codeOptions' value='${options.key_code}' class="<c:if test="${options.blocked eq 1}">isChecked</c:if>"<c:if test="${options.blocked eq 1}">checked</c:if>>
+			        				${options.msg_code}
+			        				</label>
+			        			</c:forEach>
+		        			</div>
 						</li>
 			        	<li>
 				        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030}<span></span></p>

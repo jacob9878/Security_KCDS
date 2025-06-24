@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.MethodMapper">
+	<select id="selectMethodList" resultType="MethodVO">
+		SELECT 
+			fm.*,
+			c.key_code,
+		    c.msg_code,
+		    CASE
+		        WHEN (fm.method &amp; c.key_code) = c.key_code THEN 1
+		        WHEN c.key_code IS NULL THEN 2
+		        ELSE 2
+		    END AS blocked
+		FROM code c
+		LEFT JOIN filter_method fm
+		ON fm.version_idx = #{version_idx}
+		WHERE c.grp = 'method_options'
+		ORDER BY c.sort
+	</select>
+	
+	<select id="insUptMethod" parameterType="MethodVO">
+		INSERT INTO filter_method
+		VALUES(
+		IF( #{idx} = 0, NULL, #{idx}), 
+		#{version_idx}, 
+		#{division}, 
+		#{method}, 
+		now()
+		)
+		ON DUPLICATE KEY UPDATE
+		division = #{division}, method = #{method}
+	</select>
+	
+	<select id="delMethod" parameterType="MethodVO">
+		DELETE FROM filter_method WHERE 1=1
+		<if test="version_idx != null and version_idx != ''">AND version_idx= #{version_idx}</if>
+		<if test="idx != null and idx != ''">AND idx= #{idx}</if>
+	</select>
+</mapper>

@@ -12,11 +12,14 @@ import lombok.ToString;
 @ToString
 @Alias("ProtocolDetailListVO")
 public class ProtocolDetailListVO {
-	private List<CodeVO> protocolList;
+	private List<CodeVO> l4ProtocolCodeList;
+	private List<CodeVO> l7ProtocolCodeList;
 	private List<ProtocolVersionVO> protocolVerList;
 	private List<CodeVO> commonOptionList;
 	private List<CodeVO> detailOptionList;
 	private String selectProtocol;
 	private int selectProtocolVer;
+	private String selectL4Protocol;
+	private String selectL7Protocol;
 	private int selectTabIdx = 0;
 }

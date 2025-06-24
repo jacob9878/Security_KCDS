@@ -30,12 +30,13 @@ $(function() {
 		var id = $(this).attr("id");
 		var l4Protocol = $("#"+id+" option:selected").text();
 		var l7Protocol = $(this).closest('li, tr').find('.l7Selectbox').attr("id");
-		if(l4Protocol != "전체"){
+		if(l4Protocol != msgs.TX036){
 			getL7Protocol(l4Protocol, l7Protocol);
 		}
 		else{
-			$("#"+l7Protocol).find("option").remove().end().append("<option value=''>전체</option>");
+			$("#"+l7Protocol).find("option").remove().end().append("<option value=''>"+msgs.TX036+"</option>");
 		}
+		search();
 	}); 
 		
 	//프로토콜 리스트
@@ -67,10 +68,12 @@ $(function() {
 	});
 	
 	//L7변경 시 옵션 불러오기
-	$("#modalL7Protocol").change(function(){
-		getOptionsProtocol($(this).val());
+	$("#selectL7Protocol").change(function(){
+		if ( $(this).val() != "" ){
+			$("#selectProtocolVer").val("");
+		}
+		search();
 	});
-	
 	
 	//이전 탭 버튼
     $('#prevBtn').on('click', function () {
@@ -143,7 +146,7 @@ function getL7Protocol( l4Protocol, l7Protocol, selecteKey){
 		},
 		success: function(result){
 			//select box 초기화
-			$("#"+l7Protocol).find("option").remove().end().append("<option value=''>"+msgs.TX041+"</option>");
+			$("#"+l7Protocol).find("option").remove().end().append("<option value=''>"+msgs.TX036+"</option>");
 			var protocolData = result.codeList;
 			$.each(protocolData, function(i){
 				$("#"+l7Protocol).append("<option value='"+protocolData[i].msg_code+"' "+(protocolData[i].msg_code == selecteKey? "selected" : "")+">"+protocolData[i].msg_code+"</option>")

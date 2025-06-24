@@ -4,6 +4,16 @@ $(function() {
 	//리스트 색상 초기화
 	$(".colorTdGray").parent().css("background-color", "#e8e8e8");
 	
+	//전체 체크
+	$("#codeAllOptions").change(function(){
+		$("input[name=codeOptions]").prop("checked", $(this).prop("checked"));
+	});
+	
+	//옵션 수정 시
+	$("input[name=codeOptions]").change(function(){
+		$("#codeAllOptions").prop("checked", false);
+	});
+	
 	// 수정 버튼
 	$("#resCodeModifyBtn").click(function(){
 		resCodeModalClear(1);

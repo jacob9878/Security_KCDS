@@ -91,15 +91,30 @@ public class ProtocolDetailController {
 			}
 			else {
 				if(sessionChk.equals("OK")) {
-					HashMap<String, Object> protocolMap = new HashMap<>();
-					protocolMap.put("protocol", vo.getSelectProtocol());
-					vo.setProtocolVerList(protocolVerMapper.selectPolicyProtocolVer(protocolMap));
+
 					mav.setViewName("protocol/protocol_detail_list");
+					
+					List<CodeVO> l4ProtocolCodeList = codeMapper.selectPolicyCodeList("L4_PROTOCOL");
+					HashMap<String, Object> codeMap = new HashMap<>();
+					codeMap.put("grp", "protocol");
+					codeMap.put("grp_name", vo.getSelectL4Protocol());
+					vo.setL4ProtocolCodeList(l4ProtocolCodeList);
+					List<CodeVO> l7ProtocolCodeList = codeMapper.selectCodeLists(codeMap);
+					vo.setL7ProtocolCodeList(l7ProtocolCodeList);
+					HashMap<String, Object> protocolMap = new HashMap<>();
+					String Protocol="";
+					if ( vo.getSelectL4Protocol() != null && vo.getSelectL4Protocol() != "" ) {
+						Protocol = vo.getSelectL4Protocol();
+						if ( vo.getSelectL7Protocol() != null && vo.getSelectL7Protocol() != "" ) {
+							Protocol+="%"+vo.getSelectL7Protocol();
+						}
+						protocolMap.put("protocol", Protocol);
+					}
+					vo.setProtocolVerList(protocolVerMapper.selectPolicyProtocolVer(protocolMap));
 					
 					if ( vo.getSelectProtocolVer() > 0) {
 						protocolMap.put("version_idx", vo.getSelectProtocolVer());
 						List<ProtocolVersionVO> selectProtocolVer = protocolVerMapper.selectProtocolVerModifyView(protocolMap);
-						HashMap<String, Object> codeMap = new HashMap<>();
 						codeMap.put("grp", "protocol_detail");
 						codeMap.put("grp_name", "common");
 						List<CodeVO> commonOptionList = getOptionList(selectProtocolVer.get(0).getCommon_options(), codeMapper.selectCodeLists(codeMap));
