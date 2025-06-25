@@ -14,6 +14,10 @@ import lombok.ToString;
 public class MimeTypeListVO {
 	private List<MimeTypeVO> mimeTypeList;
 	
+	private List<MimeTypeVO> filterMimeList;
+	
+	private int version_idx;
+	
 	private String selectGroupName;
 	private String selectMimeType;
 

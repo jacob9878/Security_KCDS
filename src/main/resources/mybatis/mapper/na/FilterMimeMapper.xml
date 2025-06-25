@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.secrab.na.mapper.na.FilterMimeMapper">
+	<select id="selectMimeTypeList" resultType="MimeTypeVO">
+		SELECT 
+			* 
+		FROM mime_type_list 
+		WHERE 1=1
+		<if test="selectMimeType != '' and selectMimeType != null">AND mt.mime LIKE CONCAT('%', {selectMimeType}, '%')</if>
+		ORDER BY grp_name
+	</select>
+	<select id="selectMimeTypeLCnt" resultType="int">
+		SELECT 
+			count(*)
+		FROM mime_type_list
+		WHERE 1=1
+		<if test="selectMimeType != '' and selectMimeType != null">AND grp_name like CONCAT('%',#{selectMimeType},'%')</if>
+	</select>
+
+	<select id="selectFilterMime" resultType="MimeTypeVO">
+		SELECT 
+			* 
+		FROM filter_mime 
+		WHERE 1=1
+		<if test="selectFilterMimeType != '' and selectFilterMimeType != null">AND mt.mime LIKE CONCAT('%', {selectFilterMimeType}, '%')</if>
+		ORDER BY grp_name
+	</select>
+	<select id="selectFilterMimeCnt" resultType="int">
+		SELECT 
+			count(*)
+		FROM filter_mime
+		WHERE 1=1
+		<if test="selectFilterMimeType != '' and selectFilterMimeType != null">AND grp_name like CONCAT('%',#{selectFilterMimeType},'%')</if>
+	</select>
+</mapper>
