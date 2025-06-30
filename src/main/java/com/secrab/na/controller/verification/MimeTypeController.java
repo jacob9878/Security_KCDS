@@ -136,7 +136,7 @@ public class MimeTypeController {
 							
 							List<MimeTypeVO> mimeList = mimeTypeMapper.selectMimeType(vo);
 							vo.setMimeTypeList(mimeList);
-							vo.setCount(nTotalCount);
+							vo.setMimeCount(nTotalCount);
 							vo.setPages(nTotalPages);
 							logger.debug("mimeTypeList in GET : "+mimeList);
 							mav.addObject("mimeTypeListInfo", vo);

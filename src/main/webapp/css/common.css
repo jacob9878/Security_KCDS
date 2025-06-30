@@ -709,7 +709,7 @@ li.treeview.focus > a > .tree_drop {
 .btn:hover {
 	color: #fff;
 }
-.registBtn, .modifybtn, .delBtn, .copyBtn, .exportBtn, .importBtn, .startBtn, .stopBtn, .infoBtn, .saveBtn, .syncBtn, .chkBtn, .usbBtn, .allImportBtn, .allExportBtn, .issueBtn, .issueImportBtn, .detailsBtn, .dbPswdChangebtn, .esPswdChangebtn, .esRestoreBtn {
+.registBtn,.arrow_registBtn, .modifybtn, .delBtn, .arrow_delBtn, .copyBtn, .exportBtn, .importBtn, .startBtn, .stopBtn, .infoBtn, .saveBtn, .syncBtn, .chkBtn, .usbBtn, .allImportBtn, .allExportBtn, .issueBtn, .issueImportBtn, .detailsBtn, .dbPswdChangebtn, .esPswdChangebtn, .esRestoreBtn {
 	width: 29px;
 	height: 29px;
 	display: inline-block;
@@ -723,6 +723,16 @@ li.treeview.focus > a > .tree_drop {
 }
 .delBtn {
 	background: url(/img/btn_del.png) no-repeat left center;
+}
+.arrow_registBtn {
+	margin-left : 40px;
+	margin-top :250px;
+	margin-bottom :10px;
+	background: url(/img/btn_arrow_insert.png) no-repeat left center;
+}
+.arrow_delBtn {
+	margin-left : 40px;
+	background: url(/img/btn_arrow_delete.png) no-repeat left center;
 }
 .copyBtn {
 	background: url(/img/btn_copy.png) no-repeat left center;

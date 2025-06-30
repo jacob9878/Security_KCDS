@@ -36,8 +36,6 @@ import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.ElasticLogVO;
-import com.secrab.na.vo.FilterMimeListVO;
-import com.secrab.na.vo.FilterMimeVO;
 import com.secrab.na.vo.MimeTypeListVO;
 import com.secrab.na.vo.MimeTypeVO;
 import com.secrab.na.vo.ReturnVO;
@@ -83,7 +81,7 @@ public class FilterMimeController {
 	 */
 	@RequestMapping(value={"/protocol/mime_type"}, method= {RequestMethod.GET})
 	public @ResponseBody ModelAndView menuListView (HttpServletRequest req, HttpServletResponse res, 
-													@ModelAttribute("mimeTypeListInfo") MimeTypeListVO vo, @ModelAttribute("filterMimeListInfo") MimeTypeListVO fmVO, HttpSession httpSession){
+													@ModelAttribute("mimeTypeListInfo") MimeTypeListVO vo, HttpSession httpSession){
 		ModelAndView mav = new ModelAndView();
 		String sessionChk = userSessionChk.getUserSessionInfo(req, res, httpSession);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
@@ -99,25 +97,30 @@ public class FilterMimeController {
 					mav.setViewName("protocol/filter_mime_list");
 					
 					// mime_type_list 목록
-					List<MimeTypeVO> mimeList = filterMimeMapper.selectMimeTypeList(vo);
+					List<MimeTypeVO> mimeList = filterMimeMapper.selectMimeTypeRegList(vo);
 					
-					int nTotalCount = filterMimeMapper.selectMimeTypeLCnt(vo);
+					int nTotalCount = mimeList.size();
 					vo.setMimeTypeList(mimeList);
-					vo.setCount(nTotalCount);
+					vo.setMimeCount(nTotalCount);
+					
+					logger.info(mimeList.toString());
 					
 					//filter_mime list 목록
-					List<MimeTypeVO> filterMimeList = filterMimeMapper.selectFilterMime(fmVO);
+					List<MimeTypeVO> filterMimeList = filterMimeMapper.selectFilterMime(vo);
 					
-					int nFmTotalCount = filterMimeMapper.selectFilterMimeCnt(fmVO);
-					
-					fmVO.setFilterMimeList(filterMimeList);
-					fmVO.setCount(nFmTotalCount);
-					
+					if(filterMimeList == null) {
+						vo.setFilterMimeList(null);
+						vo.setFilterMimeCount(0);
+					}else {
+						int nFmTotalCount = filterMimeList.size();
 						
-					
+						vo.setFilterMimeList(filterMimeList);
+						vo.setFilterMimeCount(nFmTotalCount);
+						logger.info(filterMimeList.toString());
+					}			
 					mav.addObject("mimeTypeListInfo", vo);
 					
-					mav.addObject("filterMimeListInfo", fmVO);
+					mav.addObject("filterMimeListInfo", vo);
 				        
 					
 				}else {
@@ -137,7 +140,7 @@ public class FilterMimeController {
 				}
 			}
 		}catch( Exception e ) {
-			logger.error(e.getMessage());
+			logger.error(e.toString());
 			mav.setViewName("error/405");
 		}
 		logger.info("filterMimeList End");
@@ -145,10 +148,10 @@ public class FilterMimeController {
 	}
 	
 	@RequestMapping(value={"/protocol/mime_type"}, method= {RequestMethod.POST})
-	public String menuListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("mimeListInfo") MimeTypeListVO vo, 
+	public String menuListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("mimeTypeListInfo") MimeTypeListVO vo, 
 								RedirectAttributes redirectAttributes, HttpSession httpSession){
 		logger.info("mimeListInfo Redirect Start");
-		redirectAttributes.addFlashAttribute("mimeListInfo", vo);
+		redirectAttributes.addFlashAttribute("mimeTypeListInfo", vo);
 		String encdeSessionID = "";
 		try {
 			encdeSessionID = Pbkdf2PasswordEncoderUtil.encode(httpSession.getId());
@@ -182,6 +185,8 @@ public class FilterMimeController {
 		HashMap<String, String> retMap = new HashMap<>();
 		try {
 			logger.info("filterMime Insert Start");
+			
+			
 			filterMimeMapper.insFilterMime(filterMime);
 			strResult = "success";
 		} catch (Exception e) {
@@ -202,42 +207,6 @@ public class FilterMimeController {
 		return retMap;
 	}
 	
-	/**
-	 * mime_type_list update
-	 * @param req
-	 * @param res
-	 * @param mimeType
-	 * @param httpSession
-	 * @return
-	 */
-	@RequestMapping(value={"/filterMimeModify"}, method=RequestMethod.POST)
-	public @ResponseBody Map<String, String> mimeTypeModify (HttpServletRequest req, HttpServletResponse res, 
-															@RequestBody Map<String, Object> filterMime, HttpSession httpSession) {
-		String sourceIP = CommonUtil.getIp(req);
-		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String strResult = "fail", msg = filterMime.get("msg").toString();
-		HashMap<String, String> retMap = new HashMap<>();
-		try {
-			logger.info("filterMime Update Start");
-			filterMimeMapper.updFilterMime(filterMime);
-			strResult = "success";
-		} catch (Exception e) {
-			logger.error("filterMime Update Err " + e);
-			strResult = "error";
-			msg = e.getMessage();
-		}
-		try {
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
-		}catch (Exception e) {
-			logger.error("insAdmActionLog err :"+e.getMessage());
-			strResult = "error";
-			msg = "insAdmActionLog err :"+e.getMessage();
-		}
-		retMap.put("result", strResult);
-		retMap.put("msg", msg);
-		logger.info("filterMime Update End");
-		return retMap;
-	}
 	/**
 	 * mime_type_list delete
 	 * @param req

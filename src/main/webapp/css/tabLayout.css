@@ -100,6 +100,18 @@
 	width: 56%;
 	display:inline-block;
 }
+.box-body-inner-left_45{
+	width: 45%;
+	display:inline-block;
+}
+.box-body-inner-right_45{
+	width: 45%;
+	display:inline-block;
+}
+.box-body-inner-center{
+	width: 5%;
+	display:inline-block;
+}
 .modalOptionsDiv{
 	width: 280px;
     display: inline-block;
