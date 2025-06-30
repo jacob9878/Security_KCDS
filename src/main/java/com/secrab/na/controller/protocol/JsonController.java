@@ -19,10 +19,13 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.fge.jackson.JsonLoader;
 import com.github.fge.jsonschema.core.report.ProcessingReport;
 import com.github.fge.jsonschema.main.JsonSchema;
 import com.github.fge.jsonschema.main.JsonSchemaFactory;
+import com.saasquatch.jsonschemainferrer.JsonSchemaInferrer;
+import com.saasquatch.jsonschemainferrer.SpecVersion;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.JsonMapper;
 import com.secrab.na.mapper.na.LogMapper;
@@ -66,7 +69,7 @@ public class JsonController {
 	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
 	
-	@Resource(name="com.secrab.na.mapper.na.JsonTypeUriMapper")
+	@Resource(name="com.secrab.na.mapper.na.JsonMapper")
 	JsonMapper jsonMapper;
 	
 	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
@@ -375,6 +378,35 @@ public class JsonController {
 		retMap.put("msg", msg);
 		logger.info("Json Schema Delete End");
 		return retMap;
+	}
+	
+	//스키마 생성
+	@RequestMapping(value={"/createJsonSchema"}, method= {RequestMethod.POST})
+	public @ResponseBody Map<String, Object> createJsonSchema(@RequestBody Map<String, Object> foward_json_data){
+		Map<String, Object> map = new HashMap<>();
+		ObjectMapper mapper = new ObjectMapper();
+		String result = "fail";
+		
+		try {
+			JsonNode convert_json_data = mapper.readTree(foward_json_data.get("json_data").toString());
+			JsonSchemaInferrer jsonSchemaBuilder = JsonSchemaInferrer.newBuilder().setSpecVersion(SpecVersion.DRAFT_2020_12).build();
+			JsonNode createResultData = jsonSchemaBuilder.inferForSample(convert_json_data);
+			result = "success";
+			// 사용자가 볼 화면으로 스키마 데이터를 뿌려준다.
+			map.put("schema_data", createResultData.toPrettyString());
+		}catch(JsonProcessingException e) {
+			// JSON 파싱에 실패한 경우 예외 처리
+			map.put("status", "error");
+			map.put("message", e.getMessage());
+		}catch(Exception e){
+			// 기타 예외 처리
+	        map.put("status", "error");
+	        map.put("message", "An error occurred");
+		}
+
+		map.put("result", result);
+        map.put("message", "An error occurred");
+		return map;
 	}
 	
 	//스키마 테스트

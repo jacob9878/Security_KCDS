@@ -121,7 +121,7 @@
 																<c:when test="${mimeTypeList.editable eq 1}">
 																	<td>${msgs.TX105}</td>
 																</c:when>
-																<c:when test="${mimeTypeList.editable eq 2}">
+																<c:when test="${mimeTypeList.editable eq 0}">
 																	<td class="colorTdGray">${msgs.TX106}</td>
 																</c:when>
 																<c:otherwise>

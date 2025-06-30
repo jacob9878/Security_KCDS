@@ -179,8 +179,8 @@ $(function() {
 					$("#modalJsonSchemaUse").prop("checked", false);
 				}
 				$("#modalJsonSchemaTextarea").val(tr.find('td').eq(6).text());
+				$('#jsonSchemaModal').modal('show');
 			}
-			$('#jsonSchemaModal').modal('show');
 		}
 	});
 	
