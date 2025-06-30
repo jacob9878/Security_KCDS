@@ -58,6 +58,11 @@
     height: 70%;
     margin-top: 5px;
 }
+
+.content2{
+	overflow: hidden;
+	height: 96%;
+}
 .box-body-inner {
 	margin: 0px 0px 0px 20px;
 }
@@ -70,12 +75,29 @@
     background: #fff;
 }
 
+.tableSubDiv30 {
+	overflow-y: scroll;
+    width: 100%;
+    border-bottom: 1px solid #c3c3c3;
+    background: #fff;
+    margin-top: 35px;
+}
+
 .box-body-inner-left{
 	width: 48%;
 	display:inline-block;
 }
 .box-body-inner-right{
 	width: 47%;
+	display:inline-block;
+}
+
+.box-body-inner-left-40{
+	width: 40%;
+	display:inline-block;
+}
+.box-body-inner-right-60{
+	width: 56%;
 	display:inline-block;
 }
 .modalOptionsDiv{

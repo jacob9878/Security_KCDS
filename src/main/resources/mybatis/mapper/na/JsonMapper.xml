@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.JsonMapper">
+	<select id="selectJsonTypeUriList" parameterType="JsonListVO" resultType="JsonVO">
+		SELECT * FROM json_type_uri
+		WHERE version_idx = #{version_idx}
+		<if test="uri != '' and uri != null">AND uri = #{uri}</if>
+		ORDER BY uri
+	</select>
+	
+	<select id="selectJsonTypeUriCnt" parameterType="JsonListVO" resultType="int">
+		SELECT count(*) FROM json_type_uri
+		WHERE version_idx = #{version_idx}
+		<if test="uri != '' and uri != null">AND uri = #{uri}</if>
+		<if test="uri_key != '' and uri_key != null">AND uri_key != #{uri_key}</if>
+	</select>
+	
+	<select id="insJsonUri" parameterType="JsonVO">
+		INSERT INTO json_type_uri
+		(version_idx, uri, note, ins_date, upd_date) 
+		VALUES 
+		(#{version_idx}, #{uri}, #{note}, now(), now())
+	</select>
+	
+	<select id="selectJsonUriModifyViewer" parameterType="JsonVO" resultType="JsonVO">
+		SELECT * FROM json_type_uri
+		WHERE uri_key = #{uri_key}
+	</select>
+	
+	<select id="uptJsonUri" parameterType="JsonVO">
+		UPDATE json_type_uri SET 
+			uri =  #{uri}, note = #{note}, ins_date = now(), upd_date = now()
+		WHERE 1 = 1
+		<if test="uri_key != '' and uri_key != null">AND uri_key = #{uri_key}</if>
+		<if test="version_idx != '' and version_idx != null">AND version_idx = #{version_idx}</if>
+	</select>
+	
+	<select id="delJsonUri" parameterType="JsonVO">
+		DELETE FROM json_type_uri 
+		WHERE uri_key = #{uri_key}
+		<if test="version_idx != '' and version_idx != null">AND version_idx = #{version_idx}</if>
+	</select>
+	
+	<select id="selectJsonSchemaList" resultType="JsonVO">
+		SELECT 
+			sch.*
+			, uri.uri 
+		FROM json_type_schema sch 
+		LEFT JOIN json_type_uri uri 
+		ON sch.uri_key = uri.uri_key 
+		WHERE sch.uri_key = #{selectUriIdx}
+		ORDER BY sch.idx
+	</select>
+	
+	<select id="insJsonSchema" parameterType="JsonVO">
+		INSERT INTO json_type_schema
+		(version_idx,  json_path, match_value, `schema`, uri_key, use_yn, upd_date, ins_date) 
+		VALUES(#{version_idx}, #{json_path}, #{match_value}, #{schema}, #{uri_key},#{use_yn}, null, now())
+	</select>
+	
+	<select id="updJsonSchema" parameterType="JsonVO">
+		UPDATE json_type_schema 
+		SET uri_key = #{uri_key}, match_value = #{match_value},  json_path =#{json_path}, `schema` = #{schema}, upd_date=now(), use_yn=#{use_yn}
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="delJsonSchema" parameterType="JsonVO">
+		DELETE FROM json_type_schema 
+		WHERE 1=1
+		<if test="version_idx != '' and version_idx != null">AND version_idx = #{version_idx}</if>
+		<if test="uri_key != '' and uri_key != null">AND uri_key = #{uri_key}</if>
+		<if test="idx != '' and idx != null">AND idx = #{idx}</if>
+	</select>
+	
+	
+</mapper>

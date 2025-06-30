@@ -77,15 +77,16 @@ public class ConstUtil {
 	public static final int RPC_NETNEIGH=7;
 	public static final int RPC_SWSTATUS=8;
 	public static final int RPC_MOD_CONFIG=9;
+	public static final int RPC_JSON_TEST=10;
 	
 	// 소켓 커넥트 실패 횟수
 	public static final int CONNECT_FAIL_CNT0 = 0;
 	public static final int CONNECT_FAIL_CNT4 = 4;
 	
-//	public static final String CERT_DIR = "/opt/secrab/ssfs/cert/";
-	public static final String CERT_DIR = "D:/workspace/cert/";
-//	public static final String CONFIG_DIR = "/opt/secrab/ssfs/config/";
-	public static final String CONFIG_DIR = "D:/workspace/conf/";
+	public static final String CERT_DIR = "/opt/secrab/ssfs/cert/";
+//	public static final String CERT_DIR = "D:/workspace/cert/";
+	public static final String CONFIG_DIR = "/opt/secrab/ssfs/config/";
+//	public static final String CONFIG_DIR = "D:/workspace/conf/";
 	public static final String CLIENT_CERT = "secrab-client.cert";
 	public static final String CLIENT_KEY = "secrab-client.key";
 	public static final String SERVER_CERT = "secrab-server.cert";

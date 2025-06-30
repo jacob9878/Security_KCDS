@@ -1,138 +1,88 @@
 //0: 등록, 1: 수정
 var mode = 0;
-var demandMode = 0; //0: 정지, 1: 기동
-
 // 1. document.ready 
-$(document).ready(function (){
-	// 첫 json 관리 실행 시 uri관리 탭에 있는 것을 제외하고 전부 안보이게한다.
-	$("#jsonsetting").removeClass("show active in");	
-	$("#jsonsetting").hide();
-	$("#jsontest").removeClass("show active in");		
-	$("#jsontest").hide();
-	
-	//메뉴 클릭 이벤트
-	var sBtn = $(".sidebar-menu > .treeview");
-	sBtn.find("a").click(function(){
-		sBtn.removeClass("focus");
-		$(this).parent().addClass("focus");
-	});
-	
-	var mTab = $(".nav.menu-tab > .nav-item");
-	mTab.find("a").click(function(){
-		mTab.removeClass("active");
-		mTab.children().removeClass("active");
-		$(this).parent().addClass("active");
-		$(this).addClass("active");
-		
-		var tabId = $(this).attr("href");
-		if(tabId=="#jsonurisetting"){
-			$("#jsonsetting").removeClass("show active in");	
-			$("#jsonsetting").hide();
-			
-			// json관리에서 선택된 라디오 옵션 값 및 jsonSchema 데이터를 초기화 시킨다.
-			$('input[name="selectjsonSchemaIdx"]').prop('checked', false);
-			$("#jsonSchemaTextarea").text("");
-			
-			$("#jsontest").removeClass("show active in");		
-			$("#jsontest").hide();
-			
-			$("#selectJsonUriProtocolVer").val(-1);				// 1. URI 관리 탭에서 '프로토콜 버전' select box 초깃값 셋팅
-		} else if(tabId=="#jsonsetting"){
-			$("#jsonurisetting").removeClass("show active in");
-			$("#jsonurisetting").hide();
-			$("#jsontest").removeClass("show active in");
-			$("#jsontest").hide();
-			$("#selectJsonSettingProtocolVer").val(-1);
-			$("#jsonTypeSchemaList > tbody").find("tr").remove();
-			$("#jsonSchemaTextarea").text("");
-			$("#pageNumList").val(10);
-			$("#jsonTypeSchemaList > tbody").append("<tr><td colspan='8' class='nosearch_row' style='text-align: center' class='nosearch_row'>" +"검색 결과가 없습니다."+ "</td></tr>");
-			$(".total_box2").text("Total 0");
-		} else {
-			$("#jsonsetting").removeClass("show active in");
-			$("#jsonsetting").hide();
-			$("#jsonurisetting").removeClass("show active in");
-			$("#jsonurisetting").hide();
-			$("#jsonDataTextarea").val("");
-			$("#jsonDataValidTextarea").val("");
-			$("#selectJsonTestProtocolVer").val(-1);
-		}
-		
-		$(tabId).addClass("show active in");
-		$(tabId).show();
-		$('#tabId').val(tabId);
-	
-	});
+$(function() {
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
 		if (options['type'].toLowerCase() === "post") {
 			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
 		}
 	});
-	setJsonProtocolVerBox();
-}); /////////////////// 1. document.ready 끝 ///////////////////
 
-$(function() {
-	$("#uriPageNumList").change(function(){
-	var page = $("#page").val()
-	//listCount = $("#pageNumList option:selected").val();
-	var version_idx = $("#selectJsonUriProtocolVer option:selected").val();
-		
-	var form = document.getElementById("jsonUriSettingForm");
-		
-	document.getElementById("page").value = page;
-		
-	form.submit();
+	//uri 리스트 선택시 json schema 조회
+	$("input[name=selectUriIdx]").change(function(){
+		search_json();
+	}); 
 	
-	//search();
-});
+	//schema 리스트 선택시 schema 조회
+	$("input[name=selectSchemaIdx]").change(function(){
+		var schema = $(this).closest('tr').find('td').eq(6).text();
+		$("#jsonSchemaTextArea").val(schema);
+	}); 
 	
-	$(".colorTdH").parent().css("background-color", "#f1f0e8");
-	$(".colorTdN").parent().css("background-color", "#e9eff1");
-// ========================================================== 1. URI 관리 탭 시작 ==========================================================   
-	// 1. URI 관리 : 프로토콜 버전 selectbox change 
-	$("#selectJsonUriProtocolVer").change(function(){
-		search();
-	});
-	
-	//1. URI 관리 탭 내에서 리스트 영역 내 등록 버튼 클릭시 팝업 호출
-	$("#jsonUriRegistBtn").click(function(){
-		//필수 값 체크
-		var selectChk = $("#selectJsonUriProtocolVer option:selected").val();
-		
-		if(!selectChk || selectChk < 0){
-			$(".modalWarnMsg").text("프로토콜 버전을 선택하세요.");
-			$(".modalWarnSubMsg").text("* JSON URI 등록 시 프로토콜 버전이 선택되어야 합니다.");
-			$('#jsonUriWarnModal').modal('show');
-		} else {
-			modalClear();
-			$("#jsonUriModal .modal-title").text("JSON URI 등록");
-			$("#selectJsonUri").val("0");	// 전체
-			$('#jsonUriModal').modal('show');
-		}
-	});
-	
-	$("#selectJsonUri").change(function(){
-		var jsonUri = $("#selectJsonUri option:selected").val();
-		
-		if(jsonUri == 1){	// '사용자 입력' 선택한 경우 : 직접 URI 입력 가능하게 show 
+	//uri selectbox 변경 시
+	$("#modalJsonUri").change(function(){
+		if($(this).val() == 1){	// '사용자 입력' 선택한 경우 : 직접 URI 입력 가능하게 show 
 			$(".modalJsonUriInputDiv").show();
-			$("#modalJsonUriInput").val("");
 		}else{				// '전체' 선택한 경우 : 'ALL' 입력
 			$(".modalJsonUriInputDiv").hide();
-			$("#modalJsonUriInput").val("ALL");
 		}
 	});
 	
+	//URI 관리 탭 내에서 리스트 영역 내 등록 버튼 클릭시 팝업 호출
+	$("#jsonUriRegistBtn").click(function(){
+		modalClearJson(0, msgs.TX140);
+		$('#jsonUriModal').modal('show');
+	});
 	
-	// 1. URI 관리 : JSON URI 모달 창에서 '등록/수정' 버튼 클릭 시
+	// uri 수정 버튼 클릭 시
+	$("#jsonUriModifyBtn").click(function(){
+		modalClearJson(1, msgs.TX140);
+		//필수 값 체크
+		var idx = $("input[name=selectUriIdx]:checked"); 
+		if ( idx.length === 0 ){
+			$("#warnModal .modalWarnSubMsg").text(msgs.TX009+msgs.DI008);
+			$("#warnModal").modal("show");
+		}
+		else{
+			const tr = idx.closest('tr');
+			var uriType = tr.find('td').eq(2).text();
+			if ( uriType == "ALL" ){
+				$("#modalJsonUri").val(0);
+			}
+			else{
+				$("#modalJsonUri").val(1);
+			}
+			$("#modalJsonUriInput").val(uriType);
+			$("#modalJsonUriNote").val(tr.find('td').eq(3).text());
+			$("#jsonUriModal").modal('show');
+		}
+	});
+	
+	// uri 삭제버튼 클릭시
+	$("#jsonUriDeleteBtn").click(function(){
+		//필수 값 체크
+		var uri_idx = $("input[name=selectUriIdx]:checked");
+		if ( uri_idx.length === 0 ){
+			$("#warnModal .modalWarnSubMsg").text(msgs.TX010+msgs.DI008);
+			$("#warnModal").modal("show");
+		}
+		else{
+			$("#deleteModal").modal("show");
+			$("#deleteModal  .btn-default").attr("id", "jsonUriDelete");
+		}
+	});
+	
+	// uri 등록/수정 확인버튼 클릭 시
 	$("#modalJsonUriRegistBtn").click(function(){
-		var version_idx = $("#selectJsonUriProtocolVer option:selected").val(),		// 프로토콜 버전 
-				uri_key = $("input[name='selectJsonUriIdx']:checked").val(), 		// uri_key
-					uri = $("#modalJsonUriInput").val(),							// URI 입력 						
-					note = $("#modalJsonUriNote").val(),							// 비고 
-				mode_text = (mode < 1) ? "등록" : "수정",								// 모드
-					msg = "JSON URI "+mode_text+" : URI = "+uri+", 비고 = "+note;	// 메시지 
+		var version_idx = $("#version_idx").val(),
+			uri_key = $("input[name='selectUriIdx']:checked").val(), 		
+			uriType = $("#modalJsonUri option:selected").val(),
+			uri = (uriType == 0 ? "ALL" : $("#modalJsonUriInput").val()),			
+			note = $("#modalJsonUriNote").val(),							
+			modeText = $(this).text(),
+			jsonUriUrl = mode > 0 ? "/jsonUriModify" : "/jsonUriRegist",
+			msg = msgs.PT007+" "+msgs.TX140+" "+modeText+" : "+msgs.TX140+" = "+uri+", "+msgs.TX024+" = "+note;	// 메시지 
 		
 		var dataObj = {
 				version_idx: Number(version_idx),	// 프로토콜 버전 
@@ -142,27 +92,17 @@ $(function() {
 				msg: msg							// 메시지 
 		}
 		
-		//필수 값 체크 : URI가 전체일 때랑 사용자 구분일 때 구분해서 (URI 전체일 때는 '비고'만, URI 사용자 입력일 때는 'URI'와 '비고' 둘 다 입력 되게)
-		var objArr = [];	
-		var selectJsonUri = $("#selectJsonUri option:selected").val();
-		
-		if (selectJsonUri == 1){	// 사용자 입력(1)
-			objArr = [
-				{ key : "URI_PATTERN", value : uri, min:1, max:32, text:"URI" },
-				{ key : "TEXT_PATTERN", value : note, required:false, min:0, max:256, text:"비고" }
-		 	];
-		}else{						// 전체(0)
-			objArr = [
-				{ key : "TEXT_PATTERN", value : note, required:false, min:0, max:256, text:"비고" }
-		 	];
-		 	dataObj.uri = "ALL";	
+		//필수 값 체크
+		var objArr = [
+			{ key : "TEXT_PATTERN", value : note, required:false, min:0, max:256, text:"비고" }
+	 	];
+	 	//전체가 아닌 경우 처리
+		if (uriType >0 ){
+			var obj = { key : "URI_PATTERN", value : uri, min:1, max:32, text:"URI" };
+			objArr.push(obj);
 		}
-		
 		var retObj = nullChk(objArr);
 		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-			
 			$(".modalWarnText").show();
 			$(".modalWarnText > span").text(retObj.msg);
 			return;
@@ -170,251 +110,198 @@ $(function() {
 		
 		retObj = validChk(objArr);
 		if (!retObj.ret){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".modalWarnText").show();
 			$(".modalWarnText > span").text(retObj.msg);
-			
 			return;
 	    }
 	    
-	    if(mode < 1) {	//등록(0)
-			$.ajax({
-				url: "/jsonUriRegist",
-				contentType: "application/json; charset=utf-8",
-				type: "POST",
-				cache: false,
-				dataType: "json",
-				data: JSON.stringify(dataObj),
-				error: function(e){
-					console.log("jsonUriRegist err : "+e.responseText);
-					alert("JSON URI 등록에 실패하였습니다.");
-				},
-				success: function(responseData) {
-					var myJObject = eval(responseData);
-				    var result = myJObject.result;
-				    
-				   	if(result == "success"){
-				   		alert("JSON URI 등록에 성공하였습니다.");
-				   		
-	      				search();
-				   	}else if(result == "all"){
-						alert("JSON URI 전체 등록은 한 개만 가능합니다.");
-						
-						search();
-				   	}else {
-						alert("JSON URI 등록에 실패하였습니다.");
-						   
-						search();
-				   	}
+	    $.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: jsonUriUrl,
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("Json URI modify err : "+e.responseText);
+		   		alert(modeText+msgs.AL002);
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+			    var result = myJObject.result;
+			   	if(result == "success"){
+			   		alert(modeText+msgs.AL001);
+			   		$("#jsonUriModal").modal("hide");
+			   		search_json();
+			   	}else if(result == "all"){ 
+					alert(msgs.TX140+" "+msgs.TX036+msgs.TX151+msgs.DI025);
+			   	}else {
+			   		alert(modeText+msgs.AL002);
 				}
-			});
-		} else { // 수정(1)
+			}
+		});
+	});
+	
+	
+	//schema 등록 버튼 클릭 시
+	$("#jsonSchemaRegistBtn").click(function(){
+		modalClearJson(0, msgs.TX148);
+		var uriKey = $("input[name='selectUriIdx']:checked");
+		if ( uriKey.length === 0 ){
+			$("#warnModal .modalWarnSubMsg").text(msgs.TX140+msgs.DI024);
+			$("#warnModal").modal("show");
+		}
+		else{
+			$('#jsonSchemaModal').modal('show');
+		}
+	});
+	
+	// schema 수정 버튼 클릭 시,
+	$("#jsonSchemaModifyBtn").click(function(){
+		modalClearJson(1, msgs.TX148);
+		var uriKey = $("input[name='selectUriIdx']:checked");
+		if ( uriKey.length === 0 ){
+			$("#warnModal .modalWarnSubMsg").text(msgs.TX140+msgs.DI024);
+			$("#warnModal").modal("show");
+		}
+		else{
+			//필수 값 체크
+			var idx = $("input[name=selectSchemaIdx]:checked"); 
+			if ( idx.length === 0 ){
+				$("#warnModal .modalWarnSubMsg").text(msgs.TX009+msgs.DI008);
+				$("#warnModal").modal("show");
+			}
+			else{
+				const tr = idx.closest('tr');
+				$("#modalJsonSchemaKeyPath").val(tr.find('td').eq(2).text());
+				$("#modalJsonSchemaValue").val(tr.find('td').eq(3).text());
+				if ( tr.find('td').eq(3).text() == msgs.TX100 ){ // unused
+					$("#modalJsonSchemaUse").prop("checked", false);
+				}
+				$("#modalJsonSchemaTextarea").val(tr.find('td').eq(6).text());
+			}
+			$('#jsonSchemaModal').modal('show');
+		}
+	});
+	
+	// schema 삭제버튼 클릭시
+	$("#jsonSchemaDeleteBtn").click(function(){
+		//필수 값 체크
+		var uri_idx = $("input[name=selectSchemaIdx]:checked");
+		if ( uri_idx.length === 0 ){
+			$("#warnModal .modalWarnSubMsg").text(msgs.TX010+msgs.DI008);
+			$("#warnModal").modal("show");
+		}
+		else{
+			$("#deleteModal").modal("show");
+			$("#deleteModal  .btn-default").attr("id", "jsonSchemaDelete");
+		}
+	});
+	
+	// schema 등록/수정 확인버튼 클릭 시
+	$("#modalJsonSchemaRegistBtn").click(function(){
+		var uri_key = $("input[name=selectUriIdx]:checked").val();
+		var version_idx = $("#version_idx").val();
+		var idx = $("input[name=selectSchemaIdx]:checked").val();
+		var json_path = $("#modalJsonSchemaKeyPath").val();
+		var match_value = $("#modalJsonSchemaValue").val();
+		var schema = $("#modalJsonSchemaTextarea").val();
+		var use_yn = ($("input:checkbox[name=modalJsonSchemaUse]").is(":checked") == true) ? 1 : 0;
+		var useText = (use_yn == 1) ? msgs.TX099 : msgs.TX100;
+		var modeText = $(this).text();
+		var schemaUrl = mode < 1 ? "/jsonSchemaRegist":"/jsonSchemaModify";
+		var msg = msgs.PT007+" "+msgs.TX148+modeText+" [idx="+idx+", "+msgs.TX149+json_path+
+				  ", "+msgs.TX122+useText+", "+msgs.TX098+match_value+", "+msgs.TX148+schema+"]";
+		
+		var objArr = [{key : "JSON_PATH_PATTERN", value : json_path, min:1, max:32, text:"KeyPath" }];
+		var retObj = nullChk(objArr);
+		if (!retObj.ret){
+			$(".modalWarnText").show();
+			$(".modalWarnText > span").text(retObj.msg);
+			return;
+		}
+		retObj = validChk(objArr);
+		if (!retObj.ret){
+			$(".modalWarnText").show();
+			$(".modalWarnText > span").text(retObj.msg);
+			return;
+	    }
+		
+		const dataObj = {
+			idx : Number(idx),
+			version_idx : Number(version_idx),
+			uri_key : Number(uri_key),
+			json_path : json_path,
+			match_value : match_value,
+			schema : schema,
+			use_yn : Number(use_yn),
+			msg : msg
+		}
+		
+		console.log(dataObj);
+		$.ajax({
+			url: schemaUrl,
+			contentType: "application/json",
+			data: JSON.stringify(dataObj),
+			type: "POST",
+			dataType: "json",
+			error: function(e){
+				var response = JSON.parse(e.responseText);
+				console.log("에러: " + response.message);
+		   		alert(modeText+msgs.AL002);
+			},
+			success: function(response){
+		 		// 서버로부터 반환된 JSON 스키마를 화면에 표시
+        		if(response.result === "success") {
+		   			alert(modeText+msgs.AL001);
+					$("#jsonSettingModal").modal("hide");
+					search_json();
+				}else if(response.result === "fail") {
+		   			alert(modeText+msgs.AL002);
+					$("#validate_result").text(response.report);
+				}else{
+		   			alert(modeText+msgs.AL002);
+					$("#validate_result").text(response.report);
+				}	
+			}
+		});
+	});
+	
+	// schema 생성 시 발생하는 이벤트 처리
+	$("#modalJsonSchemaCreateBtn").click(function(){
+		var json_data = $("#modalJsonTextarea").val();
+	 	if(json_data == ""){
+			alert("json 데이터를 입력해주세요.");
+        	return false; // 이벤트 전파를 중단
+		}
+		else{
+			const foward_json_data = {
+				json_data : json_data 
+				
+			}
 			$.ajax({
 				contentType: "application/json; charset=utf-8",
-				url: "/jsonUriModify",
-				type: "POST",
-				cache: false,
+	        	url: "/createJsonSchema",
+	       	 	type: "POST",
 				dataType: "json",
-				data: JSON.stringify(dataObj),
-				error: function(e){
-					console.log("Json URI modify err : "+e.responseText);
-					alert("JSON URI 수정에 실패하였습니다.");
-				},
+				data: JSON.stringify(foward_json_data),
 				success: function(responseData) {
-					var myJObject = eval(responseData);
-				    var result = myJObject.result;
-				    
-				   	if(result == "success"){
-				   		alert("JSON URI 수정에 성공하였습니다.");
-				   		
-				   		search();
-				   	}else if(result == "all"){ 
-						alert("JSON URI 전체 수정은 한 개만 가능합니다.");
-						
-						search();
-				   	}else {
-						alert("JSON URI 수정에 실패하였습니다.");
-						
-						search();
-					}
-				}
+					var result = responseData.result;
+					 if(result == "success"){
+						var schema = responseData.schema_data;
+						$("#modalJsonSchemaTextarea").val(schema);
+					 } else{
+						alert("데이터가 올바르지 않습니다."); 
+					 }
+				},
+				error: function(e){
+					console.log("error content : " + e.responseText);
+				}			
 			});
 		}
 	});
-	 
-	// 1. URI 관리 탭 내에서 수정 버튼 클릭시 팝업 호출
-	$("#jsonUriModifyBtn").click(function(){
-		//필수 값 체크
-		var selectChk = $("#selectJsonUriProtocolVer option:selected").val(),
-			uri_key = $(":input:radio[name=selectJsonUriIdx]:checked").val(); 
-		
-		var dataObj = {
-			uri_key: Number(uri_key),
-			version_idx: Number(selectChk) 
-		}
-		
-		if(!selectChk || selectChk < 0){
-			$(".modalWarnMsg").text("프로토콜 버전을 선택하세요.");
-			$(".modalWarnSubMsg").text("* JSON URI 수정 시 프로토콜 버전이 선택되어야 합니다.");
-			
-			$('#jsonUriWarnModal').modal('show');
-		} else {
-			if(!uri_key){  
-				$(".modalWarnMsg").text("JSON URI를 선택하세요.");
-				$(".modalWarnSubMsg").text("* JSON URI 수정 시 JSON URI가 선택되어야 합니다.");
-				
-				$('#jsonUriWarnModal').modal('show');
-			} else {
-				$.ajax({
-					url: "/jsonUriModifyView",
-					contentType: "application/json; charset=utf-8",
-					data: JSON.stringify(dataObj),
-					type: "POST",
-					error: function(e){ 
-						console.log("jsonUriModifyView err : "+e.responseText);
-					},
-					success: function(data){
-						modalClear();
-						$(".modal-title").text("JSON URI 수정");
-						$("#modalJsonUriRegistBtn").text("수정");
-						
-						var jsonUri = data[0].uri;
-
-						if(jsonUri == "ALL"){	// '전체' 선택한 경우 : 'ALL' 입력
-							$("select[name=selectJsonUri] option:contains('전체')").prop("selected", true);
-							$(".modalJsonUriInputDiv").hide();
-							$("#modalJsonUriNote").val(data[0].note);
-						} else{					// '사용자 입력' 선택한 경우 : 직접 URI 입력 가능하게 show 
-							$("select[name=selectJsonUri] option:contains('사용자 입력')").prop("selected", true);
-							$(".modalJsonUriInputDiv").show();
-							$("#modalJsonUriInput").val(data[0].uri); 
-							$("#modalJsonUriNote").val(data[0].note);
-						}
-						
-					},
-					complete: function(response, textStatus) {
-						mode = 1;
-						$(".modalWarnText").hide();
-						$('#jsonUriModal').modal('show'); 
-					}
-				});
-			}
-		}
-	});
 	
-	// 1. URI 관리 탭 내에서 삭제 버튼 클릭 시 
-	$("#jsonUriDeleteBtn").click(function(){
-		//필수 값 체크
-		var version_idx = $("#selectJsonUriProtocolVer option:selected").val(),
-			uri_idx = $(":input:radio[name=selectJsonUriIdx]:checked").val();
-			
-		if(!version_idx || version_idx < 0){
-			$(".modalWarnMsg").text("프로토콜 버전을 선택하세요.");
-			$(".modalWarnSubMsg").text("* JSON URI 삭제 시 프로토콜 버전이 선택되어야 합니다.");
-			
-			$('#jsonUriWarnModal').modal('show');
-		} else {
-			if(!uri_idx) {
-				$(".modalWarnMsg").text("JSON URI를 선택하세요.");
-				$(".modalWarnSubMsg").text("* JSON URI 삭제 시 JSON URI가 선택되어야 합니다.");
-				
-				$('#jsonUriWarnModal').modal('show');
-			} else {
-				$(".modalDelSubMsg").text("삭제한 JSON URI(은/는) 복구하실 수 없습니다.");
-				$('#jsonUriDelModal').modal('show');
-			}
-		}
-	});
-	 	
-	//프로토콜 버전 변경시 이벤트
-	$("#selectJsonUriProtocolVer").change(function(){
-		//setJsonUriProtocolVerBox();
-		search();
-	});
-	
-	// 1. URI 관리 탭 내에서 수정 버튼 클릭시 팝업 호출
-	$("#jsonUriModifyBtn").click(function(){
-		
-		//필수 값 체크
-		var selectChk = $("#selectJsonUriProtocolVer option:selected").val(),
-			uri_idx = $(":input:radio[name=selectJsonUriIdx]:checked").val();
-		
-		var dataObj = {
-			idx: Number(uri_idx),
-			version_idx: Number(selectChk)
-		}
-		
-		if(!selectChk || selectChk < 0){
-			$(".modalWarnMsg").text("* 프로토콜 버전을 선택하세요.");
-			$(".modalWarnSubMsg").text("* JSON URI 수정 시 프로토콜 버전이 선택되어야 합니다.");
-			$('#jsonUriWarnModal').modal('show');
-		} else {
-			if(!uri_idx){
-				$(".modalWarnMsg").text("* JSON URI를 선택하세요.");
-				$(".modalWarnSubMsg").text("* JSON URI 수정 시 JSON URI가 선택되어야 합니다.");
-				
-				$('#jsonUriWarnModal').modal('show');
-			} else {
-				$.ajax({
-					url: "/httpConfigModifyView",
-					contentType: "application/json; charset=utf-8",
-					data: JSON.stringify(dataObj),
-					type: "POST",
-					error: function(e){
-						console.log("httpConfigModifyView err : "+e.responseText);
-					},
-					success: function(data){
-						mode = 1;
-						$(".modal-title").text("JSON URI 수정");
-						$("#modalJsonUriRegistBtn").text("수정");
-						$('#modalJsonUriIdx').val(data[0].idx);
-						$('#modalJsonUri').attr('disabled', true);
-						$('#modalJsonUri').val(data[0].uri_key).prop("selected", true);
-						$('#modalJsonUriNote').val(data[0].note);
-					},
-					complete: function(response, textStatus) {
-						$(".modalWarnText").hide();
-						$('#jsonUriWarnModal').modal('show');
-					}
-				});
-			}
-		}
-		
-	});
-	
-	//동기화 버튼
-	$("#jsonPolicySynctBtn").click(function(){
-		$('#jsonPolicySyncModal').modal('show');
-	});
-	
-	// 1. URI 관리 탭 내에서 삭제 버튼 클릭 시 
-	$("#jsonUriDeleteBtn").click(function(){
-		//필수 값 체크
-		var version_idx = $("#selectJsonUriProtocolVer option:selected").val(),
-			uri_idx = $(":input:radio[name=selectJsonUriIdx]:checked").val();
-			
-		if(!version_idx || version_idx < 0){
-			$(".modalWarnMsg").text("프로토콜 버전을 선택하세요.");
-			$(".modalWarnSubMsg").text("* JSON URI 삭제 시 프로토콜 버전이 선택되어야 합니다.");
-			
-			$('#jsonUriWarnModal').modal('show');
-		} else {
-			if(!uri_idx) {
-				$(".modalWarnMsg").text("JSON URI를 선택하세요.");
-				$(".modalWarnSubMsg").text("* JSON URI 삭제 시 JSON URI가 선택되어야 합니다.");
-				
-				$('#jsonUriWarnModal').modal('show');
-			} else {
-				modalMode = 0;
-				$(".modalDelSubMsg").text("* 삭제한 JSON URI(은/는) 복구하실 수 없습니다.");
-				$('#jsonUriDelModal').modal('show');
-			}
-		}
-		
-	});
-	
+	//도움말
 	$("#msgInfoBtn").click(function(){	
 		 const link = document.createElement('a');
          link.href = '/css/download/KCDS-GUARD JSON관리 운용 메뉴얼.docx';
@@ -422,80 +309,66 @@ $(function() {
          link.click();
 	});
 	
-});
-	
-// onClick 이벤트 선언부 시작
-// 프로토콜 버전 변경 시 이벤트 
-function setJsonProtocolVerBox(){
-	
-	var protocolVer_json = $("#selected_version_idx").val(); 	// 기존에 선택한 프로토콜 버전 유지 위함
-	
-	$.ajax({
-		url: "/jsonProtocolVerSelectList",
-		contentType: "application/json",
-		data: JSON.stringify({protocol: 'TCP_JSON'}),
-		type: "POST",
-		dataType: "json",
-		error: function(e){
-			console.log("setJsonProtocolVerBox");
-			console.log("search err : "+e.responseText);
-		},
-		success: function(result){
-			$(".selectJsonProtocolVer").find("option").remove().end().append("<option value='-1'>선택</option>");	//select box 초기화
-			
-			var protocolData = result.protocolVerSelectList; 	// 프로토콜 버전 리스트 
-			var selectVer = $("#selectJsonProtocolVer").val();	// selectbox에서 선택한 프로토콜 버전 
-			
-			$.each(protocolData, function(i){	// List<ProtocolVersionVO> 형식의 protocolVerSelectList를 protocolData에 넣어줬으니, protocolData에 있는 애들을 i번째까지 반복문 돌려준다. 
-				if(selectVer == protocolData[i].version_idx){	
-					$(".selectJsonProtocolVer").append("<option value='"+protocolData[i].version_idx+"'selected='selected'>"+protocolData[i].version+"</option>");
-				} else {
-					$(".selectJsonProtocolVer").append("<option value='"+protocolData[i].version_idx+"'>"+protocolData[i].version+"</option>");
-				}
-				
-				$(".selectJsonProtocolVer").val(protocolVer_json);
-			});
-		}  
+	//테스트 버튼 클릭
+	$("#jsonUriTestBtn").click(function(){	
+		 var uriKey = $("input[name='selectUriIdx']:checked");
+		if ( uriKey.length === 0 ){
+			$("#warnModal .modalWarnSubMsg").text(msgs.TX140+msgs.DI024);
+			$("#warnModal").modal("show");
+		}
+		else{
+			$('#jsonSchemaTestModal').modal('show');
+		}
 	});
-}
-
-function search(){
-	var version_idx = $("#selectJsonUriProtocolVer option:selected").val();	// 프로토콜 버전 selectbox 
 	
-	var form = document.getElementById("jsonUriSettingForm");				
-	
-	var uriFlag = $("#uriFlag").val();
+	//json 데이터 테스트
+	$("#modalJsonSchemaTestBtn").click(function(){	
+		$("#jsonDataValidTextarea").text("");
+		var version_idx = $("#version_idx").val();
+		var json = $("#modalJsonTest").val();
+		var schema = "";
 		
-	uriFlag++;
+		var dataObj ={
+			version_idx : version_idx,
+			json : json,
+			schema : schema
+		}
 		
-	$("#uriFlag").val(uriFlag);
-	
-	document.getElementById("version_idx").value = version_idx;				// 현재 프로토콜 버전을 저장
-	
-	document.getElementById("selected_version_idx").value = version_idx;			// 내가 선택한 프로토콜 버전을 유지해주기 위한 selectedVersion
-		
-	form.submit();
-}
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+	       	url: "/jsonSchemaTest",
+	       	type:"POST",
+	       	dataType: "json",
+	       	data: JSON.stringify(dataObj),
+	       	success: function(responseData) {
+				 var result = responseData.result;
+				 if(result == "success"){
+					 alert(msgs.TX153+msgs.AL001);
+				 }else {
+					 alert(msgs.TX153+msgs.AL002);
+					$(".modalWarnText").text(msgs.TX030+responseData.failReson);
+					 
+				 } 
+			},error:function(e){
+				alert(msgs.TX153+msgs.AL002);
+				console.log("error content : " + e.responseText);
+				$(".modalWarnText").text(msgs.TX030+e.responseText);
+			},
+		});
+	});
+});
 
-function modalClear(){	// 모달 초기화 : URI 관리, JSON 관리, JSON 테스트 탭 내 모달 창에 관한 전반적인 초기화 작업 
-	// 1. URI  관리
-	$("#selectJsonUri").val("");
-	$(".modalJsonUriInputDiv").hide();
-	$("#modalJsonUriInput").val("");
-	$("#modalJsonUriNote").val("");
-}	
-
-function modalJsonUriDeleteBtn(){	// 1. URI 목록에서 '(-) 삭제' 버튼 클릭 시 호출되는 모달에서 '확인' 버튼 클릭 시 발생하는 이벤트 
-
+//삭제 확인 버튼 클릭 시
+$(document).on('click', '#jsonUriDelete', function( e ) {
+	e.stopImmediatePropagation();
 	//필수 값 체크
-	var selectChk = $("#selectJsonUriProtocolVer option:selected").val(),	// 프로토콜 버전 
+	var version_idx = $("#version_idx").val(),	// 프로토콜 버전 
 		uri_key = $(":input:radio[name=selectJsonUriIdx]:checked").val(); 	// URI List radio 
 		
 	var dataObj = {
 		uri_key: Number(uri_key),
-		version_idx: Number(selectChk) 
+		version_idx: Number(version_idx) 
 	}
-		
 	$.ajax({
 		contentType: "application/json; charset=utf-8",
 		url: "/jsonUriDelete",
@@ -505,68 +378,83 @@ function modalJsonUriDeleteBtn(){	// 1. URI 목록에서 '(-) 삭제' 버튼 클
 		data: JSON.stringify(dataObj),
 		error: function(e){
 			console.log("delete err : "+e.responseText);
-			alert("JSON URI 삭제에 실패하였습니다.");
+			alert(msgs.TX010 +  msgs.AL002);
 		},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-		   		 var result = myJObject.result;
-		    
-		   	if(result == "success"){ 
-		   		alert("JSON URI 삭제에 성공하였습니다.");
-		   		
-				search();
-		   	} else {	// fail
-		   		$(".modalWarnMsg").text("JSON URI 삭제 실패");
-				$(".modalWarnSubMsg").text("* JSON URI 삭제 실패하였습니다.");
-						
-				$("#jsonUriWarnModal").modal('show');
-				
-				search();
+		success: function(responseData) {
+			var myJObject = eval(responseData);
+		    var result = myJObject.result;
+	    	if(result == "success"){
+		   		alert(msgs.TX010 + msgs.AL001);
+		   		search_json();
+		   	} else {
+		   		alert(msgs.TX010 + msgs.AL002);
 		   	}
+			$("#deleteModal").modal("hide");
 		}
 	});
-}
+});
 
-
-//동기화 모달
-function modalSyncBtn(){
-	var msg = "JSON 정책 동기화 요청";
-	
+//삭제 확인 버튼 클릭 시
+$(document).on('click', '#jsonSchemaDelete', function( e ) {
+	e.stopImmediatePropagation();
+	//필수 값 체크
+	var idx = $("input[name=selectSchemaIdx]:checked").val(); 	// URI List radio 
+		
 	var dataObj = {
-			msg: msg
+		idx: Number(idx)
 	}
-	
 	$.ajax({
 		contentType: "application/json; charset=utf-8",
-		url: "/jsonPolicySync",
+		url: "/jsonSchemaDelete",
 		type: "POST",
 		cache: false,
 		dataType: "json",
 		data: JSON.stringify(dataObj),
 		error: function(e){
-			console.log("jsonPolicySync err : "+e.responseText);
-			alert("동기화 요청에 실패하였습니다.");
+			console.log("delete err : "+e.responseText);
+			alert(msgs.TX010 +  msgs.AL002);
 		},
 		success: function(responseData) {
 			var myJObject = eval(responseData);
-			var result = myJObject.result;
-			
-			if(result == "success"){
-				alert("동기화 요청에 성공하였습니다.");
-				window.location.reload();
-			} else {
-				alert("동기화 요청에 실패하였습니다. Result >> "+result);
-			}
+		    var result = myJObject.result;
+	    	if(result == "success"){
+		   		alert(msgs.TX010 + msgs.AL001);
+		   		search_json();
+		   	} else {
+		   		alert(msgs.TX010 + msgs.AL002);
+		   	}
+			$("#deleteModal").modal("hide");
 		}
 	});
+});
+
+// 검색
+function search_json(){
+	var searchObj = {
+		"version_idx" : $("#version_idx").val(),
+		"selectUriIdx" : $("input[name=selectUriIdx]:checked").val()
+	};
+	$(".bodyContent").load("/protocol/json", searchObj);
 }
 
-function goPage(page) {
-	var form = document.getElementById("jsonUriSettingForm");
-	
-	document.getElementById("page").value = page;
-	
-	form.submit();
+// 모달 초기화
+function modalClearJson( getMode, text ){
+	mode = getMode; 
+	// URI  관리
+	var modeText = (getMode > 0 ? msgs.TX009 : msgs.TX008);
+	$(".modal-title").text(msgs.PT007+" "+text+" "+modeText);
+	$("#modalJsonUriRegistBtn").text(modeText);
+	$("#modalJsonSchemaRegistBtn").text(modeText);
+	$("#modalJsonUri").val("0");
+	$(".modalJsonUriInputDiv").hide();
+	$("#modalJsonUriInput").val("");
+	$("#modalJsonUriNote").val("");
+	// schema관리
+	$("#modalUriText").text($("input[name=selectUriIdx]:checked").closest('tr').find('td').eq(2).text());
+	$("#modalUriKey").val($("input[name=selectUriIdx]:checked").val());
+	$("#modalJsonSchemaKeyPath").val("");
+	$("#modalJsonSchemaValue").val("");
+	$("#modalJsonSchemaUse").prop("checked",true);
+	$("#modalJsonTextarea").val("");
+	$("#modalJsonSchemaTextarea").val("");
 }
- 
-// onClick 이벤트 선언 끝 

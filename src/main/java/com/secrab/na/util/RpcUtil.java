@@ -89,6 +89,15 @@ public class RpcUtil {
 						ret = prox2Comm.ModifyConfig(data[0], data[1], data[2], data[3]);
 						break;
 					}
+					case ConstUtil.RPC_JSON_TEST:{
+						if ( data[0].equals("1") ) {
+							ret = prox2Comm.JsonFmtProtocolVersionCheck(data[1], data[2]);
+						}
+						else {
+							ret = prox2Comm.JsonFmtSchemaCheck(data[1], data[2]);
+						}
+						break;
+					}
 					default:
 						logger.error("Unexpected value: " + type);
 						throw new IllegalArgumentException("Unexpected value: " + type);

@@ -6,8 +6,7 @@ import java.util.Map;
 import org.springframework.stereotype.Repository;
 
 import com.secrab.na.vo.CvipListVO;
-import com.secrab.na.vo.JsonTypeSchemaListVO;
-import com.secrab.na.vo.JsonTypeUriListVO;
+import com.secrab.na.vo.JsonListVO;
 import com.secrab.na.vo.ProtocolListVO;
 import com.secrab.na.vo.ProtocolVerListVO;
 import com.secrab.na.vo.ProtocolVersionVO;
@@ -31,10 +30,7 @@ public interface ProtocolVerMapper {
 	public List<ProtocolVersionVO> selectJsonProtocolVer(String jsonProtocol) throws Exception;
 	public String selectPolicyProtocolVerName(ProtocolListVO vo) throws Exception;
 	public String selectCvipProtocolVerName(CvipListVO vo) throws Exception;
-	public String selectJsonProtocolVerName(JsonTypeUriListVO vo) throws Exception;
-
-	
-	public String selectJsonSchemaProtocolVerName(JsonTypeSchemaListVO vo) throws Exception;
+	public String selectJsonProtocolVerName(JsonListVO vo) throws Exception;
 	
 	public int chkProcotolVer(Map<String, Object> protocolVer) throws Exception;
 }

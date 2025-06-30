@@ -90,10 +90,11 @@ h3 { margin-top: 8px; line-height: 1.1; }
 tr { background-color: none; }
 .daterangepicker.dropdown-menu { height: 271px; }
 
-.mt-20 { margin-top: 20px; }
-.mt-10, .mt-15, .mt-20 { position: relative; }
+.mt-10, .mt-15, .mt-20, .mt-30, .mt-70, .mt-95 { position: relative; }
 .mt-15 { height : 85%; }
-.mt-20 { height : 90%; }
+.mt-95 { margin-top: 20px; height : 95%; }
+.mt-30 { height : 30%; }
+.mt-70 { margin-top: 20px; height : 65%; }
 #text-left { text-align: left; }
 
 /* Sidebar */
@@ -2391,11 +2392,9 @@ p.top_na {
 	resize: none;
 }
 .tabJsonSchemaTextarea{		/* [프로토콜 설정 > JSON 관리] 화면의 'Json 관리' 탭에서 오른쪽 'Json Schema' 영역, 'Json 테스트' 탭에서 왼쪽 'Json Data' 영역 */
-	display: inline-block;
 	vertical-align: middle;
-	/*margin-top: 5px;*/
-	margin-bottom: 2px;
-	width: 1225px;
+	height: 100% !important; 
+	width:100%;
 } 
 
 .tabJsonDataTextarea {		/* [프로토콜 설정 > JSON 관리] 화면의 'Json 관리' 탭에서 오른쪽 'Json Schema' 영역, 'Json 테스트' 탭에서 왼쪽 'Json Data' 영역 */
@@ -2407,7 +2406,7 @@ p.top_na {
 	resize: none;
 } 
 
-.modalJsonSchemaTextarea1 {
+.modalJsonSchemaTextarea {
 	background-color: #d4d4d4 ;
 	/* display: inline-block; */
 	/* vertical-align: middle; */
@@ -2432,7 +2431,7 @@ p.top_na {
 	vertical-align: middle;
 	width: 100%;
 	background-color: #FFFFFF;
-	height: 550px;
+	height: 100%;
 	resize: none;
 }
 .tabJsonSchemaTextarea::-webkit-input-placeholder, .tabJsonSchemaTextarea::-ms-input-placeholder { 	
@@ -2521,7 +2520,7 @@ p.top_na {
 	color: #40352a;
 	font-size: 14px !important;
 	border: 1px solid #76695b;
-	font-weight: bold;
+	font-weight: 400;
 	height: 34px;
 	width: 285px;
 	margin-left: 118px;
@@ -2607,9 +2606,6 @@ p.top_na {
 .modalKeyLiDiv {
 	width: 201px;
 }
-.modalJsonSchemaURIListDiv {	/* [프로토콜 설정 > JSON 관리] 화면 내 'Json 관리' 탭에서 Json Schema 등록 버튼 클릭 시 우측 'URI List' 데이터 영역 */
-	width: 286px;
-}
 .modalJsonSchemaTestListDiv {	/* [프로토콜 설정 > JSON 관리] 화면 내 'Json 관리' 탭에서 Json Schema 등록 버튼 클릭 시 우측 'URI List' 데이터 영역 */
 	width: 382px;
 }
@@ -2627,10 +2623,10 @@ p.top_na {
 	margin-left: 0;
 }
 .modalJsonSchemaDiv{	 /* [프로토콜 설정 > JSON 관리] 화면 내 'Json 관리' 탭에서 Json Schema 등록 버튼 클릭 후 'Schema 생성' 버튼 클릭 시 나타나는 우측 'URI List' 영역  */
-    margin-top: -439px;
+    margin-top: -418px;
     margin-left: 371px;
     display: table;
-    width: 254px;
+    width: 50%;
 }
 
 .modalJsonSchemaTestDiv{	 /* [프로토콜 설정 > JSON 관리] 화면 내 'Json 관리' 탭에서 Json Schema 등록 버튼 클릭 후 'Schema 생성' 버튼 클릭 시 나타나는 우측 'URI List' 영역  */
@@ -3010,4 +3006,8 @@ td.tooltip-col {
 
 .option-group-row label, .option-group-row2 label {
     height: 18px;
+}
+
+.modal-schema-dialog{
+	width: 856px;
 }

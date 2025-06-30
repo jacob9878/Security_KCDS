@@ -5,8 +5,6 @@ import java.util.Map;
 
 import org.springframework.stereotype.Repository;
 
-import com.secrab.na.vo.NaSnatIpListVO;
-import com.secrab.na.vo.NaSnatIpVO;
 import com.secrab.na.vo.SnatIpListVO;
 import com.secrab.na.vo.SnatIpVO;
 

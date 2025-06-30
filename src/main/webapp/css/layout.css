@@ -73,10 +73,10 @@
 .content-header > .watermark_left > img{
     height: 32px;
 }
-.content {
-	/* height: 93%; */
+.content{
 	overflow: hidden;
 }
+
 .box-body {
 	margin: 10px 0px 0px 20px;
 }

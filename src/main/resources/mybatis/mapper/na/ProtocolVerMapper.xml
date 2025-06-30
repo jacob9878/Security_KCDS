@@ -95,7 +95,7 @@
 		WHERE version_idx = #{version_idx}
 	</select>
 	
-	<select id="selectJsonProtocolVerName" parameterType="JsonTypeUriListVO" resultType="JsonTypeUriListVO">
+	<select id="selectJsonProtocolVerName" parameterType="JsonListVO" resultType="JsonListVO">
 		SELECT version FROM protocol_version
 		WHERE version_idx > 2
 	</select>
