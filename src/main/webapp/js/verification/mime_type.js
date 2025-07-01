@@ -115,7 +115,7 @@ $(function() {
 //삭제 확인 버튼 클릭 시
 $(document).on('click', '#mimeTypeDelete', function() {
   	var idx = $(":input:radio[name=selectMimeTypeIdx]:checked"),
-  	msg = msgs.TX103+msgs.TX010+" : "+msgs.TX103+" = "+protocolVer;
+  	msg = msgs.TX103+msgs.TX010+" : "+msgs.TX103+" = "+idx;
   	var dataObj = {
 		idx: Number(idx),
 		msg : msg
