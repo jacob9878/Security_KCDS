@@ -10,6 +10,14 @@ window.onload = function(){
 	});
 };
 $(function() {
+	// var scrollTopBefore = $(window).scrollTop();
+	 var checkedDomainIdx = $(":input:radio[name=selectDomainIdx]:checked");
+     if (checkedDomainIdx.length) {
+         checkedDomainIdx.focus(); // 포커스 주기
+     }
+    // $(window).scrollTop(scrollTopBefore); // 스크롤 위치 복원
+     
+     
     //검색조건
     $("#selectDomain").change(function(){
 		search_domain();
