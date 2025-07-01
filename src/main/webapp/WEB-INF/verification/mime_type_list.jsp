@@ -20,7 +20,7 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="mimeTypeForm" commandName="mimeTypeInfo" action="mimeType" method="POST">
+				<form id="mimeTypeForm" action="mimeType" method="POST">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${mimeTypeListInfo.page}"/>
 			
@@ -38,7 +38,6 @@
 						<div class="box-header">
 							<h3 class="box-title">${msgs.MN047}</h3>
 						</div>
-						
 						<div class="box-body">
 	                       	<div class="content">
 	                       		<div class="tableDiv">
@@ -70,7 +69,7 @@
 	                            	
 	                          		<div class="listBox">
 	                          			<div class="page_count">
-										  	<div class="total_box">${msgs.TX033} <c:out value="${menuListInfo.count}" /></div>
+										  	<div class="total_box">${msgs.TX033} <c:out value="${mimeTypeListInfo.mimeCount}" /></div>
 										  	<select class="page_box" id="pageNumList" name="listCount">
 												<option value="10" <c:out value="${mimeTypeListInfo.listCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
 												<option value="20" <c:out value="${mimeTypeListInfo.listCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
@@ -79,17 +78,16 @@
 												<option value="50" <c:out value="${mimeTypeListInfo.listCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>												
 											</select>
 										</div>
-										
 										<div class="tableSubDiv">
-										<table class="table-bordered tableList" id="selectTable">
-											<colgroup>
-												<col width="1%" />
-												<col width="4%" />
-												<col width="30%" />
-												<col width="35%" />
-												<col width="30%" />
-											</colgroup>
-											<thead>
+											<table class="table-bordered tableList" id="mimeTypeTable">
+												<colgroup>
+													<col width="1%" />
+													<col width="4%" />
+													<col width="30%" />
+													<col width="35%" />
+													<col width="30%" />
+												</colgroup>
+												<thead>
 										          <tr class="title">
 										          	<th width="1%">&nbsp;</th>
 										            <th width="4%">No</th>
@@ -99,47 +97,47 @@
 										          </tr>
 										      </thead>
 										      <tbody>
-											<c:choose>
-												<c:when test="${mimeTypeListInfo.count eq 0 }">
-													<tr>
-														<td colspan="11" class="nosearch_row">${msgs.TX022}</td>
-													</tr>
-												</c:when>
-												<c:otherwise>
-													<c:set var="index" value="${1 + ((mimeTypeListInfo.page - 1) * mimeTypeListInfo.listCount)}"/>
-													<c:forEach var="mimeTypeList" items="${mimeTypeListInfo.mimeTypeList}" varStatus="system" >
-														<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick="clickListEvent(this,'selectMimeTypeIdx')">	
-															<td class="hiddenRadio">
-																<c:if test="${mimeTypeList.editable eq 1}">
-																	<input type=radio class="hiddenRadio" name="selectMimeTypeIdx" value="${mimeTypeList.idx}">
-																</c:if>
-															</td>
-															<td><c:out value="${index}" /></td>
-															<td><c:out value="${mimeTypeList.grp_name}" /></td>
-															<td><c:out value="${mimeTypeList.mime}" /></td>  
-															<c:choose>
-																<c:when test="${mimeTypeList.editable eq 1}">
-																	<td>${msgs.TX105}</td>
-																</c:when>
-																<c:when test="${mimeTypeList.editable eq 0}">
-																	<td class="colorTdGray">${msgs.TX106}</td>
-																</c:when>
-																<c:otherwise>
-																	<c:out value="${mimeTypeList.editable}" />
-																</c:otherwise>
-															</c:choose>
+												<c:choose>
+													<c:when test="${mimeTypeListInfo.mimeCount eq 0 }">
+														<tr>
+															<td colspan="11" class="nosearch_row">${msgs.TX022}</td>
 														</tr>
-														<c:set var="index" value="${index+1}"/>
-													</c:forEach>
-												</c:otherwise>
-											</c:choose>
+													</c:when>
+													<c:otherwise>
+														<c:set var="index" value="${1 + ((mimeTypeListInfo.page - 1) * mimeTypeListInfo.listCount)}"/>
+														<c:forEach var="mimeTypeList" items="${mimeTypeListInfo.mimeTypeList}" varStatus="system" >
+															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick="clickListEvent(this,'selectMimeTypeIdx')">	
+																<td class="hiddenRadio">
+																	<c:if test="${mimeTypeList.editable eq 1}">
+																		<input type=radio class="hiddenRadio" name="selectMimeTypeIdx" value="${mimeTypeList.idx}">
+																	</c:if>
+																</td>
+																<td><c:out value="${index}" /></td>
+																<td><c:out value="${mimeTypeList.grp_name}" /></td>
+																<td><c:out value="${mimeTypeList.mime}" /></td>  
+																<c:choose>
+																	<c:when test="${mimeTypeList.editable eq 1}">
+																		<td>${msgs.TX105}</td>
+																	</c:when>
+																	<c:when test="${mimeTypeList.editable eq 0}">
+																		<td class="colorTdGray">${msgs.TX106}</td>
+																	</c:when>
+																	<c:otherwise>
+																		<td><c:out value="${mimeTypeList.editable}" /></td>
+																	</c:otherwise>
+																</c:choose>
+															</tr>
+															<c:set var="index" value="${index+1}"/>
+														</c:forEach>
+													</c:otherwise>
+												</c:choose>
 											</tbody>
 										</table>
 	                          		</div>
 	                          		<div class="pagingWrap">
-										<c:if test="${mimeTypeListInfo.count ne 0}">
+										<c:if test="${mimeTypeListInfo.mimeCount ne 0}">
 											<div class="paging">
-												<navi:pager totalCnt="${mimeTypeListInfo.count}" pg="${mimeTypeListInfo.page}"
+												<navi:pager totalCnt="${mimeTypeListInfo.mimeCount}" pg="${mimeTypeListInfo.page}"
 													groupSize="${mimeTypeListInfo.listCount}" pagingSize="10"
 													jsFuncNm="goPage"
 													prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
@@ -151,42 +149,43 @@
 	                          	</div>
 			                </div>
 			          	</div>
-					</section>
-				</form>
-			</div>
+		          	</div>
+				</section>
+			</form>
+		</div>
 			
-			<!-- 등록/수정 Modal -->
-			<div class="modal fade" id="mimeTypeModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog">	
-			    <div class="modal-content">
-			      <div class="modal-header">
-			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">${msgs.TX103} ${msgs.TX008}</h4>
-			        <hr class="modal-hr"/>
-			      </div>
-			      <div class="modal-body">
-			        <ul>
-			        	<li>
-			        		<span class="madalSub">* ${msgs.TX102}</span>
-			        		<input class="form-control modalInput" type="text" id="modalGrpName" name="modalGrpName" />
-			        	</li>
-			        	<li>
-			        		<span class="madalSub">* ${msgs.TX103}</span>
-			        		<input class="form-control modalInput" type="text" id="modalMime" name="modalMime" />
-			        	</li>
-			        	<li>
-				        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
-				        	<input class="form-control modalInput" type="hidden" id="modalMimeTypeIdx" name="modalMimeTypeIdx" />
-			        	</li>
-			        </ul>
-			      </div>
-			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn">${msgs.TX008}</button>
-			      </div>
-			    </div>
-			  </div>
-			</div>
+		<!-- 등록/수정 Modal -->
+		<div class="modal fade" id="mimeTypeModal" role="dialog" data-keyboard="false" data-backdrop="static">
+		  <div class="modal-dialog">	
+		    <div class="modal-content">
+		      <div class="modal-header">
+		        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+		        <h4 class="modal-title">${msgs.TX103} ${msgs.TX008}</h4>
+		        <hr class="modal-hr"/>
+		      </div>
+		      <div class="modal-body">
+		        <ul>
+		        	<li>
+		        		<span class="madalSub">* ${msgs.TX102}</span>
+		        		<input class="form-control modalInput" type="text" id="modalGrpName" name="modalGrpName" />
+		        	</li>
+		        	<li>
+		        		<span class="madalSub">* ${msgs.TX103}</span>
+		        		<input class="form-control modalInput" type="text" id="modalMime" name="modalMime" />
+		        	</li>
+		        	<li>
+			        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
+			        	<input class="form-control modalInput" type="hidden" id="modalMimeTypeIdx" name="modalMimeTypeIdx" />
+		        	</li>
+		        </ul>
+		      </div>
+		      <div class="modal-footer">
+		        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+		        <button type="button" class="btn btn-default" id="modalRegistBtn">${msgs.TX008}</button>
+		      </div>
+		    </div>
+		  </div>
+		</div>
 			<%@include file="/WEB-INF/includes/modal.jsp"%>
 			<%@include file="/WEB-INF/includes/footer.jsp"%>
 		</div>
