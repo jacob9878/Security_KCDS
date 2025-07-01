@@ -91,7 +91,7 @@
 			      <div class="modal-body">
 			        <ul>
 			        	<li>
-							<span class="madalSub">* ${msgs.TX145}</span>
+							<span class="madalSub">* ${msgs.TX146}</span>
 							<div class='modalOptionsDiv'>
 								<label>
 		        					<input type='checkbox' id='methodAllOptions' value='-1'>${msgs.TX036} 

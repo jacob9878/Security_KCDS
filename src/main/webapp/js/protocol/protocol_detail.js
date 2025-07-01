@@ -75,6 +75,11 @@ $(function() {
 		search();
 	});
 	
+	$('#protocolSynctBtn').click(function(){
+		$("#syncModal").modal("show");
+		$("#syncModal  .btn-default").attr("id", "protocolSync");
+	});
+	
 	//이전 탭 버튼
     $('#prevBtn').on('click', function () {
         if (startIndex > 0) {
@@ -121,6 +126,41 @@ $(function() {
 	    $tabs.slice(startIndex, startIndex + visibleCount).show();
 	}
 });//end
+
+//프로토콜상세 동기화
+$(document).on('click', '#protocolSync', function(e) {
+	e.stopImmediatePropagation();
+
+	var	msg =  msgs.MN048+" "+msgs.TX011,
+		tabId = "#naPolicy";
+	
+	var dataObj = {
+			msg : msg,
+			tabId : tabId
+	}
+	$.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: "/policySync",
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("protocolSync err : "+e.responseText);
+		   	alert(msgs.TX011+msgs.AL002);
+		},
+		success: function(responseData) {
+			var myJObject = eval(responseData);
+		    var result = myJObject.result;
+		   	if(result == "success"){
+		   		alert(msgs.TX011+msgs.AL001);
+		   	} else {
+		   		alert(msgs.TX011+msgs.AL002);
+		   	}
+		   	$("#syncModal").modal("hide");
+		}
+	});
+});
 
 function search() {
 	var form = document.getElementById("protocolDetailForm");

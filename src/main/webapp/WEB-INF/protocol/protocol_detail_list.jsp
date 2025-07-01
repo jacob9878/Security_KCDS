@@ -34,6 +34,10 @@
 						<div class="box-header">
 							<h3 class="box-title">${msgs.MN048}</h3>
 						</div>
+						<div class="excelDiv tabDiv">
+							<span id="protocolSynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX011}"></span>
+							<input type="hidden" id="syncTag" name="syncTag" value="${syncTag}"/>
+						</div>
 						<div class="box-body">
 	                       	<div class="content">
 	                       		<div class="tableDiv2">
