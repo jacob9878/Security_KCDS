@@ -3,7 +3,7 @@ var mode = 0;
 var protocolChkValue = 0;
 const visibleCount = 4;
 let startIndex = 0;
-
+let syncTag = true;
 //새로고침 대비
 $(document).on('keydown', function(e) {
     if (e.key === 'F5' || (e.ctrlKey && e.key === 'r')) {
@@ -13,6 +13,16 @@ $(document).on('keydown', function(e) {
 });
 
 $(function() {
+	
+	// 메뉴 클릭시 동기화 여부 확인 절차 추가
+	$('.sidebar-menu a').on('click', function (e) {
+		syncTag = $("#syncTag").val();
+		if( syncTag == "false" ){
+			e.preventDefault(); // (선택) 링크 이동 막기
+			alert(msgs.TX155 + "\n" + msgs.TX156);
+		}
+	});	
+
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
 		if (options['type'].toLowerCase() === "post") {
@@ -134,6 +144,8 @@ $(document).on('click', '#protocolSync', function(e) {
 	var	msg =  msgs.MN048+" "+msgs.TX011,
 		tabId = "#naPolicy";
 	
+	$("#syncTag").val("true");
+		
 	var dataObj = {
 			msg : msg,
 			tabId : tabId
@@ -164,6 +176,18 @@ $(document).on('click', '#protocolSync', function(e) {
 
 function search() {
 	var form = document.getElementById("protocolDetailForm");
+	syncTag = $("#syncTag").val();
+	if ($(form).find('input[name="syncTag"]').length === 0) {
+		const newInput = $('<input>', {
+			type: 'hidden',
+			name: 'syncTag',
+			value: syncTag
+		});
+		$(form).append(newInput);
+	}else{
+		$('input[name="syncTag"]').val(syncTag);
+	}
+	
 	form.action = "/protocolDetail";
 	form.submit();
 	return false;

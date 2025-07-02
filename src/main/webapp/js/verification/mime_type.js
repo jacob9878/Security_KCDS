@@ -104,6 +104,7 @@ $(function() {
 			    var result = myJObject.result;
 			   	if(result == "success"){
 			   		alert(mode_text+msgs.AL001);
+			   		$("#syncTag").val("false");
 			   		search();
 			   	} else {
 			   		alert(mode_text+msgs.AL002);
@@ -136,6 +137,7 @@ $(document).on('click', '#mimeTypeDelete', function() {
 		    var result = myJObject.result;
 		   	if(result == "success"){
 		   		alert(msgs.TX010+msgs.AL001);
+		   		$("#syncTag").val("false");
 		   		search();
 		   	} else {
 		   		alert(msgs.TX010+msgs.AL002);

@@ -152,6 +152,7 @@ $(function() {
 			   	if(result == "success"){
 			   		alert(modeText + msgs.AL001);
 			   		$('#domainRegistModal').modal('hide');
+			   		$("#syncTag").val("false");
 			   		search_domain();
 			   	} else {
 			   		alert(modeText + msgs.AL002);
@@ -279,6 +280,7 @@ $(function() {
 			   	if(result == "success"){
 			   		alert(modeText + msgs.AL001);
 			   		$('#uriRegistModal').modal('hide');
+			   		$("#syncTag").val("false");
 			   		search_domain();
 			   	} else {
 			   		alert(modeText + msgs.AL002);
@@ -334,6 +336,7 @@ function deleteAjax(url, dataObj){
 		   	if(result == "success"){
 		   		alert(msgs.TX010+msgs.AL001);
 		   		$("#deleteModal").modal("hide");
+		   		$("#syncTag").val("false");
 		   		search_domain();
 		   	} else {
 		   		alert(msgs.TX010+msgs.AL002);

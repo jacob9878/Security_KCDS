@@ -769,6 +769,7 @@ $(function() {
 			   	if(result == "success"){
 			   		alert(modeText+msgs.AL001);
 			   		$("#cvipFrameModal").modal("hide");
+			   		$("#syncTag").val("false");
 			   		search_cvip();
 			   	} else {
 			   		alert(modeText+msgs.AL002);
@@ -861,6 +862,7 @@ $(function() {
 				if(result == "success"){
 					alert(modeText + msgs.AL001);
 					$("#cvipFrameMemModal").modal("hide");
+					$("#syncTag").val("false");
 					search_cvip();
 				} else {
 					alert(modeText + msgs.AL002);
@@ -939,6 +941,7 @@ $(function() {
 			   	if(result == "success"){
 			   		alert(modeText+msgs.AL001);
 			   		$("cvipTypeModal").modal("hide");
+			   		$("#syncTag").val("false");
 			   		search_cvip();
 			   	} else {
 			   		alert(modeText+msgs.AL002);
@@ -1043,6 +1046,7 @@ $(function() {
 				if(result == "success"){
 		   			alert(modeText+msgs.AL001);
 					$("#cvipTypeMemModal").modal("hide");
+					$("#syncTag").val("false");
 					search_cvip();
 				} else {
 		   			alert(modeText+msgs.AL002);
@@ -1122,6 +1126,7 @@ function deleteAjax(url, dataObj){
 		   	if(result == "success"){
 		   		alert(msgs.TX010+msgs.AL001);
 		   		$("#deleteModal").modal("hide");
+		   		$("#syncTag").val("false");
 		   		search_cvip();
 		   	} else {
 		   		alert(msgs.TX010+msgs.AL002);

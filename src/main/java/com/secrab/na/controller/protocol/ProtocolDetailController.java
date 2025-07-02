@@ -125,6 +125,8 @@ public class ProtocolDetailController {
 						vo.setDetailOptionList(detailOptionList);
 					}
 					mav.addObject("protocolDetailListInfo", vo);
+					req.getSession().setAttribute("syncTag", vo.getSyncTag() == null ? true : vo.getSyncTag());
+					
 				} else {
 					if(sessionChk.equals("duplicate")) {
 						//사용자 세션 삭제

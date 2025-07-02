@@ -79,6 +79,7 @@ $(function() {
 			   	if(result == "success"){
 			   		alert(modeText + msgs.AL001);
 			   		$('#methodModal').modal('hide');
+			   		$("#syncTag").val("false");
 			   		search_method();
 			   	} else {
 			   		alert(modeText + msgs.AL002);

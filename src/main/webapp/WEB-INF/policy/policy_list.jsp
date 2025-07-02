@@ -47,7 +47,7 @@
 					</ul>
 			
 					<div class="excelDiv tabDiv">
-						<span id="policySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
+						<span id="policySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX011}"></span>
 						<input type="hidden" id="tabId" name="tabId" value="${tabId}"/>
 						<input type="hidden" id="syncTag" name="syncTag" value="${syncTag}"/>
 					</div>

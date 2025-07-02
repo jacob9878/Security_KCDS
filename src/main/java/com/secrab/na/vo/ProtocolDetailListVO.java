@@ -22,4 +22,5 @@ public class ProtocolDetailListVO {
 	private String selectL4Protocol;
 	private String selectL7Protocol;
 	private int selectTabIdx = 0;
+	private Boolean syncTag;
 }
