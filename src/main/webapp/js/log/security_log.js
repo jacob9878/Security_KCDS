@@ -51,9 +51,11 @@ $(function() {
 				$("#selectSecurityLogCodeLte").prop('disabled', false);
 			break;
 			default :
-				var valueStr = value.split(",");
-				$("#selectSecurityLogCodeGte").val(valueStr[0]);
-				$("#selectSecurityLogCodeLte").val(valueStr.length < 2 ? valueStr[0] : valueStr[1]);
+				if( value != "0"){
+					var valueStr = value.split(",");
+					$("#selectSecurityLogCodeGte").val(valueStr[0]);
+					$("#selectSecurityLogCodeLte").val(valueStr.length < 2 ? valueStr[0] : valueStr[1]);
+				}
 			break;
 		}
 	});
