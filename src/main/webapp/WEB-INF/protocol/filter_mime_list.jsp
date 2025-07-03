@@ -100,7 +100,7 @@
                     		</div>
                     		<div class="mt-15">
                     			<div class="listBox">
-									<div class="tableSubDiv21" style="margin-top: 80px;">
+									<div class="tableSubDiv20" style="margin-top: 80px;">
 										<table class="table-bordered tableList" id="filterMimeTable">
 											<colgroup>
 												<col width="1%"/>
