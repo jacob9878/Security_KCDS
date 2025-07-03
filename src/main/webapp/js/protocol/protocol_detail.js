@@ -20,7 +20,7 @@ $(function() {
 		console.log("syncTag : " + syncTag);
 		if( syncTag != "true" ){
 			e.preventDefault(); // (선택) 링크 이동 막기
-			alert(msgs.TX155 + "\n" + msgs.TX156);
+			alert(msgs.DI026 + "\n" + msgs.DI027);
 		}
 	});	
 

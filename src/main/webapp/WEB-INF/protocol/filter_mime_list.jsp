@@ -36,7 +36,7 @@
                     		<!-- mime_type_list 데이터 출력 -->
                     		<div class="mt-15">
 								<div class="listBox">
-									<div class="tableSubDiv21" style="margin-top: 80px;">
+									<div class="tableSubDiv20" style="margin-top: 80px;">
 										<table class="table-bordered tableList" id="mimeTable">
 											<colgroup>
 												<col width="1%"/>

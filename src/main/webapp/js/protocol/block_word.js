@@ -98,6 +98,7 @@ $(function() {
 			   	if(result == "success"){
 			   		alert(modeText + msgs.AL001);
 			   		$('#blockWordModal').modal('hide');
+			   		$("#syncTag").val("false");
 			   		search_blockWord();
 			   	} else {
 			   		alert(modeText + msgs.AL002);
@@ -134,6 +135,7 @@ $(document).on('click', '#blockWordDelete', function( e ) {
 		    var result = myJObject.result;
 	    	if(result == "success"){
 		   		alert(msgs.TX010 + msgs.AL001);
+		   		$("#syncTag").val("false");
 		   		search_blockWord();
 		   	} else {
 		   		alert(msgs.TX010 + msgs.AL002);

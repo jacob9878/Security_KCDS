@@ -849,17 +849,17 @@ function modalSyncBtn(){
 		data: JSON.stringify(dataObj),
 		error: function(e){
 			console.log("policySync err : "+e.responseText);
-			alert("동기화 요청에 실패하였습니다.");
+			alert(msgs.TX011 + msgs.TX054 + msgs.AL002);
 		},
 		success: function(responseData) {
 			var myJObject = eval(responseData);
 			var result = myJObject.result;
 			
 			if(result == "success"){
-				alert("동기화 요청에 성공하였습니다.");
+				alert(msgs.TX011 + msgs.TX054 + msgs.AL001);
 				search();
 			} else {
-				alert("동기화 요청에 실패하였습니다. Result >> "+result);
+				alert(msgs.TX011 + msgs.TX054 + msgs.AL002+ "Result >> "+result);
 			}
 		}
 	});
