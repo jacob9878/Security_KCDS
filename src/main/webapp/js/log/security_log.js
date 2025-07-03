@@ -38,12 +38,33 @@ $(function() {
 			$('input:checkbox[id="all"]').prop("checked", true);
 		}
 	});
+	// Code list change
+	$("#selectSecurityLogCodeType").change(function(){
+		var value = $(this).val();
+		$("#selectSecurityLogCodeGte").val("");
+		$("#selectSecurityLogCodeLte").val("");
+		$("#selectSecurityLogCodeGte").prop('disabled', true);
+		$("#selectSecurityLogCodeLte").prop('disabled', true);
+		switch(value){
+			case "-1" :
+				$("#selectSecurityLogCodeGte").prop('disabled', false);
+				$("#selectSecurityLogCodeLte").prop('disabled', false);
+			break;
+			default :
+				var valueStr = value.split(",");
+				$("#selectSecurityLogCodeGte").val(valueStr[0]);
+				$("#selectSecurityLogCodeLte").val(valueStr.length < 2 ? valueStr[0] : valueStr[1]);
+			break;
+		}
+	});
 });
 
 function search() {
 	var form = document.getElementById("securityLogForm");
 	form.action = "/securityLog";
 	$("#securityLogForm").attr("onsubmit", "return true");
+	$("#selectSecurityLogCodeGte").prop('disabled', false);
+	$("#selectSecurityLogCodeLte").prop('disabled', false);
 	checkboxValue();
 	form.submit();
 	return false;

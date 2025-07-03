@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -90,6 +91,7 @@ public class SecurityLogController {
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
+	@SuppressWarnings("unchecked")
 	@RequestMapping(value={"/securityLog"}, method= {RequestMethod.GET})
 	public @ResponseBody ModelAndView securityLogView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("securityLogListInfo") SecurityLogListVO vo, HttpSession httpSession) throws Exception {
 		int menuLevel = 0;
@@ -140,7 +142,6 @@ public class SecurityLogController {
 						logger.info("securityLogList Start");
 						
 						mav.setViewName("log/security_log_list");
-						
 						String securityLogDate = (vo.getSelectSecurityLogDate() == null) ? "" : vo.getSelectSecurityLogDate();
 						String securityLogSrcIp = (vo.getSelectSecurityLogSrcIp() == null) ? "" : vo.getSelectSecurityLogSrcIp();
 						
@@ -188,6 +189,10 @@ public class SecurityLogController {
 							vo.setSecurityLogList((List<SecurityLogVO>) map.get("logList"));
 							vo.setSrcProtocolList(srcProtocolList);
 							vo.setDstProtocolList(dstProtocolList);
+							Map<String, Object> codeMap = new HashMap<>();
+							codeMap.put("grp", "log");
+							codeMap.put("grp_name", "sec_code_options");
+							vo.setCodeList(naCodeMapper.selectCodeLists(codeMap));
 							vo.setErrCode(200);
 						} else {
 							if(nTotalCount == -2) { //no such index
@@ -195,7 +200,6 @@ public class SecurityLogController {
 							} else { //Timeout connecting
 								vo.setErrCode(500);
 							}
-							
 							nTotalCount = 0;
 						}
 						
@@ -262,6 +266,7 @@ public class SecurityLogController {
 		return "redirect:/securityLog?"+encdeSessionID;
 	}
 	
+	@SuppressWarnings("unchecked")
 	@RequestMapping(value = "/securityLogExcel", method = RequestMethod.POST)
 	public ModelAndView admLogExcelProcess(HttpServletRequest request, HttpServletResponse response, SecurityLogListVO vo) throws Exception {
 		ModelAndView mav = new ModelAndView("log/security_log_list");

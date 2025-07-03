@@ -15,6 +15,7 @@ public class SecurityLogListVO {
 	private List<SecurityLogVO> securityLogList;
 	private List<CodeVO> srcProtocolList;
 	private List<CodeVO> dstProtocolList;
+	private List<CodeVO> codeList;
 	//private String filterLanguage;
 	
 	private int selectSecurityLogServer = 2;
@@ -25,6 +26,9 @@ public class SecurityLogListVO {
 	private String selectSecurityLogDstIp = "";
 	private String selectSecurityLogDstPort = "";
 	private String selectSecurityLogDate;
+	private String selectSecurityLogCodeType = "";
+	private String selectSecurityLogCodeLte = "";
+	private String selectSecurityLogCodeGte = "";
 	
 	//24.10.04
 	private String selectSecurityLogSessionId;

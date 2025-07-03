@@ -106,6 +106,26 @@
 												<th class="securityLogTh">${msgs.TX080}</th>
 											    <td><input class="form-control form-control5" type="text" id="selectSecurityLogDstPort" name="selectSecurityLogDstPort" value="${securityLogListInfo.selectSecurityLogDstPort}" ></td>
 											</tr>
+											<tr>
+												<th class="securityLogTh">${msgs.TX081}</th>
+												<td>
+													<select id="selectSecurityLogCodeType" name="selectSecurityLogCodeType" class="form-control form-control5">
+														<option value="0" <c:if test="${securityLogListInfo.selectSecurityLogCodeType eq '0'}">selected</c:if>>${msgs.TX033}</option>
+														<c:forEach var="options" items="${securityLogListInfo.codeList}" varStatus="CodeVO" >
+													  		<option value="${options.key_code}" <c:if test="${securityLogListInfo.selectSecurityLogCodeType eq options.key_code}">selected</c:if>>${options.kor}</option>
+									        			</c:forEach>
+														<option value="-1" <c:if test="${securityLogListInfo.selectSecurityLogCodeType eq '-1'}">selected</c:if>>${msgs.TX150}</option>
+													</select>
+											    </td>
+												<td>
+													<input class="form-control form-control14" type="text" id="selectSecurityLogCodeGte" name="selectSecurityLogCodeGte" placeholder="min"
+													value="${securityLogListInfo.selectSecurityLogCodeGte}" <c:if test="${securityLogListInfo.selectSecurityLogCodeType != '-1'}">disabled</c:if>>
+												</td>
+												<td>
+													<input class="form-control form-control14" type="text" id="selectSecurityLogCodeLte" name="selectSecurityLogCodeLte" placeholder="max"
+													value="${securityLogListInfo.selectSecurityLogCodeLte}" <c:if test="${securityLogListInfo.selectSecurityLogCodeType != '-1'}">disabled</c:if>>
+												</td>
+											</tr>
 										</tbody>
 									</table>
 		                       	
@@ -232,32 +252,57 @@
 																		<td><c:out value="${securityLogList.type}" /></td>
 																	</c:otherwise>
 																</c:choose>
-																<c:choose>
-																	<c:when test="${securityLogList.type eq 1 and securityLogList.code eq 0}">
-																		<td>${msgs.TX089}</td>
-																	</c:when>
-																	<c:when test="${securityLogList.type eq 1 and securityLogList.code eq 2}">
-																		<td>${msgs.TX090}</td>
-																	</c:when>
-																	<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 0}">
-																		<td>${msgs.TX089}</td>
-																	</c:when>
-																	<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 1}">
-																		<td>${msgs.TX034}</td>
-																	</c:when>
-																	<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 2}">
-																		<td>${msgs.TX091}</td>
-																	</c:when>
-																	<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 4}">
-																		<td>${msgs.TX092}</td>
-																	</c:when>
-																	<c:when test="${securityLogList.code eq -1}">
-																		<td></td>
-																	</c:when>
-																	<c:otherwise>
-																		<td><c:out value="${securityLogList.code}" /></td>
-																	</c:otherwise>
-																</c:choose>
+																<td>
+																	<c:choose>
+																		
+																		<c:when test="${securityLogList.code eq 0}">
+																			${msgs.TX089}
+																		</c:when>
+																		<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 1}">
+																			${msgs.TX034}
+																		</c:when>
+																		<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 2}">
+																			${msgs.TX091}
+																		</c:when>
+																		<c:when test="${securityLogList.type eq 5 and securityLogList.code eq 1}">
+																			${msgs.TX161}
+																		</c:when>
+																		<c:when test="${securityLogList.type eq 5 and securityLogList.code eq 2}">
+																			${msgs.TX162}
+																		</c:when>
+																		<c:when test="${securityLogList.type eq 6 and securityLogList.code eq 3}">
+																			${msgs.TX163}
+																		</c:when>
+																		<c:when test="${securityLogList.type eq 6 and securityLogList.code eq 4}">
+																			${msgs.TX092}
+																		</c:when>
+																		<c:when test="${securityLogList.type eq 6 and securityLogList.code eq 5}">
+																			${msgs.TX164}
+																		</c:when>
+																		<c:when test="${securityLogList.type eq 6 and securityLogList.code eq 12 and securityLogList.code eq 13}">
+																			${msgs.TX155}
+																		</c:when>
+																		<c:when test="${securityLogList.type eq 6 and securityLogList.code >= 256 and securityLogList.code < 768}">
+																			${msgs.TX165}
+																		</c:when>
+																		<c:when test="${securityLogList.type eq 6 and securityLogList.code >= 768 and securityLogList.code < 1024}">
+																			${msgs.TX166}
+																		</c:when>
+																		<c:when test="${securityLogList.type eq 6 and securityLogList.code >= 1024 and securityLogList.code < 1536}">
+																			${msgs.TX167}
+																		</c:when>
+																		<c:when test="${securityLogList.type eq 6 and securityLogList.code >= 1536 and securityLogList.code < 4095}">
+																			${msgs.TX168}
+																		</c:when>
+																		<c:when test="${securityLogList.type eq 6 and securityLogList.code > 4095}">
+																			${msgs.TX169}
+																		</c:when>
+																		<c:otherwise>
+																			${msgs.TX081}
+																		</c:otherwise>
+																	</c:choose>
+																	(${securityLogList.code})
+																</td>
 																<c:choose>
 																	<c:when test="${securityLogList.session_id eq -1}">
 																		<td></td>
