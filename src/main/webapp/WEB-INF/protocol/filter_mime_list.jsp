@@ -36,7 +36,7 @@
                     		<!-- mime_type_list 데이터 출력 -->
                     		<div class="mt-15">
 								<div class="listBox">
-									<div class="tableSubDiv21" style="margin-top: 40px;">
+									<div class="tableSubDiv21" style="margin-top: 80px;">
 										<table class="table-bordered tableList" id="mimeTable">
 											<colgroup>
 												<col width="1%"/>
@@ -44,7 +44,10 @@
 							         			<col width="20%"/>
 											</colgroup>
 											<thead>
-												<tr class="title">
+												<tr id="tableTopTitle" class="topTitle3" style="width: 820px;">
+													<th colspan="10%">${msgs.TX103} ${msgs.TX159}</th>
+												</tr>
+												<tr class="subTitle4" style="width: 820px;">
 													<th width="1%">&nbsp;</th>
 													<th width="20%">${msgs.TX102}</th>
 													<th width="20%">${msgs.TX103}</th>
@@ -97,7 +100,7 @@
                     		</div>
                     		<div class="mt-15">
                     			<div class="listBox">
-									<div class="tableSubDiv21" style="margin-top: 40px;">
+									<div class="tableSubDiv21" style="margin-top: 80px;">
 										<table class="table-bordered tableList" id="filterMimeTable">
 											<colgroup>
 												<col width="1%"/>
@@ -106,7 +109,10 @@
 						         				<col width="%"/>
 											</colgroup>
 											<thead>
-												<tr class="title">
+												<tr id="tableTopTitle" class="topTitle3" style="width: 820px;">
+													<th colspan="10%">${msgs.TX008} ${msgs.TX103}</th>
+												</tr>
+												<tr class="subTitle" style="width: 820px;">
 													<th width="1%">&nbsp;</th>
 													<th width="20%">${msgs.TX102}</th>
 													<th width="20%">${msgs.TX123}</th>

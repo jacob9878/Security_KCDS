@@ -49,9 +49,6 @@ public class DomainController {
 	@Autowired
 	UserSessionChk userSessionChk;
 	
-	@Resource(name="com.secrab.na.mapper.na.MenuMapper")
-	MenuMapper menuMapper;
-	
 	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
 	
