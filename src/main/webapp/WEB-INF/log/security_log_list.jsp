@@ -111,10 +111,10 @@
 												<td>
 													<select id="selectSecurityLogCodeType" name="selectSecurityLogCodeType" class="form-control form-control5">
 														<option value="0" <c:if test="${securityLogListInfo.selectSecurityLogCodeType eq '0'}">selected</c:if>>${msgs.TX033}</option>
+														<option value="-1" <c:if test="${securityLogListInfo.selectSecurityLogCodeType eq '-1'}">selected</c:if>>${msgs.TX150}</option>
 														<c:forEach var="options" items="${securityLogListInfo.codeList}" varStatus="CodeVO" >
 													  		<option value="${options.key_code}" <c:if test="${securityLogListInfo.selectSecurityLogCodeType eq options.key_code}">selected</c:if>>${options.kor}</option>
 									        			</c:forEach>
-														<option value="-1" <c:if test="${securityLogListInfo.selectSecurityLogCodeType eq '-1'}">selected</c:if>>${msgs.TX150}</option>
 													</select>
 											    </td>
 												<td>
