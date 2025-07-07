@@ -11,7 +11,6 @@ $(function() {
 	if(errCode == 500){
 		$(".modalWarnMsg").text(msgs.LO023);
 		$(".modalWarnSubMsg").text(msgs.LO024);
-		
 		$('#securityLogWarnModal').modal('show');
 	}
 	
@@ -19,13 +18,8 @@ $(function() {
 	$(".colorTdN").parent().css("background-color", "#e9eff1");
 	
 	$("#pageNumList").change(function(){
-		var page = $("#page").val(),
-			listCount = $("#pageNumList option:selected").val();
-		
 		var form = document.getElementById("securityLogForm");
-		
-		document.getElementById("page").value = page;
-		
+		document.getElementById("page").value = $("#page").val();
 		form.submit();
 	});
 	
@@ -38,6 +32,7 @@ $(function() {
 			$('input:checkbox[id="all"]').prop("checked", true);
 		}
 	});
+	
 	// Code list change
 	$("#selectSecurityLogCodeType").change(function(){
 		var value = $(this).val();

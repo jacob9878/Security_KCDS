@@ -26,8 +26,8 @@ public class SecurityLogVO {
 	private int dst_protocol;
 	private String dst_ip;
 	private int dst_port;
-	private int tx_bytes;
-	private int rx_bytes;
+	private long tx_bytes;
+	private long rx_bytes;
 	private String timestamp;
 	
 	//24.10.04
