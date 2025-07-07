@@ -266,7 +266,7 @@ $(function() {
 	//삭제 버튼 클릭 시
 	$("#protocolDeleteBtn").click(function(){
 		var idx = $(":input:radio[name=selectProtocolVerIdx]:checked"),
-		policyUsed = idx.parent().parent().children().eq(6).text();
+		policyUsed = idx.parent().parent().children().eq(7).text();
 		if ( policyUsed.trim() == msgs.TX099 ){
 			$("#warnModal2 .modalWarnMsg").text(msgs.DI030);
 			$("#warnModal2 .modalWarnSubMsg").text(msgs.DI031);
@@ -287,8 +287,8 @@ $(function() {
 //삭제 확인 버튼 클릭 시
 $(document).on('click', '#protocolVerDelete', function() {
   	var protocolVerIdx = $(":input:radio[name=selectProtocolVerIdx]:checked").val(),
-  		protocol = $(":input:radio[name=selectProtocolVerIdx]:checked").parent().parent().children().eq(2).text(),
-		protocolVer = $(":input:radio[name=selectProtocolVerIdx]:checked").parent().parent().children().eq(3).text(),
+  		protocol = $(":input:radio[name=selectProtocolVerIdx]:checked").parent().parent().children().eq(3).text(),
+		protocolVer = $(":input:radio[name=selectProtocolVerIdx]:checked").parent().parent().children().eq(4).text(),
 		msg =  msgs.TX040+" "+msgs.TX010+": "+msgs.TX040+" = "+protocolVer;
 	
 	//사용일때
