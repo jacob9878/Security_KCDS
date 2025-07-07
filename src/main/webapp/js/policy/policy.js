@@ -203,7 +203,7 @@ $(function() {
 					$("#modalPolicyIdx").val(policyData.idx);
 					$('#modalPolicyDirect').val(policyData.connection_dir).prop("selected", true);
 					$('#modalPolicyLabel').val(policyData.label);
-					if(policyData.enabled != 2) {
+					if(policyData.enabled != 0) {
 						$('#modalPolicyEnabled').prop("checked", true);
 					} else {
 						$('#modalPolicyEnabled').prop("checked", false);
@@ -664,7 +664,7 @@ function modalRegistBtn(){
 		protocol =$("#modalL7Protocol option:selected").val(),
 		proxy_options = getOptions("proxyOptions"),
 		direct = $("#modalPolicyDirect option:selected").val(),
-		enabled = ($("input:checkbox[name=modalPolicyEnabled]").is(":checked") == true) ? 1 : 2,
+		enabled = ($("input:checkbox[name=modalPolicyEnabled]").is(":checked") == true) ? 1 : 0,
 		label = $("#modalPolicyLabel").val(),
 		permission = getOptions("permission"),
 		//송/수신 미 체크시 2 : Block 설정
@@ -685,7 +685,7 @@ function modalRegistBtn(){
 		log_mask = getOptions("logOptions"),
 		mode_text = (mode < 1) ? "등록" : "수정",
 		direct_text = (direct == 2) ? "N > H" : "H > N",
-		enabled_text = (enabled == 2) ? "미사용" : "사용";
+		enabled_text = (enabled == 0) ? "미사용" : "사용";
 		
 	//labeling이 켜져 있으면 kcdsHeader가 필수이다.
 	var labeling = $("input[name='proxyOptions'][value='8']");

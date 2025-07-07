@@ -206,7 +206,7 @@
 																	<td class="colorTdN">N->H</td>
 																</c:if>
 																<!-- 사용여부 -->
-																<c:if test="${policyList.use_yn eq '2'}">
+																<c:if test="${policyList.use_yn eq '0'}">
 																	<td>미사용</td>
 																</c:if>
 																<c:if test="${policyList.use_yn eq '1'}">
@@ -216,6 +216,7 @@
 																<!-- 사용여부 -->
 																<td>
 																<c:if test="${policyList.flow_out != '2'}">송</c:if><c:if test="${policyList.flow_in != '2'}">수</c:if><c:if test="${policyList.flow_in != '2'||policyList.flow_out != '2'}">신</c:if>
+																<c:if test="${policyList.flow_in eq '2'||policyList.flow_out eq '2'}">권한없음</c:if>
 																</td>
 																<td><c:out value="${policyList.protocol_text}" /></td>
 																<td><c:out value="${policyList.flow_out_ver}" /></td>
@@ -411,7 +412,7 @@
 																	<td class="colorTdN">N->H</td>
 																</c:if>
 																<!-- 사용여부 -->
-																<c:if test="${naPolicyList.use_yn eq '2'}">
+																<c:if test="${naPolicyList.use_yn eq '0'}">
 																	<td>미사용</td>
 																</c:if>
 																<c:if test="${naPolicyList.use_yn eq '1'}">
@@ -421,6 +422,7 @@
 																<!-- 사용여부 -->
 																<td>
 																<c:if test="${naPolicyList.flow_out != '2'}">송</c:if><c:if test="${naPolicyList.flow_in != '2'}">수</c:if><c:if test="${naPolicyList.flow_in != '2'||naPolicyList.flow_out != '2'}">신</c:if>
+																<c:if test="${naPolicyList.flow_in eq '2'||naPolicyList.flow_out eq '2'}">권한없음</c:if>
 																</td>
 																<td><c:out value="${naPolicyList.protocol_text}" /></td>
 																<td><c:out value="${naPolicyList.flow_out_ver}" /></td>
@@ -615,7 +617,7 @@
 																	<td class="colorTdN">N->H</td>
 																</c:if>
 																<!-- 사용여부 -->
-																<c:if test="${cdsPolicyList.enabled eq '2'}">
+																<c:if test="${cdsPolicyList.enabled eq '0'}">
 																	<td>${msgs.TX100}</td>
 																</c:if>
 																<c:if test="${cdsPolicyList.enabled eq '1'}">
