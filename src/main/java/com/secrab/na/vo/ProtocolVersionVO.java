@@ -17,6 +17,7 @@ public class ProtocolVersionVO {
 	private String common_options_text;
 	private int detail_options ;
 	private String detail_options_text ;
+	private int policyUsed ;
 	private String ins_date;
 	private String upd_date;
 }

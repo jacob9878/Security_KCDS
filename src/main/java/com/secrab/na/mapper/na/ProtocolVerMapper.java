@@ -33,4 +33,18 @@ public interface ProtocolVerMapper {
 	public String selectJsonProtocolVerName(JsonListVO vo) throws Exception;
 	
 	public int chkProcotolVer(Map<String, Object> protocolVer) throws Exception;
+	
+	//Protocol delete
+	public void delCvipFrame(Map<String, Object> protocolVer);
+	public void delCvipFrameMember(Map<String, Object> protocolVer);
+	public void delCvipType(Map<String, Object> protocolVer);
+	public void delCvipTypeMember(Map<String, Object> protocolVer);
+	public void delDomain(Map<String, Object> protocolVer);
+	public void delMimeType(Map<String, Object> protocolVer);
+	public void delResCode(Map<String, Object> protocolVer);
+	public void delMethod(Map<String, Object> protocolVer);
+	public void delJsonUri(Map<String, Object> protocolVer);
+	public void delJsonSchema(Map<String, Object> protocolVer);
+	public void delBlockWord(Map<String, Object> protocolVer);
+	public void delKmtfHeader(Map<String, Object> protocolVer);
 }

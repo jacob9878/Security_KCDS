@@ -104,21 +104,25 @@
 												<colgroup>
 													<col width="1%" />
 													<col width="4%" />
+													<col width="4%" />
 													<col width="20%" />
 													<col width="20%" />
 													<col width="10%" />
 													<col />
+													<col width="5%" />
 													<col width="10%" />
 													<col />
 												</colgroup>
 												<thead>
 											          <tr class="title">
 											          	<th width="1%">&nbsp;</th>
-											            <th width="4%">No</th>
+											            <th width="4%">${msgs.TX042}</th>
+											            <th width="4%">${msgs.TX112}</th>
 											            <th width="20%">${msgs.TX107}</th>
 											            <th width="20%">${msgs.TX040}</th>
 											            <th width="10%">${msgs.TX108}</th>
 											            <th>${msgs.TX109}</th>
+											            <th width="5%">${msgs.TX170}${msgs.TX098}</th>
 											            <th width="10%">${msgs.TX020}</th>
 											          </tr>
 											      </thead>
@@ -134,11 +138,16 @@
 														<c:forEach var="protocolVerList" items="${protocolVerListInfo.protocolVerList}" varStatus="protocol" >
 															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectProtocolVerIdx")'>	
 																<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectProtocolVerIdx" value="${protocolVerList.version_idx}"></td>
-																<td><c:out value="${protocol.count}" /></td>
+																<td><c:out value="${index}" /></td>
+																<td><c:out value="${protocolVerList.version_idx}" /></td>
 																<td><c:out value="${protocolVerList.protocol}" /></td>
 																<td><c:out value="${protocolVerList.version}" /></td>
 																<td><c:out value="${protocolVerList.common_options_text}" /></td>
 																<td><c:out value="${protocolVerList.detail_options_text}" /></td>
+																<td class="<c:if test="${protocolVerList.policyUsed eq '1'}">colorTdGray</c:if>">
+																	<c:if test="${protocolVerList.policyUsed eq '0'}">${msgs.TX100}</c:if>
+																	<c:if test="${protocolVerList.policyUsed eq '1'}">${msgs.TX099}</c:if>
+																</td>
 																<td><c:out value="${protocolVerList.ins_date}" /></td>
 															</tr>
 															<c:set var="index" value="${index+1}"/>

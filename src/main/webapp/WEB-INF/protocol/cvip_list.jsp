@@ -59,7 +59,7 @@
 													<c:choose>
 														<c:when test="${cvipListInfo.frameCount eq 0 }">
 															<tr>
-																<td colspan="10" class="nosearch_row">${msgs.TX050}</td>
+																<td colspan="10" class="nosearch_row">${msgs.TX022}</td>
 															</tr>
 														</c:when>
 														<c:otherwise>

@@ -357,6 +357,47 @@ public class ProtocolVerController {
 		String strResult = "fail";
 		try {
 			logger.info("Protocol Version Delete Start");
+			String protocol = protocolVer.get("protocol").toString();
+			protocol = protocol.substring(protocol.indexOf("_")+1);
+			switch (protocol){
+			case "CVIP": {
+				protocolVerMapper.delCvipTypeMember(protocolVer);
+				protocolVerMapper.delCvipType(protocolVer);
+				protocolVerMapper.delCvipFrameMember(protocolVer);
+				protocolVerMapper.delCvipFrame(protocolVer);
+				break;
+			}
+			case "DSCMS": {
+				break;
+			}
+			case "HTTP": {
+				protocolVerMapper.delDomain(protocolVer);
+				protocolVerMapper.delMimeType(protocolVer);
+				protocolVerMapper.delResCode(protocolVer);
+				protocolVerMapper.delMethod(protocolVer);
+				break;
+			}
+			case "JSON": {
+				protocolVerMapper.delJsonSchema(protocolVer);
+				protocolVerMapper.delJsonUri(protocolVer);
+				break;
+			}
+			case "KMTF": {
+				protocolVerMapper.delKmtfHeader(protocolVer);
+				break;
+			}
+			case "LDAP": {
+				break;
+			}
+			case "SMTP": {
+				protocolVerMapper.delDomain(protocolVer);
+				protocolVerMapper.delBlockWord(protocolVer);
+				break;
+			}
+			default:
+				msg = "Unkown Protocol!";
+				logger.warn("Protocol Version Delete : "+msg);
+			}
 			protocolVerMapper.delProtocolVer(protocolVer);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
 			strResult = "success";

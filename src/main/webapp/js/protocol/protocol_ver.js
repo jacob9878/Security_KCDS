@@ -9,6 +9,9 @@ $(function() {
 			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
 		}
 	});
+	
+	//리스트 색상 초기화
+	$(".colorTdGray").parent().css("background-color", "#e8e8e8");
 
 	$("#pageNumList").change(function(){
 		var page = $("#page").val();
@@ -262,7 +265,14 @@ $(function() {
 	
 	//삭제 버튼 클릭 시
 	$("#protocolDeleteBtn").click(function(){
-		var idx = $(":input:radio[name=selectProtocolVerIdx]:checked");
+		var idx = $(":input:radio[name=selectProtocolVerIdx]:checked"),
+		policyUsed = idx.parent().parent().children().eq(6).text();
+		if ( policyUsed.trim() == msgs.TX099 ){
+			$("#warnModal2 .modalWarnMsg").text(msgs.DI030);
+			$("#warnModal2 .modalWarnSubMsg").text(msgs.DI031);
+			$("#warnModal2").modal("show");
+			return;
+		}
 		if ( idx.length === 0 ){
 			$("#warnModal .modalWarnSubMsg").text(msgs.TX010+msgs.DI008);
 			$("#warnModal").modal("show");
@@ -277,11 +287,14 @@ $(function() {
 //삭제 확인 버튼 클릭 시
 $(document).on('click', '#protocolVerDelete', function() {
   	var protocolVerIdx = $(":input:radio[name=selectProtocolVerIdx]:checked").val(),
+  		protocol = $(":input:radio[name=selectProtocolVerIdx]:checked").parent().parent().children().eq(2).text(),
 		protocolVer = $(":input:radio[name=selectProtocolVerIdx]:checked").parent().parent().children().eq(3).text(),
 		msg =  msgs.TX040+" "+msgs.TX010+": "+msgs.TX040+" = "+protocolVer;
 	
+	//사용일때
 	var dataObj = {
 			version_idx: Number(protocolVerIdx),
+			protocol : protocol,
 			msg: msg
 	}
 	
@@ -339,6 +352,8 @@ function modalClear( getMode ){
 	$(".modal-title").text(msgs.TX040+modeText);
 	$("#modalRegistBtn").text(modeText);
 	$(".modalPolicyNoDiv").css("display","block");
+	$("#modalL4Protocol").attr("disabled", (getMode > 0));
+	$("#modalL7Protocol").attr("disabled", (getMode > 0));
 	$(".options").hide();
 	$('#modalL4Protocol').val("");
 	$('#modalL7Protocol').find("option").remove().end().append("<option value=''>"+msgs.TX041+"</option>");

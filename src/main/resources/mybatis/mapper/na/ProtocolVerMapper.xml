@@ -4,16 +4,28 @@
 <mapper namespace="com.secrab.na.mapper.na.ProtocolVerMapper">
 	<select id="selectProtocolVer" resultType="ProtocolVersionVO">
 		SELECT 
-			*
-			, DATE_FORMAT(ins_date,'%Y-%m-%d %H:%i:%s') as ins_date
-			, DATE_FORMAT(upd_date,'%Y-%m-%d %H:%i:%s') as upd_date
-		FROM protocol_version
-		WHERE 1=1
-		AND version_idx > 2
-		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND protocol like CONCAT(#{selectL4Protocol},'%')</if>
-		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND protocol like CONCAT(#{selectL4Protocol},'%',#{selectL7Protocol},'%')</if>
-		<if test="selectProtocolVer != '' and selectProtocolVer != null">AND version like CONCAT('%',#{selectProtocolVer},'%')</if>
-		ORDER BY version_idx
+		    pv.*,
+		    DATE_FORMAT(pv.ins_date, '%Y-%m-%d %H:%i:%s') AS ins_date_fmt,
+		    DATE_FORMAT(pv.upd_date, '%Y-%m-%d %H:%i:%s') AS upd_date_fmt,
+		    IF(IFNULL(pc.cnt, 0) > 0, 1, 0) AS policyUsed
+		FROM protocol_version pv
+		LEFT JOIN (
+		    SELECT 
+		        version_idx,
+		        COUNT(*) AS cnt
+		    FROM (
+		        SELECT flow_in AS version_idx FROM policy
+		        UNION ALL
+		        SELECT flow_out AS version_idx FROM policy
+		    ) AS flow_versions
+		    GROUP BY version_idx
+		) pc 
+		ON pv.version_idx = pc.version_idx
+		WHERE pv.version_idx > 2
+		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND pv.protocol like CONCAT(#{selectL4Protocol},'%')</if>
+		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND pv.protocol like CONCAT(#{selectL4Protocol},'%',#{selectL7Protocol},'%')</if>
+		<if test="selectProtocolVer != '' and selectProtocolVer != null">AND pv.version like CONCAT('%',#{selectProtocolVer},'%')</if>
+		ORDER BY pv.version_idx
 		LIMIT #{pageIndex}, #{listCount}
 	</select>
 	
@@ -114,5 +126,76 @@
 		SELECT count(*) FROM protocol_version
 		WHERE version = #{version}
 		<if test="version_idx != '' and version_idx != null">AND version_idx != #{version_idx}</if>
+	</select>
+	
+	<select id="delCvipTypeMember" parameterType="ProtocolVersionVO">
+		DELETE ctm 
+		FROM cvip_type_memb ctm 
+		JOIN cvip_type ct 
+		ON ctm.type_idx = ct.type_idx 
+		JOIN cvip_frame cf 
+		ON ct.frame_idx = cf.frame_idx 
+		WHERE cf.version_idx = #{version_idx}
+	</select>
+	
+	<select id="delCvipType" parameterType="ProtocolVersionVO">
+		DELETE ct 
+		FROM cvip_type ct 
+		JOIN cvip_frame cf 
+		ON ct.frame_idx = cf.frame_idx
+		WHERE cf.version_idx = #{version_idx}
+	</select>
+	
+	<select id="delCvipFrameMember" parameterType="ProtocolVersionVO">
+		DELETE cfm 
+		FROM cvip_frame_memb cfm 
+		JOIN cvip_frame cf 
+		ON cfm.frame_idx = cf.frame_idx
+		WHERE cf.version_idx = #{version_idx}
+	</select>
+	
+	<select id="delCvipFrame" parameterType="ProtocolVersionVO">
+		DELETE FROM cvip_frame
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="delDomain" parameterType="ProtocolVersionVO">
+		DELETE FROM filter_domain
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="delMimeType" parameterType="ProtocolVersionVO">
+		DELETE FROM filter_mime
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="delResCode" parameterType="ProtocolVersionVO">
+		DELETE FROM filter_code
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="delMethod" parameterType="ProtocolVersionVO">
+		DELETE FROM filter_method
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="delJsonSchema" parameterType="ProtocolVersionVO">
+		DELETE FROM json_type_schema
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="delJsonUri" parameterType="ProtocolVersionVO">
+		DELETE FROM json_type_uri
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="delKmtfHeader" parameterType="ProtocolVersionVO">
+		DELETE FROM kmtf_header
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="delBlockWord" parameterType="ProtocolVersionVO">
+		DELETE FROM filter_block_word
+		WHERE version_idx = #{version_idx}
 	</select>
 </mapper>

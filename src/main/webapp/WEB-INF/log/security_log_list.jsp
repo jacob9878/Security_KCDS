@@ -118,11 +118,11 @@
 													</select>
 											    </td>
 												<td>
-													<input class="form-control form-control14" type="text" id="selectSecurityLogCodeGte" name="selectSecurityLogCodeGte" placeholder="min"
+													<input class="form-control form-control14" type="number" id="selectSecurityLogCodeGte" name="selectSecurityLogCodeGte" placeholder="min" min="0"
 													value="${securityLogListInfo.selectSecurityLogCodeGte}" <c:if test="${securityLogListInfo.selectSecurityLogCodeType != '-1'}">disabled</c:if>>
 												</td>
 												<td>
-													<input class="form-control form-control14" type="text" id="selectSecurityLogCodeLte" name="selectSecurityLogCodeLte" placeholder="max"
+													<input class="form-control form-control14" type="number" id="selectSecurityLogCodeLte" name="selectSecurityLogCodeLte" placeholder="max" min="1"
 													value="${securityLogListInfo.selectSecurityLogCodeLte}" <c:if test="${securityLogListInfo.selectSecurityLogCodeType != '-1'}">disabled</c:if>>
 												</td>
 											</tr>
