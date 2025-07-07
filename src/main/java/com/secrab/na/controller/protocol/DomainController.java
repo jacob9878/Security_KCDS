@@ -21,7 +21,6 @@ import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.mapper.na.DomainMapper;
 import com.secrab.na.mapper.na.LogMapper;
-import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
@@ -98,7 +97,6 @@ public class DomainController {
 					codeMap.put("grp", "division_options");
 					codeMap.put("version_idx", Integer.toString(vo.getVersion_idx()));
 					vo.setDivisionOptions(codeMapper.selectCodeNoteOption(codeMap));
-					logger.info(vo.toString());
 					mav.addObject("domainListInfo", vo);
 				}else {
 					if(sessionChk.equals("duplicate")) {

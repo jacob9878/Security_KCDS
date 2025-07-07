@@ -245,7 +245,6 @@ public class ElasticService {
 	      try {
 	    	  // 무결성 검증 로그 검색 시 목록수와 목록을 전부 가져온다. 검색 응답을 return 시킨다면 둘다 가져올 수 있음.
 	    	  Object hitsObject = repository.securityLogSearch(index, pageStart, listCount, vo, server);
-	     
 	    	  if(hitsObject instanceof SearchResponse) {
 	    		  SearchResponse<Object> securityLogList = (SearchResponse<Object>) hitsObject;
 	    	  
@@ -323,8 +322,8 @@ public class ElasticService {
 	                  	   .dst_protocol(result.containsKey("dst_protocol") ? Integer.valueOf(result.get("dst_protocol").toString()) : -1)
 	                  	   .dst_ip(result.containsKey("dst_ip") ? String.valueOf(result.get("dst_ip")) : "")
 	                  	   .dst_port(result.containsKey("dst_port") ? Integer.valueOf(result.get("dst_port").toString()) : -1)
-	                  	   .tx_bytes(result.containsKey("tx_bytes") ? Integer.valueOf(result.get("tx_bytes").toString()) : -1)
-	                  	   .rx_bytes(result.containsKey("rx_bytes") ? Integer.valueOf(result.get("rx_bytes").toString()) : -1)
+	                  	   .tx_bytes(result.containsKey("tx_bytes") ? Long.valueOf(result.get("tx_bytes").toString()) : -1)
+	                  	   .rx_bytes(result.containsKey("rx_bytes") ? Long.valueOf(result.get("rx_bytes").toString()) : -1)
 	                  	   .session_id(result.containsKey("session_id") ? Integer.valueOf(result.get("session_id").toString()) : -1)
 	                  	   .timestamp(timestampNewData).build());
 	    			  	}
@@ -332,12 +331,13 @@ public class ElasticService {
 	    			  	logList.addAll(productList);
 	    		  	}
 	    		  	map.put("logList", logList);
-	    	  	}	
+	    	  	}
 	      	}catch(Exception e) {
 	      		if(e.getMessage().contains("index_not_found_exception")) { //인덱스 없음
 	    			total = -2;
 	      		}else { //연결 실패
-	      			logger.info("error : {}", e.getMessage());
+	      			e.getStackTrace();
+	      			logger.info("security log search error : {}", e.getMessage());
 	    			total = -1;
 	      		}
 	      	}

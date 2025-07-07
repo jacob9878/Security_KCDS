@@ -558,7 +558,7 @@ public class ElasticsearchRepository {
     		cal.set(Calendar.MINUTE, 0);
     		cal.set(Calendar.SECOND, 0);
     			
-    		logger.info("cal.getTime().toString() : {}", cal.getTime().toString());
+    		logger.debug("cal.getTime().toString() : {}", cal.getTime().toString());
     		Date to = initualizeCal.parse(cal.getTime().toString());
     		// 등륙일시 검색 조건 관련 쿼리를 생성시켜준다.(범위를 나타내는 쿼리를 사용)
     		totalQuery.must(RangeQuery.of(r -> r	
@@ -636,6 +636,17 @@ public class ElasticsearchRepository {
 					.field("dst_port")
 					.query(dstPort))
 					._toQuery());
+     	}
+     	
+     	//코드 관리
+     	if (!vo.getSelectSecurityLogCodeGte().equals("")|| !vo.getSelectSecurityLogCodeLte().equals("")) {
+     		int lte = (vo.getSelectSecurityLogCodeLte().equals("") ? 4095 : Integer.parseInt(vo.getSelectSecurityLogCodeLte()));
+     		int gte = (vo.getSelectSecurityLogCodeGte().equals("") ? 0 : Integer.parseInt(vo.getSelectSecurityLogCodeGte()));
+     		totalQuery.must(RangeQuery.of(r -> r	
+					.field("code")
+					.lte(JsonData.of(lte))
+					.gte(JsonData.of(gte))
+					)._toQuery());
      	}
      	
         // 검색 결과를 가져온다.
