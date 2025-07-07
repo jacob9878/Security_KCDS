@@ -33,6 +33,8 @@ $(function() {
 	
 	// Protocol Version 선택시 재 조회
 	$("#selectProtocolVer").change(function(){
+		 // 버전 인덱스 변경 시 탭 초기화
+		 $("#selectTabIdx").val("0");
 		search();
 	}); 
 	
@@ -124,11 +126,13 @@ $(function() {
     if (!isNaN(savedIndex) && savedIndex >= 0 && savedIndex < $tabs.length) {
         $tabs.removeClass('active');
         $tabs.eq(savedIndex).addClass('active');
-
+		
         // 해당 탭이 보이도록 startIndex 조정
         if (savedIndex >= startIndex + visibleCount) {
             startIndex = savedIndex - visibleCount + 1;
+            console.log("savedIndex : " + savedIndex);
         }
+      
         $(".bodyContent").load($tabs.eq(savedIndex).data('url'), {"version_idx" : $("#selectProtocolVer").val()});
     }
     
