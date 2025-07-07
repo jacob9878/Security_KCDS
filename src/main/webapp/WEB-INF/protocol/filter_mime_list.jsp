@@ -99,7 +99,7 @@
                     		</div>
                     		<div class="mt-15">
                     			<div class="listBox">
-									<div class="tableSubDiv20" style="margin-top: 80px;">
+									<div class="tableSubDiv20">
 										<table class="table-bordered tableList" id="filterMimeTable">
 											<colgroup>
 												<col width="1%"/>
@@ -108,10 +108,10 @@
 						         				<col width="%"/>
 											</colgroup>
 											<thead>
-												<tr id="tableTopTitle" class="topTitle3" style="width: 820px;">
+												<tr id="tableTopTitle" class="topTitle3">
 													<th colspan="10%">${msgs.TX008} ${msgs.TX103}</th>
 												</tr>
-												<tr class="subTitle" style="width: 820px;">
+												<tr class="subTitle4">
 													<th width="1%">&nbsp;</th>
 													<th width="20%">${msgs.TX102}</th>
 													<th width="20%">${msgs.TX123}</th>
