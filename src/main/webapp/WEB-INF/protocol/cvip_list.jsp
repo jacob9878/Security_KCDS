@@ -6,7 +6,6 @@
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<head>
 		<meta name="_csrf" content="${_csrf.token}"/>
-		<%@include file="/WEB-INF/includes/common.jsp"%>
 		<script src="/js/protocol/cvip.js"></script>
 	</head>
 	<body>

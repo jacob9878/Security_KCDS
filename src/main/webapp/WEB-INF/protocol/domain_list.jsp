@@ -5,7 +5,6 @@
 <!DOCTYPE html>
 <html>
 <head>
-	<%@include file="/WEB-INF/includes/common.jsp"%>
 	<script src="/js/protocol/domain.js"></script>
 	<meta charset="UTF-8">
 </head>
