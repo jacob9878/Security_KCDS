@@ -80,6 +80,10 @@ span:hover { text-decoration: none;}
 table, .table-bordered, .modalSourceIpTable, .modalPolicyIpTable, .modalSvrKeyTable, .modalAdmIpTable, .modalMenuTopTable, .modalMessageCodeTable {
 	border: none;
 }
+table > .tbodyLine > tr > .inLine{
+	border : 1px solid #fff !important;
+}
+
 p { margin: 0; }
 canvas {
 	-moz-user-select: none;

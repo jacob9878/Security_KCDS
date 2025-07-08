@@ -88,7 +88,7 @@
 										</tbody>
 									</table>
 		                       		<div class="searchHideBtn">
-										<span class="searchHideText">⇲</span>
+										<span class="searchHideText" data-toggle="tooltip" data-placement="left" title="${msgs.TX031}${msgs.TX121}">⇲</span>
 									</div>
 		                       		<div class="search_btn">
 										<button class="btn" onclick="search()">${msgs.TX031}</button>

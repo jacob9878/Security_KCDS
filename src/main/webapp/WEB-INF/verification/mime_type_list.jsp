@@ -52,6 +52,14 @@
 											    <td>
 											    	<input class="form-control" type="text" id="selectMimeType" name="selectMimeType" value="${mimeTypeListInfo.selectMimeType}">
 											    </td>
+											    <th>${msgs.TX104}</th>
+											    <td>
+											    	<select id="selectEditable" name="selectEditable" class="form-control">
+													  <option value="" <c:if test="${mimeTypeListInfo.selectEditable eq ''}">selected</c:if>>${msgs.TX036}</option>
+													  <option value="0" <c:if test="${mimeTypeListInfo.selectEditable eq '0'}">selected</c:if>>${msgs.TX106}</option>
+													  <option value="1" <c:if test="${mimeTypeListInfo.selectEditable eq '1'}">selected</c:if>>${msgs.TX105}</option>
+													</select>
+											    </td>
 											</tr>
 										</tbody>
 									</table>
@@ -96,7 +104,7 @@
 										            <th width="30%">${msgs.TX104}</th>
 										          </tr>
 										      </thead>
-										      <tbody>
+										      <tbody class="tbodyLine">
 												<c:choose>
 													<c:when test="${mimeTypeListInfo.mimeCount eq 0 }">
 														<tr>
@@ -113,8 +121,8 @@
 																	</c:if>
 																</td>
 																<td><c:out value="${index}" /></td>
-																<td><c:out value="${mimeTypeList.grp_name}" /></td>
-																<td><c:out value="${mimeTypeList.mime}" /></td>  
+																<td class="inLine"><c:out value="${mimeTypeList.grp_name}" /></td>
+																<td class="inLine"><c:out value="${mimeTypeList.mime}" /></td>  
 																<c:choose>
 																	<c:when test="${mimeTypeList.editable eq 1}">
 																		<td>${msgs.TX105}</td>

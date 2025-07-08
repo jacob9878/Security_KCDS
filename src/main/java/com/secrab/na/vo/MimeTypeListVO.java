@@ -22,6 +22,7 @@ public class MimeTypeListVO {
 	private String selectMime;
 	private String selectMimeType;
 	private String selectFilterMime;
+	private String selectEditable;
 	private int selectMimeIdx;
 	private int selectfilterMimeIdx;
 

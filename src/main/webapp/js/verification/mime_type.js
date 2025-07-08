@@ -1,6 +1,21 @@
 //0: 등록, 1: 수정
 var mode = 0;
 $(function() {
+	
+	const columnIndex = 2; // 병합할 열 인덱스 (0: 첫 번째 열)
+	let prevCell = null;
+	let rowspan = 1;
+	$("#mimeTypeTable tr").each(function () {
+		const cell = $(this).find("td").eq(columnIndex);
+		if (prevCell && cell.text() === prevCell.text()) {
+			rowspan++;
+			prevCell.attr("rowspan", rowspan);
+			cell.hide(); // 현재 셀은 숨김
+		} else {
+			prevCell = cell;
+			rowspan = 1;
+		}
+	});
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
 		 if (options['type'].toLowerCase() === "post") {
@@ -115,7 +130,7 @@ $(function() {
 });
 //삭제 확인 버튼 클릭 시
 $(document).on('click', '#mimeTypeDelete', function() {
-  	var idx = $(":input:radio[name=selectMimeTypeIdx]:checked"),
+  	var idx = $(":input:radio[name=selectMimeTypeIdx]:checked").val(),
   	msg = msgs.TX103+msgs.TX010+" : "+msgs.TX103+" = "+idx;
   	var dataObj = {
 		idx: Number(idx),

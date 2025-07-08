@@ -90,7 +90,6 @@ $(function(){
 			 $(".menuInfoDiv").css({"display":"block", "margin-left":"30px", "margin-top":"-3px"});
 			 $(".loginInfoDiv").css({"left":"50px"});
 			 $(".menuIcon").css({"vertical-align":"top"});
-			 
 		 } else {
 			 $(".menuInfoDiv").css({"display":"inline-block", "margin-left":"0px", "margin-top":"0px"});
 			 $(".loginInfoDiv").css({"left":"171px"});

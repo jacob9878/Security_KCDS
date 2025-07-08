@@ -65,7 +65,7 @@
 										</tbody>
 									</table>
 		                       		<div class="searchHideBtn">
-										<span class="searchHideText">⇲</span>
+										<span class="searchHideText" data-toggle="tooltip" data-placement="left" title="${msgs.TX031}${msgs.TX121}">⇲</span>
 									</div>
 		                       		<div class="search_btn">
 										<button class="btn" onclick="search()">${msgs.TX031}</button>
@@ -78,11 +78,11 @@
 										  	<div class="total_box">${msgs.TX033} <c:out value="${admLogListInfo.count}" /></div>
 										  	
 										  	<select class="page_box" id="pageNumList" name="listCount">
-												<option value="10" <c:out value="${admLogListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
-												<option value="20" <c:out value="${admLogListInfo.listCount eq '20'?'selected':''}"/>>20개씩</option>
-												<option value="30" <c:out value="${admLogListInfo.listCount eq '30'?'selected':''}"/>>30개씩</option>
-												<option value="40" <c:out value="${admLogListInfo.listCount eq '40'?'selected':''}"/>>40개씩</option>
-												<option value="50" <c:out value="${admLogListInfo.listCount eq '50'?'selected':''}"/>>50개씩</option>									
+												<option value="10" <c:out value="${admLogListInfo.listCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+												<option value="20" <c:out value="${admLogListInfo.listCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
+												<option value="30" <c:out value="${admLogListInfo.listCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>
+												<option value="40" <c:out value="${admLogListInfo.listCount eq '40'?'selected':''}"/>>40${msgs.TX032}</option>
+												<option value="50" <c:out value="${admLogListInfo.listCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>									
 											</select>
 										</div>
 										

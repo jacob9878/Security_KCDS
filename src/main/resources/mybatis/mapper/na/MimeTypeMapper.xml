@@ -8,6 +8,7 @@
 		WHERE 1=1
 		<if test="selectGroupName != '' and selectGroupName != null">AND grp_name like CONCAT('%',#{selectGroupName},'%')</if>
 		<if test="selectMimeType != '' and selectMimeType != null">AND mime like CONCAT('%',#{selectMimeType},'%')</if>
+		<if test="selectEditable != '' and selectEditable != null">AND editable = #{selectEditable}</if>
 		ORDER BY grp_name
 		LIMIT #{pageIndex}, #{listCount} 
 	</select>
