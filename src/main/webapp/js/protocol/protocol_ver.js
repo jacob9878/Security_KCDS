@@ -50,13 +50,13 @@ $(function() {
 		}
 		else{
 			const tr = protocolVerIdx.closest('tr');
-			$("#modalL4Protocol").val(tr.find('td').eq(2).text().split("_")[0]);
-			var l7Protocol = tr.find('td').eq(2).text().split("_")[1];
+			$("#modalL4Protocol").val(tr.find('td').eq(3).text().split("_")[0]);
+			var l7Protocol = tr.find('td').eq(3).text().split("_")[1];
 			getL7Protocol($("#modalL4Protocol").val(), "modalL7Protocol", l7Protocol);
 			$("#modalProtocolVer").val(tr.find('td').eq(3).text());
 			getOptionsProtocol(l7Protocol);
 			//common
-			var common = tr.find('td').eq(4).text();
+			var common = tr.find('td').eq(5).text();
 			if ( common != ""){
 				$('input[name=commonOptions]').each(function() {
 					var text = $(this).siblings('span').text().trim();
@@ -67,7 +67,7 @@ $(function() {
 			}
 			
 			//detail
-			var detail = tr.find('td').eq(5).text();
+			var detail = tr.find('td').eq(6).text();
 			if ( detail != "" ){
 				$('input[name=detailOptions]').each(function() {
 					var text = $(this).siblings('span').text().trim();

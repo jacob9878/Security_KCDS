@@ -58,12 +58,15 @@
 											    <td>
 													<select id="selectAdmLogDist" name="selectAdmLogDist" class="form-control form-control4"></select>
 											    </td>
-											    
-											    <input type="hidden" id="selectAdmLogDistValue" value="${admLogListInfo.selectAdmLogDist}" />
+											    <td>
+											    	<input type="hidden" id="selectAdmLogDistValue" value="${admLogListInfo.selectAdmLogDist}" />
+											    </td>
 											</tr>
 										</tbody>
 									</table>
-		                       	
+		                       		<div class="searchHideBtn">
+										<span class="searchHideText">⇲</span>
+									</div>
 		                       		<div class="search_btn">
 										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>

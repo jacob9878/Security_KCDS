@@ -97,6 +97,25 @@ $(function(){
 			 $(".menuIcon").css({"vertical-align":"middle"});
 		 }
      });
+     
+     //검색조건 숨기기
+     $(".searchHideBtn").click(function(){
+		 var hideSpan = $(this).find('span');
+		 var searchTable = $(this).closest(".tableDiv").find(".table");
+		 var searchListTable = $(this).closest(".content").find(".tableSubDiv");
+		 if (searchTable.hasClass("hide")){
+			 hideSpan.text("⇲");
+			 $(this).css("margin-top", "-46px");
+			 searchListTable.css("max-height", "52%");
+			 searchTable.removeClass("hide");
+		 }
+		 else{
+			 hideSpan.text("⇱");
+			 $(this).css("margin-top", "-21px");
+			 searchListTable.css("max-height", "62%");
+			 searchTable.addClass("hide");
+		 }
+	 });
 });
 
 /**

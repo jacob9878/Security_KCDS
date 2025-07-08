@@ -416,6 +416,7 @@ li.treeview.focus > a > .tree_drop {
 }
 .tableDiv {
 	margin-bottom: 44px;
+	text-align: right;
 }
 .tableDiv2 {
 	margin-bottom: 22px;
@@ -983,7 +984,7 @@ li.treeview.focus > a > .tree_drop {
 .tableSubDiv {
 	overflow-y: scroll;
 	width: 100%;
-    max-height: 58%;
+    max-height: 52%;
     margin-top: 68px;
     border-bottom: 1px solid #c3c3c3;
 }
@@ -3026,4 +3027,15 @@ td.tooltip-col {
 
 .modal-schema-dialog{
 	width: 856px;
+}
+
+.searchHideBtn{
+	margin-top: -46px;
+    margin-right: 17px;
+    height: 45px;
+}
+.searchHideBtn > span{
+    font-weight: bold;
+    color: #413425;
+    font-size: 20px !important;
 }
