@@ -177,35 +177,60 @@ public class FilterMimeController {
 	 * @return
 	 */
 	@RequestMapping(value={"/filterMimeRegist"}, method=RequestMethod.POST)
-	public @ResponseBody Map<String, String> mimeTypeRegist (HttpServletRequest req, HttpServletResponse res, 
-															@RequestBody Map<String, Object> filterMime, HttpSession httpSession) {
-		String sourceIP = CommonUtil.getIp(req);
-		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String strResult = "fail", msg = filterMime.get("msg").toString();
-		HashMap<String, String> retMap = new HashMap<>();
-		try {
-			logger.info("filterMime Insert Start");
-			
-			
-			filterMimeMapper.insFilterMime(filterMime);
-			strResult = "success";
-		} catch (Exception e) {
-			logger.error("filterMime Insert Err " + e);
-			strResult = "error";
-			msg =e.getMessage();
-		}
-		try {
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
-		}catch (Exception e) {
-			logger.error("insAdmActionLog err :"+e.getMessage());
-			strResult = "error";
-			msg = "insAdmActionLog err :"+e.getMessage();
-		}
-		retMap.put("result", strResult);
-		retMap.put("msg", msg);
-		logger.info("filterMime Insert End");
-		return retMap;
+	public @ResponseBody Map<String, String> mimeTypeRegist (
+	        HttpServletRequest req, HttpServletResponse res, 
+	        @RequestBody Map<String, Object> filterMime, HttpSession httpSession) {
+
+	    String sourceIP = CommonUtil.getIp(req);
+	    AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+	    String strResult = "fail";
+	    String msg = filterMime.get("msg").toString();
+	    HashMap<String, String> retMap = new HashMap<>();
+
+	    try {
+	        logger.info("filterMime Insert Start");
+
+	        // 공통 파라미터
+	        Integer versionIdx = (Integer) filterMime.get("version_idx");
+	        Integer division = (Integer) filterMime.get("division");
+	        Integer blocked = (Integer) filterMime.get("blocked");
+
+	        // mime_idx_list 꺼내기
+	        List<Integer> mimeIdxList = (List<Integer>) filterMime.get("mime_idx_list");
+
+	        // 반복 insert
+	        for (Integer mimeIdx : mimeIdxList) {
+	            Map<String, Object> param = new HashMap<>();
+	            param.put("mime_idx", mimeIdx);
+	            param.put("version_idx", versionIdx);
+	            param.put("division", division);
+	            param.put("blocked", blocked);
+
+	            filterMimeMapper.insFilterMime(param);
+	        }
+
+	        strResult = "success";
+
+	    } catch (Exception e) {
+	        logger.error("filterMime Insert Err " + e);
+	        strResult = "error";
+	        msg = e.getMessage();
+	    }
+
+	    try {
+	        logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
+	    } catch (Exception e) {
+	        logger.error("insAdmActionLog err :" + e.getMessage());
+	        strResult = "error";
+	        msg = "insAdmActionLog err :" + e.getMessage();
+	    }
+
+	    retMap.put("result", strResult);
+	    retMap.put("msg", msg);
+	    logger.info("filterMime Insert End");
+	    return retMap;
 	}
+
 	
 	/**
 	 * mime_type_list delete
@@ -224,7 +249,15 @@ public class FilterMimeController {
 		HashMap<String, String> retMap = new HashMap<>();
 		try {
 			logger.info("filterMime Delete Start");
-			filterMimeMapper.delFilterMime(filterMime);
+			 // 받아온 리스트
+	        List<Integer> idxList = (List<Integer>) filterMime.get("filtermimeIdxList");
+
+	        for (Integer idx : idxList) {
+	            Map<String, Object> param = new HashMap<>();
+	            param.put("idx", idx); // 쿼리에서 #{idx}로 사용 가능
+	            filterMimeMapper.delFilterMime(param);
+	        }
+
 			strResult = "success";
 		} catch (Exception e) {
 			logger.error("filterMime Delete Err " + e);

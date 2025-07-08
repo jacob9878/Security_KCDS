@@ -14,20 +14,24 @@ window.onload = function(){
 //filter_mime 삭제
 $(document).on('click', '#filterDeleteBtn', function(e) {
 	
-	var idx_checked = $(":input:radio[name=selectfilterMimeIdx]:checked");
-	
-	if(idx_checked === 0){
-		$("#warnModal .modalWarnSubMsg").text(msgs.TX008+msgs.DI008);
-		$("#warnModal").modal("show");
-		return;
-	}
+	  const idx_checked = $("input[type=checkbox][name=selectfilterMimeIdx]:checked");
+	    
+	    if (idx_checked.length === 0) {
+	        $("#warnModal .modalWarnSubMsg").text(msgs.TX008 + msgs.DI008);
+	        $("#warnModal").modal("show");
+	        return;
+	    }
+	    
+	// 선택된 MIME 인덱스 리스트
+	    const filtermimeIdxList = idx_checked.map(function () {
+	        return Number($(this).val());
+	    }).get(); // => [1, 2, 3, ...]    
 	
 	e.stopImmediatePropagation();
-	var idx = $(":input:radio[name=selectfilterMimeIdx]:checked").val()
-		msg =  msgs.PT001+" "+msgs.TX140+msgs.TX010+" "+msgs.TX112+" = "+idx;
+	var msg =  msgs.PT001+" "+msgs.TX140+msgs.TX010+" "+msgs.TX112+" = "+idx_checked;
 	
 	var dataObj = {
-			idx: Number(idx),
+			filtermimeIdxList: filtermimeIdxList,
 			msg: msg
 	}
 	deleteAjax("/filterMimeDelete", dataObj);
@@ -35,69 +39,90 @@ $(document).on('click', '#filterDeleteBtn', function(e) {
 
 $(function() {
 	
-	 //검색조건
-    $("#selectMime").change(function(){
-		search_mime();
+	const columnIndex =2; // 병합할 열 인덱스 (0: 첫 번째 열)
+	let prevCell = null;
+	let rowspan = 1;
+	$("#mimeTable tr").each(function () {
+		const cell = $(this).find("td").eq(columnIndex);
+		if (prevCell && cell.text() === prevCell.text()) {
+			rowspan++;
+			prevCell.attr("rowspan", rowspan);
+			cell.hide(); // 현재 셀은 숨김
+		} else {
+			prevCell = cell;
+			rowspan = 1;
+		}
 	});
 	
-	//검색조건
-    $("#selectFilterMime").change(function(){
-		search_mime();
+	// mime 검색
+	$("#selectMime").on("keyup", function() {
+	    var value = $(this).val().toLowerCase();
+	    $("#mimeTable > tbody > tr").filter(function() {
+	        // 두 번째 <td> (index 2) 안의 텍스트만 검사
+	        var mime_Text = $(this).find("td").eq(2).text().toLowerCase();
+	        return $(this).toggle(mime_Text.indexOf(value) > -1);
+	    });
 	});
 	
+	// filter_mime 검색
+	$("#selectFilterMime").on("keyup", function() {
+	    var value = $(this).val().toLowerCase();
+	    $("#filterMimeTable > tbody > tr").filter(function() {
+	       // 두 번째 <td> (index 3) 안의 텍스트만 검사
+	        var filter_mime_Text = $(this).find("td").eq(3).text().toLowerCase();
+	        return $(this).toggle(filter_mime_Text.indexOf(value) > -1);
+	    });
+	});
 	
 	// filtermime 등록 버튼
-	$("#filterMimeRegistBtn").click(function(){
-		var mime_idx_check = $("input[type=radio][name=selectMimeIdx]:checked"),
-			mime_idx = $("input[type=radio][name=selectMimeIdx]:checked").val(),
-			version_idx = $("#selectProtocolVer").val(),
-			division = 1,
-			blocked = 1,
-		  	msg = msgs.PT001+" "+msgs.TX038+msgs.TX008+" : "+msgs.DI009+" = "+division;
+	$("#filterMimeRegistBtn").click(function () {
+	    const checked = $("input[type=checkbox][name=selectMimeIdx]:checked");
+	    
+	    if (checked.length === 0) {
+	        $("#warnModal .modalWarnSubMsg").text(msgs.TX008 + msgs.DI008);
+	        $("#warnModal").modal("show");
+	        return;
+	    }
+	
+	    const version_idx = $("#selectProtocolVer").val();
+	    const division = 1;
+	    const blocked = 1;
+	
+	    // 선택된 MIME 인덱스 리스트
+	    const mime_idx_list = checked.map(function () {
+	        return Number($(this).val());
+	    }).get(); // => [1, 2, 3, ...]
+	
+	    const dataObj = {
+	        mime_idx_list: mime_idx_list,
+	        version_idx: Number(version_idx),
+	        division: division,
+	        blocked: blocked,
+	        msg: msgs.PT001 + " " + msgs.TX038 + msgs.TX008 + " : " + msgs.DI009 + " = " + division
+	    };
+	
+	    // AJAX 호출
+	    $.ajax({
+	        contentType: "application/json; charset=utf-8",
+	        url: "/filterMimeRegist",
+	        type: "POST",
+	        dataType: "json",
+	        data: JSON.stringify(dataObj),
+	        error: function (e) {
+	            console.log(e);
+	            alert(msgs.TX008 + msgs.AL002);
+	        },
+	        success: function (responseData) {
+	            const result = responseData.result;
+	            if (result === "success") {
+	                search_mime();
+	            } else {
+	                alert(msgs.TX008 + msgs.AL002);
+	            }
+	        }
+   	 });
+});
 
-		
-		var dataObj = {
-			mime_idx : Number(mime_idx),
-			version_idx : Number(version_idx),
-			division : division,
-			blocked : blocked,
-			msg : msg
-			
-		}
-		
-				
-		if(mime_idx_check.length === 0){
-			if ( mime_idx.length === 0 ){
-				$("#warnModal .modalWarnSubMsg").text(msgs.TX008+msgs.DI008);
-				$("#warnModal").modal("show");
-				return;
-			}
-		}
-		
-		
-		//ajax 호출
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/filterMimeRegist",
-			type:"POST",
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log(e);
-				alert(msgs.TX008+ msgs.AL002);
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			   	if(result == "success"){	
-			   		search_mime();
-			   	} else {
-			   		alert(msgs.TX008+ msgs.AL002);
-			   	}
-			}	
-		});	
-
-	});
 	
 });
 //삭제 ajax 호출

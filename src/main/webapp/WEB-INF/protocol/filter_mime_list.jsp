@@ -61,10 +61,10 @@
 													</c:when>
 													<c:otherwise>
 														<c:forEach var="mimeList" items="${mimeTypeListInfo.mimeTypeList}" varStatus="mime">
-															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectMimeIdx")'>
-					         									<td class="hiddenRadio"><input type="radio" class="hiddenRadio" name="selectMimeIdx" value="${mimeList.idx}" ></td>
-					         									<td><c:out value="${mimeList.grp_name}" /></td>
-					         									<td><c:out value="${mimeList.mime}" /></td>
+															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='checkboxClickListEvent(this, "selectMimeIdx")'>
+					         									<td><input type="checkbox" name="selectMimeIdx" value="${mimeList.idx}" ></td>
+					         									<td class="inLine"><c:out value="${mimeList.grp_name}" /></td>
+					         									<td class="inLine"><c:out value="${mimeList.mime}" /></td>
 					         								</tr>	
 														</c:forEach>
 													</c:otherwise>
@@ -127,8 +127,8 @@
 					         						</c:when>
 					         					<c:otherwise>
 					         						<c:forEach var="filterMimeList" items="${mimeTypeListInfo.filterMimeList}" varStatus="filterMime">
-					         							<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectfilterMimeIdx")'>
-					         								<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectfilterMimeIdx" value="${filterMimeList.idx}"></td>
+					         							<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='checkboxClickListEvent(this, "selectfilterMimeIdx")'>
+					         								<td><input type="checkbox" name="selectfilterMimeIdx" value="${filterMimeList.idx}"></td>
 					         								<td><c:out value="${filterMimeList.grp_name}"/></td>
 					         								<td class="<c:out value="${filterMimeList.blocked}"/>">
 						         								<c:choose>
