@@ -63,9 +63,9 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
-											    <th>정책명</th>
+											    <th>${msgs.TX170}${msgs.TX101}</th>
 											    <td><input class="form-control" type="text" id="selectPolicyName" name="selectPolicyName" value="${policyListInfo.selectPolicyName}" ></td>
-											    <th>접속 방향</th>
+											    <th>${msgs.TX071}</th>
 											    <td>
 													<select id="selectPolicyDirect" name="selectPolicyDirect" class="form-control">
 														<option value="0">${msgs.TX036}</option>
@@ -73,15 +73,15 @@
 													  	<option value="2" <c:if test="${policyListInfo.selectPolicyDirect eq 2}">selected</c:if>>N->H</option>
 													</select>
 											    </td>
-											    <th>사용여부</th>
+											    <th>${msgs.TX098}</th>
 											    <td>
 											    	<select id="selectPolicyUse" name="selectPolicyUse" class="form-control">
-													  <option value="0">${msgs.TX036}</option>
-													  <option value="2" <c:if test="${policyListInfo.selectPolicyUse eq 2}">selected</c:if>>미사용</option>
-													  <option value="1" <c:if test="${policyListInfo.selectPolicyUse eq 1}">selected</c:if>>사용</option>
+													  <option value="-1">${msgs.TX036}</option>
+													  <option value="0" <c:if test="${policyListInfo.selectPolicyUse eq 0}">selected</c:if>>${msgs.TX100}</option>
+													  <option value="1" <c:if test="${policyListInfo.selectPolicyUse eq 1}">selected</c:if>>${msgs.TX099}</option>
 													</select>
 											    </td>
-											    <th>프로토콜<c:out value="${policyListInfo.selectL7Protocol}" /></th>
+											    <th>${msgs.TX107}</th>
 											    <td>
 											    	<select id="selectL4Protocol" name="selectL4Protocol" class="form-control form-control11 l4Selectbox">
 													  <option value="">${msgs.TX036}</option>
@@ -104,18 +104,20 @@
 										    	</td>
 											</tr>
 											<tr>
-											    <th>출발지 IP</th>
+											    <th>${msgs.TX077}</th>
 											    <td><input class="form-control" type="text" id="selectPolicySrcIp" name="selectPolicySrcIp" value="${policyListInfo.selectPolicySrcIp}"/></td>
-											    <th>중계 PORT</th>
+											    <th>${msgs.TX078}</th>
 											    <td><input class="form-control" type="text" id="selectPolicyPort" name="selectPolicySrcPort" value="${policyListInfo.selectPolicySrcPort}"/></td>
-											    <th>목적지 IP</th>
+											    <th>${msgs.TX079}</th>
 											    <td><input class="form-control" type="text" id="selectPolicyDstIp" name="selectPolicyDstIp" value="${policyListInfo.selectPolicyDstIp}" /></td>
-											    <th>목적지 PORT</th>
+											    <th>${msgs.TX080}</th>
 											    <td><input class="form-control" type="text" id="selectPolicyDstPort" name="selectPolicyDstPort" value="${policyListInfo.selectPolicyDstPort}" /></td>
 											</tr>
 										</tbody>
 									</table>
-		                       	
+									<div class="searchHideBtn">
+										<span class="searchHideText" data-toggle="tooltip" data-placement="left" title="${msgs.TX031}${msgs.TX121}">⇲</span>
+									</div>
 		                       		<div class="search_btn">
 										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
@@ -130,14 +132,14 @@
 	                            	
 	                          		<div class="listBox">
 	                          			<div class="page_count">
-										  	<div class="total_box">Total <c:out value="${policyListInfo.count}" /></div>
+										  	<div class="total_box">${msgs.TX036} <c:out value="${policyListInfo.count}" /></div>
 										  	
 										  	<select class="page_box" id="pageNumList" name="listCount">
-												<option value="10" <c:out value="${policyListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
-												<option value="20" <c:out value="${policyListInfo.listCount eq '20'?'selected':''}"/>>20개씩</option>
-												<option value="30" <c:out value="${policyListInfo.listCount eq '30'?'selected':''}"/>>30개씩</option>
-												<option value="40" <c:out value="${policyListInfo.listCount eq '40'?'selected':''}"/>>40개씩</option>
-												<option value="50" <c:out value="${policyListInfo.listCount eq '50'?'selected':''}"/>>50개씩</option>									
+												<option value="10" <c:out value="${policyListInfo.listCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+												<option value="20" <c:out value="${policyListInfo.listCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
+												<option value="30" <c:out value="${policyListInfo.listCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>
+												<option value="40" <c:out value="${policyListInfo.listCount eq '40'?'selected':''}"/>>40${msgs.TX032}</option>
+												<option value="50" <c:out value="${policyListInfo.listCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>									
 											</select>
 										</div>
 										
@@ -166,22 +168,22 @@
 												<thead>
 											          <tr class="title">
 											          	<th width="1%">&nbsp;</th>
-											            <th width="2%">No</th>
-											            <th width="4%">정책<br/>번호</th>
-											            <th width="4%">접속<br/>방향</th>
-											            <th width="4%">사용<br/>여부</th>
-											            <th width="%">정책명</th>
-											            <th width="4%">권한</th>
-											            <th width="4%">프로토콜</th>
-											            <th width="6%">송신필터</th>
-											            <th width="6%">수신필터</th>
-											            <th width="8%">출발지 IP</th>
-											            <th width="8%">중계 IP</th>
-											            <th width="4%">중계<br/>PORT</th>
-											            <th width="6%">출발지 옵션</th>
-											            <th width="8%">목적지 IP</th>
-											            <th width="4%">목적지<br/>PORT</th>
-											            <th width="6%">목적지 옵션</th>
+											            <th width="2%">${msgs.TX042}</th>
+											            <th width="4%">${msgs.TX170}<br/>${msgs.TX042}</th>
+											            <th width="4%">${msgs.TX071}</th>
+											            <th width="4%">${msgs.TX098}</th>
+											            <th width="%">${msgs.TX170}${msgs.TX101}</th>
+											            <th width="4%">${msgs.TX082}</th>
+											            <th width="4%">${msgs.TX107}</th>
+											            <th width="6%">${msgs.TX095}${msgs.TX121}</th>
+											            <th width="6%">${msgs.TX094}${msgs.TX121}</th>
+											            <th width="8%">${msgs.TX077}</th>
+											            <th width="8%">${msgs.TX171} ${msgs.TX175}</th>
+											            <th width="4%">${msgs.TX171}<br/>${msgs.TX174}</th>
+											            <th width="6%">${msgs.TX172}<br/>${msgs.TX139}</th>
+											            <th width="8%">${msgs.TX079}</th>
+											            <th width="4%">${msgs.TX173}<br/>${msgs.TX174}</th>
+											            <th width="6%">${msgs.TX173}<br/>${msgs.TX139}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
@@ -206,17 +208,17 @@
 																	<td class="colorTdN">N->H</td>
 																</c:if>
 																<!-- 사용여부 -->
-																<c:if test="${policyList.use_yn eq '0'}">
-																	<td>미사용</td>
-																</c:if>
-																<c:if test="${policyList.use_yn eq '1'}">
-																	<td>사용</td>
-																</c:if>
-																<td><c:out value="${policyList.name}" /></td>
-																<!-- 사용여부 -->
 																<td>
-																<c:if test="${policyList.flow_out != '2'}">송</c:if><c:if test="${policyList.flow_in != '2'}">수</c:if><c:if test="${policyList.flow_in != '2'||policyList.flow_out != '2'}">신</c:if>
-																<c:if test="${policyList.flow_in eq '2'||policyList.flow_out eq '2'}">권한없음</c:if>
+																	<c:if test="${policyList.use_yn eq '0'}">${msgs.TX100}</c:if>
+																	<c:if test="${policyList.use_yn eq '1'}">${msgs.TX099}</c:if>
+																</td>
+																<!-- 사용여부 -->
+																<td><c:out value="${policyList.name}" /></td>
+																<td>
+																	<c:if test="${policyList.flow_out != '2' and policyList.flow_in eq '2'}">${msgs.TX095}</c:if>
+																	<c:if test="${policyList.flow_in != '2' and policyList.flow_out eq '2'}">${msgs.TX094}</c:if>
+																	<c:if test="${policyList.flow_in != '2' and policyList.flow_out != '2'}">${msgs.TX093}</c:if>
+																	<c:if test="${policyList.flow_in eq '2' and policyList.flow_out eq '2'}">-</c:if>
 																</td>
 																<td><c:out value="${policyList.protocol_text}" /></td>
 																<td><c:out value="${policyList.flow_out_ver}" /></td>
@@ -270,9 +272,9 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
-											    <th>정책명</th>
+											    <th>${msgs.TX170}${msgs.TX101}</th>
 											    <td><input class="form-control" type="text" id="selectNaPolicyName" name="selectPolicyName" value="${policyListInfo.selectPolicyName}" ></td>
-											    <th>접속 방향</th>
+											    <th>${msgs.TX071}</th>
 											    <td>
 													<select id="selectNaPolicyDirect" name="selectPolicyDirect" class="form-control">
 														<option value="0">${msgs.TX036}</option>
@@ -280,15 +282,15 @@
 													  	<option value="2" <c:if test="${policyListInfo.selectPolicyDirect eq 2}">selected</c:if>>N->H</option>
 													</select>
 											    </td>
-											    <th>사용여부</th>
+											    <th>${msgs.TX098}</th>
 											    <td>
 											    	<select id="selectNaPolicyUse" name="selectPolicyUse" class="form-control">
 													  <option value="0">${msgs.TX036}</option>
-													  <option value="2" <c:if test="${policyListInfo.selectPolicyUse eq 2}">selected</c:if>>미사용</option>
-													  <option value="1" <c:if test="${policyListInfo.selectPolicyUse eq 1}">selected</c:if>>사용</option>
+													  <option value="2" <c:if test="${policyListInfo.selectPolicyUse eq 2}">selected</c:if>>${msgs.TX100}</option>
+													  <option value="1" <c:if test="${policyListInfo.selectPolicyUse eq 1}">selected</c:if>>${msgs.TX099}</option>
 													</select>
 											    </td>
-											    <th>프로토콜<c:out value="${policyListInfo.selectL4Protocol}" /></th>
+											    <th>${msgs.TX107}</th>
 											    <td>
 											    	<select id="selectNaL4Protocol" name="selectL4Protocol" class="form-control form-control11 l4Selectbox">
 													  <option value="">${msgs.TX036}</option>
@@ -311,13 +313,13 @@
 										    	</td>
 											</tr>
 											<tr>
-											    <th>출발지 IP</th>
+											    <th>${msgs.TX077}</th>
 											    <td><input class="form-control" type="text" id="selectNaPolicySrcIp" name="selectPolicySrcIp" value="${policyListInfo.selectPolicySrcIp}"/></td>
-											    <th>중계 PORT</th>
+											    <th>${msgs.TX078}</th>
 											    <td><input class="form-control" type="text" id="selectNaPolicyPort" name="selectPolicySrcPort" value="${policyListInfo.selectPolicySrcPort}"/></td>
-											    <th>목적지 IP</th>
+											    <th>${msgs.TX079}</th>
 											    <td><input class="form-control" type="text" id="selectNaPolicyDstIp" name="selectPolicyDstIp" value="${policyListInfo.selectPolicyDstIp}" /></td>
-											    <th>목적지 PORT</th>
+											    <th>${msgs.TX080}</th>
 											    <td><input class="form-control" type="text" id="selectNaPolicyDstPort" name="selectPolicyDstPort" value="${policyListInfo.selectPolicyDstPort}" /></td>
 											</tr>
 										</tbody>
@@ -337,14 +339,14 @@
 	                            	
 	                          		<div class="listBox">
 	                          			<div class="page_count">
-										  	<div class="total_box">Total <c:out value="${policyListInfo.naCount}" /></div>
+										  	<div class="total_box">${msgs.TX033} <c:out value="${policyListInfo.naCount}" /></div>
 										  	
 										  	<select class="page_box" id="naListCount" name="naListCount">
-												<option value="10" <c:out value="${policyListInfo.naListCount eq '10'?'selected':''}"/>>10개씩</option>
-												<option value="20" <c:out value="${policyListInfo.naListCount eq '20'?'selected':''}"/>>20개씩</option>
-												<option value="30" <c:out value="${policyListInfo.naListCount eq '30'?'selected':''}"/>>30개씩</option>
-												<option value="40" <c:out value="${policyListInfo.naListCount eq '40'?'selected':''}"/>>40개씩</option>
-												<option value="50" <c:out value="${policyListInfo.naListCount eq '50'?'selected':''}"/>>50개씩</option>									
+												<option value="10" <c:out value="${policyListInfo.naListCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+												<option value="20" <c:out value="${policyListInfo.naListCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
+												<option value="30" <c:out value="${policyListInfo.naListCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>
+												<option value="40" <c:out value="${policyListInfo.naListCount eq '40'?'selected':''}"/>>40${msgs.TX032}</option>
+												<option value="50" <c:out value="${policyListInfo.naListCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>									
 											</select>
 										</div>
 										
@@ -372,22 +374,22 @@
 												<thead>
 											          <tr class="title">
 											          	<th width="1%">&nbsp;</th>
-											            <th width="2%">No</th>
-											            <th width="4%">정책<br/>번호</th>
-											            <th width="4%">접속<br/>방향</th>
-											            <th width="4%">사용<br/>여부</th>
-											            <th width="%">정책명</th>
-											            <th width="4%">권한</th>
-											            <th width="4%">프로토콜</th>
-											            <th width="6%">송신필터</th>
-											            <th width="6%">수신필터</th>
-											            <th width="8%">출발지 IP</th>
-											            <th width="8%">중계 IP</th>
-											            <th width="4%">중계<br/>PORT</th>
-											            <th width="6%">출발지 옵션</th>
-											            <th width="8%">목적지 IP</th>
-											            <th width="4%">목적지<br/>PORT</th>
-											            <th width="6%">목적지 옵션</th>
+											            <th width="2%">${msgs.TX042}</th>
+											            <th width="4%">${msgs.TX170}<br/>${msgs.TX042}</th>
+											            <th width="4%">${msgs.TX071}</th>
+											            <th width="4%">${msgs.TX098}</th>
+											            <th width="%">${msgs.TX170}${msgs.TX101}</th>
+											            <th width="4%">${msgs.TX082}</th>
+											            <th width="4%">${msgs.TX107}</th>
+											            <th width="6%">${msgs.TX095}${msgs.TX121}</th>
+											            <th width="6%">${msgs.TX094}${msgs.TX121}</th>
+											            <th width="8%">${msgs.TX077}</th>
+											            <th width="8%">${msgs.TX171} ${msgs.TX175}</th>
+											            <th width="4%">${msgs.TX171}<br/>${msgs.TX174}</th>
+											            <th width="6%">${msgs.TX172}<br/>${msgs.TX139}</th>
+											            <th width="8%">${msgs.TX079}</th>
+											            <th width="4%">${msgs.TX173}<br/>${msgs.TX174}</th>
+											            <th width="6%">${msgs.TX173}<br/>${msgs.TX139}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
@@ -412,17 +414,17 @@
 																	<td class="colorTdN">N->H</td>
 																</c:if>
 																<!-- 사용여부 -->
-																<c:if test="${naPolicyList.use_yn eq '0'}">
-																	<td>미사용</td>
-																</c:if>
-																<c:if test="${naPolicyList.use_yn eq '1'}">
-																	<td>사용</td>
-																</c:if>
-																<td><c:out value="${naPolicyList.name}" /></td>
-																<!-- 사용여부 -->
 																<td>
-																<c:if test="${naPolicyList.flow_out != '2'}">송</c:if><c:if test="${naPolicyList.flow_in != '2'}">수</c:if><c:if test="${naPolicyList.flow_in != '2'||naPolicyList.flow_out != '2'}">신</c:if>
-																<c:if test="${naPolicyList.flow_in eq '2'||naPolicyList.flow_out eq '2'}">권한없음</c:if>
+																	<c:if test="${naPolicyList.use_yn eq '0'}">${msgs.TX100}</c:if>
+																	<c:if test="${naPolicyList.use_yn eq '1'}">${msgs.TX099}</c:if>
+																</td>
+																<!-- 사용여부 -->
+																<td><c:out value="${naPolicyList.name}" /></td>
+																<td>
+																	<c:if test="${naPolicyList.flow_out != '2' and naPolicyList.flow_in eq '2'}">${msgs.TX095}</c:if>
+																	<c:if test="${naPolicyList.flow_in != '2' and naPolicyList.flow_out eq '2'}">${msgs.TX094}</c:if>
+																	<c:if test="${naPolicyList.flow_in != '2' and naPolicyList.flow_out != '2'}">${msgs.TX093}</c:if>
+																	<c:if test="${naPolicyList.flow_in eq '2' and naPolicyList.flow_out eq '2'}">-</c:if>
 																</td>
 																<td><c:out value="${naPolicyList.protocol_text}" /></td>
 																<td><c:out value="${naPolicyList.flow_out_ver}" /></td>
@@ -476,9 +478,9 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
-											    <th>정책명</th>
+											    <th>${msgs.TX170}${msgs.TX101}</th>
 											    <td><input class="form-control" type="text" id="selectCdsPolicyName" name="selectPolicyName" value="${policyListInfo.selectPolicyName}" ></td>
-											    <th>접속 방향</th>
+											    <th>${msgs.TX071}</th>
 											    <td>
 													<select id="selectCdsPolicyDirect" name="selectPolicyDirect" class="form-control">
 														<option value="0">${msgs.TX036}</option>
@@ -486,7 +488,7 @@
 													  	<option value="2" <c:if test="${policyListInfo.selectPolicyDirect eq 2}">selected</c:if>>N->H</option>
 													</select>
 											    </td>
-											    <th>사용여부</th>
+											    <th>${msgs.TX098}</th>
 											    <td>
 											    	<select id="selectCdsPolicyUse" name="selectPolicyUse" class="form-control">
 													  <option value="0">${msgs.TX036}</option>
@@ -494,10 +496,10 @@
 													  <option value="1" <c:if test="${policyListInfo.selectPolicyUse eq 1}">selected</c:if>>${msgs.TX098}</option>
 													</select>
 											    </td>
-											    <th>프로토콜</th>
+											    <th>${msgs.TX107}</th>
 											    <td>
 											    	<select id="selectSrcProtocol" name="selectSrcProtocol" class="form-control form-control13">
-													  <option value="">출발지</option>
+													  <option value="">${msgs.TX172}</option>
 													  	<c:forEach var="srcProtocols" items="${policyListInfo.srcProtocolList}" varStatus="srcOpt" >
 													  		<option value="<c:out value="${srcProtocols.key_code}" />"
 													  		<c:if test="${policyListInfo.selectSrcProtocol eq srcProtocols.key_code}">selected</c:if>>
@@ -507,7 +509,7 @@
 												</td>
 												<td>
 													<select id="selectDstProtocol" name="selectDstProtocol" class="form-control form-control13">
-													  <option value="">목적지</option>
+													  <option value="">${msgs.TX173}</option>
 													  	<c:forEach var="dstProtocols" items="${policyListInfo.dstProtocolList}" varStatus="dstOpt" >
 													  		<option value="<c:out value="${dstProtocols.key_code}" />" 
 													  		<c:if test="${policyListInfo.selectDstProtocol eq dstProtocols.key_code}">selected</c:if>>
@@ -518,13 +520,13 @@
 												</td>
 											</tr>
 											<tr>
-											    <th>출발지 IP</th>
+											    <th>${msgs.TX077}</th>
 											    <td><input class="form-control" type="text" id="selectCdsPolicySrcIp" name="selectPolicySrcIp" value="${policyListInfo.selectPolicySrcIp}"/></td>
-											    <th>중계 PORT</th>
+											    <th>${msgs.TX078}</th>
 											    <td><input class="form-control" type="text" id="selectCdsPolicyPort" name="selectPolicySrcPort" value="${policyListInfo.selectPolicySrcPort}"/></td>
-											    <th>목적지 IP</th>
+											    <th>${msgs.TX079}</th>
 											    <td><input class="form-control" type="text" id="selectCdsPolicyDstIp" name="selectPolicyDstIp" value="${policyListInfo.selectPolicyDstIp}" /></td>
-											    <th>목적지 PORT</th>
+											    <th>${msgs.TX080}</th>
 											    <td><input class="form-control" type="text" id="selectCdsPolicyDstPort" name="selectPolicyDstPort" value="${policyListInfo.selectPolicyDstPort}" /></td>
 											</tr>
 										</tbody>
@@ -547,11 +549,11 @@
 										  	<div class="total_box">Total <c:out value="${policyListInfo.cdsCount}" /></div>
 										  	
 										  	<select class="page_box" id="cdsListCount" name="cdsListCount">
-												<option value="10" <c:out value="${policyListInfo.cdsListCount eq '10'?'selected':''}"/>>10개씩</option>
-												<option value="20" <c:out value="${policyListInfo.cdsListCount eq '20'?'selected':''}"/>>20개씩</option>
-												<option value="30" <c:out value="${policyListInfo.cdsListCount eq '30'?'selected':''}"/>>30개씩</option>
-												<option value="40" <c:out value="${policyListInfo.cdsListCount eq '40'?'selected':''}"/>>40개씩</option>
-												<option value="50" <c:out value="${policyListInfo.cdsListCount eq '50'?'selected':''}"/>>50개씩</option>									
+												<option value="10" <c:out value="${policyListInfo.cdsListCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+												<option value="20" <c:out value="${policyListInfo.cdsListCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
+												<option value="30" <c:out value="${policyListInfo.cdsListCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>
+												<option value="40" <c:out value="${policyListInfo.cdsListCount eq '40'?'selected':''}"/>>40${msgs.TX032}</option>
+												<option value="50" <c:out value="${policyListInfo.cdsListCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>									
 											</select>
 										</div>
 										
@@ -578,21 +580,21 @@
 												<thead>
 											          <tr class="title">
 											          	<th width="1%">&nbsp;</th>
-											            <th width="2%">No</th>
-											            <th width="4%">정책<br/>번호</th>
-											            <th width="4%">접속<br/>방향</th>
+											            <th width="2%">${msgs.TX042}</th>
+											            <th width="4%">${msgs.TX170}<br/>${msgs.TX042}</th>
+											            <th width="4%">${msgs.TX071}</th>
 											            <th width="4%">${msgs.TX098}</th>
-											            <th width="%">정책명</th>
+											            <th width="%">${msgs.TX170}${msgs.TX101}</th>
 											            <th width="4%">${msgs.TX082}</th>
-											            <th width="6%">출발지<br/>프로토콜</th>
-											            <th width="8%">출발지 IP</th>
-											            <th width="8%">중계 IP</th>
-											            <th width="4%">중계<br/>PORT</th>
-											            <th width="6%">출발지 옵션</th>
-											            <th width="6%">목적지<br/>프로토콜</th>
-											            <th width="8%">목적지 IP</th>
-											            <th width="4%">목적지<br/>PORT</th>
-											            <th width="6%">목적지 옵션</th>
+											            <th width="6%">${msgs.TX172}<br/>${msgs.TX107}</th>
+											            <th width="8%">${msgs.TX077}</th>
+											            <th width="8%">${msgs.TX171} ${msgs.TX175}</th>
+											            <th width="4%">${msgs.TX171}<br/>${msgs.TX174}</th>
+											            <th width="6%">${msgs.TX172}<br/>${msgs.TX139}</th>
+											            <th width="6%">${msgs.TX173}<br/>${msgs.TX107}</th>
+											            <th width="8%">${msgs.TX079}</th>
+											            <th width="4%">${msgs.TX173}<br/>${msgs.TX174}</th>
+											            <th width="6%">${msgs.TX173}<br/>${msgs.TX139}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
@@ -625,23 +627,15 @@
 																</c:if>
 																<td><c:out value="${cdsPolicyList.label}" /></td>
 																<!-- 권한 -->
-																<c:choose>
-																	<c:when test="${cdsPolicyList.permission eq '3'}">
-																		<td>송수신</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.permission eq '2'}">
-																		<td>수신</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.permission eq '1'}">
-																		<td>송신</td>
-																	</c:when>
-																	<c:when test="${cdsPolicyList.permission eq '0'}">
-																		<td>권한없음</td>
-																	</c:when>
-																	<c:otherwise>
-																		<td><c:out value="${cdsPolicyList.permission}" /></td>
-																	</c:otherwise>
+																<td>
+																	<c:choose>
+																	<c:when test="${cdsPolicyList.permission eq '3'}">${msgs.TX093}</c:when>
+																	<c:when test="${cdsPolicyList.permission eq '2'}">${msgs.TX094}</c:when>
+																	<c:when test="${cdsPolicyList.permission eq '1'}">${msgs.TX095}</c:when>
+																	<c:when test="${cdsPolicyList.permission eq '0'}">-</c:when>
+																	<c:otherwise><c:out value="${cdsPolicyList.permission}" /></c:otherwise>
 																</c:choose>
+																</td>
 																<td><c:out value="${cdsPolicyList.src_protocol_name}" /></td>
 																<td><c:out value="${cdsPolicyList.src_ip}" /></td>
 																<td><c:out value="${cdsPolicyList.proxy_ip}" /></td>
@@ -691,25 +685,25 @@
 			    <div class="modal-content modal-cdsPolicy-dialog">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">정책 등록</h4>
+			        <h4 class="modal-title">${msgs.TX170} ${msgs.TX008}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body modal-policy-body">
 			        <ul>
 			        	<li>
-			        		<span class="madalSub">* 접속방향</span>
+			        		<span class="madalSub">* ${msgs.TX071}</span>
 			        		<select class="form-control modalInput modalInput10" id="modalPolicyDirect" name="modalPolicyDirect">
-								<option value="">선택</option>
+								<option value="">${msgs.TX041}</option>
 							  	<option value="1">H->N</option>
 							  	<option value="2">N->H</option>
 							</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 정책명</span>
+			        		<span class="madalSub">* ${msgs.TX170}${msgs.TX101}</span>
 			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyLabel" name="modalPolicyLabel" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">사용여부</span>
+			        		<span class="madalSub">${msgs.TX098}</span>
 			        		<label class="switch modalInput modalInput10">
 								<input class="switch-input" type="checkbox" id="modalPolicyEnabled" name="modalPolicyEnabled" checked="checked"/>
 								<span class="switch-label"></span> 
@@ -732,53 +726,53 @@
 			        		</div>
 			        	</li>
 			        	<li id="modalPolicyProtocolDiv">
-			        		<span class="madalSub">* 프로토콜</span>
+			        		<span class="madalSub">* ${msgs.TX107}</span>
 							<select class="form-control modalInput modalInput11 l4Selectbox" id="modalL4Protocol" name="modalL4Protocol">
-								<option value="">선택</option>
+								<option value="">${msgs.TX041}</option>
 								<c:forEach var="l4Options" items="${policyListInfo.l4ProtocolList}" varStatus="l4Opt" >
 							  		<option value="<c:out value="${l4Options.key_code}" />"><c:out value="${l4Options.msg_code}" /></option>
 			        			</c:forEach>
 							</select>
 							<select class="form-control modalInput modalInput15 l7Selectbox" id="modalL7Protocol" name="modalL7Protocol">
-								<option value="">선택</option>
+								<option value="">${msgs.TX041}</option>
 							</select>
 			        	</li>
 			        	<li id="modalSrcProtocolLi">
-			        		<span class="madalSub">* 출발지 프로토콜</span>
+			        		<span class="madalSub">* ${msgs.TX084}</span>
 							<select class="form-control modalInput modalInput10" id="modalSrcProtocol" name="modalSrcProtocol">
-								<option value="">선택</option>
+								<option value="">${msgs.TX041}</option>
 								<c:forEach var="srcProtols" items="${policyListInfo.srcProtocolList}" varStatus="srcPOpt" >
 							  		<option value="<c:out value="${srcProtols.key_code}" />"><c:out value="${srcProtols.msg_code}" /></option>
 			        			</c:forEach>
 							</select>
 			        	</li>
 			        	<li id="modalSendProtocolLi">
-			        		<span class="madalSub">* 송신 필터</span>
+			        		<span class="madalSub">* ${msgs.TX095} ${msgs.TX121}</span>
 			        		<select class="form-control modalInput modalInput10" id="modalPolicyFlowOut" name="modalPolicyFlowIn">
-			        			<option value="">선택</option>
+			        			<option value="">${msgs.TX041}</option>
 			        		</select>
 			        	</li>
 			        	<li id="modalRecvProtocolLi">
-			        		<span class="madalSub">* 수신 필터</span>
+			        		<span class="madalSub">* ${msgs.TX094} ${msgs.TX121}</span>
 			        		<select class="form-control modalInput modalInput10" id="modalPolicyFlowIn" name="modalPolicyFlowOut">
-			        			<option value="">선택</option>
+			        			<option value="">${msgs.TX041}</option>
 			        		</select>
 			        	</li>
 			        	<li id="modalMultiCastIpLi" style="display: none;">
-			        		<span class="madalSub">멀티캐스트 IP</span>
+			        		<span class="madalSub">${msgs.TX177} ${msgs.TX175}</span>
 			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyMulticastIp" name="modalPolicyMulticastIp"/>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 출발지 IP</span>
+			        		<span class="madalSub">* ${msgs.TX077}</span>
 			        		<input class="form-control modalInput modalInput15" type="text" id="modalPolicySrcIp" name="modalPolicySrcIp"/>
 			        		<button type="button" class="btn modalChkBtn" id="modalSrcIpBtn">${msgs.TX031}</button>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 중계 PORT</span>
+			        		<span class="madalSub">* ${msgs.TX078}</span>
 			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyBindPort" name="modalPolicyBindPort" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">출발지 옵션</span>
+			        		<span class="madalSub">${msgs.TX172} ${msgs.TX139}</span>
 			        		<div class="modalInput modalInput10" id="modalPolicySrcOptions">
 			        			<div class='modalPolicySrcOptionsDiv'>
 			        			<c:forEach var="srcOptions" items="${policyListInfo.srcOptions}" varStatus="srcOpt" >
@@ -793,25 +787,25 @@
 			        		</div>
 			        	</li>
 			        	<li id="modalDstProtocolLi">
-			        		<span class="madalSub">* 목적지 프로토콜</span>
+			        		<span class="madalSub">* ${msgs.TX173} ${msgs.TX107}</span>
 							<select class="form-control modalInput modalInput10" id="modalDstProtocol" name="modalDstProtocol">
-								<option value="">선택</option>
+								<option value="">${msgs.TX041}</option>
 								<c:forEach var="dstProtols" items="${policyListInfo.dstProtocolList}" varStatus="dstPOpt" >
 							  		<option value="<c:out value="${dstProtols.key_code}" />"><c:out value="${dstProtols.msg_code}" /></option>
 			        			</c:forEach>
 							</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 목적지 IP</span>
+			        		<span class="madalSub">* ${msgs.TX079}</span>
 			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyDstIp" name="modalPolicyDstIp" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 목적지 PORT</span>
-			        		<label><input type="checkbox" id="dstPortCheckbox" value="1"><span>중계 PORT와 동일</span></label>
+			        		<span class="madalSub">* ${msgs.TX080}</span>
+			        		<label><input type="checkbox" id="dstPortCheckbox" value="1"><span>${msgs.TX178}</span></label>
 			        		<input class="form-control modalInput modalInput16" type="text" id="modalPolicyDstport" name="modalPolicyDstport" />
 			        	</li>
 			        	<li class="optionLi">
-			        		<span class="madalSub">목적지 옵션</span>
+			        		<span class="madalSub">${msgs.TX173} ${msgs.TX139}</span>
 			        		<div class="modalInput modalInput10" id="modalPolicyDstOptions">
 			        			<div class='modalPolicyDstOptionsDiv'>
 			        			<c:forEach var="dstOptions" items="${policyListInfo.dstOptions}" varStatus="dstOpt" >
@@ -826,7 +820,7 @@
 			        		</div>
 			        	</li>
 			        	<li>
-			        		<button type="button" class="btn modalChkBtn modalChkBtn5" id="modalDetailShowBtn">상세정책 보기</button>
+			        		<button type="button" class="btn modalChkBtn modalChkBtn5" id="modalDetailShowBtn">${msgs.TX180} ${msgs.TX181}</button>
 			        	</li>
 			        	<li>
 				        	<!-- index -->
@@ -836,7 +830,7 @@
 			        </ul>
 			        <ul class="modalDetailDiv" style="display: none;">
 			        	<li>
-			        		<span class="madalSub">로그 옵션</span>
+			        		<span class="madalSub">${msgs.TX179} ${msgs.TX139}</span>
 			        		<div class="modalInput modalInput10" id="modalPolicyLogOptions">
 			        			<c:forEach var="logOption" items="${policyListInfo.logList}" varStatus="logOpt" >
 			        				<label>
@@ -847,16 +841,16 @@
 			        		</div>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 중계 IP</span>
+			        		<span class="madalSub">* ${msgs.TX171} ${msgs.TX175}</span>
 			        		<input class="form-control modalInput modalInput10" type="text" id="modalPolicyBindIp" name="modalPolicyBindIp"/>
 			        	</li>
 			        	<li id="naProxyPortLi">
-			        		<span class="madalSub"> 내부 중계 PORT</span>
-			        		<label><input type="checkbox" id="proxyPortCheckbox" value="1"><span>중계 PORT와 동일</span></label>
+			        		<span class="madalSub"> ${msgs.TX183} ${msgs.TX171} ${msgs.TX174}</span>
+			        		<label><input type="checkbox" id="proxyPortCheckbox" value="1"><span>${msgs.TX178}</span></label>
 			        		<input class="form-control modalInput modalInput16" type="text" id="modalPolicyProxyPort" name="modalPolicyProxyPort" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">내부 옵션</span>
+			        		<span class="madalSub">${msgs.TX183} ${msgs.TX139}</span>
 			        		<c:forEach var="proxyOptions" items="${policyListInfo.dstOptions}" varStatus="proxyOpt" >
 		        				<c:if test="${proxyOptions.key_code == 4 || proxyOptions.key_code == 8 || proxyOptions.key_code == 32}">
 			        				<label>
@@ -870,7 +864,7 @@
 			        		<p class="modalProxyWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
 			        	</li>
 			        	<li>
-			        		<button type="button" class="btn modalChkBtn modalChkBtn5" id="modalDetailHideBtn">상세정책 닫기</button>
+			        		<button type="button" class="btn modalChkBtn modalChkBtn5" id="modalDetailHideBtn">${msgs.TX180} ${msgs.TX182}</button>
 			        	</li>
 			        </ul>
 			        <ul class="modalIpDiv">
@@ -878,7 +872,7 @@
 				        <input class="form-control modalInput modalInput10" type="text" id="searchSrcIpTable" name="searchSrcIpTable" />
 				        </li>
 				        <li>
-				        	<p>* IP는 최대 12개까지만 선택이 가능합니다.</p>
+				        	<p>* ${msgs.TX175}${msgs.DI032}</p>
 				        </li>
 			        	<li class="modalSrcIpListDiv">
 			        		<div class="modalSrcIpcListTableSubDiv">
@@ -932,7 +926,7 @@
 			      </div>
 			      <div class="modal-footer2">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="">확인</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal">확인</button>
 			      </div>
 			    </div>
 			  </div>

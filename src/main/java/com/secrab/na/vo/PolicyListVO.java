@@ -27,7 +27,7 @@ public class PolicyListVO {
 	private String selectPolicyName;
 	private int selectPolicyDirect;
 	//private int selectPolicyStatus = -1;
-	private int selectPolicyUse;
+	private int selectPolicyUse = -1;
 	private String selectPolicySrcIp;
 	private String selectPolicySrcPort;
 	private String selectPolicyDstIp;
