@@ -23,11 +23,9 @@ $(function() {
 		 }
 	});
 	
-	$("#pageNumList").change(function(){
-		var page = $("#page").val();
-		var form = document.getElementById("mimeTypeForm");
-		document.getElementById("page").value = page;
-		form.submit();
+	//수정시 검색
+	$("#pageNumList, .tableDiv .form-control").change(function(){
+		search();
 	});
 	
 	//리스트 색상 초기화
@@ -164,6 +162,7 @@ $(document).on('click', '#mimeTypeDelete', function() {
 //검색
 function search() {
 	var form = document.getElementById("mimeTypeForm");
+	document.getElementById("page").value = $("#page").val();
 	form.submit();
 }
 

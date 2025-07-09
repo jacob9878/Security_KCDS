@@ -13,11 +13,9 @@ $(function() {
 	//리스트 색상 초기화
 	$(".colorTdGray").parent().css("background-color", "#e8e8e8");
 
-	$("#pageNumList").change(function(){
-		var page = $("#page").val();
-		var form = document.getElementById("protocolVerForm");
-		document.getElementById("page").value = page;
-		form.submit();
+	//변경시 즉시 조회
+	$("#pageNumList, #selectL7Protocol, #selectProtocolVer").change(function(){
+		search();
 	});
 	
 	// L4 protocol 선택시 L7프로토콜 선택
@@ -31,7 +29,7 @@ $(function() {
 		else{
 			$("#"+l7Protocol).find("option").remove().end().append("<option value=''>전체</option>");
 		}
-	}); 
+	});
 	
 	//등록 버튼
 	$("#protocolRegistBtn").click(function(){
@@ -326,6 +324,7 @@ $(document).on('click', '#protocolVerDelete', function() {
 function search() {
 	var form = document.getElementById("protocolVerForm");
 	form.action = "/protocolVer";
+	document.getElementById("page").value = $("#page").val();
 	form.submit();
 	return false;
 }

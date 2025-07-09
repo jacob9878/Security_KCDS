@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -194,19 +195,25 @@ public class PolicyController {
 							}
 							
 							//common
-							int nTotalCount = 0;
-							if (userVO2.getNa_pairmode() == ConstUtil.SINGLE_MODE && searchFlag) {
-								nTotalCount = policyMapper.selectUnionPolicyCnt(vo);
+							int nTotalCount = 0, nTotalPages=0,listCount = vo.getListCount();
+							if ( vo.getExportTag() ) { //export 버튼 클릭시 페이징 처리하지 않기 위함.
+								vo.setPageIndex(0);
+								vo.setListCount(listCount*100);
 							}
 							else {
-								nTotalCount = policyMapper.selectPolicyCnt(vo);
+								if (userVO2.getNa_pairmode() == ConstUtil.SINGLE_MODE && searchFlag) {
+									nTotalCount = policyMapper.selectUnionPolicyCnt(vo);
+								}
+								else {
+									nTotalCount = policyMapper.selectPolicyCnt(vo);
+								}
+								
+								nTotalPages = (nTotalCount%listCount) > 0 ? (nTotalCount/listCount) + 1 : (nTotalCount/listCount);
+								if ( nTotalPages < vo.getNaPage() ) {
+									vo.setPage(1);
+								}
+								vo.setPageIndex((vo.getPage() - 1) * listCount);
 							}
-							
-							int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-							if ( nTotalPages < vo.getNaPage() ) {
-								vo.setPage(1);
-							}
-							vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 							List<PolicyVO> commonPolicyList = new ArrayList<>();
 							if (userVO2.getNa_pairmode() == ConstUtil.SINGLE_MODE && searchFlag) {
 								List<PolicyVO> naList = policyMapper.selectUnionPolicy(vo);
@@ -248,36 +255,45 @@ public class PolicyController {
 							}
 						
 							//NA
-							int naTotalCount = policyMapper.selectPolicyCnt(vo);
-							int naTotalPages = (naTotalCount%vo.getNaListCount()) > 0 ? (naTotalCount/vo.getNaListCount()) + 1 : (naTotalCount/vo.getNaListCount());
-							if ( naTotalPages < vo.getNaPage() ) {
-								vo.setNaPage(1);
+							int naTotalCount =0, naTotalPages=0, nalistCount = vo.getNaListCount();
+							if ( vo.getExportTag() ) { //export 버튼 클릭시 페이징 처리하지 않기 위함.
+								vo.setPageIndex(0);
+								vo.setListCount(nalistCount*100);
 							}
-							int pageIdx = vo.getPageIndex(), listCount = vo.getListCount();
-							vo.setPageIndex((vo.getNaPage() - 1) * vo.getNaListCount());
-							vo.setListCount(vo.getNaListCount());
-							List<PolicyVO> naPolicyList =  policyMapper.selectPolicy(vo);
+							else {
+								naTotalCount = policyMapper.selectPolicyCnt(vo);
+								naTotalPages = (naTotalCount%nalistCount) > 0 ? (naTotalCount/nalistCount) + 1 : (naTotalCount/nalistCount);
+								if ( naTotalPages < vo.getNaPage() ) {
+									vo.setNaPage(1);
+								}
+								vo.setPageIndex((vo.getNaPage() - 1) * vo.getNaListCount());
+								vo.setListCount(nalistCount);
+							}
 							
-							// 현재 페이지 시작점
-							vo.setNaPageIndex((vo.getNaPage() - 1) * vo.getNaListCount());
-							vo.setPageIndex(pageIdx);
+							List<PolicyVO> naPolicyList =  policyMapper.selectPolicy(vo);
 							vo.setListCount(listCount);
 	
-							int cdsTotalCount = 0;
 							//CDS
-							try {
-								cdsTotalCount = cdsPolicyMapper.selectPolicyCnt(vo);
-							}catch (Exception e) {
-								logger.info("CDS DB Connect Fail!");
+							int cdsTotalCount = 0, cdsTotalPages=0, cdsListCount = vo.getCdsListCount();
+							if ( vo.getExportTag() ) { //export 버튼 클릭시 페이징 처리하지 않기 위함.
+								vo.setCdsPageIndex(0);
+								vo.setCdsListCount(cdsListCount*100);
 							}
-							int cdsTotalPages = (cdsTotalCount%vo.getCdsListCount()) > 0 ? (cdsTotalCount/vo.getCdsListCount()) + 1 : (cdsTotalCount/vo.getCdsListCount());
-							
-							if ( cdsTotalPages < vo.getCdsPage() ) {
-								vo.setCdsPage(1);
+							else {
+								try {
+									cdsTotalCount = cdsPolicyMapper.selectPolicyCnt(vo);
+								}catch (Exception e) {
+									logger.info("CDS DB Connect Fail!");
+								}
+								cdsTotalPages = (cdsTotalCount%vo.getCdsListCount()) > 0 ? (cdsTotalCount/vo.getCdsListCount()) + 1 : (cdsTotalCount/vo.getCdsListCount());
+								if ( cdsTotalPages < vo.getCdsPage() ) {
+									vo.setCdsPage(1);
+								}
+								// 현재 페이지 시작점
+								vo.setCdsPageIndex((vo.getCdsPage() - 1) * vo.getCdsListCount());
+								vo.setCdsListCount(cdsListCount);
 							}
 							
-							// 현재 페이지 시작점
-							vo.setCdsPageIndex((vo.getCdsPage() - 1) * vo.getCdsListCount());
 							List<PolicyVO> cdsPolicyList = new ArrayList<>();
 							try {
 								cdsPolicyList =  cdsPolicyMapper.selectPolicy(vo);
@@ -360,8 +376,35 @@ public class PolicyController {
 						}
 						mav.addObject("policyListInfo", vo);
 						logger.info("policyList End");
-						req.getSession().setAttribute("tabId", vo.getTabId() == null ? "#commonPolicy" : vo.getTabId());
+						String tabId = vo.getTabId() == null ? "#commonPolicy" : vo.getTabId();
+						req.getSession().setAttribute("tabId", tabId);
 						req.getSession().setAttribute("syncTag", vo.getSyncTag() == null ? true : vo.getSyncTag());
+						req.getSession().setAttribute("exportTag", false);
+						
+						//엑셀 다운로드
+						if (vo.getExportTag()) {
+							try {
+								String realName = tabId.replace("#", "")+".xls";
+								if ( tabId.equals("#naPolicy") ) {
+									SaveExcel(vo.getNaPolicyList(), realName);
+								}
+								else if ( tabId.equals("#cdsPolicy") ) {
+									SaveExcel(vo.getCdsPolicyList(), realName, ConstUtil.CDS);
+								}
+								else {
+									SaveExcel(vo.getPolicyList(), realName);
+								}
+								File fileContext = new File(realName);
+								if (fileContext.exists()) {
+									mav = new ModelAndView(new FileView());
+									mav.addObject("sv_name", realName);
+									mav.addObject("dw_name", realName);
+									mav.addObject("dw_type", "attachment");
+								}
+							} catch (Exception ex) {
+								ex.printStackTrace();
+							}
+						}
 					} else {
 						mav.setViewName("error/405");
 					}
@@ -918,48 +961,20 @@ public class PolicyController {
 	}
 	
 	/**
-	 * Excel 저장 요청
-	 * @param request
-	 * @param response
-	 * @param vo
-	 * @return
-	 * @throws Exception
-	 */
-	@RequestMapping(value = "/policyExcel", method = RequestMethod.POST)
-	public ModelAndView policyExcelProcess(HttpServletRequest request, HttpServletResponse response, PolicyListVO vo) throws Exception {
-		ModelAndView mav = new ModelAndView("policy/policy_list");
-
-		List<PolicyVO> policyList = policyMapper.selectPolicyExcel(vo);
-		
-		try {
-			String realName = "policy.xls";
-			SaveExcel(policyList, realName);
-			File fileContext = new File(realName);
-			if (fileContext.exists()) {
-				mav = new ModelAndView(new FileView());
-				mav.addObject("sv_name", realName);
-				mav.addObject("dw_name", "policy.xls");
-				mav.addObject("dw_type", "attachment");
-				return mav;
-			}
-		} catch (Exception ex) {
-			ex.printStackTrace();
-		}
-
-		vo.setPolicyList(policyList);
-		mav.addObject("policyListInfo", vo);
-		return mav;
-	}
-	
-	/**
 	 * excel 저장
 	 * @param listVO
 	 * @param filePath
+	 * @return 
 	 */
 	private void SaveExcel(List<PolicyVO> listVO, String filePath) {
+		SaveExcel(listVO, filePath, ConstUtil.NA);
+	}
+	private void SaveExcel(List<PolicyVO> listVO, String filePath, int flag) {
 		try {
 			Workbook workbook = new XSSFWorkbook();
 			Sheet sheet = workbook.createSheet("정책 관리");
+			int tempDataInt=0;
+			String tempDataStr = "";
 
 			for (int i=0;i<100;i++) { // 너비를 자동으로 맞춰줌 
 				sheet.autoSizeColumn(i);
@@ -996,113 +1011,163 @@ public class PolicyController {
 		    sheet.setDisplayGridlines(false);
 
 			// Column 너비 지정
-			sheet.setColumnWidth(0, 3500); //서비스 번호
-			sheet.setColumnWidth(1, 3500); //방향
-			sheet.setColumnWidth(2, 3500); //요청 상태
-			sheet.setColumnWidth(3, 3500); //기동 상태
-			sheet.setColumnWidth(4, 3500); //사용 여부
-			sheet.setColumnWidth(5, 7000); //정책명
-			sheet.setColumnWidth(6, 4000); //반입
-			sheet.setColumnWidth(7, 4000); //반출
-			sheet.setColumnWidth(8, 9000); //Source IP
-			sheet.setColumnWidth(9, 7000); //Bind IP
-			sheet.setColumnWidth(10, 4000); //Bind PORT
-			sheet.setColumnWidth(11, 9000); //Destination IP
-			sheet.setColumnWidth(12, 4000); //Destination PORT
+		    int colNo = 0;
+			sheet.setColumnWidth(colNo++, 3000); 
+			sheet.setColumnWidth(colNo++, 3000); 
+			sheet.setColumnWidth(colNo++, (flag == ConstUtil.NA ? 3000 : 6000)); 
+			sheet.setColumnWidth(colNo++, (flag == ConstUtil.NA ? 6000 : 3000));
+			sheet.setColumnWidth(colNo++, 3000); 
+			sheet.setColumnWidth(colNo++, 5000); 
+			if(flag== ConstUtil.NA) {
+				sheet.setColumnWidth(colNo++, 3000);
+				sheet.setColumnWidth(colNo++, 3000);
+			}
+			sheet.setColumnWidth(colNo++, 4500); 
+			sheet.setColumnWidth(colNo++, 4500); 
+			sheet.setColumnWidth(colNo++, 4000); 
+			sheet.setColumnWidth(colNo++, 5000); 
+			sheet.setColumnWidth(colNo++, 4500);
+			sheet.setColumnWidth(colNo++, 4000);
+			sheet.setColumnWidth(colNo++, 5000);
 			
 			//Row 생성
 			Row row = sheet.createRow(0);
 
 			// Cell 생성
-			String [] colNames = { "서비스 번호", "방향", "요청 상태", "기동 상태", "사용 여부", "정책명", "반입", "반출", "출발지 IP", "Bind IP", "Bind PORT", "목적지 IP", "목적지 PORT"};
-			for (int i = 0; i < colNames.length; i++) {
+			ArrayList<String> colList;
+			if ( flag == ConstUtil.NA){
+				String[] naList = { "서비스 번호", "접속방향", "사용 여부", "정책이름", "권한", "프로토콜", "송신 프로토콜","수신 프로토콜","출발지 IP", "중계 IP", "중계 PORT", "출발지 옵션", "목적지 IP", "목적지 PORT", "목적지 옵션"};
+				colList = new ArrayList<>(Arrays.asList(naList));
+			}
+			else{
+				String[] cdsList = { "접속방향", "사용 여부", "정책이름", "권한", "출발지 프로토콜", "출발지 IP", "중계 IP", "중계 PORT", "출발지 옵션", "목적지 프로토콜", "목적지 IP", "목적지 PORT", "목적지 옵션"};
+				colList = new ArrayList<>(Arrays.asList(cdsList));
+			}
+			for (int i = 0; i < colList.size(); i++) {
 				Cell cell = row.createCell(i);
-				cell.setCellValue(colNames[i]);
+				cell.setCellValue(colList.get(i));
 				cell.setCellStyle(titleCellStyle);
 			}
 
 			int i = 0;
 			for (PolicyVO vo : listVO) {
+				colNo = 0;
 				row = sheet.createRow(i+1);
+				Cell cell;
+				if ( flag == ConstUtil.NA) {
+					cell = row.createCell(colNo++);
+					cell.setCellValue(vo.getPolicy_no());
+					cell.setCellStyle(cellStyle);
+				}
 
-				Cell cell = row.createCell(0);
-				cell.setCellValue(vo.getPolicy_no());
-				cell.setCellStyle(cellStyle);
-
-				cell = row.createCell(1);
-				if (vo.getDirect() == 1 ) {
+				cell = row.createCell(colNo++);
+				tempDataInt = (flag == ConstUtil.NA ? vo.getDirect() : vo.getConnection_dir());
+				if (tempDataInt == 1 ) {
 					cell.setCellValue("H>N");
 		        } else {
 		        	cell.setCellValue("N>H");
 		        }
 				cell.setCellStyle(cellStyle);
 
-				cell = row.createCell(2);
-				if (vo.getDemand() == 1 ) {
-		        	cell.setCellValue("기동요청");
-		        } else {
-		        	cell.setCellValue("정지요청");
-		        }
-				cell.setCellStyle(cellStyle);
-
-				cell = row.createCell(3);
-				if (vo.getStatus() == 1 ) {
-		        	cell.setCellValue("기동");
-		        } else {
-		        	cell.setCellValue("정지");
-		        }
-				cell.setCellStyle(cellStyle);
-
-				cell = row.createCell(4);
-				if (vo.getUse_yn() == 1 ) {
+				cell = row.createCell(colNo++);
+				tempDataInt = (flag == ConstUtil.NA ? vo.getUse_yn() : vo.getEnabled());
+				if (tempDataInt == 1 ) {
 		        	cell.setCellValue("사용");
 		        } else {
 		        	cell.setCellValue("미사용");
 		        }
 				cell.setCellStyle(cellStyle);
-				
-				cell = row.createCell(5);
-				cell.setCellValue(vo.getName());
+
+				cell = row.createCell(colNo++);
+				tempDataStr = (flag == ConstUtil.NA ? vo.getName() : vo.getLabel());
+	        	cell.setCellValue(tempDataStr);
+				cell.setCellStyle(cellStyle);
+
+				cell = row.createCell(colNo++);
+				if ( flag == ConstUtil.NA ) {
+					if ( vo.getFlow_in() != 2 && vo.getFlow_out() != 2 ) {
+						cell.setCellValue("송수신");
+					}
+					else if ( vo.getFlow_in() != 2 && vo.getFlow_out() == 2 ) {
+						cell.setCellValue("수신");				
+					}
+					else if ( vo.getFlow_in() == 2 && vo.getFlow_out() != 2 ) {
+						cell.setCellValue("송신");			
+					}
+					else {
+						cell.setCellValue("권한 없음");			
+					}
+				}
+				else {
+					if ( vo.getPermission() == 3 ) {
+						cell.setCellValue("송수신");
+					}
+					else if ( vo.getPermission() == 2 ) {
+						cell.setCellValue("수신");				
+					}
+					else if ( vo.getPermission() == 1 ) {
+						cell.setCellValue("송신");			
+					}
+					else {
+						cell.setCellValue("권한 없음");			
+					}
+				}
 				cell.setCellStyle(cellStyle);
 				
-				cell = row.createCell(6);
-				if (vo.getFlow_in() == 1 ) {
-		        	cell.setCellValue("Accpet");
-		        } else if (vo.getFlow_in() == 2 ) {
-		        	cell.setCellValue("Block");
-		        } else {
-		        	cell.setCellValue(vo.getFlow_in_ver());
-		        }
+				cell = row.createCell(colNo++);
+				tempDataStr = (flag == ConstUtil.NA ? vo.getProtocol_text() : vo.getSrc_protocol_name());
+				cell.setCellValue(tempDataStr);
 				cell.setCellStyle(cellStyle);
 				
-				cell = row.createCell(7);
-				if (vo.getFlow_out() == 1 ) {
-		        	cell.setCellValue("Accpet");
-		        } else if (vo.getFlow_out() == 2 ) {
-		        	cell.setCellValue("Block");
-		        } else {
-		        	cell.setCellValue(vo.getFlow_out_ver());
-		        }
+				if ( flag == ConstUtil.NA ) {
+					cell = row.createCell(colNo++);
+					cell.setCellValue(vo.getFlow_in_ver());
+					cell.setCellStyle(cellStyle);
+					
+					cell = row.createCell(colNo++);
+					cell.setCellValue(vo.getFlow_out_ver());
+					cell.setCellStyle(cellStyle);
+				}
+				
+				cell = row.createCell(colNo++);
+				tempDataStr = (flag == ConstUtil.NA ? vo.getS_ip() : vo.getSrc_ip());
+				cell.setCellValue(tempDataStr);
 				cell.setCellStyle(cellStyle);
 				
-				cell = row.createCell(8);
-				cell.setCellValue(vo.getS_ip());
+				cell = row.createCell(colNo++);
+				tempDataStr = (flag == ConstUtil.NA ? vo.getB_ip() : vo.getProxy_ip());
+				cell.setCellValue(tempDataStr);
 				cell.setCellStyle(cellStyle);
 				
-				cell = row.createCell(9);
-				cell.setCellValue(vo.getB_ip());
+				cell = row.createCell(colNo++);
+				tempDataStr = (flag == ConstUtil.NA ? vo.getB_port() : vo.getProxy_port());
+				cell.setCellValue(tempDataStr);
 				cell.setCellStyle(cellStyle);
 				
-				cell = row.createCell(10);
-				cell.setCellValue(vo.getB_port());
+				cell = row.createCell(colNo++);
+				tempDataStr =  vo.getSrc_options_text().replace("<br/>", ",");
+				cell.setCellValue(tempDataStr.substring(0, tempDataStr.length() - 1));
 				cell.setCellStyle(cellStyle);
 				
-				cell = row.createCell(11);
-				cell.setCellValue(vo.getD_ip());
+				if ( flag == ConstUtil.CDS ) {
+					cell = row.createCell(colNo++);
+					cell.setCellValue(vo.getDst_protocol_name());
+					cell.setCellStyle(cellStyle);
+				}
+				
+				cell = row.createCell(colNo++);
+				tempDataStr = (flag == ConstUtil.NA ? vo.getD_ip() : vo.getDst_ip());
+				cell.setCellValue(tempDataStr);
 				cell.setCellStyle(cellStyle);
 				
-				cell = row.createCell(12);
-				cell.setCellValue(vo.getD_port());
+				cell = row.createCell(colNo++);
+				tempDataStr = (flag == ConstUtil.NA ? vo.getD_port() : Integer.toString(vo.getDst_port()));
+				cell.setCellValue(tempDataStr);
+				cell.setCellStyle(cellStyle);
+				
+				cell = row.createCell(colNo++);
+				tempDataStr =  vo.getDst_options_text().replace("<br/>", ",");
+				cell.setCellValue(tempDataStr.substring(0, tempDataStr.length() - 1));
 				cell.setCellStyle(cellStyle);
 				
 				i++;

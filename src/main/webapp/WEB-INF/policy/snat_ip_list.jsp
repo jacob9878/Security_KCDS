@@ -149,7 +149,7 @@
 															<c:set var="index" value="${1 + ((snatIpListInfo.page - 1) * snatIpListInfo.listCount)}"/>
 															<c:forEach var="snatIpList" items="${snatIpListInfo.snatIpList}" varStatus="policy" >
 																<tr id="row-${index}" onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick="clickListEventHN(this,'selectSnatIpIdx')">	
-																	<td class="hiddenRadio"><input type=radio id="selectSnatIpIdx" class="hiddenRadio" name="selectSnatIpIdx" value="${snatIpList.idx}"></td>
+																	<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectSnatIpIdx" value="${snatIpList.idx}"></td>
 																	<td><c:out value="${index}" /></td>
 																	<c:if test="${snatIpList.location eq '1'}">
 																		<td class="colorTdH">H</td>
@@ -291,7 +291,7 @@
 																	<c:set var="index" value="${1 + ((snatIpListInfo.naPage - 1) * snatIpListInfo.naListCount)}"/>
 																	<c:forEach var="naSnatIpList" items="${snatIpListInfo.naSnatIpList}" varStatus="policy" >
 																		<tr id="row-${index}" onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick="clickListEventHN(this,'selectNaSnatIpIdx')">	
-																			<td class="hiddenRadio"><input type=radio id="selectNaSnatIpIdx" class="hiddenRadio" name="selectNaSnatIpIdx" value="${naSnatIpList.idx}"></td>
+																			<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectNaSnatIpIdx" value="${naSnatIpList.idx}"></td>
 																			<td><c:out value="${index}" /></td>
 																			<c:if test="${naSnatIpList.location eq '1'}">
 																				<td class="colorTdH">H</td>
@@ -426,7 +426,7 @@
 																<c:set var="index" value="${1 + ((snatIpListInfo.cdsPage - 1) * snatIpListInfo.cdsListCount)}"/>
 																<c:forEach var="cdsSnatIpList" items="${snatIpListInfo.cdsSnatIpList}" varStatus="policy" >
 																	<tr id="row-${index}" onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick="clickListEventHN(this,'selectCdsSnatIpIdx')">	
-																		<td class="hiddenRadio"><input type=radio id="selectCdsSnatIpIdx" class="hiddenRadio" name="selectCdsSnatIpIdx" value="${cdsSnatIpList.idx}"></td>
+																		<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectCdsSnatIpIdx" value="${cdsSnatIpList.idx}"></td>
 																		<td><c:out value="${index}" /></td>
 																		<c:if test="${cdsSnatIpList.location eq '1'}">
 																			<td class="colorTdH">H</td>

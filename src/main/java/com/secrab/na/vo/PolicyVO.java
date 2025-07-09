@@ -32,15 +32,15 @@ public class PolicyVO {
 	private String s_ip; //na
 	private String src_ip; //cds
 	
-	private String b_ip;
+	private String b_ip; //na
+	private String proxy_ip; // cds
 	private String b_port;
 	
 	private String d_ip; //na
 	private String d_port; //cds
-	private String dst_ip; //na
+	private String dst_ip; //cds
 	private int dst_port; //cds
 	
-	private String proxy_ip;
 	private String proxy_port;
 	private int log_mode;
 	private int log_mask;

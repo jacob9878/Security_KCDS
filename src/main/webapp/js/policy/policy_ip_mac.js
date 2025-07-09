@@ -46,9 +46,8 @@ $(document).ready(function (){
 	var tabIds = $("#tabId").val().replace("#","");
 	$("#tab"+tabIds).click();
 	
-	$(".page_box").change(function(){
-		var form = document.getElementById(getFormId());
-		form.submit();
+	$(".page_box, .tableDiv .form-control").change(function(){
+		search();
 	});
 	
 	var csrfToken = $("meta[name='_csrf']").attr("content");

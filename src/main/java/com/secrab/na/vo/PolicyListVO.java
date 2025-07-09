@@ -39,6 +39,7 @@ public class PolicyListVO {
 	
 	private String tabId;
 	private Boolean syncTag;
+	private Boolean exportTag=false;
 	/* 현재 페이지 */
 	private int page = 1;
 	/* 한페이지에 보여줄 목록수 */

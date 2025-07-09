@@ -66,12 +66,8 @@ $(function() {
 	$(".colorTdH").parent().css("background-color", "#f1f0e8");
 	$(".colorTdN").parent().css("background-color", "#e9eff1");
 
-	$("#pageNumList").change(function(){
-		var page = $("#page").val(),
-			listCount = $("#pageNumList option:selected").val();
-		var form = document.getElementById("snatIpForm");
-		document.getElementById("page").value = page;
-		form.submit();
+	$(".page_box , .tableDiv .form-control").change(function(){
+		search();
 	});
 	
 	$("#snatIpRegistBtn").click(function(){
@@ -141,7 +137,7 @@ $(function() {
 });
 
 function search() {
-	var form = document.getElementById("snatIpForm");
+	var form = document.getElementById(getFormId());
 	var syncTag = $("#syncTag").val();
 	if ($(form).find('input[name="syncTag"]').length === 0) {
 		const newInput = $('<input>', {
@@ -154,7 +150,6 @@ function search() {
 		$('input[name="syncTag"]').val(syncTag);
 	}
 	form.submit();
-
 	return false;
 }
 
@@ -242,9 +237,6 @@ function modalRegistBtn(){
 	 
 	 var retObj = nullChk(objArr);
 	 if (!retObj.ret){
-		
-		event.stopPropagation();
-	    event.preventDefault();
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
 		
@@ -253,12 +245,8 @@ function modalRegistBtn(){
 	
 	retObj = validChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-        
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
-		
 		return;
     }
 	

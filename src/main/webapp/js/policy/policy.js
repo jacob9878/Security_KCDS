@@ -57,7 +57,6 @@ $(document).ready(function (){
 });
 
 $(function() {
-	
 	// 메뉴 클릭시 동기화 여부 확인 절차 추가
 	$('.sidebar-menu a').on('click', function (e) {
 		var syncTag = $("#syncTag").val();
@@ -67,9 +66,9 @@ $(function() {
 		}
 	});	
 	
-	$(".page_box").change(function(){
-		var form = document.getElementById(getFormId());
-		form.submit();
+	//변경 시 즉시 조회
+	$(".page_box, .tableDiv .form-control").change(function(){
+		search();
 	});
 	
 	//리스트 색상 초기화
@@ -595,6 +594,22 @@ $(function() {
 			$("#modalPolicyProxyPort").prop("disabled", false);
 		}
 	});
+	//엑셀 다운로드
+	$("#policyExcelBtn").click(function(){
+		var form = document.getElementById(getFormId());
+		if ($(form).find('input[name="exportTag"]').length === 0) {
+			const newInput = $('<input>', {
+				type: 'hidden',
+				name: 'exportTag',
+				value: true
+			});
+			$(form).append(newInput);
+		}else{
+			$('input[name="exportTag"]').val(true);
+		}
+		form.submit();
+		return false;
+	});
 });
 
 function search() {
@@ -609,6 +624,11 @@ function search() {
 		$(form).append(newInput);
 	}else{
 		$('input[name="syncTag"]').val(syncTag);
+	}
+	
+	console.log("cnt:"+$(form).find('input[name="exportTag"]').length);
+	if ($(form).find('input[name="exportTag"]').length !== 0) {
+		$('input[name="exportTag"]').val(false);
 	}
 	form.submit();
 	return false;
@@ -627,6 +647,9 @@ function goPage(page) {
 	}else{
 		$('input[name="syncTag"]').val(syncTag);
 	}
+	if ($(form).find('input[name="exportTag"]').length !== 0) {
+		$('input[name="exportTag"]').val(false);
+	}
 	document.getElementById("page").value = page;
 	form.submit();
 }
@@ -644,17 +667,12 @@ function cdsGoPage(page) {
 	}else{
 		$('input[name="syncTag"]').val(syncTag);
 	}
+	if ($(form).find('input[name="exportTag"]').length !== 0) {
+		$('input[name="exportTag"]').val(false);
+	}
 	document.getElementById("cdsPage").value = page;
 	form.submit();
 }
-
-function doExcel() {
-	var form = document.getElementById(getFormId());
-	form.action = "/policyExcel";
-	form.submit();
-	return false;
-}
-
 //정책 등록/수정 모달
 function modalRegistBtn(){
 	var tabId = $("#tabId").val(),
