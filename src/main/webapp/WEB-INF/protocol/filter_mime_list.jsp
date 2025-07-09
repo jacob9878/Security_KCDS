@@ -35,7 +35,7 @@
                     		<!-- mime_type_list 데이터 출력 -->
                     		<div class="mt-15">
 								<div class="listBox">
-									<div class="tableSubDiv20">
+									<div class="tableSubDiv40">
 										<table class="table-bordered tableList" id="mimeTable">
 											<colgroup>
 												<col width="1%"/>
@@ -52,7 +52,7 @@
 													<th width="20%">${msgs.TX103}</th>
 												</tr>
 											</thead>
-											<tbody>
+											<tbody class="tbodyLine">
 												<c:choose>
 													<c:when test="${mimeTypeListInfo.mimeCount eq 0}">
 														<tr>
@@ -99,7 +99,7 @@
                     		</div>
                     		<div class="mt-15">
                     			<div class="listBox">
-									<div class="tableSubDiv20">
+									<div class="tableSubDiv40">
 										<table class="table-bordered tableList" id="filterMimeTable">
 											<colgroup>
 												<col width="1%"/>
@@ -118,7 +118,7 @@
 													<th width="%">${msgs.TX103}</th>
 												</tr>
 											</thead>
-											<tbody>
+											<tbody class="tbodyLine">
 												<c:choose>
 													<c:when test="${mimeTypeListInfo.filterMimeCount eq 0}">
 						         						<tr>
@@ -129,14 +129,14 @@
 					         						<c:forEach var="filterMimeList" items="${mimeTypeListInfo.filterMimeList}" varStatus="filterMime">
 					         							<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='checkboxClickListEvent(this, "selectfilterMimeIdx")'>
 					         								<td><input type="checkbox" name="selectfilterMimeIdx" value="${filterMimeList.idx}"></td>
-					         								<td><c:out value="${filterMimeList.grp_name}"/></td>
-					         								<td class="<c:out value="${filterMimeList.blocked}"/>">
+					         								<td class="inLine"><c:out value="${filterMimeList.grp_name}"/></td>
+					         								<td class="inLine">
 						         								<c:choose>
 							         								<c:when test="${filterMimeList.blocked eq 1}">${msgs.TX125}</c:when>
 							         								<c:when test="${filterMimeList.blocked eq 2}">${msgs.TX126}</c:when>
 							         							</c:choose>
 						         							</td>
-					         								<td><c:out value="${filterMimeList.mime}" /></td>
+					         								<td class="inLine"><c:out value="${filterMimeList.mime}" /></td>
 					         							</tr>
 					         						</c:forEach>
 					         					</c:otherwise>

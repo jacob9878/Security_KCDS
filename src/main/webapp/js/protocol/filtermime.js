@@ -39,7 +39,7 @@ $(document).on('click', '#filterDeleteBtn', function(e) {
 
 $(function() {
 	
-	const columnIndex =2; // 병합할 열 인덱스 (0: 첫 번째 열)
+	const columnIndex =1; // 병합할 열 인덱스 (0: 첫 번째 열)
 	let prevCell = null;
 	let rowspan = 1;
 	$("#mimeTable tr").each(function () {
@@ -53,6 +53,19 @@ $(function() {
 			rowspan = 1;
 		}
 	});
+	
+	$("#filterMimeTable tr").each(function () {
+		const cell = $(this).find("td").eq(columnIndex);
+		if (prevCell && cell.text() === prevCell.text()) {
+			rowspan++;
+			prevCell.attr("rowspan", rowspan);
+			cell.hide(); // 현재 셀은 숨김
+		} else {
+			prevCell = cell;
+			rowspan = 1;
+		}
+	});
+	
 	
 	// mime 검색
 	$("#selectMime").on("keyup", function() {
