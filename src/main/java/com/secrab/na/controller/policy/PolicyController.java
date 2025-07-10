@@ -1012,8 +1012,8 @@ public class PolicyController {
 
 			// Column 너비 지정
 		    int colNo = 0;
-			sheet.setColumnWidth(colNo++, 3000); 
-			sheet.setColumnWidth(colNo++, 3000); 
+			sheet.setColumnWidth(colNo++, 2000); 
+			sheet.setColumnWidth(colNo++, 2500); 
 			sheet.setColumnWidth(colNo++, (flag == ConstUtil.NA ? 3000 : 6000)); 
 			sheet.setColumnWidth(colNo++, (flag == ConstUtil.NA ? 6000 : 3000));
 			sheet.setColumnWidth(colNo++, 3000); 
@@ -1036,7 +1036,7 @@ public class PolicyController {
 			// Cell 생성
 			ArrayList<String> colList;
 			if ( flag == ConstUtil.NA){
-				String[] naList = { "서비스 번호", "접속방향", "사용 여부", "정책이름", "권한", "프로토콜", "송신 프로토콜","수신 프로토콜","출발지 IP", "중계 IP", "중계 PORT", "출발지 옵션", "목적지 IP", "목적지 PORT", "목적지 옵션"};
+				String[] naList = { "서비스 번호", "접속방향", "사용 여부", "정책이름", "권한", "프로토콜", "송신 필터","수신 필터","출발지 IP", "중계 IP", "중계 PORT", "출발지 옵션", "목적지 IP", "목적지 PORT", "목적지 옵션"};
 				colList = new ArrayList<>(Arrays.asList(naList));
 			}
 			else{
@@ -1109,7 +1109,7 @@ public class PolicyController {
 						cell.setCellValue("송신");			
 					}
 					else {
-						cell.setCellValue("권한 없음");			
+						cell.setCellValue("권한없음");
 					}
 				}
 				cell.setCellStyle(cellStyle);
@@ -1146,7 +1146,7 @@ public class PolicyController {
 				
 				cell = row.createCell(colNo++);
 				tempDataStr =  vo.getSrc_options_text().replace("<br/>", ",");
-				cell.setCellValue(tempDataStr.substring(0, tempDataStr.length() - 1));
+				cell.setCellValue((tempDataStr.length() > 0 ? tempDataStr.substring(0, tempDataStr.length() - 1): tempDataStr));
 				cell.setCellStyle(cellStyle);
 				
 				if ( flag == ConstUtil.CDS ) {
@@ -1167,7 +1167,7 @@ public class PolicyController {
 				
 				cell = row.createCell(colNo++);
 				tempDataStr =  vo.getDst_options_text().replace("<br/>", ",");
-				cell.setCellValue(tempDataStr.substring(0, tempDataStr.length() - 1));
+				cell.setCellValue((tempDataStr.length() > 0 ? tempDataStr.substring(0, tempDataStr.length() - 1): tempDataStr));
 				cell.setCellStyle(cellStyle);
 				
 				i++;

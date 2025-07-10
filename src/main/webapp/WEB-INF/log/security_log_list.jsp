@@ -157,15 +157,15 @@
 													<col width="4%" />
 													<col width="4%" />
 													<col width="4%" />
-													<col width="4%" />
+													<col width="6%" />
 													<col width="4%" />
 													<col width="4%" />
 													<col width="4%" />
 													<col width="10%" />
-													<col width="6%" />
+													<col width="5%" />
 													<col width="4%" />
 													<col width="10%" />
-													<col width="6%" />
+													<col width="5%" />
 													<col width="4%" />
 													<col width="4%" />
 													<col width="12%" />
@@ -177,7 +177,7 @@
 											            <th width="4%">${msgs.TX071}</th>
 											            <th width="4%">${msgs.TX065}</th>
 											            <th width="4%">${msgs.DI010}</th>
-											            <th width="4%">${msgs.TX081}</th>
+											            <th width="6%">${msgs.TX081}</th>
 											            <th width="4%">${msgs.TX076}</th>
 											            <th width="4%">${msgs.TX082}</th>
 											            <th width="4%">
@@ -185,13 +185,13 @@
 											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 1}">${msgs.TX084}</c:if>
 											            </th>
 											            <th width="10%">${msgs.TX077}</th>
-											            <th width="6%">${msgs.TX078}</th>
+											            <th width="5%">${msgs.TX078}</th>
 											            <th width="4%">
 											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 2}">${msgs.TX085}</c:if>
 											            <c:if test="${securityLogListInfo.selectSecurityLogServer eq 1}">${msgs.TX086}</c:if>
 											            </th>
 											            <th width="10%">${msgs.TX079}</th>
-											            <th width="6%">${msgs.TX080}</th>
+											            <th width="5%">${msgs.TX080}</th>
 											            <th width="4%">${msgs.TX087}</th>
 											            <th width="4%">${msgs.TX088}</th>
 											            <th width="12%">${msgs.TX066}</th>
@@ -241,7 +241,8 @@
 																</td>
 																<td>
 																	<c:choose>
-																		<c:when test="${securityLogList.code eq 0}">${msgs.TX089}</c:when>
+																		<c:when test="${securityLogList.type > 4 and securityLogList.code eq 0}">${msgs.TX089}</c:when>
+																		<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 0}">${msgs.TX089}</c:when>
 																		<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 1}">${msgs.TX034}</c:when>
 																		<c:when test="${securityLogList.type eq 2 and securityLogList.code eq 2}">${msgs.TX091}</c:when>
 																		<c:when test="${securityLogList.type eq 5 and securityLogList.code eq 1}">${msgs.TX161}</c:when>
@@ -249,15 +250,15 @@
 																		<c:when test="${securityLogList.type eq 6 and securityLogList.code eq 3}">${msgs.TX163}</c:when>
 																		<c:when test="${securityLogList.type eq 6 and securityLogList.code eq 4}">${msgs.TX092}</c:when>
 																		<c:when test="${securityLogList.type eq 6 and securityLogList.code eq 5}">${msgs.TX164}</c:when>
-																		<c:when test="${securityLogList.type eq 6 and securityLogList.code eq 12 and securityLogList.code eq 13}">${msgs.TX155}</c:when>
+																		<c:when test="${securityLogList.type eq 6 and securityLogList.code eq 12 or securityLogList.code eq 13}">${msgs.TX155}</c:when>
 																		<c:when test="${securityLogList.type eq 6 and securityLogList.code >= 256 and securityLogList.code < 768}">${msgs.TX165}</c:when>
 																		<c:when test="${securityLogList.type eq 6 and securityLogList.code >= 768 and securityLogList.code < 1024}">${msgs.TX166}</c:when>
 																		<c:when test="${securityLogList.type eq 6 and securityLogList.code >= 1024 and securityLogList.code < 1536}">${msgs.TX167}</c:when>
 																		<c:when test="${securityLogList.type eq 6 and securityLogList.code >= 1536 and securityLogList.code < 4095}">${msgs.TX168}</c:when>
 																		<c:when test="${securityLogList.type eq 6 and securityLogList.code > 4095}">${msgs.TX169}</c:when>
-																		<c:otherwise>${msgs.TX081}</c:otherwise>
+																		<c:otherwise></c:otherwise>
 																	</c:choose>
-																	(${securityLogList.code})
+																	<c:if test="${securityLogList.code > 0}">(${securityLogList.code})</c:if>
 																</td>
 																<td>
 																	<c:choose>
