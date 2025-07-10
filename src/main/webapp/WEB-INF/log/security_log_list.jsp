@@ -70,8 +70,9 @@
 													<div class="form-control form-control2" id="selectSecurityLogTypeGrp" style="width: 100%;">
 									        			<div class="selectSecurityLogTypeDiv">
 									        				<label>
-										        				<input type="checkbox" id="all" name="selectSecurityLogType" data-toggle="checkbox" value="0" 
-										        					   <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '0')}">checked</c:if>/>${msgs.TX036}
+										        				<input type="checkbox" id="all" name="selectSecurityLogType" data-toggle="checkbox" value="" 
+										        					   <c:if test="${(not empty securityLogListInfo.selectSecurityLogType and fn:length(securityLogListInfo.selectSecurityLogType) > 9)
+             																		  or (securityLogListInfo.selectSecurityLogType eq '')}">checked</c:if>/>${msgs.TX036}
 										        			</label>
 										        		</div>
 									        			<div class="selectSecurityLogTypeDiv">
@@ -114,8 +115,10 @@
 											    </td>
 											</tr>
 											<tr>
-												<th class="securityLogTh">${msgs.TX020}</th>
-											    <td><input class="form-control form-control3" type="text" id="reservation" name="selectSecurityLogDate" value="${securityLogListInfo.selectSecurityLogDate}"></td>
+												<th class="securityLogTh">${msgs.TX076}</th>
+											    <td>
+											    	<input class="form-control form-control5" type="text" id="selectSecurityLogSessionId" name="selectSecurityLogSessionId" value="${securityLogListInfo.selectSecurityLogSessionId}" >
+											    </td>
 												<th class="securityLogTh">${msgs.TX077}</th>
 											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogSrcIp" name="selectSecurityLogSrcIp" value="${securityLogListInfo.selectSecurityLogSrcIp}" ></td>
 												<th class="securityLogTh">${msgs.TX078}</th>
@@ -126,9 +129,9 @@
 											    <td><input class="form-control form-control5" type="text" id="selectSecurityLogDstPort" name="selectSecurityLogDstPort" value="${securityLogListInfo.selectSecurityLogDstPort}" ></td>
 											</tr>
 											<tr>
-												<th class="securityLogTh">${msgs.TX076}</th>
+												<th class="securityLogTh">${msgs.TX020}</th>
 											    <td>
-											    	<input class="form-control form-control5" type="text" id="selectSecurityLogSessionId" name="selectSecurityLogSessionId" value="${securityLogListInfo.selectSecurityLogSessionId}" >
+											    	<input class="form-control form-control3" type="text" id="reservation" name="selectSecurityLogDate" value="${securityLogListInfo.selectSecurityLogDate}">
 											    </td>
 												<th class="securityLogTh">${msgs.TX081}</th>
 												<td>

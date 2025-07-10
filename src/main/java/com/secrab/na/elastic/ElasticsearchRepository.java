@@ -575,14 +575,17 @@ public class ElasticsearchRepository {
      	}
      	
      	// 보안 통제 로그 type 검색조건
-     	if(vo.getSelectSecurityLogType().equals("0") == false && vo.getSelectSecurityLogType() != "") {
+     	vo.setSelectSecurityLogType(vo.getSelectSecurityLogType().indexOf(',') == 0 ? "" : vo.getSelectSecurityLogType());
+     	if(!vo.getSelectSecurityLogType().equals("")) {
      		//terms 쿼리 안에 getSelectSystemLogType로 검색 조건을 넣어줘야함.
     		String[] typeArr = vo.getSelectSecurityLogType().split(",");
     		
     		// FieldValue를 List에 넣어서 쿼리로 조회해야함.
     		List<FieldValue> typeList = new ArrayList<FieldValue>();
     		for (String type : typeArr) {
-        		typeList.add(FieldValue.of(type));
+    			if ( !type.equals("") ) {
+    				typeList.add(FieldValue.of(type));
+    			}
 			}
     		
     		TermsQueryField termsQueryField = new TermsQueryField.Builder()
@@ -650,7 +653,7 @@ public class ElasticsearchRepository {
      	}
      	
      	// 보안 통제 로그 level 검색조건
-     	if(vo.getSecurityLogLevel().equals("0") == false && vo.getSecurityLogLevel() != "") {
+     	if(!vo.getSecurityLogLevel().equals("0,") && vo.getSecurityLogLevel() != "") {
      		//terms 쿼리 안에 getSelectSystemLogType로 검색 조건을 넣어줘야함.
     		String[] levelArr = vo.getSecurityLogLevel().split(",");
     		

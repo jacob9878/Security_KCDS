@@ -20,7 +20,7 @@ public class SecurityLogListVO {
 	
 	private int selectSecurityLogServer = 2;
 	private int selectSecurityLogLocation = -1;
-	private String selectSecurityLogType = "0";
+	private String selectSecurityLogType = "";
 	private String selectSecurityLogSrcIp = "";
 	private String selectSecurityLogSrcPort = "";
 	private String selectSecurityLogDstIp = "";
