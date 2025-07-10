@@ -23,13 +23,29 @@ $(function() {
 		form.submit();
 	});
 	
-	$('input:checkbox[name="securityLogType"]').click(function(){
-		if($('input:checkbox[name="securityLogType"]:checked').length > 1 && $('input[id="all"]').is(":checked") && $(this).val() != 0){
-			$('input:checkbox[id="all"]').prop("checked", false);
-		} else if($('input:checkbox[name="securityLogType"]:checked').length < 1){
-			$('input:checkbox[id="all"]').prop("checked", true);
-		} else if($('input:checkbox[name="securityLogType"]:checked').length > 5){
-			$('input:checkbox[id="all"]').prop("checked", true);
+	$('input:checkbox[name="selectSecurityLogType"]').click(function(){
+		if ( $(this).attr("id") == "all"){
+			$('input:checkbox[name="selectSecurityLogType"]').prop("checked", $(this).prop("checked"));
+		}
+		else{
+			if($('input:checkbox[name="selectSecurityLogType"]:checked').length > 1 && $('input[id="all"]').is(":checked") && $(this).val() != 0){
+				$('input:checkbox[id="all"]').prop("checked", false);
+			} else if($('input:checkbox[name="selectSecurityLogType"]:checked').length > 5){
+				$('input:checkbox[id="all"]').prop("checked", true);
+			}
+		}
+	});
+	
+	$('input:checkbox[name="securityLogLevel"]').click(function(){
+		if ( $(this).attr("id") == "logAll"){
+			$('input:checkbox[name="securityLogLevel"]').prop("checked", $(this).prop("checked"));
+		}
+		else{
+			if($('input:checkbox[name="securityLogLevel"]:checked').length > 1 && $('#logAll').is(":checked") && $(this).val() != 0){
+				$('#logAll').prop("checked", false);
+			} else if($('input:checkbox[name="securityLogLevel"]:checked').length > 4){
+				$('#logAll').prop("checked", true);
+			}
 		}
 	});
 	

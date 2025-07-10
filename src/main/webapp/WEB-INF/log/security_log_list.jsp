@@ -67,36 +67,55 @@
 											    </td>
 											    <th class="securityLogTh">${msgs.DI010}</th>
 											    <td>
-													<div class="form-control form-control2" id="selectSecurityLogTypeGrp" style="width: 556px;">
+													<div class="form-control form-control2" id="selectSecurityLogTypeGrp" style="width: 100%;">
 									        			<div class="selectSecurityLogTypeDiv">
-										        			<input type="checkbox" id="all" name="securityLogType" data-toggle="checkbox" value="0" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '0')}">checked="checked"</c:if>>${msgs.TX036}</input>
+									        				<label>
+										        				<input type="checkbox" id="all" name="selectSecurityLogType" data-toggle="checkbox" value="0" 
+										        					   <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '0')}">checked</c:if>/>${msgs.TX036}
+										        			</label>
 										        		</div>
 									        			<div class="selectSecurityLogTypeDiv">
-										        			<input type="checkbox" id="general" name="securityLogType" data-toggle="checkbox" value="1" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '1')}">checked="checked"</c:if>>${msgs.TX057}</input>
+									        				<label>
+										        				<input type="checkbox" id="general" name="selectSecurityLogType" data-toggle="checkbox" value="1" 
+										        					   <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '1')}">checked</c:if>/>${msgs.TX057}
+										        			</label>
 										        		</div>
 									        			<div class="selectSecurityLogTypeDiv">
-										        			<input type="checkbox" id="unauthorized_access" name="securityLogType" data-toggle="checkbox" value="2" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '2')}">checked="checked"</c:if>>${msgs.TX072}</input>
+									        				<label>
+										        				<input type="checkbox" id="unauthorized_access" name="selectSecurityLogType" data-toggle="checkbox" value="2" 
+										        					   <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '2')}">checked</c:if>/>${msgs.TX072}
+										        			</label>
 										        		</div>
 									        			<div class="selectSecurityLogTypeDiv">
-										        			<input type="checkbox" id="accept" name="securityLogType" data-toggle="checkbox" value="3" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '3')}">checked="checked"</c:if>>${msgs.TX073}</input>
+										        			<label>
+										        				<input type="checkbox" id="accept" name="selectSecurityLogType" data-toggle="checkbox" value="3" 
+										        					   <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '3')}">checked</c:if>/>${msgs.TX073}
+										        			</label>
 										        		</div>
 									        			<div class="selectSecurityLogTypeDiv">
-										        			<input type="checkbox" id="establish" name="securityLogType" data-toggle="checkbox" value="4" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '4')}">checked="checked"</c:if>>${msgs.TX074}</input>
+										        			<label>
+										        				<input type="checkbox" id="establish" name="selectSecurityLogType" data-toggle="checkbox" value="4" 
+										        					   <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '4')}">checked</c:if>/>${msgs.TX074}
+										        			</label>
 										        		</div>
 									        			<div class="selectSecurityLogTypeDiv">
-										        			<input type="checkbox" id="packet" name="securityLogType" data-toggle="checkbox" value="5" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '5')}">checked="checked"</c:if>>${msgs.TX064}</input>
+										        			<label>
+										        				<input type="checkbox" id="packet" name="selectSecurityLogType" data-toggle="checkbox" value="5" 
+										        					   <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '5')}">checked</c:if>/>${msgs.TX064}
+										        			</label>
 										        		</div>
 									        			<div class="selectSecurityLogTypeDiv">
-										        			<input type="checkbox" id="disconnect" name="securityLogType" data-toggle="checkbox" value="6" <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '6')}">checked="checked"</c:if>>${msgs.TX075}</input>
+										        			<label>
+										        				<input type="checkbox" id="disconnect" name="selectSecurityLogType" data-toggle="checkbox" value="6" 
+										        					   <c:if test="${fn:contains(securityLogListInfo.selectSecurityLogType, '6')}">checked</c:if>/>${msgs.TX075}
+										        			</label>
 										        		</div>
 									        		</div>
 											    </td>
-											    <th class="securityLogTh">${msgs.TX020}</th>
-											    <td><input class="form-control form-control3" type="text" id="reservation" name="selectSecurityLogDate" value="${securityLogListInfo.selectSecurityLogDate}"></td>
 											</tr>
 											<tr>
-												<th class="securityLogTh">${msgs.TX076}</th>
-											    <td><input class="form-control form-control5" type="text" id="selectSecurityLogSessionId" name="selectSecurityLogSessionId" value="${securityLogListInfo.selectSecurityLogSessionId}" ></td>
+												<th class="securityLogTh">${msgs.TX020}</th>
+											    <td><input class="form-control form-control3" type="text" id="reservation" name="selectSecurityLogDate" value="${securityLogListInfo.selectSecurityLogDate}"></td>
 												<th class="securityLogTh">${msgs.TX077}</th>
 											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogSrcIp" name="selectSecurityLogSrcIp" value="${securityLogListInfo.selectSecurityLogSrcIp}" ></td>
 												<th class="securityLogTh">${msgs.TX078}</th>
@@ -107,6 +126,10 @@
 											    <td><input class="form-control form-control5" type="text" id="selectSecurityLogDstPort" name="selectSecurityLogDstPort" value="${securityLogListInfo.selectSecurityLogDstPort}" ></td>
 											</tr>
 											<tr>
+												<th class="securityLogTh">${msgs.TX076}</th>
+											    <td>
+											    	<input class="form-control form-control5" type="text" id="selectSecurityLogSessionId" name="selectSecurityLogSessionId" value="${securityLogListInfo.selectSecurityLogSessionId}" >
+											    </td>
 												<th class="securityLogTh">${msgs.TX081}</th>
 												<td>
 													<select id="selectSecurityLogCodeType" name="selectSecurityLogCodeType" class="form-control form-control5">
@@ -125,6 +148,47 @@
 													<input class="form-control form-control14" type="number" id="selectSecurityLogCodeLte" name="selectSecurityLogCodeLte" placeholder="max" min="1"
 													value="${securityLogListInfo.selectSecurityLogCodeLte}" <c:if test="${securityLogListInfo.selectSecurityLogCodeType != '-1'}">disabled</c:if>>
 												</td>
+												<th class="securityLogTh">${msgs.TX179}${msgs.TX139}</th>
+												<td>
+													<div class="form-control form-control2" id="selectSecurityLogLog" style="width: 100%;">
+									        			<div class="selectSecurityLogTypeDiv">
+										        			<label>
+										        				<input type="checkbox" id="logAll" name="securityLogLevel" data-toggle="checkbox" value="0" 
+										        					   <c:if test="${fn:contains(securityLogListInfo.securityLogLevel, '0')}">checked</c:if>/>${msgs.TX036}
+										        			</label>
+										        		</div>
+									        			<div class="selectSecurityLogTypeDiv">
+										        			<label>
+										        				<input type="checkbox" id="log${msgs.TX060}" name="securityLogLevel" data-toggle="checkbox" value="1" 
+										        					   <c:if test="${securityLogListInfo.securityLogLevel eq '1' or fn:contains(securityLogListInfo.securityLogLevel, '1,')}">checked</c:if>/>${msgs.TX060}
+										        			</label>
+										        		</div>
+									        			<div class="selectSecurityLogTypeDiv">
+										        			<label>
+										        				<input type="checkbox" id="log${msgs.TX061}" name="securityLogLevel" data-toggle="checkbox" value="2" 
+										        					   <c:if test="${fn:contains(securityLogListInfo.securityLogLevel, '2')}">checked</c:if>/>${msgs.TX061}
+										        			</label>
+										        		</div>
+									        			<div class="selectSecurityLogTypeDiv">
+										        			<label>
+										        				<input type="checkbox" id="log${msgs.TX062}" name="securityLogLevel" data-toggle="checkbox" value="4" 
+										        					   <c:if test="${fn:contains(securityLogListInfo.securityLogLevel, '4')}">checked</c:if>/>${msgs.TX062}
+										        			</label>
+										        		</div>
+									        			<div class="selectSecurityLogTypeDiv">
+										        			<label>
+										        				<input type="checkbox" id="log${msgs.TX063}" name="securityLogLevel" data-toggle="checkbox" value="8" 
+										        					   <c:if test="${fn:contains(securityLogListInfo.securityLogLevel, '8')}">checked</c:if>/>${msgs.TX063}
+										        			</label>
+										        		</div>
+									        			<div class="selectSecurityLogTypeDiv">
+										        			<label>
+										        				<input type="checkbox" id="log${msgs.TX064}" name="securityLogLevel" data-toggle="checkbox" value="16" 
+										        					   <c:if test="${fn:contains(securityLogListInfo.securityLogLevel, '16')}">checked</c:if>/>${msgs.TX064}
+										        			</label>
+										        		</div>
+									        		</div>
+											    </td>
 											</tr>
 										</tbody>
 									</table>
@@ -157,6 +221,7 @@
 													<col width="4%" />
 													<col width="4%" />
 													<col width="4%" />
+													<col width="4%" />
 													<col width="6%" />
 													<col width="4%" />
 													<col width="4%" />
@@ -177,6 +242,7 @@
 											            <th width="4%">${msgs.TX071}</th>
 											            <th width="4%">${msgs.TX065}</th>
 											            <th width="4%">${msgs.DI010}</th>
+											            <th width="4%">${msgs.TX059}</th>
 											            <th width="6%">${msgs.TX081}</th>
 											            <th width="4%">${msgs.TX076}</th>
 											            <th width="4%">${msgs.TX082}</th>
@@ -228,16 +294,26 @@
 																	<c:out value="${securityLogList.node}" />
 																</td>
 																<td>
-																<c:choose>
-																	<c:when test="${securityLogList.type eq 1}">${msgs.TX057}</c:when>
-																	<c:when test="${securityLogList.type eq 2}">${msgs.TX072}</c:when>
-																	<c:when test="${securityLogList.type eq 3}">${msgs.TX073}</c:when>
-																	<c:when test="${securityLogList.type eq 4}">${msgs.TX074}</c:when>
-																	<c:when test="${securityLogList.type eq 5}">${msgs.TX064}</c:when>
-																	<c:when test="${securityLogList.type eq 6}">${msgs.TX075}</c:when>
-																	<c:when test="${securityLogList.type eq -1}"></c:when>
-																	<c:otherwise><c:out value="${securityLogList.type}" /></c:otherwise>
-																</c:choose>
+																	<c:choose>
+																		<c:when test="${securityLogList.type eq 1}">${msgs.TX057}</c:when>
+																		<c:when test="${securityLogList.type eq 2}">${msgs.TX072}</c:when>
+																		<c:when test="${securityLogList.type eq 3}">${msgs.TX073}</c:when>
+																		<c:when test="${securityLogList.type eq 4}">${msgs.TX074}</c:when>
+																		<c:when test="${securityLogList.type eq 5}">${msgs.TX064}</c:when>
+																		<c:when test="${securityLogList.type eq 6}">${msgs.TX075}</c:when>
+																		<c:when test="${securityLogList.type eq -1}"></c:when>
+																		<c:otherwise><c:out value="${securityLogList.type}" /></c:otherwise>
+																	</c:choose>
+																</td>
+																<td>
+																	<c:choose>
+																		<c:when test="${securityLogList.level eq 1}">${msgs.TX060}</c:when>
+																		<c:when test="${securityLogList.level eq 2}">${msgs.TX061}</c:when>
+																		<c:when test="${securityLogList.level eq 4}">${msgs.TX062}</c:when>
+																		<c:when test="${securityLogList.level eq 8}">${msgs.TX063}</c:when>
+																		<c:when test="${securityLogList.level eq 16}">${msgs.TX064}</c:when>
+																		<c:otherwise><c:out value="${securityLogList.level}" /></c:otherwise>
+																	</c:choose>
 																</td>
 																<td>
 																	<c:choose>
@@ -335,6 +411,8 @@
 																</td>
 																<td><c:out value="${securityLogList.message}" /></td>
 																<td><c:out value="${securityLogList.timestamp}" /></td>
+															</tr>
+															<tr id="selecetList" class="hide">
 															</tr>
 															<c:set var="index" value="${index+1}"/>
 														</c:forEach>

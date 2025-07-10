@@ -649,6 +649,26 @@ public class ElasticsearchRepository {
 					)._toQuery());
      	}
      	
+     	// 보안 통제 로그 level 검색조건
+     	if(vo.getSecurityLogLevel().equals("0") == false && vo.getSecurityLogLevel() != "") {
+     		//terms 쿼리 안에 getSelectSystemLogType로 검색 조건을 넣어줘야함.
+    		String[] levelArr = vo.getSecurityLogLevel().split(",");
+    		
+    		// FieldValue를 List에 넣어서 쿼리로 조회해야함.
+    		List<FieldValue> levelList = new ArrayList<FieldValue>();
+    		for (String level : levelArr) {
+    			levelList.add(FieldValue.of(level));
+			}
+    		
+    		TermsQueryField termsQueryField = new TermsQueryField.Builder()
+						.value(levelList)
+						.build();
+            totalQuery.must(TermsQuery.of(t -> t
+					.terms(termsQueryField)
+					.field("level")
+				)._toQuery());
+     	}
+     	
         // 검색 결과를 가져온다.
      	SearchResponse<Object> response = null;
      	BoolQuery totals = totalQuery.build();
@@ -660,7 +680,8 @@ public class ElasticsearchRepository {
 		  			.size(listCount) 
 		  			.from(pageStart) 
 		  			.index(index)
-		  			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+		  			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc))))
+        			.sort(st -> st.field( FieldSort.of(f -> f.field("session_id").order(SortOrder.Desc)))));
         }else {
         	req = SearchRequest.of(sr -> sr 
         			.trackTotalHits(h ->h.enabled(Boolean.TRUE)) 
@@ -668,7 +689,8 @@ public class ElasticsearchRepository {
         			.from(pageStart) 
         			.index(index)
         			.query(totals._toQuery())
-        			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+        			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc))))
+        			.sort(st -> st.field( FieldSort.of(f -> f.field("session_id").order(SortOrder.Desc)))));
         }
         // 검색 요청 후 응답해주는 response 
      	response = (server < 2) ? cdsClient.search(req, Object.class) : client.search(req, Object.class);

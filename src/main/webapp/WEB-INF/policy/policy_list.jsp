@@ -493,9 +493,9 @@
 											    <th>${msgs.TX098}</th>
 											    <td>
 											    	<select id="selectCdsPolicyUse" name="selectPolicyUse" class="form-control">
-													  <option value="0">${msgs.TX036}</option>
-													  <option value="2" <c:if test="${policyListInfo.selectPolicyUse eq 2}">selected</c:if>>${msgs.TX099}</option>
-													  <option value="1" <c:if test="${policyListInfo.selectPolicyUse eq 1}">selected</c:if>>${msgs.TX098}</option>
+													  <option value="-1">${msgs.TX036}</option>
+													  <option value="0" <c:if test="${policyListInfo.selectPolicyUse eq 0}">selected</c:if>>${msgs.TX100}</option>
+													  <option value="1" <c:if test="${policyListInfo.selectPolicyUse eq 1}">selected</c:if>>${msgs.TX099}</option>
 													</select>
 											    </td>
 											    <th>${msgs.TX107}</th>
