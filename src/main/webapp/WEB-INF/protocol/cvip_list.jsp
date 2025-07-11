@@ -259,7 +259,6 @@
 	                          		<div class="div_right_top div_cvip_right_top" style="height: 24%;">
 		                            	<div class="btnDiv">
 		                            		<span id="typeRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX008}"></span>
-		                            		<!-- <span id="headerCopyBtn" class="copyBtn"></span> -->
 				                            <span id="typeModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX009}"></span>
 				                            <span id="typeDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX010}"></span>
 		                            	</div>
@@ -313,7 +312,8 @@
 																<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectCvipTypeIdx")'>	
 																	<td class="hiddenRadio">
 																		<input type=radio class="hiddenRadio" name="selectCvipTypeIdx" value="${cvipTypeList.type_idx}"
-																		<c:if test="${cvipListInfo.type_idx eq cvipTypeList.type_idx}">checked</c:if>>
+																		<c:if test="${cvipListInfo.type_idx eq cvipTypeList.type_idx}">checked</c:if>
+																		<c:if test="${cvipListInfo.typeCount eq 1}">checked</c:if>>
 																	</td>
 																	<td><c:out value="${cvipTypeList.type_idx}" /></td>
 																	<td><c:out value="${cvipTypeList.len_col_no}" /></td>

@@ -127,7 +127,10 @@ public class CvipController {
 							vo.setTypeCount(cvipMapper.selectCvipTypeCnt(vo));
 							vo.setCvipTypeList(cvipMapper.selectCvipType(vo));
 							//type member
-							if ( vo.getType_idx() > 0) {
+							if ( vo.getType_idx() > 0 || vo.getTypeCount() > 0) {
+								if ( vo.getType_idx() < 1 ) {
+									vo.setType_idx(vo.getCvipTypeList().get(0).getType_idx());
+								}
 								vo.setTypeMemCount(cvipMapper.selectCvipTypeMemberCnt(vo));
 								vo.setCvipTypeMemberList(cvipMapper.selectCvipTypeMember(vo));
 							}
