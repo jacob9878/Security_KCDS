@@ -120,18 +120,18 @@
 											    	<input class="form-control form-control5" type="text" id="selectSecurityLogSessionId" name="selectSecurityLogSessionId" value="${securityLogListInfo.selectSecurityLogSessionId}" >
 											    </td>
 												<th class="securityLogTh">${msgs.TX077}</th>
-											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogSrcIp" name="selectSecurityLogSrcIp" value="${securityLogListInfo.selectSecurityLogSrcIp}" ></td>
+											    <td><input class="form-control form-control5" type="text" id="selectSecurityLogSrcIp" name="selectSecurityLogSrcIp" value="${securityLogListInfo.selectSecurityLogSrcIp}" ></td>
 												<th class="securityLogTh">${msgs.TX078}</th>
 											    <td><input class="form-control form-control5" type="text" id="selectSecurityLogSrcPort" name="selectSecurityLogSrcPort" value="${securityLogListInfo.selectSecurityLogSrcPort}" ></td>
 												<th class="securityLogTh">${msgs.TX079}</th>
-											    <td><input class="form-control form-control6" type="text" id="selectSecurityLogDstIp" name="selectSecurityLogDstIp" value="${securityLogListInfo.selectSecurityLogDstIp}" ></td>
+											    <td><input class="form-control form-control5" type="text" id="selectSecurityLogDstIp" name="selectSecurityLogDstIp" value="${securityLogListInfo.selectSecurityLogDstIp}" ></td>
 												<th class="securityLogTh">${msgs.TX080}</th>
 											    <td><input class="form-control form-control5" type="text" id="selectSecurityLogDstPort" name="selectSecurityLogDstPort" value="${securityLogListInfo.selectSecurityLogDstPort}" ></td>
 											</tr>
 											<tr>
 												<th class="securityLogTh">${msgs.TX020}</th>
 											    <td>
-											    	<input class="form-control form-control3" type="text" id="reservation" name="selectSecurityLogDate" value="${securityLogListInfo.selectSecurityLogDate}">
+											    	<input class="form-control form-control15" type="text" id="reservation" name="selectSecurityLogDate" value="${securityLogListInfo.selectSecurityLogDate}">
 											    </td>
 												<th class="securityLogTh">${msgs.TX081}</th>
 												<td>

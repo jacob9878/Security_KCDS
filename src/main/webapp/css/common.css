@@ -571,7 +571,7 @@ li.treeview.focus > a > .tree_drop {
 	padding: 5px 3px;
 }
 .securityLogTable > tbody > tr > .securityLogTh {
-	width: 7%;	
+	width: 8%;	
 }
 .table > tbody > tr > th,
 .table > tbody > tr > td {
@@ -644,7 +644,7 @@ li.treeview.focus > a > .tree_drop {
 	width: 545px;
 }
 .form-control3 {
-	width: 257px;
+	width: 240px;
 }
 .form-control4 {
 	width: 222px;
@@ -692,7 +692,12 @@ li.treeview.focus > a > .tree_drop {
 }
 
 .form-control14 {
-	width: 72px;
+	width: 78px;
+	margin-left:-2px;
+}
+
+.form-control15 {
+	width: 304px;
 }
 
 .selectSystemLogTypeDiv, .selectSecurityLogTypeDiv, .selectSelfTestLogTypeDiv, .selectSystemLogLevelDiv{
@@ -3042,4 +3047,15 @@ td.tooltip-col {
     font-weight: bold;
     color: #413425;
     font-size: 20px !important;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox  */
+input[type='number'] {
+  -moz-appearance: textfield;
 }

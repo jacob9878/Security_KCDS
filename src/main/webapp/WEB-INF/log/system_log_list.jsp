@@ -71,26 +71,11 @@
                                          <option value="2" <c:if test="${systemLogListInfo.selectSystemLogLocation eq 2}">selected</c:if>>N (Normal Security Domain)</option>
                                        </select>
                                      </td>
-                                     <th>${msgs.DI010}</th>
-                                              <td>
-                                                  <div class="form-control" id="selectSystemLogTypeGrp">
-                                                     <div class="selectSystemLogTypeDiv">
-                                                           <input type="checkbox" id="all" data-toggle="checkbox" value="0"  <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"> <c:if test="${type =='0'}">checked="checked"</c:if> </c:forEach>>${msgs.TX036}</input>
-                                                     </div>
-                                                  <div class="selectSystemLogTypeDiv">
-                                                           <input type="checkbox" id="general" name="systemLogType" data-toggle="checkbox" value="1" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"><c:if test="${type =='0'|| type=='1'}">checked="checked"</c:if></c:forEach>>${msgs.TX057}</input>
-                                                  </div>
-                                                  <div class="selectSystemLogTypeDiv">
-                                                        <input type="checkbox" id="start" name="systemLogType" data-toggle="checkbox" value="2" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"><c:if test="${type =='0'|| type=='2'}">checked="checked"</c:if></c:forEach>>${msgs.TX055}</input>
-                                                  </div>
-                                                  <div class="selectSystemLogTypeDiv">
-                                                        <input type="checkbox" id="stop" name="systemLogType" data-toggle="checkbox" value="3" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"><c:if test="${type =='0'|| type=='3'}">checked="checked"</c:if></c:forEach>>${msgs.TX056}</input>
-                                                  </div>
-                                               </div>
-                                           </td>
                                      <th>${msgs.TX058}</th>
                                      <td><input class="form-control" type="text" id="selectSystemLogModule" name="selectSystemLogModule" value="${systemLogListInfo.selectSystemLogModule}" ></td>
-                                    <th>${msgs.TX059}</th>
+								</tr>
+								<tr>
+									<th>${msgs.TX059}</th>
                                      <td>
                                         <div class="form-control form-control7" id="selectSystemLogLevelGrp">
                                            <div class="selectSystemLogLevelDiv">
@@ -116,6 +101,23 @@
                                            </div>
                                        </div>
                                      </td>
+                                     <th>${msgs.DI010}</th>
+                                      <td>
+                                          <div class="form-control" id="selectSystemLogTypeGrp" style="width: 100%">
+                                             <div class="selectSystemLogTypeDiv">
+                                                   <input type="checkbox" id="all" data-toggle="checkbox" value="0"  <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"> <c:if test="${type =='0'}">checked="checked"</c:if> </c:forEach>>${msgs.TX036}</input>
+                                             </div>
+                                          <div class="selectSystemLogTypeDiv">
+                                                   <input type="checkbox" id="general" name="systemLogType" data-toggle="checkbox" value="1" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"><c:if test="${type =='0'|| type=='1'}">checked="checked"</c:if></c:forEach>>${msgs.TX057}</input>
+                                          </div>
+                                          <div class="selectSystemLogTypeDiv">
+                                                <input type="checkbox" id="start" name="systemLogType" data-toggle="checkbox" value="2" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"><c:if test="${type =='0'|| type=='2'}">checked="checked"</c:if></c:forEach>>${msgs.TX055}</input>
+                                          </div>
+                                          <div class="selectSystemLogTypeDiv">
+                                                <input type="checkbox" id="stop" name="systemLogType" data-toggle="checkbox" value="3" <c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"><c:if test="${type =='0'|| type=='3'}">checked="checked"</c:if></c:forEach>>${msgs.TX056}</input>
+                                          </div>
+                                       </div>
+                                   	</td>
                                  </tr>
                               </tbody>
                            </table>
