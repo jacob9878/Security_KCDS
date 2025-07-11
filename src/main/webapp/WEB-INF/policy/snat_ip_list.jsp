@@ -33,27 +33,28 @@
 				<section class="content">
 					<ul class="nav menu-tab">
 						 <li class="nav-item active">
-						   <a class="nav-link active" data-toggle="tab" href="#snatip">${msgs.MN045}</a>
+						   <a id="tabsnatip" class="nav-link active" data-toggle="tab" href="#snatip">${msgs.MN045}</a>
 						 </li>
 						 <c:if test="${userlevel eq 999}">
 							 <li class="nav-item">
-							   <a class="nav-link" data-toggle="tab" href="#nasnatip">${msgs.MN035}</a>
+							   <a id="tabnasnatip" class="nav-link" data-toggle="tab" href="#nasnatip">${msgs.MN035}</a>
 							 </li>
 							 <li class="nav-item">
-							   <a class="nav-link" data-toggle="tab" href="#cdssnatip">${msgs.MN034}</a>
+							   <a id="tabcdssnatip" class="nav-link" data-toggle="tab" href="#cdssnatip">${msgs.MN034}</a>
 							 </li>
 						 </c:if>
 					</ul>
 						
 					<div class="excelDiv tabDiv">
 						<span id="snatIpSyncBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
-						<input type="hidden" id="tabId" name="tabId" value="#snatip"/>
-						<input type="hidden" id="syncTag" name="syncTag" value="${snatIpListInfo.syncTag}"/>
+						<input type="hidden" id="tabId" name="tabId" value="${tabId}"/>
+						<input type="hidden" id="syncTag" name="syncTag" value="${syncTag}"/>
 					</div>
 						
 					<div class="box-body tab-pane fade show active in" id="snatip">
-						<form id="snatIpForm" commandName="snatIpListInfo" action="snatIp" method="POST">
+						<form id="snatIpForm" action="snatIp" method="POST">
 						<input type="hidden" id="page" name="page" value="${snatIpListInfo.page}"/>
+						<input type="hidden" name="tabId" value="${tabId}"/>
 						<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 		                     <div class="content">
 		                       	<div class="tableDiv">
@@ -71,8 +72,9 @@
 												<th>사용여부</th>
 												<td>
 													<select id="selectSnatIpEnable" name="selectSnatIpEnable" class="form-control">
+														<option value="-1">전체</option>
 														<option value="1" <c:if test="${snatIpListInfo.selectSnatIpEnable eq 1}">selected</c:if>>사용</option>
-														<option value="0">미사용</option> 
+														<option value="0" <c:if test="${snatIpListInfo.selectSnatIpEnable eq 0}">selected</c:if>>미사용</option> 
 													</select>
 												</td>
 												<th>Source-IP</th>
@@ -92,7 +94,7 @@
 									</table>
 			                       	
 			                       	<div class="search_btn">
-										<button class="btn" onclick="search()">검색</button>
+										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
 		                       	</div>
 			                       	
@@ -194,10 +196,10 @@
 			          	</div>
 			          	
 			          	<div class="box-body tab-pane fade" id="nasnatip" >
-				          	<form id="naSnatIpForm" commandName="naSnatIpInfo" action="snatIp" method="POST">
+				          	<form id="naSnatIpForm" action="snatIp" method="POST">
 				          		<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 				          		<input type="hidden" id="naPage" name="naPage" value="${snatIpListInfo.naPage}"/>
-								<input type="hidden" id="naSnatIpTab" name="naSnatIpTab" value="${snatIpListInfo.naSnatIpTab}"/>
+				          		<input type="hidden" name="tabId" value="${tabId}"/>
 			                       	<div class="content">
 			                       		<div class="tableDiv">
 			                       			<table class="table">
@@ -212,8 +214,9 @@
 													    <th>사용여부</th>
 														<td>
 															<select id="selectNaSnatIpEnable" name="selectNaSnatIpEnable" class="form-control">
+																<option value="-1">전체</option>
 																<option value="1" <c:if test="${snatIpListInfo.selectNaSnatIpEnable eq 1}">selected</c:if>>사용</option>
-																<option value="0">미사용</option> 
+																<option value="0" <c:if test="${snatIpListInfo.selectNaSnatIpEnable eq 0}">selected</c:if>>미사용</option> 
 															</select>
 														</td>
 														<th>Source-IP</th>
@@ -233,7 +236,7 @@
 											</table>
 				                       	
 				                       		<div class="search_btn">
-												<button class="btn" onclick="nasearch()">검색</button>
+												<button class="btn" onclick="search()">${msgs.TX031}</button>
 											</div>
 			                       		</div>
 				                       	
@@ -335,10 +338,10 @@
 				                </form>
 			          	</div>
 			          	<div class="box-body tab-pane fade" id="cdssnatip" >
-			          		<form id="cdsSnatIpForm" commandName="cdsSnatIpInfo" action="snatIp" method="POST">
+			          		<form id="cdsSnatIpForm" action="snatIp" method="POST">
 			          			<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 								<input type="hidden" id="cdsPage" name="cdsPage" value="${snatIpListInfo.cdsPage}"/>
-								<input type="hidden" id="cdsSnatIpTab" name="cdsSnatIpTab" value="${snatIpListInfo.cdsSnatIpTab}"/>
+								<input type="hidden" name="tabId" value="${tabId}"/>
 			          			<div class="content">
 			          				<div class="tableDiv">
 			          					<table class="table">
@@ -353,8 +356,9 @@
 												     <th>사용여부</th>
 													 <td>
 														<select id="selectCdsSnatIpEnable" name="selectCdsSnatIpEnable" class="form-control">
+															<option value="-1">전체</option>
 															<option value="1" <c:if test="${snatIpListInfo.selectCdsSnatIpEnable eq 1}">selected</c:if>>사용</option>
-															<option value="0">미사용</option> 
+															<option value="0" <c:if test="${snatIpListInfo.selectCdsSnatIpEnable eq 0}">selected</c:if>>미사용</option> 
 														</select>
 													</td>
 													<th>Source-IP</th>
@@ -373,7 +377,7 @@
 			          						</tbody>				
 			          					</table>
 			          					<div class="search_btn">
-											<button class="btn" onclick="cdssearch()">검색</button>
+											<button class="btn" onclick="search()">${msgs.TX031}</button>
 										</div>
 			          				</div>
 			          				<div class="mt-10">

@@ -6,7 +6,7 @@
 		SELECT * FROM snat_ip
 		WHERE 1=1
 		<if test="selectCdsSnatIpLocation > 0">AND location = #{selectCdsSnatIpLocation}</if>
-		<if test="selectCdsSnatIpEnable != '' and selectCdsSnatIpEnable != null">AND enabled like CONCAT('%',#{selectCdsSnatIpEnable},'%')</if>
+		<if test="selectCdsSnatIpEnable > -1">AND enabled = #{selectCdsSnatIpEnable}</if>
 		<if test="inputCdsSourceIp != '' and inputCdsSourceIp != null">AND org_ip like CONCAT('%',#{inputCdsSourceIp},'%')</if>
 		<if test="inputCdsNATIp != '' and inputCdsNATIp != null">AND nat_ip like CONCAT('%',#{inputCdsNATIp},'%')</if>
 		<if test="inputCdsName != '' and inputCdsName != null">AND label like CONCAT('%',#{inputCdsName},'%')</if>
@@ -18,7 +18,7 @@
 		SELECT count(*) FROM snat_ip
 		WHERE 1=1
 		<if test="selectCdsSnatIpLocation > 0">AND location = #{selectCdsSnatIpLocation}</if>
-		<if test="selectCdsSnatIpEnable != '' and selectCdsSnatIpEnable != null">AND enabled like CONCAT('%',#{selectCdsSnatIpEnable},'%')</if>
+		<if test="selectCdsSnatIpEnable > -1">AND enabled = #{selectCdsSnatIpEnable}</if>
 		<if test="inputCdsSourceIp != '' and inputCdsSourceIp != null">AND org_ip like CONCAT('%',#{inputCdsSourceIp},'%')</if>
 		<if test="inputCdsNATIp != '' and inputCdsNATIp != null">AND nat_ip like CONCAT('%',#{inputCdsNATIp},'%')</if>
 		<if test="inputCdsName != '' and inputCdsName != null">AND label like CONCAT('%',#{inputCdsName},'%')</if>
@@ -26,15 +26,6 @@
 	
 	<select id="selectMaxIdx" resultType="int">
 		SELECT IFNULL(MAX(idx),0) as idx FROM snat_ip
-	</select>
-	
-	<select id="insCdsSnatIp" parameterType="CdsSnatIpVO">
-		INSERT INTO snat_ip
-		(idx,enabled, location, label, org_ip, nat_ip)
-		VALUES
-		(#{idx}, #{enabled}, #{location}, #{label}, #{org_ip}, #{nat_ip})
-		ON DUPLICATE KEY UPDATE
-		enabled = #{enabled}, location = #{location}, label = #{label}, org_ip = #{org_ip}, nat_ip = #{nat_ip}
 	</select>
 	
 	<select id="selectCdsSnatIpModifyView" resultType="SnatIpVO" parameterType="SnatIpVO">

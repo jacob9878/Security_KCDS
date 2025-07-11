@@ -14,7 +14,7 @@ import lombok.ToString;
 public class SnatIpListVO {
 	private List<SnatIpVO> snatIpList;
 	private int selectSnatIpLocation;
-	private int selectSnatIpEnable;
+	private int selectSnatIpEnable = -1;
 	private String inputSourceIp;
 	private String inputNATIp;
 	private String inputName;
@@ -33,11 +33,12 @@ public class SnatIpListVO {
 	
 	private List<SnatIpVO> naSnatIpList;
 	private int selectNaSnatIpLocation;
-	private int selectNaSnatIpEnable;
+	private int selectNaSnatIpEnable = -1;
 	private String inputNaSourceIp;
 	private String inputNaNATIp;
 	private String inputNaName;
 	
+	private String tabId;
 	
 	/* NA 현재 페이지 */
 	private int naPage = 1;
@@ -50,13 +51,11 @@ public class SnatIpListVO {
 	/* NA 현재 페이지 시작점 */
 	private int naPageIndex = 0;
 	
-	private String naSnatIpTab = "";
-	
 	private List<SnatIpVO> cdsSnatIpList;
 	//private String filterLanguage;
 	
 	private int selectCdsSnatIpLocation;
-	private int selectCdsSnatIpEnable;
+	private int selectCdsSnatIpEnable = -1;
 	private String inputCdsSourceIp;
 	private String inputCdsNATIp;
 	private String inputCdsName;
@@ -71,7 +70,5 @@ public class SnatIpListVO {
 	private int cdsPages = 0;
 	/* CDS 현재 페이지 시작점 */
 	private int cdsPageIndex = 0;
-	
-	private String cdsSnatIpTab = "";
 
 }

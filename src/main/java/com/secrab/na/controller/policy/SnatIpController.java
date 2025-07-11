@@ -233,9 +233,11 @@ public class SnatIpController {
 						vo.setCdsSnatIpList(cdsSnatIpList);
 						vo.setCdsCount(cdsSTotalCount);
 						vo.setCdsPages(cdsSnatPages);
-						
-						vo.setSyncTag(vo.getSyncTag() == null ? true : vo.getSyncTag());
 						mav.addObject("snatIpListInfo", vo);
+						
+						req.getSession().setAttribute("tabId", (vo.getTabId() == "" ? "#snatip" : vo.getTabId()));
+						vo.setSyncTag(vo.getSyncTag() == null ? true : vo.getSyncTag());
+						req.getSession().setAttribute("syncTag", vo.getSyncTag() == null ? true : vo.getSyncTag());
 					}
 				}else {
 					if(sessionChk.equals("duplicate")) {

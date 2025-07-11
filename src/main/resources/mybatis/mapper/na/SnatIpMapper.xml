@@ -6,7 +6,7 @@
 		SELECT * FROM snat_ip
 		WHERE 1=1
 		<if test="selectSnatIpLocation > 0">AND location = #{selectSnatIpLocation}</if>
-		<if test="selectSnatIpEnable != '' and selectSnatIpEnable != null">AND enabled like CONCAT('%',#{selectSnatIpEnable},'%')</if>
+		<if test="selectSnatIpEnable > -1">AND enabled = #{selectSnatIpEnable}</if>
 		<if test="inputSourceIp != '' and inputSourceIp != null">AND org_ip like CONCAT('%',#{inputSourceIp},'%')</if>
 		<if test="inputNATIp != '' and inputNATIp != null">AND nat_ip like CONCAT('%',#{inputNATIp},'%')</if>
 		<if test="inputName != '' and inputName != null">AND label like CONCAT('%',#{inputName},'%')</if>
@@ -18,7 +18,7 @@
 		SELECT count(*) FROM snat_ip
 		WHERE 1=1
 		<if test="selectSnatIpLocation > 0">AND location = #{selectSnatIpLocation}</if>
-		<if test="selectSnatIpEnable != '' and selectSnatIpEnable != null">AND enabled like CONCAT('%',#{selectSnatIpEnable},'%')</if>
+		<if test="selectSnatIpEnable > -1">AND enabled = #{selectSnatIpEnable}</if>
 		<if test="inputSourceIp != '' and inputSourceIp != null">AND org_ip like CONCAT('%',#{inputSourceIp},'%')</if>
 		<if test="inputNATIp != '' and inputNATIp != null">AND nat_ip like CONCAT('%',#{inputNATIp},'%')</if>
 		<if test="inputName != '' and inputName != null">AND label like CONCAT('%',#{inputName},'%')</if>
@@ -29,7 +29,7 @@
 		SELECT * FROM snat_ip
 		WHERE 1=1
 		<if test="selectNaSnatIpLocation > 0">AND location = #{selectNaSnatIpLocation}</if>
-		<if test="selectNaSnatIpEnable != '' and selectNaSnatIpEnable != null">AND enabled like CONCAT('%',#{selectNaSnatIpEnable},'%')</if>
+		<if test="selectNaSnatIpEnable > -1">AND enabled = #{selectNaSnatIpEnable}</if>
 		<if test="inputNaSourceIp != '' and inputNaSourceIp != null">AND org_ip like CONCAT('%',#{inputNaSourceIp},'%')</if>
 		<if test="inputNaNATIp != '' and inputNaNATIp != null">AND nat_ip like CONCAT('%',#{inputNaNATIp},'%')</if>
 		<if test="inputNaName != '' and inputNaName != null">AND label like CONCAT('%',#{inputNaName},'%')</if>
@@ -41,7 +41,7 @@
 		SELECT count(*) FROM snat_ip
 		WHERE 1=1
 		<if test="selectNaSnatIpLocation > 0">AND location = #{selectNaSnatIpLocation}</if>
-		<if test="selectNaSnatIpEnable != '' and selectNaSnatIpEnable != null">AND enabled like CONCAT('%',#{selectNaSnatIpEnable},'%')</if>
+		<if test="selectNaSnatIpEnable > -1">AND enabled = #{selectNaSnatIpEnable}</if>
 		<if test="inputNaSourceIp != '' and inputNaSourceIp != null">AND org_ip like CONCAT('%',#{inputNaSourceIp},'%')</if>
 		<if test="inputNaNATIp != '' and inputNaNATIp != null">AND nat_ip like CONCAT('%',#{inputNaNATIp},'%')</if>
 		<if test="inputNaName != '' and inputNaName != null">AND label like CONCAT('%',#{inputNaName},'%')</if>

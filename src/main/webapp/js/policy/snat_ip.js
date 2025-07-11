@@ -36,7 +36,8 @@ $(document).ready(function (){
 		
 		$(tabId).addClass("show active in");
 		$(tabId).show();
-		$('#tabId').val(tabId);
+		$("input[name='tabId']").val(tabId);
+		
 	});
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
@@ -44,6 +45,9 @@ $(document).ready(function (){
 			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
 		}
 	});
+	
+	var tabId = $("#tabId").val().replace("#","");
+	$("#tab"+tabId).click();
 });
 
 $(function() {
@@ -434,6 +438,7 @@ function modalClear(){
 
 function getFormId(){
 	var activeTab = $("#tabId").val(), retStr="snatIpForm";
+	
 	if(activeTab=="#cdssnatip"){
 		retStr = "cdsSnatIpForm";
 	} 
