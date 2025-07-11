@@ -24,6 +24,10 @@ $(function() {
 	});
 	//log type
 	$('input:checkbox[name="selectSecurityLogType"]').click(function(){
+		if ( $(this).attr("id") == "all" && $(this).prop("checked")){
+			$('input:checkbox[name="selectSecurityLogType"]:checked').prop("checked", false);
+			$('#all').prop("checked", true);
+		}
 		if($('input:checkbox[name="selectSecurityLogType"]:checked').length > 1 && $('input[id="all"]').is(":checked") && $(this).val() != ''){
 			$('#all').prop("checked", false);
 		} else if($('input:checkbox[name="selectSecurityLogType"]:checked').length > 5){
@@ -37,7 +41,7 @@ $(function() {
 	//log level
 	$('input:checkbox[name="securityLogLevel"]').click(function(){
 		if ( $(this).attr("id") == "logAll" && $(this).prop("checked")){
-			$('input:checkbox[name="securityLogLevel"]:checked').prop("checked", !$(this).prop("checked"));
+			$('input:checkbox[name="securityLogLevel"]:checked').prop("checked", false);
 			$('#logAll').prop("checked", true);
 		}
 		if($('input:checkbox[name="securityLogLevel"]:checked').length > 1 && $('#logAll').is(":checked") && $(this).val() != ''){
