@@ -22,30 +22,33 @@ $(function() {
 		document.getElementById("page").value = $("#page").val();
 		form.submit();
 	});
-	
+	//log type
 	$('input:checkbox[name="selectSecurityLogType"]').click(function(){
-		if ( $(this).attr("id") == "all"){
-			$('input:checkbox[name="selectSecurityLogType"]').prop("checked", $(this).prop("checked"));
+		if($('input:checkbox[name="selectSecurityLogType"]:checked').length > 1 && $('input[id="all"]').is(":checked") && $(this).val() != ''){
+			$('#all').prop("checked", false);
+		} else if($('input:checkbox[name="selectSecurityLogType"]:checked').length > 5){
+			$('input:checkbox[name="selectSecurityLogType"]:checked').prop("checked", false);
+			$('#all').prop("checked", true);
 		}
-		else{
-			if($('input:checkbox[name="selectSecurityLogType"]:checked').length > 1 && $('input[id="all"]').is(":checked") && $(this).val() != 0){
-				$('input:checkbox[id="all"]').prop("checked", false);
-			} else if($('input:checkbox[name="selectSecurityLogType"]:checked').length > 5){
-				$('input:checkbox[id="all"]').prop("checked", true);
-			}
+		if ( $('input:checkbox[name="selectSecurityLogType"]:checked').length == 0 ){
+			$('#all').prop("checked", true);
 		}
 	});
-	
+	//log level
 	$('input:checkbox[name="securityLogLevel"]').click(function(){
-		if ( $(this).attr("id") == "logAll"){
-			$('input:checkbox[name="securityLogLevel"]').prop("checked", $(this).prop("checked"));
+		if ( $(this).attr("id") == "logAll" && $(this).prop("checked")){
+			$('input:checkbox[name="securityLogLevel"]:checked').prop("checked", !$(this).prop("checked"));
+			$('#logAll').prop("checked", true);
 		}
-		else{
-			if($('input:checkbox[name="securityLogLevel"]:checked').length > 1 && $('#logAll').is(":checked") && $(this).val() != 0){
-				$('#logAll').prop("checked", false);
-			} else if($('input:checkbox[name="securityLogLevel"]:checked').length > 4){
-				$('#logAll').prop("checked", true);
-			}
+		if($('input:checkbox[name="securityLogLevel"]:checked').length > 1 && $('#logAll').is(":checked") && $(this).val() != ''){
+			$('#logAll').prop("checked", false);
+		} else if($('input:checkbox[name="securityLogLevel"]:checked').length > 4){
+			$('input:checkbox[name="securityLogLevel"]:checked').prop("checked", false);
+			$('#logAll').prop("checked", true);
+		}
+		
+		if ( $('input:checkbox[name="securityLogLevel"]:checked').length == 0 ){
+			$('#logAll').prop("checked", true);
 		}
 	});
 	

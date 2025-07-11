@@ -71,8 +71,8 @@
 									        			<div class="selectSecurityLogTypeDiv">
 									        				<label>
 										        				<input type="checkbox" id="all" name="selectSecurityLogType" data-toggle="checkbox" value="" 
-										        					   <c:if test="${(not empty securityLogListInfo.selectSecurityLogType and fn:length(securityLogListInfo.selectSecurityLogType) > 9)
-             																		  or (securityLogListInfo.selectSecurityLogType eq '')}">checked</c:if>/>${msgs.TX036}
+									        					   <c:if test="${(not empty securityLogListInfo.selectSecurityLogType and fn:length(securityLogListInfo.selectSecurityLogType) > 20)
+           																		  or (securityLogListInfo.selectSecurityLogType eq '')}">checked</c:if>/>${msgs.TX036}
 										        			</label>
 										        		</div>
 									        			<div class="selectSecurityLogTypeDiv">
@@ -156,8 +156,9 @@
 													<div class="form-control form-control2" id="selectSecurityLogLog" style="width: 100%;">
 									        			<div class="selectSecurityLogTypeDiv">
 										        			<label>
-										        				<input type="checkbox" id="logAll" name="securityLogLevel" data-toggle="checkbox" value="0" 
-										        					   <c:if test="${fn:contains(securityLogListInfo.securityLogLevel, '0')}">checked</c:if>/>${msgs.TX036}
+										        				<input type="checkbox" id="logAll" name="securityLogLevel" data-toggle="checkbox" value="" 
+										        					  <c:if test="${(not empty securityLogListInfo.securityLogLevel and fn:length(securityLogListInfo.securityLogLevel) > 8)
+           																		  or (securityLogListInfo.securityLogLevel eq '')}">checked</c:if>/>${msgs.TX036}
 										        			</label>
 										        		</div>
 									        			<div class="selectSecurityLogTypeDiv">
