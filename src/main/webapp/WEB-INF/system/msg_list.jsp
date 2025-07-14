@@ -20,7 +20,7 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="msgForm" commandName="msgInfo" action="msg" method="POST">
+				<form id="msgForm" action="msg" method="POST">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${msgListInfo.page}"/>
 				
@@ -127,7 +127,7 @@
 														<c:set var="index" value="${1 + ((msgListInfo.page - 1) * msgListInfo.listCount)}"/>
 														<c:forEach var="msgList" items="${msgListInfo.msgList}" varStatus="system" >
 															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick="clickListEvent(this,'selectMsgCode')">	
-																<td class="hiddenRadio"><input type=radio id="selectMsgCode" class="hiddenRadio" name="selectMsgCode" value="${msgList.code}"></td>
+																<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectMsgCode" value="${msgList.code}"></td>
 																<td><c:out value="${index}" /></td>
 																<td><c:out value="${msgList.code}" /></td>
 																<c:if test="${msgList.use_yn eq '2'}">

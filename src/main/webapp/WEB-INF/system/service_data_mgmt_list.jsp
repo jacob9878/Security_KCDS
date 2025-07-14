@@ -20,7 +20,7 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="ServiceDataMgmtForm" commandName="ServiceDataMgmtInfo" action="serviceDataMgmt" method="POST">
+				<form id="ServiceDataMgmtForm" action="serviceDataMgmt" method="POST">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${serviceDataMgmtListInfo.page}"/>
 					

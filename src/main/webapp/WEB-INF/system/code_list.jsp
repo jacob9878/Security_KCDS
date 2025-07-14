@@ -20,7 +20,7 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="codeForm" commandName="codeInfo" action="code" method="POST">
+				<form id="codeForm" action="code" method="POST">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${codeListInfo.page}"/>
 					
@@ -128,7 +128,7 @@
 														<c:set var="index" value="${1 + ((codeListInfo.page - 1) * codeListInfo.listCount)}"/>
 														<c:forEach var="codeList" items="${codeListInfo.codeList}" varStatus="system" >
 															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick="clickListEvent(this,'selectCodeKey')">	
-																<td class="hiddenRadio"><input type=radio id="selectCodeKey" class="hiddenRadio" name="selectCodeKey" value="${codeList.key_code}"></td>
+																<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectCodeKey" value="${codeList.key_code}"></td>
 																<td><c:out value="${index}" /></td>
 																<td><c:out value="${codeList.grp}" /></td>
 																<td><c:out value="${codeList.grp_name}" /></td>

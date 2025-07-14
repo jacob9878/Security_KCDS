@@ -24,7 +24,7 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="admPolicyForm" commandName="admPolicyInfo" action="admPolicy" method="POST">
+				<form id="admPolicyForm" action="admPolicy" method="POST">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${admPolicyListInfo.page}"/>
 			
@@ -120,7 +120,7 @@
 														<c:set var="index" value="${1 + ((admPolicyListInfo.page - 1) * admPolicyListInfo.listCount)}"/>
 														<c:forEach var="admPolicyList" items="${admPolicyListInfo.admPolicyList}" varStatus="adm" >
 															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick="clickListEvent(this,'selectAdmPolicyKey')">	
-																<td class="hiddenRadio"><input type=radio id="selectAdmPolicyKey" class="hiddenRadio" name="selectAdmPolicyKey" value="${admPolicyList.pkey}"></td>
+																<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectAdmPolicyKey" value="${admPolicyList.pkey}"></td>
 																<td><c:out value="${index}" /></td>
 																<td><c:out value="${admPolicyList.pkey}" /></td>
 																<td><c:out value="${admPolicyList.pkey_note}" /></td>

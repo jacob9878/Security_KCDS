@@ -20,7 +20,7 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="menuForm" commandName="menuInfo" action="menu" method="POST">
+				<form id="menuForm" action="menu" method="POST">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${menuListInfo.page}"/>
 			
@@ -152,7 +152,7 @@
 													<c:set var="index" value="${1 + ((menuListInfo.page - 1) * menuListInfo.listCount)}"/>
 													<c:forEach var="menuList" items="${menuListInfo.menuList}" varStatus="system" >
 														<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick="clickListEvent(this,'selectMenuIdx')">	
-															<td class="hiddenRadio"><input type=radio id="selectMenuIdx" class="hiddenRadio" name="selectMenuIdx" value="${menuList.menu_idx}"></td>
+															<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectMenuIdx" value="${menuList.menu_idx}"></td>
 															<td><c:out value="${index}" /></td>
 															<td><c:out value="${menuList.sort}" /></td>
 															<c:if test="${menuList.menu_div eq 1}">

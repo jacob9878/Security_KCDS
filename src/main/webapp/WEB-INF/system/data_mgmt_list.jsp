@@ -24,7 +24,7 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="dataMgmtForm" commandName="dataMgmtInfo" action="dataMgmt" method="POST">	
+				<form id="dataMgmtForm" action="dataMgmt" method="POST">	
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${dataMgmtListInfo.page}"/>
 			
