@@ -87,6 +87,7 @@ $(function() {
 		
 		var dataObj = {
 				idx: Number(proxyConfigKey)
+
 		}
 		
 		if(!proxyConfigKey){
@@ -190,7 +191,7 @@ function search() {
 }
 
 function goPage(page) {
-	var form = document.getElementById("commonProxyForm");
+	var form = document.getElementById(getFormId());
 	var syncTag = $("#syncTag").val();
 	if ($(form).find('input[name="syncTag"]').length === 0) {
 		const newInput = $('<input>', {
@@ -203,7 +204,28 @@ function goPage(page) {
 		$('input[name="syncTag"]').val(syncTag);
 	}
 	
-	document.getElementById("page").value = page;
+	$("#page").val(page);
+	
+	form.submit();
+}
+
+function cdsGoPage(page) {
+var form = document.getElementById(getFormId());
+	var syncTag = $("#syncTag").val();
+	if ($(form).find('input[name="syncTag"]').length === 0) {
+		const newInput = $('<input>', {
+			type: 'hidden',
+			name: 'syncTag',
+			value: syncTag
+		});
+		$(form).append(newInput);
+	}else{
+		$('input[name="syncTag"]').val(syncTag);
+	}
+	
+	console.log(page);
+	
+	$("#proxyPage").val(page);
 	
 	form.submit();
 }
@@ -324,7 +346,7 @@ function modalSyncBtn(){
 }
 
 function getFormId(){
-	var activeTab = $("#tabId").val(), retStr="#commonproxy";
+	var activeTab = $("#tabId").val(), retStr="commonProxyForm";
 	
 	if(activeTab=="#cdsproxy"){
 		retStr = "cdsProxyForm";

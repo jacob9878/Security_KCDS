@@ -55,6 +55,7 @@
 						
 					<div class="box-body tab-pane fade show active in" id="commonproxy">
 						<form id="commonProxyForm" commandName="proxyConfigVO" action="proxyConfig" method="POST">
+						<input type="hidden" name="tabId" value="${tabId}"/>
 						<input type="hidden" id="page" name="page" value="${proxyConfigListInfo.page}"/>
 						<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 		                     <div class="content">
@@ -134,7 +135,7 @@
 															<c:set var="index" value="${1 + ((proxyConfigListInfo.page - 1) * proxyConfigListInfo.listCount)}"/>
 															<c:forEach var="proxyConfigList" items="${proxyConfigListInfo.proxyConfigList}" varStatus="policy" >
 																<tr id="row-${index}" onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick="clickListEventHN(this,'selectCommonProxyConfigKey')">	
-																	<td class="hiddenRadio"><input type=radio id="selectCommonProxyConfigKey" class="hiddenRadio" name="selectCommonProxyConfigKey" value="${proxyConfigList.idx}"></td>
+																	<td class="hiddenRadio"><input type=radio  class="hiddenRadio" name="selectCommonProxyConfigKey" value="${proxyConfigList.idx}"></td>
 																	<td><c:out value="${index}" /></td>
 																	<c:if test="${proxyConfigList.location eq '1'}">
 																		<td class="colorTdH">H</td>
@@ -177,7 +178,7 @@
 				          	<form id="naProxyForm" commandName="naProxyInfo" action="naproxyconfig" method="POST">
 				          		<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 				          		<input type="hidden" id="naPage" name="naPage" value="${proxyConfigListInfo.naPage}"/>
-								<input type="hidden" name="tabId" value="${proxyConfigListInfo.tabId}"/>
+								<input type="hidden" name="tabId" value="${tabId}"/>
 			                       	<div class="content">
 			                       		<div class="tableDiv">
 			                       			<table class="table">
@@ -191,7 +192,7 @@
 															</select></td>
 													     <th>key</th>
 													    <td>
-															<input class="form-control" type="text" id="inputProxyConfigKey" name="inputProxyConfigKey" value="${proxyConfigListInfo.naInputProxyConfigKey}">
+															<input class="form-control" type="text" id="naInputProxyConfigKey" name="naInputProxyConfigKey" value="${proxyConfigListInfo.naInputProxyConfigKey}">
 													    </td>
 													</tr>
 												</tbody>
@@ -253,7 +254,7 @@
 																<c:set var="index" value="${1 + ((proxyConfigListInfo.naPage - 1) * proxyConfigListInfo.naListCount)}"/>
 																<c:forEach var="naProxyConfigList" items="${proxyConfigListInfo.naProxyConfigList}" varStatus="policy" >
 																	<tr id="row-${index}" onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick="clickListEventHN(this,'selectProxyConfigKey')">	
-																		<td class="hiddenRadio"><input type=radio id="selectProxyConfigKey" class="hiddenRadio" name="selectProxyConfigKey" value="${naProxyConfigList.idx}"></td>
+																		<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectProxyConfigKey" value="${naProxyConfigList.idx}"></td>
 																		<td><c:out value="${index}" /></td>
 																		<c:if test="${naProxyConfigList.location eq '1'}">
 																			<td class="colorTdH">H</td>
@@ -295,7 +296,7 @@
 			          		<form id="cdsProxyForm" commandName="cdsProxyInfo" action="cdsproxy" method="POST">
 			          			<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 								<input type="hidden" id="proxyPage" name="proxyPage" value="${proxyConfigListInfo.proxyPage}"/>
-								<input type="hidden" name="tabId" value="${proxyConfigListInfo.tabId}"/>
+								<input type="hidden" name="tabId" value="${tabId}"/>
 			          			<div class="content">
 			          				<div class="tableDiv">
 			          					<table class="table">
@@ -366,7 +367,7 @@
 																<c:set var="index" value="${1 + ((proxyConfigListInfo.proxyPage - 1) * proxyConfigListInfo.proxyListCount)}"/>
 																<c:forEach var="cdsConfigProxyList" items="${proxyConfigListInfo.cdsProxyConfigList}" varStatus="policy" >
 																	<tr id="row-${index}" onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick="clickListEventHN(this,'selectCdsProxyConfigKey')">	
-																		<td class="hiddenRadio"><input type=radio id="selectCdsProxyConfigKey" class="hiddenRadio" name="selectCdsProxyConfigKey" value="${cdsConfigProxyList.idx}"></td>
+																		<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectCdsProxyConfigKey" value="${cdsConfigProxyList.idx}"></td>
 																		<td><c:out value="${index}" /></td>
 																		<c:if test="${cdsConfigProxyList.location eq '1'}">
 																			<td class="colorTdH">H</td>

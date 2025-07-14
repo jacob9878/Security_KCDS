@@ -126,25 +126,10 @@ $(function() {
 	});
 });
 
-function nasearch() {
-	var form = document.getElementById("naProxyForm");
-
-	var selectTab = $('#tabId').val();
-		
-	document.getElementById('naProxyConfigTab').value = selectTab;
-	
-	form.submit();
-
-	return false;
-}
-
 function naGoPage(page) {
 	var form = document.getElementById("naProxyForm");
 	
-	var selectTab = $('#tabId').val();
-	
 	document.getElementById("naPage").value = page;
-	document.getElementById('naProxyConfigTab').value = selectTab;
 	
 	form.submit();
 }

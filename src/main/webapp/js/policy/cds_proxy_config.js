@@ -161,16 +161,6 @@ function cdsProxysearch() {
 	return false;
 }
 
-function cdsGoPage(page) {
-	var form = document.getElementById("cdsProxyForm");
-	
-	var selectTab = $('#tabId').val();
-	
-	document.getElementById("proxyPage").value = page;
-	document.getElementById("proxyTab").value = selectTab;
-	
-	form.submit();
-}
 
 //수정 모달
 function proxyModalRegistBtn(){
