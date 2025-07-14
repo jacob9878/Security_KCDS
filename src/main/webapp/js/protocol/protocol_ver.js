@@ -51,7 +51,7 @@ $(function() {
 			$("#modalL4Protocol").val(tr.find('td').eq(3).text().split("_")[0]);
 			var l7Protocol = tr.find('td').eq(3).text().split("_")[1];
 			getL7Protocol($("#modalL4Protocol").val(), "modalL7Protocol", l7Protocol);
-			$("#modalProtocolVer").val(tr.find('td').eq(3).text());
+			$("#modalProtocolVer").val(tr.find('td').eq(4).text());
 			getOptionsProtocol(l7Protocol);
 			//common
 			var common = tr.find('td').eq(5).text();
