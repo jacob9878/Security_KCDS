@@ -35,21 +35,21 @@
 				<section class="content">
 					<ul class="nav menu-tab">
 						 <li class="nav-item active">
-						   <a class="nav-link active" data-toggle="tab" href="#commonproxy">PROXY 관리</a>
+						   <a id="tabcommonproxy" class="nav-link active" data-toggle="tab" href="#commonproxy">PROXY 관리</a>
 						 </li>
 						 <c:if test="${userlevel eq 999}">
 							 <li class="nav-item">
-							   <a class="nav-link" data-toggle="tab" href="#naproxy">${msgs.MN035}</a>
+							   <a id="tabnaproxy" class="nav-link" data-toggle="tab" href="#naproxy">${msgs.MN035}</a>
 							 </li>
 							 <li class="nav-item">
-							   <a class="nav-link" data-toggle="tab" href="#cdsproxy">${msgs.MN034}</a>
+							   <a id="tabcdsproxy" class="nav-link" data-toggle="tab" href="#cdsproxy">${msgs.MN034}</a>
 							 </li>
 						 </c:if>
 					</ul>
 						
 					<div class="excelDiv tabDiv">
 						<span id="proxyConfigSyncBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
-						<input type="hidden" id="tabId" name="tabId" value="#commonproxy"/>
+						<input type="hidden" id="tabId" name="tabId" value="${tabId}"/>
 						<input type="hidden" id="syncTag" name="syncTag" value="${proxyConfigListInfo.syncTag}"/>
 					</div>
 						
@@ -177,7 +177,7 @@
 				          	<form id="naProxyForm" commandName="naProxyInfo" action="naproxyconfig" method="POST">
 				          		<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 				          		<input type="hidden" id="naPage" name="naPage" value="${proxyConfigListInfo.naPage}"/>
-								<input type="hidden" id="naProxyConfigTab" name="naProxyConfigTab" value="${proxyConfigListInfo.naProxyConfigTab}"/>
+								<input type="hidden" name="tabId" value="${proxyConfigListInfo.tabId}"/>
 			                       	<div class="content">
 			                       		<div class="tableDiv">
 			                       			<table class="table">
@@ -198,7 +198,7 @@
 											</table>
 				                       	
 				                       		<div class="search_btn">
-												<button class="btn" onclick="nasearch()">검색</button>
+												<button class="btn" onclick="search()">검색</button>
 											</div>
 			                       		</div>
 				                       	
@@ -295,7 +295,7 @@
 			          		<form id="cdsProxyForm" commandName="cdsProxyInfo" action="cdsproxy" method="POST">
 			          			<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 								<input type="hidden" id="proxyPage" name="proxyPage" value="${proxyConfigListInfo.proxyPage}"/>
-								<input type="hidden" id="proxyTab" name="proxyTab" value="${proxyConfigListInfo.proxyTab}"/>
+								<input type="hidden" name="tabId" value="${proxyConfigListInfo.tabId}"/>
 			          			<div class="content">
 			          				<div class="tableDiv">
 			          					<table class="table">
@@ -315,7 +315,7 @@
 			          						</tbody>				
 			          					</table>
 			          					<div class="search_btn">
-											<button class="btn" onclick="cdsProxysearch()">검색</button>
+											<button class="btn" onclick="search()">검색</button>
 										</div>
 			          				</div>
 			          				<div class="mt-10">

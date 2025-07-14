@@ -240,7 +240,7 @@ public class ProxyConfigController {
 						vo.setProxyCount(cdsProxyTotalCount);
 						vo.setProxyPages(cdsProxyPages);
 							
-							
+						req.getSession().setAttribute("tabId", (vo.getTabId() == "" ? "#commonproxy" : vo.getTabId()));
 						vo.setSyncTag((vo.getSyncTag() == null ? true : vo.getSyncTag()));
 						mav.addObject("proxyConfigListInfo", vo);
 						

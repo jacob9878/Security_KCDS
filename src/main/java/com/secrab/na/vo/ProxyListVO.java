@@ -35,6 +35,8 @@ public class ProxyListVO {
 	private String selectProxyName;
 	private Boolean syncTag;
 	
+	private String tabId;
+	
 	/* 현재 common tab 페이지 */
 	private int page = 1;
 	/* 한페이지에 보여줄 common tab 목록수 */
@@ -56,8 +58,6 @@ public class ProxyListVO {
 	private int naPages = 0;
 	/* 현재 na tab 페이지 시작점 */
 	private int naPageIndex = 0;
-	/* na tab */
-	private String naProxyConfigTab = "";
 	
 	private int errCode = 0;
 	
@@ -71,6 +71,4 @@ public class ProxyListVO {
 	private int proxyPages = 0;
 	/* 현재 cds tab 페이지 시작점 */
 	private int proxyPageIndex = 0;
-	/* cds tab */
-	private String proxyTab = "";
 }

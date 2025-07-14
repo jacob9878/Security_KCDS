@@ -33,7 +33,7 @@ $(document).ready(function (){
 		
 		$(tabId).addClass("show active in");
 		$(tabId).show();
-		$('#tabId').val(tabId);
+		$("input[name='tabId']").val(tabId);
 	});
 	
 	
@@ -43,6 +43,9 @@ $(document).ready(function (){
 			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
 		}
 	});
+	
+	var tabId = $("#tabId").val().replace("#","");
+	$("#tab"+tabId).click();
 });
 
 
@@ -169,7 +172,7 @@ $(function() {
 });
 
 function search() {
-	var form = document.getElementById("commonProxyForm");
+	var form = document.getElementById(getFormId());
 	if ($(form).find('input[name="syncTag"]').length === 0) {
 		var syncTag = $("#syncTag").val();
 		const newInput = $('<input>', {
@@ -318,5 +321,17 @@ function modalSyncBtn(){
 				}
 			}
 		});
+}
+
+function getFormId(){
+	var activeTab = $("#tabId").val(), retStr="#commonproxy";
+	
+	if(activeTab=="#cdsproxy"){
+		retStr = "cdsProxyForm";
+	} 
+	else if (activeTab=="#naproxy"){
+		retStr = "naProxyForm";
+	}
+	return retStr;
 }
 
