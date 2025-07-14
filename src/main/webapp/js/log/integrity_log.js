@@ -6,8 +6,12 @@ $(function() {
 		}
 	});
 	
+	//검색조건 보이는것 초기화
+	if ( $("#selectHideBtn").val() > 0 ){
+		$(".searchHideText").trigger("click");
+	}
+
 	var errCode = $("#errCode").val();
-	
 	if(errCode == 500){
 		$(".modalWarnMsg").text(msgs.LO023);
 		$(".modalWarnSubMsg").text(msgs.LO024);

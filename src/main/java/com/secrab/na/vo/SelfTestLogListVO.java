@@ -23,6 +23,8 @@ public class SelfTestLogListVO {
 	private String selectSelfTestLogDate;
 	private String filterStartDate;
 	private String filterEndDate;
+	
+	private int selectHideBtn;
 
 	/* 현재 페이지 */
 	private int page = 1;

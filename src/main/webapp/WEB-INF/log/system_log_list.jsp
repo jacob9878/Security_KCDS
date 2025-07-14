@@ -26,6 +26,7 @@
                <input type="hidden" id="page" name="page" value="${systemLogListInfo.page}"/>
                <input type="hidden" id="selectSystemLogType" name="selectSystemLogType" value="${systemLogListInfo.selectSystemLogType}"/>
                <input type="hidden" id="selectSystemLogLevel" name="selectSystemLogLevel" value="${systemLogListInfo.selectSystemLogLevel}"/>
+			   <input type="hidden" id="selectHideBtn" name="selectHideBtn" value="${systemLogListInfo.selectHideBtn}"/>
                <input type="hidden" id="errCode" name="errCode" value="${systemLogListInfo.errCode}"/>
                
                <section class="content-header">

@@ -36,6 +36,7 @@ public class SystemLogListVO {
    private String selectSystemLogModule = "";
    private String filterStartDate;
    private String filterEndDate;
+   private int selectHideBtn;
 
    /* 현재 페이지 */
    private int page = 1;

@@ -23,6 +23,7 @@ public class IntegrityLogListVO {
 	private String filterEndDate;
 	
 	private int selectIntegrityLogLocation = -1;
+	private int selectHideBtn;
 
 	/* 현재 페이지 */
 	private int page = 1;

@@ -24,6 +24,7 @@
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${integrityLogListInfo.page}"/>
 					<input type="hidden" id="errCode" name="errCode" value="${integrityLogListInfo.errCode}"/>
+					<input type="hidden" id="selectHideBtn" name="selectHideBtn" value="${integrityLogListInfo.selectHideBtn}"/>
 					
 					<section class="content-header">
 						<ol>

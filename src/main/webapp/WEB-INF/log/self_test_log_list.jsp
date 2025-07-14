@@ -25,6 +25,7 @@
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${selfTestLogListInfo.page}"/>
 					<input type="hidden" id="errCode" name="errCode" value="${selfTestLogListInfo.errCode}"/>
+					<input type="hidden" id="selectHideBtn" name="selectHideBtn" value="${selfTestLogListInfo.selectHideBtn}"/>
 					
 					<section class="content-header">
 						<ol>

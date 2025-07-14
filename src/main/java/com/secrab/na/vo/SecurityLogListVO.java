@@ -38,6 +38,7 @@ public class SecurityLogListVO {
 	private String filterEndDate;
 	
 	private String selectSecurityLogCode = "";
+	private int selectHideBtn;
 
 	/* 현재 페이지 */
 	private int page = 1;

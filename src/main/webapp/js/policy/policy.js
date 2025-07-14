@@ -7,7 +7,12 @@ $(document).ready(function (){
         var tooltip = $(this).data('tooltip');
         $(this).attr('title', tooltip);
     });
-        
+       
+    //검색조건 보이는것 초기화
+	if ( $("#selectHideBtn").val() > 0 ){
+		$(".searchHideText").trigger("click");
+	}
+    
 	//메뉴 클릭 이벤트
 	var sBtn = $(".sidebar-menu > .treeview");
 	sBtn.find("a").click(function(){
@@ -625,8 +630,20 @@ function search() {
 	}else{
 		$('input[name="syncTag"]').val(syncTag);
 	}
-	
-	console.log("cnt:"+$(form).find('input[name="exportTag"]').length);
+	if ($(form).find('input[name="exportTag"]').length !== 0) {
+		$('input[name="exportTag"]').val(false);
+	}
+	var selectHideBtn = $("#selectHideBtn").val();
+	if ($(form).find('input[name="selectHideBtn"]').length === 0) {
+		const newInput = $('<input>', {
+			type: 'hidden',
+			name: 'selectHideBtn',
+			value: selectHideBtn
+		});
+		$(form).append(newInput);
+	}else{
+		$('input[name="selectHideBtn"]').val(selectHideBtn);
+	}
 	if ($(form).find('input[name="exportTag"]').length !== 0) {
 		$('input[name="exportTag"]').val(false);
 	}

@@ -27,12 +27,14 @@ $(function(){
 			 $(".searchHideBtn").css("margin-top", "-46px");
 			 searchListTable.css("max-height", "52%");
 			 searchTable.removeClass("hide");
+			 $("input[name=selectHideBtn]").val(0);
 		 }
 		 else{
 			 $(this).text("⇱");
 			 $(".searchHideBtn").css("margin-top", "-21px");
 			 searchListTable.css("max-height", "62%");
 			 searchTable.addClass("hide");
+			 $("input[name=selectHideBtn]").val(1);
 		 }
 	 });
 	

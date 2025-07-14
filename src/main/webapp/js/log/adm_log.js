@@ -6,6 +6,11 @@ $(function() {
 		}
 	});
 	
+	//검색조건 보이는것 초기화
+	if ( $("#selectHideBtn").val() > 0 ){
+		$(".searchHideText").trigger("click");
+	}
+	
 	$.ajax({
 		url: "/logCodeList",
 		contentType: "application/json",

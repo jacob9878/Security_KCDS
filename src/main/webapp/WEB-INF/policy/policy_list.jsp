@@ -30,7 +30,6 @@
 					
 					<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
 				</section>
-				
 				<section class="content">
 					<ul class="nav menu-tab">
 					  <li class="nav-item active">
@@ -51,6 +50,7 @@
 						<span id="policyExcelBtn" class="iconBtn exportBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX012}"></span>
 						<input type="hidden" id="tabId" name="tabId" value="${tabId}"/>
 						<input type="hidden" id="syncTag" name="syncTag" value="${syncTag}"/>
+						<input type="hidden" id="selectHideBtn" name="selectHideBtn" value="${policyListInfo.selectHideBtn}"/>
 						<input type="hidden" id="exportTag" value="${exportTag}"/>
 					</div>
 					

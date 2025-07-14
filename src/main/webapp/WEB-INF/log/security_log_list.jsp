@@ -25,6 +25,7 @@
 					<input type="hidden" id="page" name="page" value="${securityLogListInfo.page}"/>
 					<input type="hidden" id="selectSecurityLogType" name="selectSecurityLogType" value="${securityLogListInfo.selectSecurityLogType}"/>
 					<input type="hidden" id="errCode" name="errCode" value="${securityLogListInfo.errCode}"/>
+					<input type="hidden" id="selectHideBtn" name="selectHideBtn" value="${securityLogListInfo.selectHideBtn}"/>
 					
 					<section class="content-header">
 						<ol>

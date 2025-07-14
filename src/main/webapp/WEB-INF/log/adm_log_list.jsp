@@ -20,8 +20,9 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="admLogForm" commandName="admLogInfo" action="admLog" method="POST" onsubmit="return false">
+				<form id="admLogForm" action="admLog" method="POST" onsubmit="return false">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
+					<input type="hidden" id="selectHideBtn" name="selectHideBtn" value="${admLogListInfo.selectHideBtn}"/>
 					<input type="hidden" id="page" name="page" value="${admLogListInfo.page}"/>
 					
 					<section class="content-header">
