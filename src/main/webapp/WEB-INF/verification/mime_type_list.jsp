@@ -79,11 +79,11 @@
 	                          			<div class="page_count">
 										  	<div class="total_box">${msgs.TX033} <c:out value="${mimeTypeListInfo.mimeCount}" /></div>
 										  	<select class="page_box" id="pageNumList" name="listCount">
-												<option value="10" <c:out value="${mimeTypeListInfo.listCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
 												<option value="20" <c:out value="${mimeTypeListInfo.listCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
 												<option value="30" <c:out value="${mimeTypeListInfo.listCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>
 												<option value="40" <c:out value="${mimeTypeListInfo.listCount eq '40'?'selected':''}"/>>40${msgs.TX032}</option>
-												<option value="50" <c:out value="${mimeTypeListInfo.listCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>												
+												<option value="50" <c:out value="${mimeTypeListInfo.listCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>
+												<option value="60" <c:out value="${mimeTypeListInfo.listCount eq '60'?'selected':''}"/>>60${msgs.TX032}</option>												
 											</select>
 										</div>
 										<div class="tableSubDiv">

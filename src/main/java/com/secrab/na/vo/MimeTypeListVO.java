@@ -29,7 +29,7 @@ public class MimeTypeListVO {
 	/* 현재 페이지 */
 	private int page = 1;
 	/* 한페이지에 보여줄 목록수 */
-	private int listCount = 10;
+	private int listCount = 20;
 	/* mime 리스트 총 개수 */
 	private int mimeCount = 0;
 	/* filter mime 리스트 총 개수 */
