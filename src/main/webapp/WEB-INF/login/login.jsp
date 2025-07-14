@@ -9,7 +9,7 @@
 		<link rel="shortcut icon" type="image/x-icon" href="/img/title_logo.png"/>
 		<link rel="stylesheet" href="/css/login/login.css">
 		    <link rel="stylesheet" href="/css/common.css"/>
-		<script src="/js/include/jquery-3.6.0.min.js"></script>
+		<script src="/js/include/jquery.min.js"></script>
 		<script src="/js/include/crypto/core-min.js"></script>
 		<script src="/js/include/crypto/sha512.js"></script>
 		<script src="/js/include/crypto/enc-base64-min.js"></script>

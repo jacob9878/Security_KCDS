@@ -14,7 +14,7 @@
 <link href="/css/tabLayout.css" rel="stylesheet">
 
 <!-- JS -->
-<script src="/js/include/jquery-3.6.0.min.js"></script>
+<script src="/js/include/jquery.min.js"></script>
 <script src="/js/include/app.min.js"></script>
 <script src="/js/include/bootstrap.min.js"></script>
 <script src="/js/include/crypto/core-min.js"></script>
