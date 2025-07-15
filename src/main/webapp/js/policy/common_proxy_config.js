@@ -89,7 +89,7 @@ $(function() {
 				idx: Number(proxyConfigKey)
 
 		}
-		
+		console.log("test");
 		if(!proxyConfigKey){
 			$('#proxyConfigWarnModal').modal('show');
 		} else {
@@ -107,7 +107,9 @@ $(function() {
 					var logMaskData = result.logMaskList;
 					
 					$.each(logMaskData, function(i){
-						$("#modalProxyConfigLogMask").append("<div class='modalProxyLogMaskDiv'><input type='checkbox' id='logMask' name='logMask"+logMaskData[i].msg_code+"' value='"+logMaskData[i].key_code+"'>"+logMaskData[i].msg_code+"</input></div>");
+						$("#modalProxyConfigLogMask").append("<div class='modalProxyLogMaskDiv'>"+
+																"<label><input type='checkbox' name='logMask' value='"+logMaskData[i].key_code+"'>"
+																+logMaskData[i].msg_code+"</input></label></div>");
 					});
 			
 					$.ajax({
@@ -132,7 +134,7 @@ $(function() {
 								$('#modalProxyConfigValue').hide();
 								$('#naUseYNPattern').hide();
 								$('#modalProxyConfigLogMask').show();
-								logMaskCheckBox(data[0].value);
+								setBitOptions("logMask", data[0].value);
 							}else if(data[0].filter == "YN_PATTERN"){	
 								if(data[0].value == 1){
 									$("input:checkbox[name=naUseYNPatternValue]").prop("checked", true);
@@ -222,11 +224,7 @@ var form = document.getElementById(getFormId());
 	}else{
 		$('input[name="syncTag"]').val(syncTag);
 	}
-	
-	console.log(page);
-	
 	$("#proxyPage").val(page);
-	
 	form.submit();
 }
 
@@ -250,7 +248,7 @@ function naModalRegistBtn(){
 		
 		if ( filter.includes('chk')){
 			value=0;
-			$("input[id='logMask']:checked").each(function() {
+			$("input[name='logMask']:checked").each(function() {
 		        value +=Number($(this).val());
 		    });
 		    value = String(value);
@@ -357,3 +355,13 @@ function getFormId(){
 	return retStr;
 }
 
+
+
+//get bitMask data
+function setBitOptions( name, value ){
+	$("input[name='"+name+"']").each(function() {
+        if ( Number($(this).val()) & Number(value) ){
+			$(this).prop("checked", true);
+		}
+    });
+}

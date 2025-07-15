@@ -80,7 +80,9 @@ $(function() {
 					var logMaskData = result.logMaskList;
 					
 					$.each(logMaskData, function(i){
-						$("#modalCdsProxyLogMask").append("<div class='modalProxyLogMaskDiv'><input type='checkbox' id='logMask' name='logMask"+logMaskData[i].msg_code+"' value='"+logMaskData[i].key_code+"'>"+logMaskData[i].msg_code+"</input></div>");
+						$("#modalCdsProxyLogMask").append("<div class='modalProxyLogMaskDiv'>"
+														  +"<label><input type='checkbox' name='cdslogMask' value='"+logMaskData[i].key_code+"'>"
+														  +logMaskData[i].msg_code+"</input></label></div>");
 					});
 					
 					$.ajax({
@@ -109,8 +111,7 @@ $(function() {
 								$('#modalCdsProxyValue').hide();
 								$('#cdsUseYNPattern').hide();
 								$('#modalCdsProxyLogMask').show();
-								logMaskCheckBox(data[0].value);
-								
+								setBitOptions("cdslogMask", data[0].value);
 								}else if(data[0].filter == "YN_PATTERN"){
 									
 									if(data[0].value == 1){

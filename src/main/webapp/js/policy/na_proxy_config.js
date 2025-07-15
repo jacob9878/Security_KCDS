@@ -65,7 +65,9 @@ $(function() {
 					var logMaskData = result.logMaskList;
 					
 					$.each(logMaskData, function(i){
-						$("#modalProxyConfigLogMask").append("<div class='modalProxyLogMaskDiv'><input type='checkbox' id='logMask' name='logMask"+logMaskData[i].msg_code+"' value='"+logMaskData[i].key_code+"'>"+logMaskData[i].msg_code+"</input></div>");
+						$("#modalProxyConfigLogMask").append("<div class='modalProxyLogMaskDiv'>"
+																+"<label><input type='checkbox' name='nalogMask' value='"+logMaskData[i].key_code+"'>"
+																+logMaskData[i].msg_code+"</input></label></div>");
 					});
 			
 					$.ajax({
@@ -90,7 +92,7 @@ $(function() {
 								$('#modalProxyConfigValue').hide();
 								$('#naUseYNPattern').hide();
 								$('#modalProxyConfigLogMask').show();
-								logMaskCheckBox(data[0].value);
+								setBitOptions("nalogMask", data[0].value);
 							}else if(data[0].filter == "YN_PATTERN"){	
 								if(data[0].value == 1){
 									$("input:checkbox[name=naUseYNPatternValue]").prop("checked", true);

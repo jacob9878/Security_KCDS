@@ -46,8 +46,8 @@
 					</ul>
 			
 					<div class="excelDiv tabDiv">
-						<span id="policySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX011}"></span>
 						<span id="policyExcelBtn" class="iconBtn exportBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX012}"></span>
+						<span id="policySynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX011}"></span>
 						<input type="hidden" id="tabId" name="tabId" value="${tabId}"/>
 						<input type="hidden" id="syncTag" name="syncTag" value="${syncTag}"/>
 						<input type="hidden" id="selectHideBtn" name="selectHideBtn" value="${policyListInfo.selectHideBtn}"/>
