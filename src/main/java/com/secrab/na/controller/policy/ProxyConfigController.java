@@ -1,18 +1,12 @@
 package com.secrab.na.controller.policy;
 
 import java.io.IOException;
-import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import javax.sql.DataSource;
-
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,12 +21,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.secrab.na.util.ConfigUtil;
-import com.secrab.na.util.ConstUtil;
-import com.secrab.na.util.MsgUtil;
-import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
-import com.secrab.na.util.SocketUtil;
-import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.cds.CdsCodeMapper;
 import com.secrab.na.mapper.cds.ProxyMapper;
@@ -46,14 +34,25 @@ import com.secrab.na.scheduler.SchedulerRunner;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
+import com.secrab.na.util.ConfigUtil;
+import com.secrab.na.util.ConstUtil;
+import com.secrab.na.util.MsgUtil;
+import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
+import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
+import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.CodeVO;
 import com.secrab.na.vo.ConfigProxyVO;
+import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.ProxyListVO;
 import com.secrab.na.vo.ReturnVO;
-import com.secrab.na.vo.AdmSessionVO;
+
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 @EnableScheduling
 @Controller

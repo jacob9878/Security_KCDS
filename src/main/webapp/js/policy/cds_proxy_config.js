@@ -152,13 +152,7 @@ $(function() {
 
 function cdsProxysearch() {
 	var form = document.getElementById("cdsProxyForm");
-	
-	var selectTab = $('#tabId').val();
-				
-	document.getElementById('proxyTab').value = selectTab;
-
 	form.submit();
-
 	return false;
 }
 
@@ -182,7 +176,7 @@ function proxyModalRegistBtn(){
 		
 		if ( filter.includes('chk')){
 			value=0;
-			$("input[id='logMask']:checked").each(function() {
+			$("input[name='cdslogMask']:checked").each(function() {
 		        value +=Number($(this).val());
 		    });
 		    value = String(value);

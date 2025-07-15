@@ -1,8 +1,6 @@
 package com.secrab.na.controller.policy;
 
 import java.io.IOException;
-import java.io.PrintWriter;
-import java.sql.Connection;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -10,7 +8,6 @@ import java.util.Map;
 
 import javax.sql.DataSource;
 
-import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -44,10 +41,8 @@ import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
-
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
-
 import com.secrab.na.vo.ReturnVO;
 import com.secrab.na.vo.SnatIpListVO;
 import com.secrab.na.vo.SnatIpVO;
@@ -327,7 +322,7 @@ public class SnatIpController {
 					snat.put("idx", (idx >= cdsIdx ? ++idx : ++cdsIdx));
 					logger.debug("final idx : " + snat.get("idx").toString());
 					snatIpMapper.insNaSnatIp(snat);
-					cdsSnatIpMapper.insCdsSnatIp(snat);
+					cdsSnatIpMapper.insUpdSnat(snat);
 				}
 				strResult = "success";
 			}catch (Exception e) {
@@ -374,35 +369,17 @@ public class SnatIpController {
 		String msg = (String) snat.get("msg");
 		try {
 			logger.info("snatModify Start");
-			
-			try {
-				if ( !tabId.equals("#nasnatip")) {
-					snatIpMapper.insNaSnatIp(snat);
-					cdsSnatIpMapper.insCdsSnatIp(snat);
-				}
-			}catch (Exception e) {
-				logger.error("snatModify Update Err  2 : "+e.getMessage());
+			if ( !tabId.equals("#nasnatip")) {
+				snatIpMapper.insNaSnatIp(snat);
+				cdsSnatIpMapper.insUpdSnat(snat);
 			}
-			try {
-				if ( !tabId.equals("#cdssnatip")) {
-					snatIpMapper.insNaSnatIp(snat);
-				}
-			}catch (Exception e) {
-				logger.error("snatModify Update Err  3 : "+e.getMessage());
+			if ( !tabId.equals("#cdssnatip")) {
+				snatIpMapper.insNaSnatIp(snat);
 			}
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg+"/ Result : "+strResult));
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-			
 		}catch (Exception e) {
+			e.printStackTrace();
 			logger.error("snatModify Err " + e);
 			retMap.put("msg", e.getMessage());
 		} 
@@ -425,8 +402,8 @@ public class SnatIpController {
 			logger.info("CDS Snat-IP Delete Start");
 			//snat-ip정보 삭제
 			snatIpMapper.delSnatIp(idx);
-
 			strResult = "success";
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, ConstUtil.ADM_DEL, msg));
 		} catch (Exception e) {
 			logger.error("CDSSnat-IP Delete Err " + e);
 			retMap.put("msg", e.getMessage());
@@ -447,13 +424,11 @@ public class SnatIpController {
 		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
-		
-				logger.info("Snat-IP Delete Start");
-				//snat-ip정보 삭제
-				cdsSnatIpMapper.cdsDelSnatIp(idx);
-
-				strResult = "success";
-			
+			logger.info("Snat-IP Delete Start");
+			//snat-ip정보 삭제
+			cdsSnatIpMapper.cdsDelSnatIp(idx);
+			strResult = "success";
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, ConstUtil.ADM_DEL, msg));
 		} catch (Exception e) {
 			logger.error("Snat-IP Delete Err " + e);
 			retMap.put("msg", e.getMessage());
