@@ -430,6 +430,9 @@ function getOptionsProtocol( l4Protocol ){
 						if ((code.msg_code & intValue) != intValue) {
 							$(this).closest('label').hide();
 						}else{
+							if ( code.key_code < 1 ){
+								$(this).prop("checked",true);
+							}
 							$(this).closest('label').show();
 						}
 					});

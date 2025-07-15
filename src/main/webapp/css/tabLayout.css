@@ -66,7 +66,7 @@
 .box-body-inner {
 	margin: 0px 0px 0px 20px;
 }
-.tableSubDiv20 {
+.tableSubDiv20, .tableSubDiv40, .tableSubDiv30 {
 	overflow-y: scroll;
     width: 100%;
     max-height: 75%;
@@ -76,11 +76,13 @@
 }
 
 .tableSubDiv30 {
-	overflow-y: scroll;
-    width: 100%;
-    border-bottom: 1px solid #c3c3c3;
-    background: #fff;
+    max-height: 100%;
     margin-top: 35px;
+}
+
+.tableSubDiv40 {
+    margin-top: 64px;
+    max-height: 87%;
 }
 
 .box-body-inner-left{

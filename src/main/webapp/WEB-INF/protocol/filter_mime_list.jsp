@@ -16,65 +16,63 @@
 				<section class="content">
 					<!-- left mime_type_list 목록 start -->
 					<div class="box-body-inner box-body-inner-left_45">
-						<div class="content">
-							<input type="hidden" id="selectProtocolVer"  name="version_idx" value="${mimeTypeListInfo.version_idx}" />
-							
-							<!-- mime 검색 -->
-							<div class="tableDiv3">
-	                       		<table class="table">
-									<tbody>
-										<tr>
-											<th>${msgs.TX103}</th>
-											<td>
-												<input class="form-control" type="text" id="selectMime" name="selectMime" value="${mimeTypeListInfo.selectMime}" />
-											</td>
-										</tr>
-									</tbody>
-								</table>
-                    		</div>
-                    		<!-- mime_type_list 데이터 출력 -->
-                    		<div class="mt-15">
-								<div class="listBox">
-									<div class="tableSubDiv40">
-										<table class="table-bordered tableList" id="mimeTable">
-											<colgroup>
-												<col width="1%"/>
-							         			<col width="20%"/>
-							         			<col width="20%"/>
-											</colgroup>
-											<thead>
-												<tr id="tableTopTitle" class="topTitle3">
-													<th colspan="10%">${msgs.TX103} ${msgs.TX159}</th>
-												</tr>
-												<tr class="subTitle4">
-													<th width="1%">&nbsp;</th>
-													<th width="20%">${msgs.TX102}</th>
-													<th width="20%">${msgs.TX103}</th>
-												</tr>
-											</thead>
-											<tbody class="tbodyLine">
-												<c:choose>
-													<c:when test="${mimeTypeListInfo.mimeCount eq 0}">
-														<tr>
-															<td colspan="3" class="nosearch_row">${msgs.TX022}</td>
-														</tr>
-													</c:when>
-													<c:otherwise>
-														<c:forEach var="mimeList" items="${mimeTypeListInfo.mimeTypeList}" varStatus="mime">
-															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='checkboxClickListEvent(this, "selectMimeIdx")'>
-					         									<td><input type="checkbox" name="selectMimeIdx" value="${mimeList.idx}" ></td>
-					         									<td class="inLine"><c:out value="${mimeList.grp_name}" /></td>
-					         									<td class="inLine"><c:out value="${mimeList.mime}" /></td>
-					         								</tr>	
-														</c:forEach>
-													</c:otherwise>
-												</c:choose>
-											</tbody>
-										</table>
-									</div>
+						<input type="hidden" id="selectProtocolVer"  name="version_idx" value="${mimeTypeListInfo.version_idx}" />
+						
+						<!-- mime 검색 -->
+						<div class="tableDiv3">
+                       		<table class="table">
+								<tbody>
+									<tr>
+										<th>${msgs.TX103}</th>
+										<td>
+											<input class="form-control" type="text" id="selectMime" name="selectMime" value="${mimeTypeListInfo.selectMime}" />
+										</td>
+									</tr>
+								</tbody>
+							</table>
+                   		</div>
+                   		<!-- mime_type_list 데이터 출력 -->
+                   		<div class="mt-15">
+							<div class="listBox">
+								<div class="tableSubDiv40">
+									<table class="table-bordered tableList" id="mimeTable">
+										<colgroup>
+											<col width="1%"/>
+						         			<col width="20%"/>
+						         			<col width="20%"/>
+										</colgroup>
+										<thead>
+											<tr id="tableTopTitle" class="topTitle3">
+												<th colspan="10%">${msgs.TX103} ${msgs.TX159}</th>
+											</tr>
+											<tr class="subTitle4">
+												<th width="1%">&nbsp;</th>
+												<th width="20%">${msgs.TX102}</th>
+												<th width="20%">${msgs.TX103}</th>
+											</tr>
+										</thead>
+										<tbody class="tbodyLine">
+											<c:choose>
+												<c:when test="${mimeTypeListInfo.mimeCount eq 0}">
+													<tr>
+														<td colspan="3" class="nosearch_row">${msgs.TX022}</td>
+													</tr>
+												</c:when>
+												<c:otherwise>
+													<c:forEach var="mimeList" items="${mimeTypeListInfo.mimeTypeList}" varStatus="mime">
+														<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='checkboxClickListEvent(this, "selectMimeIdx")'>
+				         									<td><input type="checkbox" name="selectMimeIdx" value="${mimeList.idx}" ></td>
+				         									<td class="inLine"><c:out value="${mimeList.grp_name}" /></td>
+				         									<td class="inLine"><c:out value="${mimeList.mime}" /></td>
+				         								</tr>	
+													</c:forEach>
+												</c:otherwise>
+											</c:choose>
+										</tbody>
+									</table>
 								</div>
-							</div>	
-						</div>
+							</div>
+						</div>	
 					</div>
 					<div class="box-body-inner-center">
 				        <div class="btnDiv">
