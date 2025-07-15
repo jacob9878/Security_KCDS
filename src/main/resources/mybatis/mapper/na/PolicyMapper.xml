@@ -213,7 +213,7 @@
 	</select>
 	
 	<select id="uptUsedPolicy" parameterType="PolicyVO">
-		UPDATE policy SET use_yn = 2, upd_date =now()
+		UPDATE policy SET use_yn = 0, upd_date =now()
 	</select>
 	
 	<select id="delPolicy" parameterType="PolicyVO">

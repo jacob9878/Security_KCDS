@@ -60,8 +60,11 @@ $(function() {
 		var chMode = $("#selectServerMode").val();
 		var serverMode = (chMode == M_SINGLE ? M_PAIR : M_SINGLE );
 		var msg = (serverMode==M_SINGLE?"페어 > 싱글":"싱글 > 페어")+"모드 변경으로 인한 서버 정책 전체 삭제";
+		var cdsInfo = {};
+		getTableData('cdsHTable', D_H, mode, cdsInfo);
 		var dataObj = {
 			mode : Number(serverMode),
+			cds_ip : cdsInfo.ip,
 			msg : msg
 		}
 		$.ajax({

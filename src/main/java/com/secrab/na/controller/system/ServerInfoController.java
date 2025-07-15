@@ -333,15 +333,22 @@ public class ServerInfoController {
 			Connection connection = null;
 			 //DB Conn Test 동기화 전 cds db에 존재하는 정보를 삭제한다.
 			try {
-				connection = cdsDatasource.getConnection();
 				cdsServerInfoMapper.delModeChangeServerInfo(modeVal);
-			}catch(Exception e) {
-				logger.error("Mode Chanage Delete Err1 " + e);
+				connection =  new CdsDBConfig().cdsDatasource(modeVal.get("cds_ip").toString()).getConnection();
+		    	logger.info("Kcds ip Insert NA-H");
+		    	Statement statement = connection.createStatement();
+	            statement.addBatch("UPDATE policy SET enabled = 0");
+	            statement.addBatch("DELETE FROM kcds_ip WHERE mode = "+modeVal.get("mode").toString());
+	            statement.executeBatch();
+	            statement.clearBatch();
+	            statement.close();
+		    }catch (Exception e) {
+		    	msg = "Fail to change CDS";
+				logger.error("Kcds Ip NA DB insert cds ip Err " + e);
+		    	retMap.put("msg", msg);
 			}
 			finally {
-				if ( connection != null ) {
-					connection.close();
-				}
+				if ( connection != null ) connection.close();
 			}
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
 			strResult = "success";
@@ -407,70 +414,68 @@ public class ServerInfoController {
 				mode = CommonUtil.getStringtoIntDefault(kcdsIp.get("mode").toString(), ConstUtil.SINGLE_MODE);
 				logger.info("Kcds ip Sync Start Mode("+mode+")");
 				
-				//Na H
-				logger.info("NA H Sync Req");
-				String reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_H_PORT,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
-				if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
-					msg = "Kcds Ip Sync Fail Result : NA (H)";
-				}else {
-					//CDS H
-					logger.info("CDS H Sync Req");
-					String result = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, "db refresh kcds_ip\n", cds_ip);
-					if ( result.contains("ok")) {
-						//CDS N
-						logger.info("CDS N Sync Req");
-						result = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, "db refresh kcds_ip\n", cds_ip);
+				RpcUtil rpcUtil = new RpcUtil();
+				HashMap<String, String> rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, na_ip, ConstUtil.CONN_IN_H_PORT, ConstUtil.CONFIG_PROXY, "global", "pair_mode", kcdsIp.get("mode").toString());
+				if ( rpcResult.get("result").toString().equals("ok") ) {
+					strResult = "success";
+				}
+				else {
+					logger.error("NA H Config Modify Failed!");
+					strResult = "fail";
+				}
+				// Config 설정 값 변경에 성공 시 처리
+				if ( strResult.equals("success")) {
+					//Na H
+					logger.info("NA H Sync Req");
+					String reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_H_PORT,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
+					if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+						msg = "Kcds Ip Sync Fail Result : NA (H)";
+					}else {
+						//CDS H
+						logger.info("CDS H Sync Req");
+						String result = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, "db refresh kcds_ip\n", cds_ip);
 						if ( result.contains("ok")) {
-							if ( mode == ConstUtil.PAIR_MODE ) {
-								logger.info("NA N Sync Req");
-								try {
-									reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
-									if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
-										strResult = "ReloadPolicy config : fail (N)";
-									}else {
-										strResult = "success";
+							//CDS N
+							logger.info("CDS N Sync Req");
+							result = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, "db refresh kcds_ip\n", cds_ip);
+							if ( result.contains("ok")) {
+								if ( mode == ConstUtil.PAIR_MODE ) {
+									logger.info("NA N Sync Req");
+									try {
+										rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cds_ip, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_PROXY, "global", "pair_mode", kcdsIp.get("mode").toString());
+										rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cds_ip, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_MARIA, "client", "host", cdsIps);
+										rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cds_ip, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_ELASTIC, "client", "host", cdsIps);
+										if ( rpcResult.get("result").toString().equals("ok")) {
+											logger.info("NA Config Modify Success!");
+											strResult = "success";
+										}
+										else {
+											logger.error("NA N Config Modify Failed!");
+											strResult = "fail";
+										}
+										reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
+										if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+											strResult = "ReloadPolicy config : fail (N)";
+										}else {
+											logger.error("NA N Policy Sync Failed!");
+											strResult = "success";
+										}
+									}catch(Exception e) {
+										logger.error("Sync Kcds Ip NaSync Err " + e);
+										msg = e.getMessage();
 									}
-								}catch(Exception e) {
-									logger.error("Sync Kcds Ip NaSync Err " + e);
-									msg = e.getMessage();
+								}else { //single mode 성공시
+									strResult = "success";
 								}
-							}else { //single mode 성공시
-								strResult = "success";
+							}
+							else {
+								msg = "Kcds Ip Sync Fail Result : CDS(N)";
 							}
 						}
 						else {
-							msg = "Kcds Ip Sync Fail Result : CDS(N)";
+							msg = "Kcds Ip Sync Fail Result : CDS(H)";
 						}
-					}
-					else {
-						msg = "Kcds Ip Sync Fail Result : CDS(H)";
-					}
-		        }
-			}
-			if ( strResult.equals("success")) {
-				RpcUtil rpcUtil = new RpcUtil();
-				HashMap<String, String> rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, na_ip, ConstUtil.CONN_IN_H_PORT, ConstUtil.CONFIG_PROXY, "global", "pair_mode", kcdsIp.get("mode").toString());
-				if ( rpcResult.get("result").toString().equals("ok") && mode == ConstUtil.PAIR_MODE) {
-					rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cds_ip, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_PROXY, "global", "pair_mode", kcdsIp.get("mode").toString());
-					rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cds_ip, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_MARIA, "client", "host", cdsIps);
-					rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_MOD_CONFIG, cds_ip, ConstUtil.CONN_IN_N_PORT, ConstUtil.CONFIG_ELASTIC, "client", "host", cdsIps);
-					if ( rpcResult.get("result").toString().equals("ok")) {
-						logger.info("NA Config Modify Success!");
-						strResult = "success";
-					}
-					else {
-						logger.error("NA N Config Modify Failed!");
-						strResult = "fail";
-					}
-				}
-				else {
-					if ( rpcResult.get("result").toString().equals("ok") ) {
-						strResult = "success";
-					}
-					else {
-						logger.error("NA H Config Modify Failed!");
-						strResult = "fail";
-					}
+			        }
 				}
 			}
 		} catch (Exception e) {
