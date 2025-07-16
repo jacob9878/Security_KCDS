@@ -685,7 +685,18 @@ public class ElasticsearchRepository {
 		  			.index(index)
 		  			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc))))
         			.sort(st -> st.field( FieldSort.of(f -> f.field("session_id").order(SortOrder.Desc)))));
-        }else {
+        }
+        else if (vo.getSelectSecurityLogSessionId()!= null && !vo.getSelectSecurityLogSessionId().equals("")) {
+        	req = SearchRequest.of(sr -> sr 
+        			.trackTotalHits(h ->h.enabled(Boolean.TRUE)) 
+        			.size(listCount) 
+        			.from(pageStart) 
+        			.index(index)
+        			.query(totals._toQuery())
+        			.sort(st -> st.field( FieldSort.of(f -> f.field("type").order(SortOrder.Desc))))
+        			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+     	}
+        else {
         	req = SearchRequest.of(sr -> sr 
         			.trackTotalHits(h ->h.enabled(Boolean.TRUE)) 
         			.size(listCount) 
