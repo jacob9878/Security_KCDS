@@ -17,7 +17,7 @@
 		AND fs.direct  = pi.direct
 		WHERE 1=1
 		<if test="selectIpMacDomain > 0">AND pi.direct = #{selectIpMacDomain}</if>
-		<if test="selectIpMacEnabled > 0">AND pi.use_yn = #{selectIpMacEnabled}</if>
+		<if test="selectIpMacEnabled > -1">AND pi.use_yn = #{selectIpMacEnabled}</if>
 		<if test="selectIpmacIp != '' and selectIpmacIp != null">AND pi.ip like CONCAT('%',#{selectIpmacIp},'%')</if>
 		<if test="selectIpmacMAC != '' and selectIpmacMAC != null">AND fs.s_mac like CONCAT('%',#{selectIpmacMAC},'%')</if>
 		ORDER BY pi.ip
@@ -33,21 +33,21 @@
 		AND fs.direct  = pi.direct
 		WHERE 1=1
 		<if test="selectIpMacDomain > 0">AND pi.direct = #{selectIpMacDomain}</if>
-		<if test="selectIpMacEnabled > 0">AND pi.use_yn = #{selectIpMacEnabled}</if>
+		<if test="selectIpMacEnabled > -1">AND pi.use_yn = #{selectIpMacEnabled}</if>
 		<if test="selectIpmacIp != '' and selectIpmacIp != null">AND pi.ip like CONCAT('%',#{selectIpmacIp},'%')</if>
 		<if test="selectIpmacMAC != '' and selectIpmacMAC != null">AND fs.s_mac like CONCAT('%',#{selectIpmacMAC},'%')</if>
 	</select>
 	
 	<select id="selectNaPolicyIpMACOne" resultType="int">
-		SELECT
-			IFNULL(pi.idx, 0) as idx
-		FROM policy_ip as pi
-		LEFT JOIN filter_src as fs
-		ON fs.s_ip = pi.ip
-		AND fs.direct  = pi.direct
-		WHERE 1=1
-		<if test="location > 0">AND pi.direct = #{location}</if>
+		SELECT 
+			IFNULL(pi.idx, 0) AS idx
+		FROM (SELECT 1 AS dummy) AS d
+		LEFT JOIN policy_ip AS pi 
+		<if test="location > 0">ON pi.direct = #{location}</if>
 		<if test="ip != '' and ip != null">AND pi.ip = #{ip}</if>
+		LEFT JOIN filter_src AS fs
+		ON fs.s_ip = pi.ip 
+		AND fs.direct = pi.direct
 	</select>
 	
 	<select id="selectNaIpMac" resultType="IpmacVO">
@@ -61,7 +61,7 @@
 		FROM filter_src
 		WHERE 1=1
 		<if test="selectNaIpMacDomain > 0">AND direct = #{selectNaIpMacDomain}</if>
-		<if test="selectNaIpMacEnabled > 0">AND use_yn = #{selectNaIpMacEnabled}</if>
+		<if test="selectNaIpMacEnabled > -1">AND use_yn = #{selectNaIpMacEnabled}</if>
 		<if test="selectNaIpMacIp != '' and selectNaIpMacIp != null">AND s_ip like CONCAT('%',#{selectNaIpMacIp},'%')</if>
 		<if test="selectNaIpMacMAC != '' and selectNaIpMacMAC != null">AND s_mac like CONCAT('%',#{selectNaIpMacMAC},'%')</if>
 		ORDER BY s_ip
@@ -73,7 +73,7 @@
 		FROM filter_src
 		WHERE 1=1
 		<if test="selectNaIpMacDomain > 0">AND direct = #{selectNaIpMacDomain}</if>
-		<if test="selectNaIpMacEnabled > 0">AND use_yn = #{selectNaIpMacEnabled}</if>
+		<if test="selectNaIpMacEnabled > -1">AND use_yn = #{selectNaIpMacEnabled}</if>
 		<if test="selectNaIpMacIp != '' and selectNaIpMacIp != null">AND s_ip like CONCAT('%',#{selectNaIpMacIp},'%')</if>
 		<if test="selectNaIpMacMAC != '' and selectNaIpMacMAC != null">AND s_mac like CONCAT('%',#{selectNaIpMacMAC},'%')</if>
 	</select>

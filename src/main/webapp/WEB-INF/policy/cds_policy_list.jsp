@@ -12,7 +12,6 @@
 		<%@include file="/WEB-INF/includes/common.jsp"%>
 		<script src="/js/policy/cds_policy.js"></script>
 		<script src="/js/policy/proxy.js"></script>
-		<script src="/js/policy/ipmac.js"></script>
 	</head>
 	<body>
 		<div class="wrapper">

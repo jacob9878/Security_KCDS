@@ -73,8 +73,8 @@
 											    <th>${msgs.TX098}</th>
 											    <td>
 											    	<select id="selectIpMacEnabled" name="selectIpMacEnabled" class="form-control">
-													  <option value="0">${msgs.TX033}</option>
-													  <option value="2" <c:if test="${ipMacListInfo.selectIpMacEnabled eq 2}">selected</c:if>>${msgs.TX100}</option>
+													  <option value="-1">${msgs.TX033}</option>
+													  <option value="0" <c:if test="${ipMacListInfo.selectIpMacEnabled eq 0}">selected</c:if>>${msgs.TX100}</option>
 													  <option value="1" <c:if test="${ipMacListInfo.selectIpMacEnabled eq 1}">selected</c:if>>${msgs.TX099}</option>
 													</select>
 											    </td>
@@ -152,7 +152,7 @@
 																<c:if test="${ipMacList.location eq '2'}">
 																	<td class="colorTdN">N</td>
 																</c:if>
-																<c:if test="${ipMacList.enabled eq '2'}">
+																<c:if test="${ipMacList.enabled eq '0'}">
 																	<td>${msgs.TX100}</td>
 																</c:if>
 																<c:if test="${ipMacList.enabled eq '1'}">
@@ -209,8 +209,8 @@
 											    <th>${msgs.TX098}</th>
 											    <td>
 											    	<select id="selectNaIpMacEnabled" name="selectNaIpMacEnabled" class="form-control">
-													  <option value="0">${msgs.TX033}</option>
-													  <option value="2" <c:if test="${ipMacListInfo.selectNaIpMacEnabled eq 2}">selected</c:if>>${msgs.TX100}</option>
+													  <option value="-1">${msgs.TX033}</option>
+													  <option value="0" <c:if test="${ipMacListInfo.selectNaIpMacEnabled eq 0}">selected</c:if>>${msgs.TX100}</option>
 													  <option value="1" <c:if test="${ipMacListInfo.selectNaIpMacEnabled eq 1}">selected</c:if>>${msgs.TX099}</option>
 													</select>
 											    </td>
@@ -288,7 +288,7 @@
 																<c:if test="${ipMacList.location eq '2'}">
 																	<td class="colorTdN">N</td>
 																</c:if>
-																<c:if test="${ipMacList.enabled eq '2'}">
+																<c:if test="${ipMacList.enabled eq '0'}">
 																	<td>${msgs.TX100}</td>
 																</c:if>
 																<c:if test="${ipMacList.enabled eq '1'}">
@@ -344,8 +344,8 @@
 											    <th>${msgs.TX098}</th>
 											    <td>
 											    	<select id="selectCdsIpMacEnabled" name="selectCdsIpMacEnabled" class="form-control">
-													  <option value="0">${msgs.TX033}</option>
-													  <option value="2" <c:if test="${ipMacListInfo.selectCdsIpMacEnabled eq 2}">selected</c:if>>${msgs.TX100}</option>
+													  <option value="-1">${msgs.TX033}</option>
+													  <option value="0" <c:if test="${ipMacListInfo.selectCdsIpMacEnabled eq 0}">selected</c:if>>${msgs.TX100}</option>
 													  <option value="1" <c:if test="${ipMacListInfo.selectCdsIpMacEnabled eq 1}">selected</c:if>>${msgs.TX099}</option>
 													</select>
 											    </td>
@@ -413,25 +413,25 @@
 													</c:when>
 													<c:otherwise>
 														<c:set var="index" value="${1 + ((ipMacListInfo.ipmacPage - 1) * ipMacListInfo.ipmacListCount)}"/>
-														<c:forEach var="ipMacList" items="${ipMacListInfo.cdsIpmacList}" varStatus="ipMac" >
+														<c:forEach var="cdsIpMacList" items="${ipMacListInfo.cdsIpmacList}" varStatus="ipMac" >
 															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListEventHN(this, "selectCdsIdx")'>	
-																<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectCdsIdx" value="${ipMacList.idx}"></td>
+																<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectCdsIdx" value="${cdsIpMacList.idx}"></td>
 																<td><c:out value="${index}" /></td>
-																<c:if test="${ipMacList.location eq '1'}">
+																<c:if test="${cdsIpMacList.location eq '1'}">
 																	<td class="colorTdH">H</td>
 																</c:if>
-																<c:if test="${ipMacList.location eq '2'}">
+																<c:if test="${cdsIpMacList.location eq '2'}">
 																	<td class="colorTdN">N</td>
 																</c:if>
-																<c:if test="${ipMacList.enabled eq '2'}">
+																<c:if test="${cdsIpMacList.enabled eq '0'}">
 																	<td>${msgs.TX100}</td>
 																</c:if>
-																<c:if test="${ipMacList.enabled eq '1'}">
+																<c:if test="${cdsIpMacList.enabled eq '1'}">
 																	<td>${msgs.TX099}</td>
 																</c:if>
-																<td><c:out value="${ipMacList.label}" /></td>
-																<td><c:out value="${ipMacList.ip}" /></td>
-																<td><c:out value="${ipMacList.mac}" /></td>
+																<td><c:out value="${cdsIpMacList.label}" /></td>
+																<td><c:out value="${cdsIpMacList.ip}" /></td>
+																<td><c:out value="${cdsIpMacList.mac}" /></td>
 															</tr>
 															<c:set var="index" value="${index+1}"/>
 														</c:forEach>

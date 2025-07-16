@@ -138,7 +138,7 @@ public class PolicyIpmacController {
 							vo.setPage(1);
 						}
 						else {
-							vo.setNaPage(nTotalPages);
+							vo.setPage(nTotalPages);
 						}
 						
 						// 현재 페이지 시작점
@@ -168,12 +168,8 @@ public class PolicyIpmacController {
 							logger.error("CDS IP IS NULL!");
 						}
 						int cdsTotalPages = (cdsTotalCount%vo.getIpmacListCount()) > 0 ? (cdsTotalCount/vo.getIpmacListCount()) + 1 : (cdsTotalCount/vo.getIpmacListCount());
-						
 						if ( cdsTotalPages < vo.getIpmacPage() ) {
 							vo.setIpmacPage(1);
-						}
-						else {
-							vo.setIpmacPage(cdsTotalPages);
 						}
 						
 						// 현재 페이지 시작점
@@ -189,7 +185,7 @@ public class PolicyIpmacController {
 						vo.setCdsIpmacList(cdsIpMacList);
 						vo.setCount(nTotalCount);
 						vo.setNaCount(naTotalCount);
-						vo.setIpmacCount(cdsTotalPages);
+						vo.setIpmacCount(cdsTotalCount);
 						vo.setSyncTag(vo.getSyncTag() == null ? true : vo.getSyncTag());
 						mav.addObject("ipMacListInfo", vo);
 						req.getSession().setAttribute("ipMacTabId",(vo.getIpMacTabId() == ""? "commonIpMac" : vo.getIpMacTabId()));
@@ -262,14 +258,14 @@ public class PolicyIpmacController {
 
 		try {
 			logger.info("policyIpMacRegist Insert Start");
-			int updIdx = CommonUtil.getIntToIntDefault(naIpmacMapper.selectNaPolicyIpMACOne(ipMac), 0);
+			int updIdx = naIpmacMapper.selectNaPolicyIpMACOne(ipMac);
 			if ( updIdx > 0 ) {
-				ipMac.put("idx",updIdx);
+				ipMac.replace("idx",updIdx);
 			}
 			else {
 				int idx = CommonUtil.getIntToIntDefault(naIpmacMapper.selectMaxIdx(), 0);
 				int cdsIdx = CommonUtil.getIntToIntDefault(cdsIpmacMapper.selectMaxIdx(), 0);
-				ipMac.put("idx", (idx >= cdsIdx ? ++idx : ++cdsIdx));
+				ipMac.replace("idx", (idx >= cdsIdx ? ++idx : ++cdsIdx));
 			}
 		} catch (Exception e) {
 			logger.error("policyIpMacRegist Insert Err 1 : " + e);

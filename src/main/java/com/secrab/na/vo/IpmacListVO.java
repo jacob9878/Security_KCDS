@@ -25,16 +25,16 @@ public class IpmacListVO {
 	
 	//common
 	private int selectIpMacDomain=0;
-	private int selectIpMacEnabled=0;
+	private int selectIpMacEnabled=-1;
 	//na
 	private int selectNaIpMacDomain=0;
-	private int selectNaIpMacEnabled=0;
+	private int selectNaIpMacEnabled=-1;
 	private String selectNaIpMacIp;
 	private String selectNaIpMacMAC;
 	
 	//cds
 	private int selectCdsIpMacDomain=0;
-	private int selectCdsIpMacEnabled=0;
+	private int selectCdsIpMacEnabled=-1;
 	private String selectCdsIpMacIp;
 	private String selectCdsIpMacMAC;
 	

@@ -7,7 +7,7 @@
 		WHERE 1=1
 		<if test="selectIpmacAllow > 0">AND location = #{selectIpmacAllow}</if>
 		<if test="selectCdsIpMacDomain > 0">AND location = #{selectCdsIpMacDomain}</if>
-		<if test="selectCdsIpMacEnabled > 0">AND enabled = #{selectCdsIpMacEnabled}</if>
+		<if test="selectCdsIpMacEnabled > -1">AND enabled = #{selectCdsIpMacEnabled}</if>
 		<if test="selectIpmacIp != '' and selectIpmacIp != null">AND ip like CONCAT('%',#{selectIpmacIp},'%')</if>
 		<if test="selectCdsIpMacIp != '' and selectCdsIpMacIp != null">AND ip like CONCAT('%',#{selectCdsIpMacIp},'%')</if>
 		<if test="selectCdsIpMacMAC != '' and selectCdsIpMacMAC != null">AND mac like CONCAT('%',#{selectCdsIpMacMAC},'%')</if>
@@ -19,7 +19,7 @@
 		WHERE 1=1
 		<if test="selectIpmacAllow > 0">AND location = #{selectIpmacAllow}</if>
 		<if test="selectCdsIpMacDomain > 0">AND location = #{selectCdsIpMacDomain}</if>
-		<if test="selectCdsIpMacEnabled > 0">AND enabled = #{selectCdsIpMacEnabled}</if>
+		<if test="selectCdsIpMacEnabled > -1">AND enabled = #{selectCdsIpMacEnabled}</if>
 		<if test="selectIpmacIp != '' and selectIpmacIp != null">AND ip like CONCAT('%',#{selectIpmacIp},'%')</if>
 		<if test="selectCdsIpMacIp != '' and selectCdsIpMacIp != null">AND ip like CONCAT('%',#{selectCdsIpMacIp},'%')</if>
 		<if test="selectCdsIpMacMAC != '' and selectCdsIpMacMAC != null">AND mac like CONCAT('%',#{selectCdsIpMacMAC},'%')</if>

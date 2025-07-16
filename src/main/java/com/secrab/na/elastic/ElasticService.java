@@ -40,6 +40,7 @@ public class ElasticService {
    private static Logger logger = LoggerFactory.getLogger(ElasticService.class);
    private final ElasticsearchRepository repository;
    
+   @SuppressWarnings("unchecked")
    public Map<String, Object> systemLogSearch(String index, int pageStart, int listCount, SystemLogListVO vo, int server) throws IOException, ParseException {
       Map<String, Object> map = new HashMap<>();
       List<SystemLogVO> logList = new ArrayList<>();
@@ -50,7 +51,7 @@ public class ElasticService {
           // 시스템 로그 검색 시 totalCount(검색한 총 목록수)와 목록을 둘다 가져오기 위해 Object 타입을 사용함.
           Object hitsObject = repository.systemLogSearch(index, pageStart, listCount, vo, server);
     	  if(hitsObject instanceof SearchResponse) {
-	         SearchResponse<Object> searchLogList = (SearchResponse<Object>) hitsObject;
+			SearchResponse<Object> searchLogList = (SearchResponse<Object>) hitsObject;
 	         List<Hit<Object>>hits = searchLogList.hits().hits();
 	         
 	         // 시스템 로그 목록에대한 총 목록수를 구한다.
@@ -135,6 +136,7 @@ public class ElasticService {
       	return map;
    }
    
+   @SuppressWarnings("unchecked")
    public Map<String, Object> integrityLogSearch(String index, int pageStart, int listCount, IntegrityLogListVO vo, int server) throws IOException, ParseException {
       Map<String, Object> map = new HashMap<>();
       List<IntegrityLogVO> logList = new ArrayList<>();

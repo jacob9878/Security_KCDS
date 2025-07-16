@@ -161,6 +161,7 @@ $(function() {
 				idx: Number(idx),
 				tabId : tabId
 		}
+		
 		if(!idx){
 			$('#policyWarnModal').modal('show');
 		} else {
@@ -183,7 +184,7 @@ $(function() {
 					$('#modalIpMacMac').val(vo.mac);
 					$('#modalIpMacLabel').val(vo.label);
 					
-					if(vo.enabled != 2) {
+					if(vo.enabled != 0) {
 						$('#modalIpMacUse').prop("checked", true);
 					} else {
 						$('#modalIpMacUse').prop("checked", false);
@@ -217,14 +218,14 @@ $(function() {
 	$("#modalRegistBtn").click(function(){
 		var idx = $("#modalIpMacIdx").val(), 
 			location = $("#modalIpMacDomain option:selected").val(),
-			enabled = ($("input:checkbox[name=modalIpMacUse]").is(":checked") == true) ? 1 : 2,
+			enabled = ($("input:checkbox[name=modalIpMacUse]").is(":checked") == true) ? 1 : 0,
 			ip = $("#modalIpMacIp").val(),
 			mac = $("#modalIpMacMac").val(),
 			label = $("#modalIpMacLabel").val(),
 			tabId = $("#tabId").val(),
 			mode_text = (mode < 1) ? msgs.TX008 : msgs.TX009,
 			loc_text = $("#modalIpMacDomain option:selected").text(),
-			useyn_text = (enabled == 2) ? msgs.TX100 : msgs.TX099,
+			useyn_text = (enabled == 0) ? msgs.TX100 : msgs.TX099,
 			msg = msgs.MN016+" /"+tabId+" ["+mode_text+" : "+msgs.TX038+" : "+loc_text+", "+msgs.TX098+" : "+useyn_text+", "
 				  +msgs.TX034+" : "+ip+", "+msgs.TX091+" : "+mac+", "+msgs.TX101+" : "+label;
 		
@@ -427,7 +428,9 @@ function goPage(page) {
 	}else{
 		$('input[name="syncTag"]').val(syncTag);
 	}
-	document.getElementById("page").value = page;
+	$("#page").val(page);
+	$("#naPage").val(page);
+	$("#ipmacPage").val(page);
 	form.submit();
 }
 
