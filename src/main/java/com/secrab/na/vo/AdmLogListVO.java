@@ -22,6 +22,8 @@ public class AdmLogListVO {
 	private String filterStartDate;
 	private String filterEndDate;
 
+	private int selectHideBtn;
+
 	/* 현재 페이지 */
 	private int page = 1;
 	/* 한페이지에 보여줄 목록수 */

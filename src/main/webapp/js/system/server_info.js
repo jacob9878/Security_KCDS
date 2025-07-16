@@ -36,6 +36,7 @@ $(function() {
 		}
 		if ( dataObj.naHData.cnt == 0 || dataObj.cdsHData.cnt == 0 || dataObj.cdsNData.cnt == 0 
 			|| (mode == M_PAIR ? dataObj.naNData.cnt == 0 : false)){
+			e.preventDefault(); // (선택) 링크 이동 막기
 			alert("서버 구성관리가 등록되지 않았습니다.\n등록 후 이동해주시기 바랍니다.");
 		}
 	});	
