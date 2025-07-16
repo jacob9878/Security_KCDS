@@ -137,9 +137,6 @@ public class PolicyIpmacController {
 						if ( nTotalPages < vo.getPage() ) {
 							vo.setPage(1);
 						}
-						else {
-							vo.setPage(nTotalPages);
-						}
 						
 						// 현재 페이지 시작점
 						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
@@ -151,9 +148,6 @@ public class PolicyIpmacController {
 						
 						if ( naTotalPages < vo.getNaPage() ) {
 							vo.setNaPage(1);
-						}
-						else {
-							vo.setNaPage(naTotalPages);
 						}
 						// 현재 페이지 시작점
 						vo.setNaPageIndex((vo.getNaPage() - 1) * vo.getNaListCount());
