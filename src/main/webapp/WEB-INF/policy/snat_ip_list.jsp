@@ -475,9 +475,7 @@
 			          	
 					</section>
 			</div>
-			
 			<!-------------------------------------------------------- Modal 팝업 창 영역 ----------------------------------------------------------------------------------------------->			
-
 			<!-- 1. snat-ip 관리 : 등록/수정 Modal -->
 			<div class="modal fade" id="snatModal" role="dialog" data-keyboard="false" data-backdrop="static">
 			  <div class="modal-dialog">
@@ -517,9 +515,9 @@
 			        		<span class="madalSub">* NAT-IP</span>
 			        		<input class="form-control modalInput" type="text" id="modalNatIp" name="modalNatIp" />
 			        	</li>
-			        	
+			        	<li>
 			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-			        	<input class="form-control modalInput" type="hidden" id="modalSnatIdx" name="modalSnatIdx" />
+			        	</li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
@@ -529,111 +527,6 @@
 			    </div>
 			  </div>
 			</div>
-			
-			<!-- 2. na_snat-ip 관리 : 등록/수정 Modal -->
-			<div class="modal fade" id="naSnatModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog">
-			    <div class="modal-content">
-			      <div class="modal-header">
-			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">SNAT-IP 등록</h4>
-			        <hr class="modal-hr"/>
-			      </div>
-			      <div class="modal-body">
-			        <ul>
-			        	<li>
-			        		<span class="madalSub">* 도메인 </span>
-			        		<select class="form-control modalInput" id="modalSelectNaLocation" name="modalSelectNaLocation">
-			        			<option value="">선택</option>
-							  	<option value="1">H</option>
-							  	<option value="2">N</option>
-			        		</select>
-			        	</li>
-			        	<li>
-			        		<span class="madalSub">* 사용여부</span>
-			        		<label class="switch modalInput">
-								<input class="switch-input" type="checkbox" id="modalSelectNaEnable" name="modalSelectNaEnable" checked="checked"/>
-								<span class="switch-label"></span> 
-								<span class="switch-handle"></span> 
-							</label>
-			        	</li>
-			        	<li>
-			        		<span class="madalSub">* 이름</span>
-			        		<input class="form-control modalInput" type="text" id="modalNaLabel"/>
-			        	</li>
-			        	<li>
-			        		<span class="madalSub">* source-IP</span>
-			        		<input class="form-control modalInput" type="text" id="modalNaSourceIp" name="modalNaSourceIp" />
-			        	</li>
-			        	<li>
-			        		<span class="madalSub">* NAT-IP</span>
-			        		<input class="form-control modalInput" type="text" id="modalNaNatIp" name="modalNaNatIp" />
-			        	</li>
-			        	
-			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-			        	<input class="form-control modalInput" type="hidden" id="modalNaSnatIdx" name="modalNaSnatIdx" />
-			        </ul>
-			      </div>
-			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="naModalRegistBtn()" data-dismiss="modal">${msgs.TX008}</button>
-			      </div>
-			    </div>
-			  </div>
-			</div>
-			
-			<!-- 3. cds_snat-ip 관리 : 등록/수정 Modal -->
-			<div class="modal fade" id="cdsSnatModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog">
-			    <div class="modal-content">
-			      <div class="modal-header">
-			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">SNAT-IP 등록</h4>
-			        <hr class="modal-hr"/>
-			      </div>
-			      <div class="modal-body">
-			        <ul>
-			        	<li>
-			        		<span class="madalSub">* 도메인 </span>
-			        		<select class="form-control modalInput" id="modalSelectCdsLocation" name="modalSelectCdsLocation">
-			        			<option value="">선택</option>
-							  	<option value="1">H</option>
-							  	<option value="2">N</option>
-			        		</select>
-			        	</li>
-			        	<li>
-			        		<span class="madalSub">* 사용여부</span>
-			        		<label class="switch modalInput">
-								<input class="switch-input" type="checkbox" id="modalSelectCdsEnable" name="modalSelectCdsEnable" checked="checked"/>
-								<span class="switch-label"></span> 
-								<span class="switch-handle"></span> 
-							</label>
-			        	</li>
-			        	<li>
-			        		<span class="madalSub">* 이름</span>
-			        		<input class="form-control modalInput" type="text" id="modalCdsLabel"/>
-			        	</li>
-			        	<li>
-			        		<span class="madalSub">* source-IP</span>
-			        		<input class="form-control modalInput" type="text" id="modalCdsSourceIp" name="modalCdsSourceIp" />
-			        	</li>
-			        	<li>
-			        		<span class="madalSub">* NAT-IP</span>
-			        		<input class="form-control modalInput" type="text" id="modalCdsNatIp" name="modalCdsNatIp" />
-			        	</li>
-			        	
-			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-			        	<input class="form-control modalInput" type="hidden" id="modalCdsSnatIdx" name="modalCdsSnatIdx" />
-			        </ul>
-			      </div>
-			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="cdsModalRegistBtn()" data-dismiss="modal">${msgs.TX008}</button>
-			      </div>
-			    </div>
-			  </div>
-			</div>
-			
 			
 			<!-- 경고 Modal -->
 			<div class="modal fade" id="snatIpWarnModal" role="dialog" data-keyboard="false" data-backdrop="static">
@@ -678,7 +571,7 @@
 			      </div>
 			      <div class="modal-footer2">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="">확인</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal">확인</button>
 			      </div>
 			    </div>
 			  </div>

@@ -48,7 +48,7 @@
 		INSERT INTO snat_ip
 		(idx, enabled, location, label, org_ip, nat_ip) 
 		VALUES 
-		(#{idx}, #{enabled}, #{location}, #{label}, org_ip = #{org_ip}, nat_ip = #{nat_ip})
+		(#{idx}, #{enabled}, #{location}, #{label}, #{org_ip}, #{nat_ip})
 		ON DUPLICATE KEY UPDATE
 		enabled = #{enabled}, location = #{location}, label = #{label}, org_ip = #{org_ip}, nat_ip = #{nat_ip}
 	</select>

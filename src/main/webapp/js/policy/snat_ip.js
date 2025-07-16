@@ -74,16 +74,19 @@ $(function() {
 		search();
 	});
 	
-	$("#snatIpRegistBtn").click(function(){
+	$(".registBtn").click(function(){
 		modalClear();
 		$('#snatModal').modal('show');	
 	});
 	
-	$("#snatIpModifyBtn").click(function(){
-		var idx = $(":input:radio[name=selectSnatIpIdx]:checked").val();
-		
+	//수정 버튼 클릭시 이벤트
+	$(".modifybtn").click(function(){
+		var tab =getTabId();
+		var idx = $(":input:radio[name=select"+tab+"SnatIpIdx]:checked").val();
+					console.log(idx);
 		var dataObj = {
-			idx : Number(idx)
+			idx : Number(idx),
+			tabId : $("#tabId").val()
 		}
 		
 		if(!idx) {
@@ -104,7 +107,6 @@ $(function() {
 					reg_mode = 1;
 					$(".modal-title").text("SNAT-IP 수정");
 					$("#modalRegistBtn").text("수정");
-					
 					$("#modalSelectLocation").val(data[0].location);
 					$("#modalSelectEnable").val(data[0].enabled);
 					$("#modalLabel").val(data[0].label);
@@ -120,23 +122,55 @@ $(function() {
 		
 	});
 	
-	$("#snatIpDeleteBtn").click(function(){
+	$(".delBtn").click(function(){
 		//필수 값 체크
-		var idx = $(":input:radio[name=selectSnatIpIdx]:checked").val();
+		var idx = $(":input:radio[name=select"+getTabId()+"SnatIpIdx]:checked").val();
 		if(!idx){
 			$(".modalWarnMsg").text("SNAT-IP 정보를 선택하세요.");
 			$(".modalWarnSubMsg").text("* SNAT-IP 정보 삭제 시 정책이 선택되어야 합니다.");
 			$("#snatIpWarnModal").modal('show');
 		} else{
 			$('#snatDelModal .btn-default').removeAttr("onclick");
-			$('#snatDelModal .btn-default').attr("onclick", "modalDeleteBtn()");
 			$('#snatDelModal').modal('show');
 		}
 		
 	});
-	
+	//동기화 버튼
 	$("#snatIpSyncBtn").click(function(){
 		$("#snatSyncModal").modal('show');
+	});
+	
+	//삭제 버튼 클릭시 이벤트
+	$("#snatDelModal").click(function(){
+		var idx =$(":input:radio[name=select"+getTabId()+"SnatIpIdx]:checked").val();
+		var dataObj = {
+			idx : Number(idx),
+			tabId : $("#tabId").val()
+		}
+		
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/snatDelete",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("delete err : "+e.responseText);
+				alert("삭제에 실패하였습니다.");
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+			    var result = myJObject.result;
+			   	if(result == "success"){
+			   		alert("삭제 성공 하였습니다.");
+			   		$("#syncTag").val(false);
+			   		search();
+			   	} else {
+			   		alert("삭제 실패하였습니다.");
+			   	}
+			}
+		});
 	});
 });
 
@@ -212,7 +246,8 @@ function cdsGoPage(page) {
 
 //수정 모달
 function modalRegistBtn(){
-	var idx = $(":input:radio[name=selectSnatIpIdx]:checked").val(),
+	var tab =getTabId(),
+		idx = (reg_mode == 0 ? 0 : $(":input:radio[name=select"+tab+"SnatIpIdx]:checked").val()),
 		location = $("#modalSelectLocation option:selected").val(),
 		enabled = ($("input:checkbox[name=modalSelectEnable]").is(":checked") == true) ? 1 : 0,
 		label = $("#modalLabel").val(),
@@ -220,7 +255,7 @@ function modalRegistBtn(){
 		nat_ip = $("#modalNatIp").val(),
 		tabId = $("#tabId").val(),
 		msg="S-NAT관리 "+(reg_mode == 0? "등록" : "수정")+"[ Source-IP : "+org_ip+", NAT-IP : "+nat_ip+"]";
-		
+
 	var dataObj={
 		idx: Number(idx),
 		location: Number(location),
@@ -243,7 +278,6 @@ function modalRegistBtn(){
 	 if (!retObj.ret){
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
-		
 		return;
 	}
 	
@@ -298,31 +332,10 @@ function modalRegistBtn(){
 			    var result = myJObject.result;
 			    
 			   	if(result == "success"){
-			   		$.ajax({
-						contentType: "application/json; charset=utf-8",
-						url: "/snatModify",
-						type: "POST",
-						cache: false,
-						dataType: "json",
-						data: JSON.stringify(dataObj),
-						error: function(e){
-							console.log("snatModify err : "+e.responseText);
-							alert(msgs.TX008 + msgs.AL002)
-						},
-						success: function(responseData) {
-							var myJObject = eval(responseData);
-						    var result = myJObject.result;
-						    
-						   	if(result == "success"){
-						   		alert("수정 성공 하였습니다.");
-						   		$('#snatModal').modal('hide');
-						   		$("#syncTag").val(false);
-						   		search();
-						   	} else {
-						   		alert("수정 실패");
-						   	}
-						}
-					});	
+			   		alert("수정 성공 하였습니다.");
+			   		$('#snatModal').modal('hide');
+			   		$("#syncTag").val(false);
+			   		search();
 			   	} else {
 			   		alert("수정 실패");
 			   	}
@@ -330,60 +343,6 @@ function modalRegistBtn(){
 		});	
 	}
 	
-}
-
-function modalDeleteBtn(){
-	var idx =$(":input:radio[name=selectSnatIpIdx]:checked").val();
-	
-	var dataObj = {
-		idx : Number(idx)
-	}
-	
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/snatDelete",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("delete err : "+e.responseText);
-			alert("삭제에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-		    var result = myJObject.result;
-		    
-		   	if(result == "success"){
-		   		$.ajax({
-						contentType: "application/json; charset=utf-8",
-						url: "/cdsSnatDelete",
-						type: "POST",
-						cache: false,
-						dataType: "json",
-						data: JSON.stringify(dataObj),
-						error: function(e){
-							console.log("cds delete err : "+e.responseText);
-							alert(msgs.TX008 + msgs.AL002)
-						},
-						success: function(responseData) {
-							var myJObject = eval(responseData);
-						    var result = myJObject.result;
-						    
-						   	if(result == "success"){
-						   		alert("삭제 성공 하였습니다.");
-						   		$("#syncTag").val(false);
-						   		search();
-						   	} else {
-						   		alert("삭제 실패하였습니다.");
-						   	}
-						}
-					});
-		   	} else {
-		   		alert("삭제 실패하였습니다.");
-		   	}
-		}
-	});
 }
 
 //동기화 모달
@@ -421,7 +380,6 @@ function modalSyncBtn(){
 }
 function modalClear(){
 	reg_mode = 0;	
-	
 	$("#modalSelectNaLocation").val("");
 	$(".modalWarnText").hide();
 	$("#modalLabel").val("");
@@ -446,4 +404,15 @@ function getFormId(){
 		retStr = "naSnatIpForm";
 	}
 	return retStr;
+}
+
+function getTabId(){
+	let str = "";
+	if ( $("#tabId").val() == "#nasnatip" ){
+		str = "Na";
+	}
+	else if ($("#tabId").val() == "#cdssnatip" ){
+		str = "Cds";
+	}
+	return str;
 }

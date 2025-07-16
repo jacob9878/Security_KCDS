@@ -304,31 +304,30 @@ public class SnatIpController {
 		String strResult = "fail";
 		String tabId = (String) snat.get("tabId");
 		
-			try {
-				//공통일 경우 변경
-				if (tabId.equals("#nasnatip") ) {
-					snatIpMapper.insNaSnatIp(snat);
-					
+		try {
+			//공통인 경우 index 생성하여 저장
+			if (tabId.equals("#snatip") ) {
+				int naIdx = snatIpMapper.selectMaxIdx();
+				int cdsIdx = cdsSnatIpMapper.selectMaxIdx();
+				int idx = 1;
+				
+				if ( naIdx > 0 && cdsIdx > 0) {
+					idx = (naIdx > cdsIdx ? ++naIdx : ++cdsIdx);
 				}
-				else if(tabId.equals("#cdssnatip")) {		
-					cdsSnatIpMapper.insCdsSnatIp(snat);
-				}else {
-					logger.info("SnatIp Insert Start");
-
-					int idx = CommonUtil.getIntToIntDefault(snatIpMapper.selectMaxIdx(), 0);
-					int cdsIdx = CommonUtil.getIntToIntDefault(cdsSnatIpMapper.selectMaxIdx(), 0);
-						
-					snat.replace("idx", "");
-					snat.put("idx", (idx >= cdsIdx ? ++idx : ++cdsIdx));
-					logger.debug("final idx : " + snat.get("idx").toString());
-					snatIpMapper.insNaSnatIp(snat);
-					cdsSnatIpMapper.insUpdSnat(snat);
-				}
-				strResult = "success";
-			}catch (Exception e) {
-				logger.error("SnatIp Insert Err 2 " + e);
-				strResult = "fail";
+				snat.replace("idx", idx);
 			}
+			//공통일 경우 변경
+			if (!tabId.equals("#nasnatip") ) {
+				cdsSnatIpMapper.insUpdSnat(snat);
+			}
+			if(!tabId.equals("#cdssnatip")) {	
+				snatIpMapper.insNaSnatIp(snat);	
+			}
+			strResult = "success";
+		}catch (Exception e) {
+			logger.error("SnatIp Insert Err 2 " + e);
+			strResult = "fail";
+		}
 		
 		try {
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
@@ -341,12 +340,17 @@ public class SnatIpController {
 	}
 	
 	@RequestMapping(value={"/snatModifyView"}, method= {RequestMethod.POST})
-	public @ResponseBody List<SnatIpVO> snatIpModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> snat, HttpSession httpSession) {
+	public @ResponseBody List<SnatIpVO> snatIpModifyView (@RequestBody Map<String, Object> snat, HttpSession httpSession) {
 		List<SnatIpVO> snatIpList = new ArrayList<SnatIpVO>();
 		
 		try {
 			logger.info("snatModifyView Start");
-			snatIpList = snatIpMapper.selectSnatIpModifyView(snat);
+			if ( snat.get("tabId").equals("#cdssnatip")) {
+				snatIpList = cdsSnatIpMapper.selectCdsSnatIpModifyView(snat);
+			}
+			else {
+				snatIpList = snatIpMapper.selectSnatIpModifyView(snat);
+			}
 			
 		}catch (Exception e) {
 			logger.error("snatModifyView Err " + e);
@@ -370,11 +374,10 @@ public class SnatIpController {
 		try {
 			logger.info("snatModify Start");
 			if ( !tabId.equals("#nasnatip")) {
-				snatIpMapper.insNaSnatIp(snat);
 				cdsSnatIpMapper.insUpdSnat(snat);
 			}
 			if ( !tabId.equals("#cdssnatip")) {
-				snatIpMapper.insNaSnatIp(snat);
+				snatIpMapper.snatIpModify(snat);
 			}
 			strResult = "success";
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg+"/ Result : "+strResult));
@@ -395,13 +398,21 @@ public class SnatIpController {
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		int idx = (int) snat.get("idx");
 		String msg = (String) snat.get("msg");
+		String tabId = (String) snat.get("tabId");
 		String strResult = "fail";
 		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
-			logger.info("CDS Snat-IP Delete Start");
+			logger.info("CDS Snat-IP Delete Start"+idx);
 			//snat-ip정보 삭제
-			snatIpMapper.delSnatIp(idx);
+			if ( !tabId.equals("#nasnatip")) {
+				logger.info("CDS Delete Start");
+				cdsSnatIpMapper.cdsDelSnatIp(idx);
+			}
+			if ( !tabId.equals("#cdssnatip")) {
+				logger.info("NA Delete Start");
+				snatIpMapper.delSnatIp(idx);
+			}
 			strResult = "success";
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, ConstUtil.ADM_DEL, msg));
 		} catch (Exception e) {
