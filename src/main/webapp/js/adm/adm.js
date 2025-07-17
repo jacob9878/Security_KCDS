@@ -237,6 +237,9 @@ $(function() {
 	$("#modalAdmLevel").change(function(){
 		$("#modalAdmIp").val("");
 		$(".modalAdmIpTable > tbody").find("tr").remove();
+		$(".modal-adm-dialog").css({"width": "500px"});
+		$(".modalAdmIpDiv").hide();
+		
 	});
 });
 
@@ -340,8 +343,8 @@ function modalRegistBtn(){
 			{ key : "NUM", value : level, min:1, max:32, text:"권한" },
 			{ key : "IP_PATTERN", value : ip, min:7, max:32, text:"IP" },
 			{ key : "TEL_PATTERN", value : hp, required:false, min:11, max:13, text:"HP" },
-			{ key : "TEL_PATTERN", value : tel, required:false, min:9, max:12, text:"TEL" },
-			{ key : "MAIL_PATTERN", value : mail, min:10, max:50, text:"이메일" }
+			{ key : "TEL_PATTERN", value : tel, required:false, min:9, max:13, text:"TEL" },
+			{ key : "MAIL_PATTERN", value : mail, required:false, min:10, max:50, text:"이메일" }
 		 ];
 		
 		admVaild(objArr, id, pswd, pswd_chk, pswdLen);
@@ -436,9 +439,6 @@ function modalRegistBtn(){
 			});
 		}
 	} else { //수정
-		event.stopPropagation();
-        event.preventDefault();
-		
 		if(pswd != ""){
 			//필수 값 체크
 			var objArr = [
@@ -447,8 +447,8 @@ function modalRegistBtn(){
 				{ key : "NUM", value : level, min:1, max:32, text:"권한" },
 				{ key : "IP_PATTERN", value : ip, min:7, max:32, text:"IP" },
 				{ key : "TEL_PATTERN", value : hp, required:false, min:11, max:13, text:"HP" },
-				{ key : "TEL_PATTERN", value : tel, required:false, min:9, max:12, text:"TEL" },
-				{ key : "MAIL_PATTERN", value : mail, min:10, max:50, text:"이메일" }
+				{ key : "TEL_PATTERN", value : tel, required:false, min:9, max:13, text:"TEL" },
+				{ key : "MAIL_PATTERN", value : mail, required:false, min:10, max:50, text:"이메일" }
 			 ];
 			 
 			admVaild(objArr, id, pswd, pswd_chk, pswdLen);
@@ -548,24 +548,18 @@ function modalRegistBtn(){
 				});
 			}
 		} else {
-//			$(".modalWarnText").show();
-//			$(".modalWarnText > span").text("Password를 입력하세요.");
-			
 			//필수 값 체크
 			var objArr = [
 				{ key : "NAME_PATTERN", value : name, min:2, max:32, text:"성명" },
 				{ key : "NUM", value : level, min:1, max:32, text:"권한" },
 				{ key : "IP_PATTERN", value : ip, min:7, max:32, text:"IP" },
 				{ key : "TEL_PATTERN", value : hp, required:false, min:11, max:13, text:"HP" },
-				{ key : "TEL_PATTERN", value : tel, required:false, min:9, max:12, text:"TEL" },
-				{ key : "MAIL_PATTERN", value : mail, min:10, max:50, text:"이메일" }
+				{ key : "TEL_PATTERN", value : tel, required:false, min:9, max:13, text:"TEL" },
+				{ key : "MAIL_PATTERN", value : mail, required:false, min:10, max:50, text:"이메일" }
 			 ];
 			
 			var retObj = nullChk(objArr);
 			if (!retObj.ret){
-				event.stopPropagation();
-		        event.preventDefault();
-				
 				$(".modalWarnText").show();
 				$(".modalWarnText > span").text(retObj.msg);
 				
@@ -575,12 +569,8 @@ function modalRegistBtn(){
 			//유효성 검사
 			retObj = validChk(objArr);
 			if (!retObj.ret){
-				event.stopPropagation();
-		        event.preventDefault();
-		        
 				$(".modalWarnText").show();
 				$(".modalWarnText > span").text(retObj.msg);
-				
 				return;
 		    }
 			

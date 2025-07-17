@@ -50,9 +50,7 @@
 										<tbody>
 											<tr>
 											    <th>IP</th>
-											    <td>
-													<td><input class="form-control" type="text" id="inputAdmIp" name="inputAdmIp" value="${admIpListInfo.inputAdmIp}"></td>
-											    </td>
+												<td><input class="form-control" type="text" id="inputAdmIp" name="inputAdmIp" value="${admIpListInfo.inputAdmIp}"></td>
 											</tr>
 										</tbody>
 									</table>

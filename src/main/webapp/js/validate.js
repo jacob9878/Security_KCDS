@@ -62,8 +62,8 @@ var PHONE_ASTAR_PATTERN =/^(^0\d{1,2}|[0-9\*]{1,2})-([0-9\*]{3,4}|[\*]{1})-([0-9
 var DOMAIN_PATTERN = /^([a-zA-Z0-9-]{1,63}\.)+[a-zA-Z]{2,63}$/;
 var DOMAIN_ASTAR_PATTERN = /^(\*|[a-zA-Z0-9-]{1,63})(\.(\*|[a-zA-Z0-9-]{1,63}))*\.(\*|[a-zA-Z]{2,63})$/;
 
-var MAIL_PATTERN = /^[0-9a-zA-Z]([-_.]?[0-9a-zA-Z])*@[0-9a-zA-Z]([-_.]?[0-9a-zA-Z])*.[a-zA-Z]{2,63}$/i;
-var MAIL_ASTAR_PATTERN = /^[0-9a-zA-Z*]([-_.*]?[0-9a-zA-Z])*@[0-9a-zA-Z*]([-_.]?[0-9a-zA-Z*])*.[a-zA-Z*]{1,63}$/;
+var MAIL_PATTERN = /^[0-9a-zA-Z]([-_.]?[0-9a-zA-Z])*@[0-9a-zA-Z]([-_.]?[0-9a-zA-Z])*\.[a-zA-Z]{2,63}$/i;
+var MAIL_ASTAR_PATTERN = /^[0-9a-zA-Z*]([-_.*]?[0-9a-zA-Z])*@[0-9a-zA-Z*]([-_.]?[0-9a-zA-Z*])*\.[a-zA-Z*]{1,63}$/;
 
 var BLOCK_WORD_PATTERN = /^[A-Za-z가-힣0-9]+$/;
 

@@ -274,7 +274,7 @@
 			        		<input class="form-control modalInput modalInput3" type="tel" id="modalAdmTel03" name="modalAdmTel03" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub admSub">* 이메일</span>
+			        		<span class="madalSub admSub">이메일</span>
 			        		<input class="form-control modalInput modalInput6" type="text" id="modalAdmMail01" name="modalAdmMail01" />@
 			        		<input class="form-control modalInput modalInput5" type="text" id="modalAdmMail02" name="modalAdmMail02" />
 			        		<select class="form-control modalInput modalInput6" id="modalAdmMail03" name="modalAdmMail03">
@@ -316,7 +316,7 @@
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="modalRegistBtn()">등록</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="modalRegistBtn()">등록</button>
 			      </div>
 			    </div>
 			  </div>
