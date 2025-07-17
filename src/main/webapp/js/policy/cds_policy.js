@@ -905,9 +905,7 @@ function modalClear(){
 	$('#modalPolicyDstPort').val("");
 	$('#modalPolicyDstOptions').val("");
 	$('#modalPolicyLogMask').val("");
-	
 	$(".modalWarnText").hide();
-	
 	
 	$("#modalPolicyMulticastIpDiv").hide();
 	

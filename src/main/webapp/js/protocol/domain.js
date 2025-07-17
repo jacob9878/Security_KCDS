@@ -351,7 +351,6 @@ function search_domain(){
 					"selectDomain" : $("#selectDomain").val(),
 					"selectUri" : $("#selectUri").val(),
 					"selectDomainIdx" : $(":input:radio[name=selectDomainIdx]:checked").val()};
-					console.log(searchObj);
 	$(".bodyContent").load("/protocol/domain", searchObj);
 }
 

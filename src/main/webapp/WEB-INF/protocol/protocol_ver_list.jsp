@@ -212,7 +212,7 @@
 				        		<span class="madalSub">* ${msgs.TX108}</span>
 				        		<div class="option-group-row">
 					        		<c:forEach var="commonOptions" items="${protocolVerListInfo.commonOptions}" varStatus="commonOpt" >
-								  		<label>
+								  		<label class="commonOptionsLabel">
 				        				<input type='checkbox' name='commonOptions' value='<c:out value="${commonOptions.key_code}" />'>
 				        				<span><c:out value="${commonOptions.msg_code}" /></span>
 				        				</label>
@@ -225,7 +225,7 @@
 				        		<span class="madalSub">* ${msgs.TX109}</span>
 				        		<div class="option-group-row2">
 					        		<c:forEach var="detailOptions" items="${protocolVerListInfo.detailOptions}" varStatus="detailOpt" >
-								  		<label>
+								  		<label class="detailOptionsLabel">
 				        				<input type='checkbox' name='detailOptions' value='<c:out value="${detailOptions.key_code}" />'>
 				        				<span><c:out value="${detailOptions.msg_code}" /></span>
 				        				</label>

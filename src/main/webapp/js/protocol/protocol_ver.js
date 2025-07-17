@@ -192,8 +192,10 @@ $(function() {
 		  	detailOptions += parseInt($(this).val(), 16);
 		  	detailOptionsName+=$(this).siblings('span').text().trim()+",";
 		});
+		
+		var optionCnt = $('.detailOptionsLabel').filter(':visible').length+$('.commonOptionsLabel').filter(':visible').length;
 		//옵션은 최소 1개 이상 선택되어야 함.
-		if ( commonOptions == 0 && detailOptions == 0 ){
+		if ( commonOptions == 0 && detailOptions == 0 && optionCnt > 0 ){
 			$(".modalWarnText").show();
 			$(".modalWarnText > span").text(msgs.TX139+msgs.DI023);
 			return;

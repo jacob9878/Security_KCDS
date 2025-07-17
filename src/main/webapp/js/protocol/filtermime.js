@@ -66,6 +66,24 @@ $(function() {
 		}
 	});
 	
+	//동록 마임 타입 전체 선택기능
+	$("#selectMimeIdxAll").change(function(){
+		var checked = $(this).prop("checked");
+		$("#mimeTable > tbody > tr").each(function() {
+			if ( $(this).is(':visible') ){
+				$(this).find("input[name=selectMimeIdx]").prop("checked", checked);
+			}
+	    });
+	});
+	//동록 마임 타입 전체 선택기능
+	$("#selectfilterMimeAll").change(function(){
+		var checked = $(this).prop("checked");
+		$("#filterMimeTable > tbody > tr").each(function() {
+			if ( $(this).is(':visible') ){
+				$(this).find("input[name=selectfilterMimeIdx]").prop("checked", checked);
+			}
+	    });
+	});
 	
 	// mime 검색
 	$("#selectMime").on("keyup", function() {
@@ -75,6 +93,7 @@ $(function() {
 	        var mime_Text = $(this).find("td").eq(2).text().toLowerCase();
 	        return $(this).toggle(mime_Text.indexOf(value) > -1);
 	    });
+	    $("#selectMimeIdxAll").prop("checked", false);
 	});
 	
 	// filter_mime 검색
@@ -85,6 +104,7 @@ $(function() {
 	        var filter_mime_Text = $(this).find("td").eq(3).text().toLowerCase();
 	        return $(this).toggle(filter_mime_Text.indexOf(value) > -1);
 	    });
+	    $("#selectfilterMimeAll").prop("checked", false);
 	});
 	
 	// filtermime 등록 버튼

@@ -11,6 +11,7 @@
 		<if test="selectIpmacIp != '' and selectIpmacIp != null">AND ip like CONCAT('%',#{selectIpmacIp},'%')</if>
 		<if test="selectCdsIpMacIp != '' and selectCdsIpMacIp != null">AND ip like CONCAT('%',#{selectCdsIpMacIp},'%')</if>
 		<if test="selectCdsIpMacMAC != '' and selectCdsIpMacMAC != null">AND mac like CONCAT('%',#{selectCdsIpMacMAC},'%')</if>
+		ORDER BY idx desc
 		LIMIT #{ipmacPageIndex}, #{ipmacListCount}
 	</select>
 	

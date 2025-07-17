@@ -46,7 +46,7 @@
 												<th colspan="10%">${msgs.TX103} ${msgs.TX159}</th>
 											</tr>
 											<tr class="subTitle4">
-												<th width="1%">&nbsp;</th>
+												<th width="1%"><input type="checkbox" id="selectMimeIdxAll"></th>
 												<th width="20%">${msgs.TX102}</th>
 												<th width="20%">${msgs.TX103}</th>
 											</tr>
@@ -110,7 +110,7 @@
 													<th colspan="10%">${msgs.TX008} ${msgs.TX103}</th>
 												</tr>
 												<tr class="subTitle4">
-													<th width="1%">&nbsp;</th>
+													<th width="1%"><input type="checkbox" id="selectfilterMimeAll"></th>
 													<th width="20%">${msgs.TX102}</th>
 													<th width="20%">${msgs.TX123}</th>
 													<th width="%">${msgs.TX103}</th>

@@ -102,12 +102,16 @@ function resCodeModalClear( getMode ){
 	mode = getMode;
 	var modeText = (mode == 0? msgs.TX008:msgs.TX009);
 	$(".modal-title").text(msgs.PT004+" "+modeText);
+	$("#codeAllOptions").prop("checked", false);
 	$("input[name=codeOptions]").prop("checked", false);
 	$('input[name="codeOptions"]').each(function() {
 		if ( $(this).attr("class") == "isChecked" ){
 			$(this).prop('checked', true);
 		}
     });
+    if ($('input[name="codeOptions"]').length === $('input[name="codeOptions"]:checked').length){
+		$("#codeAllOptions").prop("checked", true);
+	}
 	$('#modalResCodegistBtn').text(modeText);
 	$('.modalWarnText').hide();
 }

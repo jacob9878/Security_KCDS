@@ -87,7 +87,6 @@ $(function() {
 			}
 		});
 	});
-	
 });
 
 function search_method(){
@@ -107,6 +106,9 @@ function methodModalClear( getMode ){
 			$(this).prop('checked', true);
 		}
     });
+    if ($('input[name="methodOptions"]').length === $('input[name="methodOptions"]:checked').length){
+		$("#methodAllOptions").prop("checked", true);
+	}
 	$('#modalMethodregistBtn').text(modeText);
 	$('.modalWarnText').hide();
 }

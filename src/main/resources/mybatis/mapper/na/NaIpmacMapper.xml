@@ -20,7 +20,7 @@
 		<if test="selectIpMacEnabled > -1">AND pi.use_yn = #{selectIpMacEnabled}</if>
 		<if test="selectIpmacIp != '' and selectIpmacIp != null">AND pi.ip like CONCAT('%',#{selectIpmacIp},'%')</if>
 		<if test="selectIpmacMAC != '' and selectIpmacMAC != null">AND fs.s_mac like CONCAT('%',#{selectIpmacMAC},'%')</if>
-		ORDER BY pi.ip
+		ORDER BY pi.idx desc
 		LIMIT #{pageIndex}, #{listCount}
 	</select>
 	
