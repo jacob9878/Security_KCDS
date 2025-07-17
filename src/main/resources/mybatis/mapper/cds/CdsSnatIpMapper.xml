@@ -10,7 +10,7 @@
 		<if test="inputCdsSourceIp != '' and inputCdsSourceIp != null">AND org_ip like CONCAT('%',#{inputCdsSourceIp},'%')</if>
 		<if test="inputCdsNATIp != '' and inputCdsNATIp != null">AND nat_ip like CONCAT('%',#{inputCdsNATIp},'%')</if>
 		<if test="inputCdsName != '' and inputCdsName != null">AND label like CONCAT('%',#{inputCdsName},'%')</if>
-		ORDER BY idx
+		ORDER BY idx desc
 		LIMIT #{cdsPageIndex}, #{cdsListCount}
 	</select>
 	

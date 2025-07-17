@@ -152,7 +152,7 @@
 													<input class="form-control form-control14" type="number" id="selectSecurityLogCodeLte" name="selectSecurityLogCodeLte" placeholder="max" min="1"
 													value="${securityLogListInfo.selectSecurityLogCodeLte}" <c:if test="${securityLogListInfo.selectSecurityLogCodeType != '-1'}">disabled</c:if>>
 												</td>
-												<th class="securityLogTh">${msgs.TX179}${msgs.TX139}</th>
+												<th class="securityLogTh">${msgs.TX059}</th>
 												<td>
 													<div class="form-control form-control2" id="selectSecurityLogLog" style="width: 100%;">
 									        			<div class="selectSecurityLogTypeDiv">

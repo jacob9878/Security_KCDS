@@ -10,7 +10,7 @@
 		<if test="inputSourceIp != '' and inputSourceIp != null">AND org_ip like CONCAT('%',#{inputSourceIp},'%')</if>
 		<if test="inputNATIp != '' and inputNATIp != null">AND nat_ip like CONCAT('%',#{inputNATIp},'%')</if>
 		<if test="inputName != '' and inputName != null">AND label like CONCAT('%',#{inputName},'%')</if>
-		ORDER BY idx
+		ORDER BY idx desc
 		LIMIT #{pageIndex}, #{listCount}
 	</select>
 	
@@ -22,7 +22,7 @@
 		<if test="inputSourceIp != '' and inputSourceIp != null">AND org_ip like CONCAT('%',#{inputSourceIp},'%')</if>
 		<if test="inputNATIp != '' and inputNATIp != null">AND nat_ip like CONCAT('%',#{inputNATIp},'%')</if>
 		<if test="inputName != '' and inputName != null">AND label like CONCAT('%',#{inputName},'%')</if>
-		ORDER BY idx
+		ORDER BY idx desc
 	</select>
 	
 	<select id="selectNaSnatIp" resultType="SnatIpVO">
@@ -33,7 +33,7 @@
 		<if test="inputNaSourceIp != '' and inputNaSourceIp != null">AND org_ip like CONCAT('%',#{inputNaSourceIp},'%')</if>
 		<if test="inputNaNATIp != '' and inputNaNATIp != null">AND nat_ip like CONCAT('%',#{inputNaNATIp},'%')</if>
 		<if test="inputNaName != '' and inputNaName != null">AND label like CONCAT('%',#{inputNaName},'%')</if>
-		ORDER BY idx
+		ORDER BY idx desc
 		LIMIT #{naPageIndex}, #{naListCount}
 	</select>
 	
