@@ -97,7 +97,7 @@ $(function() {
 				chkValue = $('input:checkbox[id="selectCheckCdsN"]').val();
 			}
 		
-			console.log("server : "+ chkValue);
+			//console.log("server : "+ chkValue);
 			var dataObj = {
 				server: chkValue,
 				command: "generate",
