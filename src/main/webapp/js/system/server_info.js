@@ -343,16 +343,24 @@ function checkList(){
 /** Table 내 데이터 불러오기 */
 function getTableData(id, direct, mode, dataObj){
 	var row = $('#'+id+' > tbody > tr');
+	var rowlen = row.length;
 	var name="", ip="", cnt=0;
 	row.each(function(index) {
 	   cnt++;
-	   $(this).children('td').each(function(idx, td) {
-	   		if (idx == 2) {
-	            name += $(td).find('input').val()+((index+1) == row.length ? "" : ",");
-	        } else if (idx == 3) {  // 3번째 td
-	           ip += $(td).find('input').val()+((index+1) == row.length ? "" : ","); 
-	        }
-	   });
+	   if ( $(this).find('.input-name').val() == "" || $(this).find('.input-ip').val() == ""){
+		   if ( $(this).find('.input-ip').val() == "" ){
+			   name = name.substr(0, name.lastIndexOf(","));
+			   ip = ip.substr(0, ip.lastIndexOf(","));
+		   }
+		   else{
+			   name += $(this).find('.input-name').val()+((index+1) ==  rowlen? "" : ",");
+	   	 	   ip += $(this).find('.input-ip').val()+((index+1) == rowlen ? "" : ",");
+		   }
+	   }
+	   else{
+	  	 name += $(this).find('.input-name').val()+((index+1) ==  rowlen? "" : ",");
+	   	 ip += $(this).find('.input-ip').val()+((index+1) == rowlen ? "" : ",");
+	   }
 	});
 	dataObj.name = name;
 	dataObj.ip = ip;
