@@ -101,6 +101,10 @@ tr { background-color: none; }
 .mt-70 { margin-top: 20px; height : 65%; }
 #text-left { text-align: left; }
 
+input[type=radio]:focus{
+	outline : none;
+}
+
 /* Sidebar */
 .user_name {
     display: inline-block;
@@ -439,7 +443,7 @@ li.treeview.focus > a > .tree_drop {
 .div_left, .div_right {
 	display: inline-block;
 	width: 49%;
-	height: 93%;
+	height: 95%;
 }
 .div_left2{
 	margin-right: 15px;
@@ -1141,6 +1145,16 @@ li.treeview.focus > a > .tree_drop {
 	overflow-y: scroll;
     margin-top: 68px;
     border-bottom: 1px solid #c3c3c3;
+}
+
+.tableSubDiv22{
+	overflow-y: scroll;
+	width: 100%;
+    min-height: 223px;
+    max-height: 223px;
+    margin-top: 108px;
+    border-bottom: 1px solid #c3c3c3;
+    background: #fff;
 }
 .modalTableSubDiv {
 	overflow-y: scroll;

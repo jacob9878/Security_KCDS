@@ -11,6 +11,8 @@ $(function() {
 		}
 	});
 	
+	$("input[name=selectCvipTypeIdx]:checked").focus();
+	
 	//TYPE 선택시 Member조회
 	$("#cvipTypeTable > tbody > tr").click(function(){
 		search_cvip();

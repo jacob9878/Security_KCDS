@@ -128,7 +128,7 @@
 											  	<div class="total_box" style="width: 50px;">${msgs.TX033} <c:out value="${cvipListInfo.frameMemCount}" /></div>
 											</div>
 											
-											<div class="tableSubDiv8">
+											<div class="tableSubDiv9">
 												<table class="table-bordered tableList" id="cvipFrameMemTable">
 													<colgroup>
 														<col width="1%" />
@@ -255,7 +255,7 @@
 		                          	</div>
 	                          	</div>
 	                          	
-	                          	<div class="mt-10 div_right" style="height: 88%">
+	                          	<div class="mt-10 div_right">
 	                          		<div class="div_right_top div_cvip_right_top" style="height: 24%;">
 		                            	<div class="btnDiv">
 		                            		<span id="typeRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX008}"></span>
@@ -370,7 +370,7 @@
 											  	<div class="total_box" style="width: 50px;">${msgs.TX033} <c:out value="${cvipListInfo.typeMemCount}" /></div>
 											</div>
 											
-											<div class="tableSubDiv9">
+											<div class="tableSubDiv22">
 												<table class="table-bordered tableList" id="cvipTypeMemTable">
 													<colgroup>
 														<col width="1%" />
