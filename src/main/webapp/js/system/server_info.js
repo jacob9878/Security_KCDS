@@ -115,8 +115,8 @@ $(function() {
 				 + '<input type=radio class="hiddenRadio" name="select'+id+'ListIdx" value="'+trCnt+'">'
 				 + '</td>'	
 				 + '<td>'+trCnt+'</td>'
-				 +'<td><input type="text" class="table-input" name="'+id+'Name"></td>'
-				 +'<td><input type="text" class="table-input" name="'+id+'Ip"></td>'
+				 +'<td><input type="text" class="table-input input-name" name="'+id+'Name"></td>'
+				 +'<td><input type="text" class="table-input input-ip" name="'+id+'Ip"></td>'
 				 +'</tr>';
 			$("#"+id+"Table > tbody:last").append(html);
 		}
@@ -129,8 +129,8 @@ $(function() {
 					 + '<input type=radio class="hiddenRadio" name="select'+id+'ListIdx" value="'+(trCnt+1)+'">'
 					 + '</td>'	
 					 + '<td>'+(trCnt+1)+'</td>'
-					 +'<td><input type="text" class="table-input" name="'+id+'Name"></td>'
-					 +'<td><input type="text" class="table-input" name="'+id+'Ip"></td>'
+					 +'<td><input type="text" class="table-input input-name" name="'+id+'Name"></td>'
+					 +'<td><input type="text" class="table-input input-ip" name="'+id+'Ip"></td>'
 					 +'</tr>';
 				$("#"+id+"Table > tbody:last").append(html);
 			}
@@ -311,8 +311,13 @@ function checkList(){
 		getTableData('naHTable', D_H, mode, dataObj.naHData);
 		getTableData('cdsHTable', D_H, mode, dataObj.cdsHData);
 		getTableData('cdsNTable', D_N, mode, dataObj.cdsNData);
-		getTableData('naNTable', D_N, mode, dataObj.naNData);
+		if ( mode == 1 ){
+			getTableData('naNable', D_N, mode, dataObj.naNData);
+		}
 		
+		if ( dataObj.naHData.cnt < 1 || dataObj.cdsHData.cnt < 1 || dataObj.cdsNData.cnt < 1 ){
+			dataObj.msg +="빈값이 존재합니다.\n";
+		}
 		//서버 별 IP 갯수 확인
 		/*if( dataObj.naHData.cnt == dataObj.cdsHData.cnt && dataObj.cdsHData.cnt == dataObj.cdsNData.cnt 
 			&& (mode == M_PAIR ? dataObj.cdsNData.cnt == dataObj.naNData.cnt : true)){
