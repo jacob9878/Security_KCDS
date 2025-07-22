@@ -311,11 +311,10 @@ function checkList(){
 		getTableData('naHTable', D_H, mode, dataObj.naHData);
 		getTableData('cdsHTable', D_H, mode, dataObj.cdsHData);
 		getTableData('cdsNTable', D_N, mode, dataObj.cdsNData);
-		if ( mode == 1 ){
-			getTableData('naNable', D_N, mode, dataObj.naNData);
-		}
+		getTableData('naNTable', D_N, mode, dataObj.naNData);
 		
-		if ( dataObj.naHData.cnt < 1 || dataObj.cdsHData.cnt < 1 || dataObj.cdsNData.cnt < 1 ){
+		if ( dataObj.naHData.cnt < 1 || dataObj.cdsHData.cnt < 1 || dataObj.cdsNData.cnt < 1 ||
+			(mode==1 && dataObj.naNData.cnt < 1)){
 			dataObj.msg +="빈값이 존재합니다.\n";
 		}
 		//서버 별 IP 갯수 확인

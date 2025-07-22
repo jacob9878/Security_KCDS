@@ -304,7 +304,7 @@
 																<c:otherwise>
 																	<c:set var="index" value="1"/>
 																	<c:forEach var="naNList" items="${naNInfoList.kcdsIpList}" varStatus="naH" >
-																		<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent("selectnaNListIdx")'>	
+																		<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectnaNListIdx")'>	
 																			<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectnaNListIdx" value="${index}"></td>
 																			<td><c:out value="${index}" /></td>
 																			<td><input type="text" class="table-input input-name" name="naNName" value="${naNList.name}"></td>
@@ -320,7 +320,6 @@
 		                          		</div>
 		                          	</div>
 	                          	</div>
-	                          	
 			                </div>
 			          	</div>
 					</section>
