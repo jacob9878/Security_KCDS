@@ -139,7 +139,7 @@ public class SecurityLogController {
 					menuLevel = menuMapper.chkUserAuth(menuVO);
 					
 					if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
-						logger.info("securityLogList Start");
+						logger.info("securityLogList Start" + vo);
 						
 						mav.setViewName("log/security_log_list");
 						String securityLogDate = (vo.getSelectSecurityLogDate() == null) ? "" : vo.getSelectSecurityLogDate();
@@ -165,13 +165,14 @@ public class SecurityLogController {
 						
 						int securityLogServer = vo.getSelectSecurityLogServer();
 						
-						Map<String, Object> map = elasticService.securityLogSearch("secrab-connection", vo.getPageIndex(), vo.getListCount(), vo, securityLogServer);
+						Map<String, Object> map = elasticService.securityLogSearch(ConstUtil.ES_CONNECTION, vo.getPageIndex(), vo.getListCount(), vo, securityLogServer);
 						
 						int nTotalCount = (int) map.get("total");
 						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
 						
 						if ( nTotalPages < vo.getPage() ) {
 							vo.setPage(1);
+							map = elasticService.securityLogSearch(ConstUtil.ES_CONNECTION, 1, vo.getListCount(), vo, securityLogServer);
 						}
 						
 						if(nTotalCount > -1) {

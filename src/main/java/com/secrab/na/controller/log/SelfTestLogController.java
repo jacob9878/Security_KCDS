@@ -152,13 +152,14 @@ public class SelfTestLogController {
 						
 						int selfTestLogServer = vo.getSelectSelfTestLogServer();
 						
-						Map<String, Object> map = elasticService.selfTestLogSearch("secrab-process", vo.getPageIndex(), vo.getListCount(), vo, selfTestLogServer);
+						Map<String, Object> map = elasticService.selfTestLogSearch(ConstUtil.ES_PROCESS, vo.getPageIndex(), vo.getListCount(), vo, selfTestLogServer);
 						
 						int nTotalCount = (int) map.get("total");
 						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
 						
 						if ( nTotalPages < vo.getPage() ) {
 							vo.setPage(1);
+							map = elasticService.selfTestLogSearch(ConstUtil.ES_PROCESS, 1, vo.getListCount(), vo, selfTestLogServer);
 						}
 						
 						if(nTotalCount > -1) {

@@ -21,9 +21,7 @@ $(function() {
 	$(".colorTdN").parent().css("background-color", "#e9eff1");
 	
 	$("#pageNumList").change(function(){
-		var form = document.getElementById("securityLogForm");
-		document.getElementById("page").value = $("#page").val();
-		form.submit();
+		search();
 	});
 	//log type
 	$('input:checkbox[name="selectSecurityLogType"]').click(function(){
@@ -94,12 +92,8 @@ function search() {
 }
 
 function goPage(page) {
-	var form = document.getElementById("securityLogForm");
-	form.action = "/securityLog";
-	$("#securityLogForm").attr("onsubmit", "return true");
 	document.getElementById("page").value = page;
-	checkboxValue();
-	form.submit();
+	search();
 }
 
 function doExcel() {

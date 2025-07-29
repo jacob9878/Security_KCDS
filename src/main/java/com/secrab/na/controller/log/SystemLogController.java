@@ -152,13 +152,14 @@ public class SystemLogController {
 						
 						int systemLogServer = vo.getSelectSystemLogServer();
 						
-						Map<String, Object> map = elasticService.systemLogSearch("secrab-system", vo.getPageIndex(), vo.getListCount(), vo, systemLogServer);
+						Map<String, Object> map = elasticService.systemLogSearch(ConstUtil.ES_SYSTEM, vo.getPageIndex(), vo.getListCount(), vo, systemLogServer);
 						
 						int nTotalCount = (int) map.get("total");
 						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
 						
 						if ( nTotalPages < vo.getPage() ) {
 							vo.setPage(1);
+							map = elasticService.systemLogSearch(ConstUtil.ES_SYSTEM, 1, vo.getListCount(), vo, systemLogServer);
 						}
 						
 						if(nTotalCount > -1) {

@@ -159,6 +159,7 @@ $(function() {
 	
 	//저장 버튼 클릭시 알림창 호출
 	$("#serverSaveBtn").click(function(){
+		checkList();
 		$("#serverSaveModal").modal("show");
 	});
 	
@@ -350,20 +351,23 @@ function getTableData(id, direct, mode, dataObj){
 	var rowlen = row.length;
 	var name="", ip="", cnt=0;
 	row.each(function(index) {
-	   cnt++;
-	   if ( $(this).find('.input-name').val() == "" || $(this).find('.input-ip').val() == ""){
-		   if ( $(this).find('.input-ip').val() == "" ){
-			   name = name.substr(0, name.lastIndexOf(","));
-			   ip = ip.substr(0, ip.lastIndexOf(","));
+		if ( $(this).find('.input-name').length > 0 && $(this).find('.input-ip').length > 0 ){
+		   if ( $(this).find('.input-name').val() == "" || $(this).find('.input-ip').val() == ""){
+			   if ( $(this).find('.input-ip').val() == "" ){
+				   name = name.substr(0, name.lastIndexOf(","));
+				   ip = ip.substr(0, ip.lastIndexOf(","));
+			   }
+			   else{
+				   name += $(this).find('.input-name').val()+((index+1) ==  rowlen? "" : ",");
+		   	 	   ip += $(this).find('.input-ip').val()+((index+1) == rowlen ? "" : ",");
+		   		   cnt++;
+			   }
 		   }
 		   else{
-			   name += $(this).find('.input-name').val()+((index+1) ==  rowlen? "" : ",");
-	   	 	   ip += $(this).find('.input-ip').val()+((index+1) == rowlen ? "" : ",");
+		  	 name += $(this).find('.input-name').val()+((index+1) ==  rowlen? "" : ",");
+		   	 ip += $(this).find('.input-ip').val()+((index+1) == rowlen ? "" : ",");
+		   	 cnt++;
 		   }
-	   }
-	   else{
-	  	 name += $(this).find('.input-name').val()+((index+1) ==  rowlen? "" : ",");
-	   	 ip += $(this).find('.input-ip').val()+((index+1) == rowlen ? "" : ",");
 	   }
 	});
 	dataObj.name = name;

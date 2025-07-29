@@ -166,13 +166,14 @@ public class IntegrityLogController {
 						
 						int integrityLogServer = vo.getSelectIntegrityLogServer();
 						
-						Map<String, Object> map = elasticService.integrityLogSearch("secrab-integrity", vo.getPageIndex(), vo.getListCount(), vo, integrityLogServer);
+						Map<String, Object> map = elasticService.integrityLogSearch(ConstUtil.ES_INTEGRITY, vo.getPageIndex(), vo.getListCount(), vo, integrityLogServer);
 						
 						int nTotalCount = (int) map.get("total");
 						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
 						
 						if ( nTotalPages < vo.getPage() ) {
 							vo.setPage(1);
+							map = elasticService.integrityLogSearch(ConstUtil.ES_INTEGRITY, 1, vo.getListCount(), vo, integrityLogServer);
 						}
 						
 						if(nTotalCount > -1) {
