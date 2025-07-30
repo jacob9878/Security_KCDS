@@ -704,6 +704,12 @@ li.treeview.focus > a > .tree_drop {
 	width: 304px;
 }
 
+.form-textarea{
+	width: 100%;
+	min-height: 100%;
+	resize: none;
+}
+
 .selectSystemLogTypeDiv, .selectSecurityLogTypeDiv, .selectSelfTestLogTypeDiv, .selectSystemLogLevelDiv{
 	display: inline-block;
 	margin-right: 5px;

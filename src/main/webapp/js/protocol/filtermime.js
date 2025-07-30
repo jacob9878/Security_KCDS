@@ -39,33 +39,8 @@ $(document).on('click', '#filterDeleteBtn', function(e) {
 
 $(function() {
 	
-	const columnIndex =1; // 병합할 열 인덱스 (0: 첫 번째 열)
-	let prevCell = null;
-	let rowspan = 1;
-	$("#mimeTable tr").each(function () {
-		const cell = $(this).find("td").eq(columnIndex);
-		if (prevCell && cell.text() === prevCell.text()) {
-			rowspan++;
-			prevCell.attr("rowspan", rowspan);
-			cell.hide(); // 현재 셀은 숨김
-		} else {
-			prevCell = cell;
-			rowspan = 1;
-		}
-	});
-	
-	$("#filterMimeTable tr").each(function () {
-		const cell = $(this).find("td").eq(columnIndex);
-		if (prevCell && cell.text() === prevCell.text()) {
-			rowspan++;
-			prevCell.attr("rowspan", rowspan);
-			cell.hide(); // 현재 셀은 숨김
-		} else {
-			prevCell = cell;
-			rowspan = 1;
-		}
-	});
-	
+	mergetables("mimeTable");
+	mergetables("filterMimeTable");
 	//동록 마임 타입 전체 선택기능
 	$("#selectMimeIdxAll").change(function(){
 		var checked = $(this).prop("checked");
@@ -74,6 +49,7 @@ $(function() {
 				$(this).find("input[name=selectMimeIdx]").prop("checked", checked);
 			}
 	    });
+		$("#mimeCheckbox").find("span").text($("input[name=selectMimeIdx]:checked").length);
 	});
 	//동록 마임 타입 전체 선택기능
 	$("#selectfilterMimeAll").change(function(){
@@ -83,6 +59,15 @@ $(function() {
 				$(this).find("input[name=selectfilterMimeIdx]").prop("checked", checked);
 			}
 	    });
+		$("#filterMimeCheckbox").find("span").text($("input[name=selectfilterMimeIdx]:checked").length);
+	});
+	//선택된 갯수 출력
+	$("input[name=selectMimeIdx]").change(function(){
+		$("#mimeCheckbox").find("span").text($("input[name=selectMimeIdx]:checked").length);
+	});
+	//선택된 갯수 출력
+	$("input[name=selectfilterMimeIdx]").change(function(){
+		$("#filterMimeCheckbox").find("span").text($("input[name=selectfilterMimeIdx]:checked").length);
 	});
 	
 	// mime 검색
@@ -94,6 +79,7 @@ $(function() {
 	        return $(this).toggle(mime_Text.indexOf(value) > -1);
 	    });
 	    $("#selectMimeIdxAll").prop("checked", false);
+		mergetables("mimeTable");
 	});
 	
 	// filter_mime 검색
@@ -105,6 +91,7 @@ $(function() {
 	        return $(this).toggle(filter_mime_Text.indexOf(value) > -1);
 	    });
 	    $("#selectfilterMimeAll").prop("checked", false);
+		mergetables("filterMimeTable");
 	});
 	
 	// filtermime 등록 버튼
@@ -190,4 +177,23 @@ function search_mime(){
 					"selectMime" : $("#selectMime").val(),
 					"selectFilterMime" : $("#selectFilterMime").val()};
 	$(".bodyContent").load("/protocol/mime_type", searchObj);
+}
+
+
+function mergetables( id ){
+	const columnIndex =1; // 병합할 열 인덱스 (0: 첫 번째 열)
+	let prevCell = null;
+	let rowspan = 1;
+	$("#"+id+" tr:visible").each(function () {
+		const cell = $(this).find("td").eq(columnIndex);
+		if (prevCell && cell.text() === prevCell.text()) {
+			rowspan++;
+			prevCell.attr("rowspan", rowspan);
+			cell.hide(); // 현재 셀은 숨김
+		} else {
+			prevCell = cell;
+			cell.show(); // 현재 셀은 열림
+			rowspan = 1;
+		}
+	});
 }

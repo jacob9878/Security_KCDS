@@ -81,11 +81,21 @@
 }
 
 .tableSubDiv40 {
-    margin-top: 64px;
-    max-height: 87%;
-    min-height: 87%;
+    margin-top: 80px;
+    max-height: 82.5%;
+    min-height: 82.5%;
 }
 
+
+.check_count{
+	display: inline-block;
+    margin-top: -20px;
+    margin-bottom: -10px;
+    width: 100%;
+}
+.check_num{
+	margin-left: 4px;
+}
 .box-body-inner-left{
 	width: 48%;
 	display:inline-block;
@@ -113,6 +123,7 @@
 }
 .box-body-inner-center{
 	width: 5%;
+	height: 96%;
 	display:inline-block;
 }
 .modalOptionsDiv{

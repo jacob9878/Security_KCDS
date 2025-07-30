@@ -21,7 +21,7 @@
 						</div>
 						<div class="listBox">
 							<div class="tableSubDiv20">
-								<table class="table-bordered tableList" id="resContentTable">
+								<table class="table-bordered tableList" style="height: 74%;" id="resContentTable">
 									<colgroup>
 										<col width="100%"/>
 									</colgroup>
@@ -30,13 +30,13 @@
 											<th colspan="1">${msgs.TX160}</th>
 										</tr>
 										<tr class="subTitle4">
-											<th width="100%">${msgs.TX157}</th>
+											<th>${msgs.TX157}</th>
 										</tr>
 									</thead>
 									<tbody>
 										<tr>
 											<td>
-												<textarea class="form-control tabJsonSchemaTextarea" id="resContentTextArea" placeholder="${msgs.TX022}" readonly="readonly"><c:out value="${resContentVO}" /></textarea>
+												<textarea class="form-control form-textarea" id="resContentTextArea" placeholder="${msgs.TX022}" readonly="readonly"><c:out value="${resContentVO}" /></textarea>
 											</td>
 										</tr>
 									</tbody>

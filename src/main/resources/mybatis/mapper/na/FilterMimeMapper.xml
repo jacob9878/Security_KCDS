@@ -35,7 +35,7 @@
 		ON fm.mime_idx = mt.idx
 		WHERE 1=1
 		AND fm.version_idx = #{version_idx}
-		<if test="selectFilterMime != '' and selectFilterMime != null">AND mt.mime LIKE CONCAT('%', #{selectFilterMime}, '%')</if>
+		<!-- <if test="selectFilterMime != '' and selectFilterMime != null">AND mt.mime LIKE CONCAT('%', #{selectFilterMime}, '%')</if> -->
 	</select>
 	<select id="selectFilterMimeCnt" resultType="int">
 		SELECT 

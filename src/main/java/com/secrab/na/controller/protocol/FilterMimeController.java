@@ -1,14 +1,10 @@
 package com.secrab.na.controller.protocol;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -97,13 +93,12 @@ public class FilterMimeController {
 					mav.setViewName("protocol/filter_mime_list");
 					
 					// mime_type_list 목록
+					vo.setSelectMime("");
 					List<MimeTypeVO> mimeList = filterMimeMapper.selectMimeTypeRegList(vo);
 					
 					int nTotalCount = mimeList.size();
 					vo.setMimeTypeList(mimeList);
 					vo.setMimeCount(nTotalCount);
-					
-					logger.info(mimeList.toString());
 					
 					//filter_mime list 목록
 					List<MimeTypeVO> filterMimeList = filterMimeMapper.selectFilterMime(vo);
@@ -116,7 +111,6 @@ public class FilterMimeController {
 						
 						vo.setFilterMimeList(filterMimeList);
 						vo.setFilterMimeCount(nFmTotalCount);
-						logger.info(filterMimeList.toString());
 					}			
 					mav.addObject("mimeTypeListInfo", vo);
 					

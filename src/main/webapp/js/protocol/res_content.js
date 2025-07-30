@@ -21,8 +21,6 @@ $(document).on('click', '#resContentModifyBtn', function() {
 
 // 저장 버튼 클릭 시 → 서버로 저장 요청
 $(document).on('click', '#resContentSaveBtn', function() {
-    console.log('resContentSaveBtn clicked');
-
     var content = $("#resContentTextArea").val(),
         msg = msgs.PT009 + " " + msgs.TX009 + " : " + msgs.TX157 + " = " + content;
 
@@ -32,7 +30,7 @@ $(document).on('click', '#resContentSaveBtn', function() {
     }
 
     var objArr = [
-        { key: "TEXT", value: content, min: 1, max: 514, text: msgs.TX157 }
+        { key: "TEXT_PATTERN", value: content, min: 1, max: 514, text: msgs.TX157 }
     ];
 
     retObj = validChk(objArr);
@@ -49,13 +47,13 @@ $(document).on('click', '#resContentSaveBtn', function() {
         data: JSON.stringify(dataObj),
         error: function(e) {
             console.log(e);
-            alert(msgs.TX157+ " " +msgs.TX009 + msgs.AL002);
+            alert(msgs.TX009 + msgs.AL002);
         },
         success: function(responseData) {
             var myJObject = eval(responseData);
             var result = myJObject.result;
             if (result == "success") {
-                alert(msgs.TX157+ " " +msgs.TX009 + msgs.AL001);
+                alert(msgs.TX009 + msgs.AL001);
                 $("#syncTag").val("false");
                 $("#resContentSaveBtn")
                     .attr('id', 'resContentModifyBtn')
@@ -64,7 +62,7 @@ $(document).on('click', '#resContentSaveBtn', function() {
                     .attr('data-original-title', msgs.TX009);
                 $('#resContentTextArea').attr('readonly', 'readonly');    
             } else {
-                alert(msgs.TX157+ " " +msgs.TX009 + msgs.AL002);
+                alert(msgs.TX009 + msgs.AL002);
             }
         }
     });
