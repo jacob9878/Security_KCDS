@@ -875,6 +875,7 @@
 				        </li>
 				        <li>
 				        	<p>* ${msgs.TX175}${msgs.DI032}</p>
+				        	<div id="srcIpCheckbox" class="check_count">${msgs.TX041}<span class="check_num">0</span></div>
 				        </li>
 			        	<li class="modalSrcIpListDiv">
 			        		<div class="modalSrcIpcListTableSubDiv">

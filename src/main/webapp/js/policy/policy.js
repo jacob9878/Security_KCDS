@@ -61,6 +61,16 @@ $(document).ready(function (){
 	$("#tab"+tabId).click();
 });
 
+//filter_mime 삭제
+$(document).on('click', 'tr.srcIpTr', function() {
+	checkboxClickListEvent(this, 'srcIpCheckbox');
+});
+//filter_mime 삭제
+$(document).on('click', 'input[name=modalSrcIpData]', function(e) {
+    e.stopPropagation();
+	$("#srcIpCheckbox").find("span").text($("input[name=modalSrcIpData]:checked").length);
+});
+
 $(function() {
 	// 메뉴 클릭시 동기화 여부 확인 절차 추가
 	$('.sidebar-menu a').on('click', function (e) {
@@ -519,7 +529,7 @@ $(function() {
 				
 				$.each(arr, function(i){
 					var isChecked = selected.includes(arr[i].ip) ? "checked" : "";
-					$("#selectSrcTable > tbody").append("<tr>"+
+					$("#selectSrcTable > tbody").append("<tr class='srcIpTr'>"+
 														"<td>"+
 														"<input type='checkbox' id='"+i+"' name='modalSrcIpData' "+
 														"value='"+ arr[i].ip + "' " + isChecked + "/>"+"</td>"+

@@ -15,27 +15,14 @@ $(function() {
    if(errCode == 500){
       $(".modalWarnMsg").text(msgs.LO023);
       $(".modalWarnSubMsg").text(msgs.LO024);
-      
       $('#systemLogWarnModal').modal('show');
-   }/*else if(errCode == 404){
-	  $(".modalWarnMsg").text("Elasticsearch의 index가 없습니다.");
-      $(".modalWarnSubMsg").text("* na-proxy 상태를 확인해주세요.");
-      
-      $('#systemLogWarnModal').modal('show');
-   }*/
+   }
    
    $(".colorTdH").parent().css("background-color", "#f1f0e8");
    $(".colorTdN").parent().css("background-color", "#e9eff1");
    
    $("#pageNumList").change(function(){
-      var page = $("#page").val(),
-         listCount = $("#pageNumList option:selected").val();
-      
-      var form = document.getElementById("systemLogForm");
-      
-      document.getElementById("page").value = page;
-      
-      form.submit();
+      search();
    });
    
    // type checkbox 

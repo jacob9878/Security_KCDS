@@ -661,7 +661,7 @@ li.treeview.focus > a > .tree_drop {
 }
 /*  시스템 로그 페이지 > Level 조건 css 깨짐 현상으로 인해 추가 */
 .form-control7 {
-	width: 355px;
+	width: 100%;
 }
 
 .form-control8 {
