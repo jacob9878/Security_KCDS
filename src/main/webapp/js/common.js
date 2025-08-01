@@ -211,29 +211,14 @@ function clickListEvent(obj, name){
 	obj.style.backgroundColor = '#F0F0D0';
 }
 
-function checkboxClickListEvent(obj, name){
+function checkboxClickListEvent(obj, count){
     var $checkbox = $(obj).find('input[type="checkbox"]');
     var isChecked = $checkbox.prop('checked');
+    var name = $(obj).find('input[type="checkbox"]').attr("name");
 
     // 토글 체크 상태
     $checkbox.prop('checked', !isChecked).trigger('change');
-
-    // 배경색 초기화 (모든 행)
-    for (var i = 0; i < obj.parentNode.children.length; i++) {
-        var row = obj.parentNode.children[i];
-        if (row.getElementsByClassName("colorTdGray").length > 0) {
-            row.style.backgroundColor = '#e8e8e8';
-        } else {
-            row.style.backgroundColor = 'transparent';
-        }
-    }
-
-    // 현재 행 배경색 적용
-    if (!isChecked) {
-        obj.style.backgroundColor = '#F0F0D0';  // 선택됨
-    } else {
-        obj.style.backgroundColor = 'transparent';  // 선택 해제됨
-    }
+	$("#"+count).find("span").text($("input[name="+name+"]:checked").length);
 }
 
 /**

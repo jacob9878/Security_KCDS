@@ -13,7 +13,6 @@ window.onload = function(){
 
 //filter_mime 삭제
 $(document).on('click', '#filterDeleteBtn', function(e) {
-	
 	  const idx_checked = $("input[type=checkbox][name=selectfilterMimeIdx]:checked");
 	    
 	    if (idx_checked.length === 0) {
@@ -25,7 +24,7 @@ $(document).on('click', '#filterDeleteBtn', function(e) {
 	// 선택된 MIME 인덱스 리스트
 	    const filtermimeIdxList = idx_checked.map(function () {
 	        return Number($(this).val());
-	    }).get(); // => [1, 2, 3, ...]    
+	    }).get(); // => [1, 2, 3, ...] 
 	
 	e.stopImmediatePropagation();
 	var msg =  msgs.PT001+" "+msgs.TX140+msgs.TX010+" "+msgs.TX112+" = "+idx_checked;
@@ -38,6 +37,24 @@ $(document).on('click', '#filterDeleteBtn', function(e) {
 });
 
 $(function() {
+	
+	$("input[name=selectMimeIdx]").click(function(event) {
+	    event.stopPropagation();
+		$("#mimeCheckbox").find("span").text($("input[name=selectMimeIdx]:checked").length);
+	});
+	
+	$("input[name=selectfilterMimeIdx]").click(function(event) {
+	    event.stopPropagation();
+		$("#filterMimeCheckbox").find("span").text($("input[name=selectfilterMimeIdx]:checked").length);
+	});
+	
+	$("tr.selectMimeTr").click(function(){
+		checkboxClickListEvent(this, 'mimeCheckbox');
+	});
+	
+	$("tr.selectFilterMimeTr").click(function(){
+		checkboxClickListEvent(this, 'filterMimeCheckbox');
+	});
 	
 	mergetables("mimeTable");
 	mergetables("filterMimeTable");
@@ -59,14 +76,6 @@ $(function() {
 				$(this).find("input[name=selectfilterMimeIdx]").prop("checked", checked);
 			}
 	    });
-		$("#filterMimeCheckbox").find("span").text($("input[name=selectfilterMimeIdx]:checked").length);
-	});
-	//선택된 갯수 출력
-	$("input[name=selectMimeIdx]").change(function(){
-		$("#mimeCheckbox").find("span").text($("input[name=selectMimeIdx]:checked").length);
-	});
-	//선택된 갯수 출력
-	$("input[name=selectfilterMimeIdx]").change(function(){
 		$("#filterMimeCheckbox").find("span").text($("input[name=selectfilterMimeIdx]:checked").length);
 	});
 	
