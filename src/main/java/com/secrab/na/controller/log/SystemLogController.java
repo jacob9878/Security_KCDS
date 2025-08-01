@@ -159,7 +159,7 @@ public class SystemLogController {
 						
 						if ( nTotalPages < vo.getPage() ) {
 							vo.setPage(1);
-							map = elasticService.systemLogSearch(ConstUtil.ES_SYSTEM, 1, vo.getListCount(), vo, systemLogServer);
+							map = elasticService.systemLogSearch(ConstUtil.ES_SYSTEM, 0, vo.getListCount(), vo, systemLogServer);
 						}
 						
 						if(nTotalCount > -1) {

@@ -159,7 +159,7 @@ public class SelfTestLogController {
 						
 						if ( nTotalPages < vo.getPage() ) {
 							vo.setPage(1);
-							map = elasticService.selfTestLogSearch(ConstUtil.ES_PROCESS, 1, vo.getListCount(), vo, selfTestLogServer);
+							map = elasticService.selfTestLogSearch(ConstUtil.ES_PROCESS, 0, vo.getListCount(), vo, selfTestLogServer);
 						}
 						
 						if(nTotalCount > -1) {

@@ -173,7 +173,7 @@ public class IntegrityLogController {
 						
 						if ( nTotalPages < vo.getPage() ) {
 							vo.setPage(1);
-							map = elasticService.integrityLogSearch(ConstUtil.ES_INTEGRITY, 1, vo.getListCount(), vo, integrityLogServer);
+							map = elasticService.integrityLogSearch(ConstUtil.ES_INTEGRITY, 0, vo.getListCount(), vo, integrityLogServer);
 						}
 						
 						if(nTotalCount > -1) {
