@@ -256,7 +256,7 @@ public class PolicyIpmacController {
 			ipMac.replace("location", "");
 			int updIdx = naIpmacMapper.selectNaPolicyIpMACOne(ipMac);
 			if ( updIdx > 0 ) {
-				ipMac.replace("idx",updIdx++);
+				ipMac.replace("idx",updIdx);
 			}
 			else {
 				int idx = CommonUtil.getIntToIntDefault(naIpmacMapper.selectMaxIdx(), 0);
