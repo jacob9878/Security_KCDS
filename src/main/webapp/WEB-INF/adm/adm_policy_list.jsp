@@ -31,8 +31,8 @@
 					<section class="content-header">
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-						    <li><a href="#"><span>/ 관리자 설정</span></a></li>
-						    <li><a href="#"><span>/ 정책 관리</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN002}</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN011}</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -40,7 +40,7 @@
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">정책 관리</h3>
+							<h3 class="box-title">${msgs.MN011}</h3>
 							<!-- <div class="excelDiv">
 	                			<span id="admPolicyImportBtn" class="importBtn"></span>
 							</div> -->
@@ -52,7 +52,7 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
-												<th>Key</th>
+												<th>${msgs.TX195}</th>
 											    <td><input class="form-control" type="text" id="inputAdmPolicyKey" name="inputAdmPolicyKey" value="${admPolicyListInfo.inputAdmPolicyKey}"></td>
 											    <%-- <th>사용여부</th>
 											    <td>
@@ -67,18 +67,18 @@
 									</table>
 		                       	
 		                       		<div class="search_btn">
-										<button class="btn" onclick="search()">검색</button>
+										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
 	                       		</div>
 		                       	
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
-			                            <span id="admPolicyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
+			                            <span id="admPolicyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
 	                          			<div class="page_count">
-										  	<div class="total_box">Total <c:out value="${admPolicyListInfo.count}" /></div>
+										  	<div class="total_box">${msgs.TX033} <c:out value="${admPolicyListInfo.count}" /></div>
 										  	
 										  	<select class="page_box" id="pageNumList" name="listCount">
 												<option value="10" <c:out value="${admPolicyListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
@@ -103,17 +103,17 @@
 											          <tr class="title">
 											          	<th width="1%">&nbsp;</th>
 											            <th width="4%">No</th>
-											            <th width="10%">Key</th>
-											            <th width="10%">Key 설명</th>
-											            <th width="20%">Value</th>
-											            <th width="20%">설명</th>
+											            <th width="10%">${msgs.TX195}</th>
+											            <th width="10%">${msgs.TX195} ${msgs.TX196}</th>
+											            <th width="20%">${msgs.TX122}</th>
+											            <th width="20%">${msgs.TX196}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
 												<c:choose>
 													<c:when test="${admPolicyListInfo.count eq 0 }">
 														<tr>
-															<td colspan="7" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="7" class="nosearch_row">${msgs.TX022}</td>
 														</tr>
 													</c:when>
 													<c:otherwise>
@@ -157,8 +157,8 @@
 													<navi:pager totalCnt="${admPolicyListInfo.count}" pg="${admPolicyListInfo.page}"
 														groupSize="${admPolicyListInfo.listCount}" pagingSize="10"
 														jsFuncNm="goPage"
-														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+														prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+														nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 														styleNo="1" />
 												</div>
 											</c:if>
@@ -177,21 +177,21 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">정책 수정</h4>
+			        <h4 class="modal-title">${msgs.TX170} ${msgs.TX009}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			        <ul>
 			        	<li>
-			        		<span class="madalSub">* Key</span>
+			        		<span class="madalSub">* ${msgs.TX195}</span>
 			        		<input class="form-control modalInput" type="text" id="modalAdmPolicyKey" name="modalAdmPolicyKey" disabled="disabled"/>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Key 설명</span>
+			        		<span class="madalSub">* ${msgs.TX195} ${msgs.TX196}</span>
 			        		<input class="form-control modalInput" type="text" id="modalAdmPolicyKeyNote" name="modalAdmPolicyKeyNote" disabled="disabled"/>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Value</span>
+			        		<span class="madalSub">* ${msgs.TX122}</span>
 			        		<input class="form-control modalInput" type="text" id="modalAdmPolicyValue" name="modalAdmPolicyValue" />
 			        		<input type="hidden" class="hidden_pswd" />
 			        		<input type="hidden" id="valueFilter" />
@@ -211,13 +211,13 @@
 			        		<input class="form-control modalInput" type="text" id="modalAdmPolicyNote" name="modalAdmPolicyNote" />
 			        	</li>
 			        	
-			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} : <span></span></p>
 			        	<input class="form-control modalInput" type="hidden" id="modalAdmPolicyPswdLen" name="modalAdmPolicyPswdLen" />
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="modalRegistBtn()">수정</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="modalRegistBtn()">${msgs.TX009}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -229,19 +229,19 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice_err.png" />
-			      	<p class="modalWarnMsg">정책을 선택하세요.</p>
+			      	<p class="modalWarnMsg">${msgs.TX170} ${msgs.AL009}</p>
 			      	<ul class="modalWarnSubMsgDiv">
-			      		<li class="modalWarnSubMsg">* 정책 수정 시 정책이 선택되어야 합니다.</li>
+			      		<li class="modalWarnSubMsg">* ${msgs.DI046}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>
+			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>

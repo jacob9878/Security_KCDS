@@ -59,7 +59,7 @@ $(function() {
 		}
 		
 		if(!admIdx){
-			$(".modalWarnSubMsg").text("* 관리자 수정 시 관리자가 선택되어야 합니다.");
+			$(".modalWarnSubMsg").text("* "+ msgs.DI037);
 			
 			$('#admWarnModal').modal('show');
 		} else {
@@ -79,7 +79,7 @@ $(function() {
 			level = $(":input:radio[name=selectAdmIdx]:checked").parent().parent().children().eq(5).text();
 		
 		if(!selectChk){
-			$(".modalWarnSubMsg").text("* 관리자 삭제 시 관리자가 선택되어야 합니다.");
+			$(".modalWarnSubMsg").text("* "+ msgs.DI038);
 			
 			$('#admWarnModal').modal('show');
 		} else {
@@ -100,13 +100,13 @@ $(function() {
 					data: JSON.stringify(dataObj),
 					error: function(e){
 						console.log("admLvNumChk err : "+e.responseText);
-						alert("삭제에 실패하였습니다.");
+						alert(msgs.TX010 + msgs.AL002);
 					},
 					success: function(data){
 						if(data > 0) {
 							$('#admDelModal').modal('show');
 						} else {
-							alert("Lv1 관리자는 최소 1명이 등록되어 있어야 합니다.");
+							alert(msgs.AL005);
 						}
 					}
 				});
@@ -137,7 +137,7 @@ $(function() {
 						$(".modalWarnText").hide();
 						$(".modalIdChkText").show();
 						$(".modalIdChkText").css("color", "#e65454");
-						$(".modalIdChkText").text("이미 사용 중인 ID입니다.");
+						$(".modalIdChkText").text(getMsg(msgs.DI020, [msgs.TX001]));
 						
 						idChkValue = 0;
 					} else {
@@ -146,16 +146,16 @@ $(function() {
 						var pattern = eval(key);
 						if ( !pattern.test(id) ){
 							$(".modalWarnText").show();
-							$(".modalWarnText > span").text("ID의 입력값이 유효하지 않습니다.");
+							$(".modalWarnText > span").text(msgs.DI039);
 							
 							$(".modalIdChkText").show();
 							$(".modalIdChkText").css("color", "#e65454");
-							$(".modalIdChkText").text("사용 불가능한 ID입니다.");
+							$(".modalIdChkText").text(getMsg(msgs.DI021, [msgs.TX001]));
 				        } else {
 				        	$(".modalWarnText").hide();
 							$(".modalIdChkText").show();
 							$(".modalIdChkText").css("color", "green");
-							$(".modalIdChkText").text("사용 가능한 ID입니다.");
+							$(".modalIdChkText").text(getMsg(msgs.DI021, [msgs.TX001]));
 							
 							idChkValue = 1;
 				        }
@@ -165,7 +165,7 @@ $(function() {
 		} else {
 			$(".modalIdChkText").hide();
 			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("ID를 입력하세요.");
+			$(".modalWarnText > span").text(msgs.DI040);
 		}
 	});
 	
@@ -182,7 +182,7 @@ $(function() {
 		var selectChk = $(":input:radio[name=selectAdmIdx]:checked").val();
 		
 		if(!selectChk){
-			$(".modalWarnSubMsg").text("* 로그인 실패 횟수 초기화 시 관리자가 선택되어야 합니다.");
+			$(".modalWarnSubMsg").text("* "+msgs.DI041);
 			
 			$('#admWarnModal').modal('show');
 		} else {
@@ -196,7 +196,7 @@ $(function() {
 		
 		if(!level){
 			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("권한을 선택하세요.");
+			$(".modalWarnText > span").text(msgs.TX082 + msgs.DI019);
 		} else {
 			var dataObj = {
 				level: level
@@ -289,9 +289,9 @@ function modalRegistBtn(){
 	var tel = ($("#modalAdmTel01").val() != "") ? $("#modalAdmTel01").val() + "-" + $("#modalAdmTel02").val() + "-" + $("#modalAdmTel03").val() : ""; 
 	var mail_url = ($("#modalAdmMail03 option:selected").val() != 0) ? $("#modalAdmMail03 option:selected").val() : $("#modalAdmMail02").val(); 
 	var mail = ($("#modalAdmMail01").val() != "") ? $("#modalAdmMail01").val() + "@" + mail_url : "";
-	var mode_text = (mode < 1) ? "등록" : "수정";
-	var useyn_text = (use_yn == 2) ? "미사용" : "사용";
-	var msg = "관리자 "+mode_text+" : ID = "+id+", 성명 = "+name+", 권한 = "+level+"사용여부 = "+useyn_text+", IP = "+ip+", 부서 ="+dept;
+	var mode_text = (mode < 1) ? msgs.TX008 : msgs.TX009;
+	var useyn_text = (use_yn == 2) ? msgs.TX100 : msgs.TX099;
+	var msg = msgs.MN010 +" " +mode_text+" : "+ msgs.TX001 +" = " +id+", "+ msgs.TX018+ " = "+name+", "+ msgs.TX082+" = "+level+ ", "+ msgs.TX098 + " = "+useyn_text+", "+ msgs.TX175 + " = " +ip+", "+ msgs.TX186+" = "+dept;
 	
 	pswdLen = $("#modalPswdLen").val();
 	
@@ -339,12 +339,12 @@ function modalRegistBtn(){
 			{ key : "ID_PATTERN", value : id, min:4, max:32, text:msgs.TX001 },
 			{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:msgs.TX002 },
 			{ key : "PASSWORD01_PATTERN", value : pswd_chk, min:9, max:pswdLen, text:msgs.TX003 },
-			{ key : "NAME_PATTERN", value : name, min:2, max:32, text:"성명" },
-			{ key : "NUM", value : level, min:1, max:32, text:"권한" },
-			{ key : "IP_PATTERN", value : ip, min:7, max:32, text:"IP" },
-			{ key : "TEL_PATTERN", value : hp, required:false, min:11, max:13, text:"HP" },
-			{ key : "TEL_PATTERN", value : tel, required:false, min:9, max:13, text:"TEL" },
-			{ key : "MAIL_PATTERN", value : mail, required:false, min:10, max:50, text:"이메일" }
+			{ key : "NAME_PATTERN", value : name, min:2, max:32, text:msgs.TX018 },
+			{ key : "NUM", value : level, min:1, max:32, text:msgs.TX082 },
+			{ key : "IP_PATTERN", value : ip, min:7, max:32, text:msgs.TX175 },
+			{ key : "TEL_PATTERN", value : hp, required:false, min:11, max:13, text:msgs.TX188 },
+			{ key : "TEL_PATTERN", value : tel, required:false, min:9, max:13, text:msgs.TX192 },
+			{ key : "MAIL_PATTERN", value : mail, required:false, min:10, max:50, text:msgs.TX132 }
 		 ];
 		
 		admVaild(objArr, id, pswd, pswd_chk, pswdLen);
@@ -360,7 +360,7 @@ function modalRegistBtn(){
 				data: JSON.stringify(dataObj3),
 				error: function(e){
 					console.log("admIpIdChk err : "+e.responseText);
-					alert("IP 중복 체크에 실패하였습니다.");
+					alert(msgs.TX175 +msgs.TX110 +msgs.AL002);
 				},
 				success: function(data){
 					if(data > 0) {
@@ -377,7 +377,7 @@ function modalRegistBtn(){
 								data: JSON.stringify(dataObj),
 								error: function(e){
 									console.log("admLvNumChk err : "+e.responseText);
-									alert("등록에 실패하였습니다.");
+									alert(msgs.TX008+ msgs.AL002);
 								},
 								success: function(data){
 									if(data < 2) {
@@ -390,22 +390,22 @@ function modalRegistBtn(){
 											data: JSON.stringify(dataObj),
 											error: function(e){
 												console.log("regist err : "+e.responseText);
-												alert("등록에 실패하였습니다.");
+												alert(msgs.TX008+ msgs.AL002);
 											},
 											success: function(responseData) {
 												var myJObject = eval(responseData);
 											    var result = myJObject.result;
 											    
 											   	if(result == "success"){
-											   		alert("등록에 성공하였습니다.");
+											   		alert(msgs.TX008+ msgs.AL001);
 											   		window.location.reload();
 											   	} else {
-											   		alert("등록에 실패하였습니다.");
+											   		alert(msgs.TX008+ msgs.AL002);
 											   	}
 											}
 										});
 									} else {
-										alert("Lv1 관리자는 최대 2명만 등록 가능합니다.");
+										alert(msgs.AL006);
 									}
 								}
 							});
@@ -419,17 +419,17 @@ function modalRegistBtn(){
 								data: JSON.stringify(dataObj),
 								error: function(e){
 									console.log("regist err : "+e.responseText);
-									alert("등록에 실패하였습니다.");
+									alert(msgs.TX008+ msgs.AL002);
 								},
 								success: function(responseData) {
 									var myJObject = eval(responseData);
 								    var result = myJObject.result;
 								    
 								   	if(result == "success"){
-								   		alert("등록에 성공하였습니다.");
+								   		alert(msgs.TX008+ msgs.AL001);
 								   		window.location.reload();
 								   	} else {
-								   		alert("등록에 실패하였습니다.");
+								   		alert(msgs.TX008+ msgs.AL002);
 								   	}
 								}
 							});
@@ -443,12 +443,12 @@ function modalRegistBtn(){
 			//필수 값 체크
 			var objArr = [
 				{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:msgs.TX002 },
-				{ key : "NAME_PATTERN", value : name, min:2, max:32, text:"성명" },
-				{ key : "NUM", value : level, min:1, max:32, text:"권한" },
-				{ key : "IP_PATTERN", value : ip, min:7, max:32, text:"IP" },
-				{ key : "TEL_PATTERN", value : hp, required:false, min:11, max:13, text:"HP" },
-				{ key : "TEL_PATTERN", value : tel, required:false, min:9, max:13, text:"TEL" },
-				{ key : "MAIL_PATTERN", value : mail, required:false, min:10, max:50, text:"이메일" }
+				{ key : "NAME_PATTERN", value : name, min:2, max:32, text:msgs.TX018},
+				{ key : "NUM", value : level, min:1, max:32, text:msgs.TX082 },
+				{ key : "IP_PATTERN", value : ip, min:7, max:32, text:msgs.TX175 },
+				{ key : "TEL_PATTERN", value : hp, required:false, min:11, max:13, text:msgs.TX188 },
+				{ key : "TEL_PATTERN", value : tel, required:false, min:9, max:13, text:msgs.TX192 },
+				{ key : "MAIL_PATTERN", value : mail, required:false, min:10, max:50, text:msgs.TX132}
 			 ];
 			 
 			admVaild(objArr, id, pswd, pswd_chk, pswdLen);
@@ -464,11 +464,11 @@ function modalRegistBtn(){
 					data: JSON.stringify(dataObj3),
 					error: function(e){
 						console.log("admIpIdModifyChk err : "+e.responseText);
-						alert("IP 중복 체크에 실패하였습니다.");
+						alert(msgs.AL007);
 					},
 					success: function(data){
 						if(data > 0) {
-							alert("이미 등록된 IP가 존재합니다.");
+							alert(msgs.AL004);
 						} else {
 							//Lv1 ID 수 체크 (최대 2명)
 							if(level == 1){
@@ -493,7 +493,7 @@ function modalRegistBtn(){
 												data: JSON.stringify(dataObj),
 												error: function(e){
 													console.log("modify err : "+e.responseText);
-													alert("수정에 실패하였습니다.");
+													alert(msgs.TX009 +msgs.AL002);
 												},
 												success: function(responseData) {
 													var myJObject = eval(responseData);
@@ -501,17 +501,17 @@ function modalRegistBtn(){
 												    var msg = myJObject.msg;
 												    
 												   	if(result == "success"){
-												   		alert("수정에 성공하였습니다.");
+												   		alert(TX009 +AL001);
 												   		window.location.reload();
 												   	}else if(result == "-2"){
-												   		alert("이전에 사용하신 PASSWORD(은/는) 사용이 불가합니다.");
+												   		alert(msgs.AL008);
 												   	} else {
-												   		alert("수정에 실패하였습니다.");
+												   		alert(msgs.TX009 +msgs.AL002);
 												   	}
 												}
 											});
 										} else {
-											alert("Lv1 관리자는 최대 2명만 등록 가능합니다.");
+											alert(msgs.AL006);
 										}
 									}
 								});
@@ -525,7 +525,7 @@ function modalRegistBtn(){
 									data: JSON.stringify(dataObj),
 									error: function(e){
 										console.log("modify err : "+e.responseText);
-										alert("수정에 실패하였습니다.");
+										alert(msgs.TX009 +msgs.AL002);
 									},
 									success: function(responseData) {
 										var myJObject = eval(responseData);
@@ -533,12 +533,12 @@ function modalRegistBtn(){
 									    var msg = myJObject.msg;
 									    
 									   	if(result == "success"){
-									   		alert("수정에 성공하였습니다.");
+									   		alert(msgs.TX009 +msgs.AL001);
 									   		window.location.reload();
 									   	}else if(result == "-2"){
-									   		alert("이전에 사용하신 PASSWORD(은/는) 사용이 불가합니다.");
+									   		alert(msgs.AL008);
 									   	} else {
-									   		alert("수정에 실패하였습니다.");
+									   		alert(msgs.TX009 +msgs.AL002);
 									   	}
 									}
 								});		
@@ -550,12 +550,12 @@ function modalRegistBtn(){
 		} else {
 			//필수 값 체크
 			var objArr = [
-				{ key : "NAME_PATTERN", value : name, min:2, max:32, text:"성명" },
-				{ key : "NUM", value : level, min:1, max:32, text:"권한" },
-				{ key : "IP_PATTERN", value : ip, min:7, max:32, text:"IP" },
-				{ key : "TEL_PATTERN", value : hp, required:false, min:11, max:13, text:"HP" },
-				{ key : "TEL_PATTERN", value : tel, required:false, min:9, max:13, text:"TEL" },
-				{ key : "MAIL_PATTERN", value : mail, required:false, min:10, max:50, text:"이메일" }
+				{ key : "NAME_PATTERN", value : name, min:2, max:32, text:msgs.TX018 },
+				{ key : "NUM", value : level, min:1, max:32, text:msgs.TX082 },
+				{ key : "IP_PATTERN", value : ip, min:7, max:32, text:msgs.TX175 },
+				{ key : "TEL_PATTERN", value : hp, required:false, min:11, max:13, text:msgs.TX188 },
+				{ key : "TEL_PATTERN", value : tel, required:false, min:9, max:13, text:msgs.TX192 },
+				{ key : "MAIL_PATTERN", value : mail, required:false, min:10, max:50, text:msgs.TX132 }
 			 ];
 			
 			var retObj = nullChk(objArr);
@@ -584,11 +584,11 @@ function modalRegistBtn(){
 				data: JSON.stringify(dataObj3),
 				error: function(e){
 					console.log("admIpIdModifyChk err : "+e.responseText);
-					alert("IP 중복 체크에 실패하였습니다.");
+					alert(msgs.AL007);
 				},
 				success: function(data){
 					if(data > 0) {
-						alert("이미 등록된 IP가 존재합니다.");
+						alert(msgs.AL004);
 					} else {
 						//Lv1 ID 수 체크 (최대 2명)
 						if(level == 1){
@@ -613,22 +613,22 @@ function modalRegistBtn(){
 											data: JSON.stringify(dataObj2),
 											error: function(e){
 												console.log("modify err : "+e.responseText);
-												alert("수정에 실패하였습니다.");
+												alert(msgs.TX009 +msgs.AL002);
 											},
 											success: function(responseData) {
 												var myJObject = eval(responseData);
 											    var result = myJObject.result;
 											    
 											   	if(result == "success"){
-											   		alert("수정에 성공하였습니다.");
+											   		alert(msgs.TX009 +msgs.AL001);
 											   		window.location.reload();
 											   	} else {
-											   		alert("수정에 실패하였습니다.");
+											   		alert(msgs.TX009 +msgs.AL002);
 											   	}
 											}
 										});		
 									} else {
-										alert("Lv1 관리자는 최대 2명만 등록 가능합니다.");
+										alert(msgs.AL006);
 									}
 								}
 							});
@@ -642,17 +642,17 @@ function modalRegistBtn(){
 								data: JSON.stringify(dataObj2),
 								error: function(e){
 									console.log("modify err : "+e.responseText);
-									alert("수정에 실패하였습니다.");
+									alert(msgs.TX009 +msgs.AL002);
 								},
 								success: function(responseData) {
 									var myJObject = eval(responseData);
 								    var result = myJObject.result;
 								    
 								   	if(result == "success"){
-								   		alert("수정에 성공하였습니다.");
+								   		alert(msgs.TX009 +msgs.AL001);
 								   		window.location.reload();
 								   	} else {
-								   		alert("수정에 실패하였습니다.");
+								   		alert(msgs.TX009 +msgs.AL002);
 								   	}
 								}
 							});
@@ -687,17 +687,17 @@ function modalDeleteBtn(){
 		data: JSON.stringify(dataObj),
 		error: function(e){
 			console.log("delete err : "+e.responseText);
-			alert("삭제에 실패하였습니다.");
+			alert(msgs.TX005 +msgs.AL002);
 		},
 		success: function(responseData) {
 			var myJObject = eval(responseData);
 		    var result = myJObject.result;
 		    
 		   	if(result == "success"){
-		   		alert("삭제에 성공하였습니다.");
+		   		alert(msgs.TX005 +msgs.AL001);
 		   		window.location.reload();
 		   	} else {
-		   		alert("삭제에 실패하였습니다.");
+		   		alert(msgs.TX005 +msgs.AL002);
 		   	}
 		}
 	});
@@ -722,7 +722,7 @@ function admVaild(objArr, id, pswd, pswd_chk, pswdLen){
         event.preventDefault();
         
         $(".modalWarnText").show();
-		$(".modalWarnText > span").text("ID 중복 확인을 해주세요.");
+		$(".modalWarnText > span").text(msgs.DI042);
 		
 		vaildChk = 0;
 		return;
@@ -747,7 +747,7 @@ function admVaild(objArr, id, pswd, pswd_chk, pswdLen){
         event.preventDefault();
         
 		$(".modalWarnText").show();
-		$(".modalWarnText > span").text("Password가 일치하지 않습니다.");
+		$(".modalWarnText > span").text(msgs.DI043);
 		
 		vaildChk = 0;
 		return;
@@ -789,7 +789,7 @@ function admVaild(objArr, id, pswd, pswd_chk, pswdLen){
 	        event.preventDefault();
 	        
 			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("Password에 ID가 포함되어 있습니다.");
+			$(".modalWarnText > span").text(msgs.DI044);
 			
 			vaildChk = 0;
 			return ;
@@ -801,7 +801,7 @@ function admVaild(objArr, id, pswd, pswd_chk, pswdLen){
 	        event.preventDefault();
 	        
 			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("Password에 연속되는 문자가 포함되어 있습니다.");
+			$(".modalWarnText > span").text(msgs.DI045);
 			
 			vaildChk = 0;
 			return ;
@@ -827,7 +827,7 @@ function admVaild(objArr, id, pswd, pswd_chk, pswdLen){
 function modalInitBtn(){
 	var admIdx = $(":input:radio[name=selectAdmIdx]:checked").val(),
 		id = $(":input:radio[name=selectAdmIdx]:checked").parent().parent().children().eq(2).text(),
-		msg = "관리자 로그인 실패 횟수 초기화 : ID = "+id;
+		msg = msgs.MN010+ msgs.TX189+ msgs.TX187 + " : "+ msgs.TX001 +" = "+id;
 
 	var dataObj = {
 			idx: Number(admIdx),
@@ -844,17 +844,17 @@ function modalInitBtn(){
 		data: JSON.stringify(dataObj),
 		error: function(e){
 			console.log("init err : "+e.responseText);
-			alert("초기화에 실패하였습니다.");
+			alert(msgs.TX187+ msgs.AL002);
 		},
 		success: function(responseData) {
 			var myJObject = eval(responseData);
 		    var result = myJObject.result;
 		    
 		   	if(result == "success"){
-		   		alert("초기화에 성공하였습니다.");
+		   		alert(msgs.TX187+ msgs.AL001);
 		   		window.location.reload();
 		   	} else {
-		   		alert("초기화에 실패하였습니다.");
+		   		alert(msgs.TX187+ msgs.AL002);
 		   	}
 		}
 	});
@@ -864,8 +864,8 @@ function modalInitBtn(){
 function modalClear(){
 	mode = 0;
 	
-	$(".modal-title").text("관리자 등록");
-	$("#modalRegistBtn").text("등록");
+	$(".modal-title").text(msgs.MN010+msgs.TX008);
+	$("#modalRegistBtn").text(msgs.TX008);
 	
 	$('#modalAdmId').val("");
 	$('#modalAdmId').attr('disabled', false);
@@ -917,7 +917,7 @@ function admPswdChkModalBtn(){
 	
 	//필수 값 체크
 	var objArr = [
-		{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:100, text:"Password" }
+		{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:100, text:msgs.TX002}
 	 ];
 	
 	var retObj = nullChk(objArr);
@@ -940,7 +940,7 @@ function admPswdChkModalBtn(){
 		data: JSON.stringify(dataObj),
 		error: function(e){
 			console.log("admPswdChk err : "+e.responseText);
-			alert("Password가 일치하지 않습니다.");
+			alert(msgs.DI043);
 		},
 		success: function(responseData) {
 			var myJObject = eval(responseData);
@@ -964,8 +964,8 @@ function admPswdChkModalBtn(){
 					success: function(data){
 						mode = 1;
 						
-						$(".modal-title").text("관리자 수정");
-						$("#modalRegistBtn").text("수정");
+						$(".modal-title").text(msgs.MN010+msgs.TX009);
+						$("#modalRegistBtn").text(msgs.TX009);
 						
 						$('#modalAdmId').val(data[0].id);
 						$('#modalAdmId').attr('disabled', true);
@@ -1010,7 +1010,7 @@ function admPswdChkModalBtn(){
 					}
 				});
 		   	} else {
-		   		alert("Password가 일치하지 않습니다.");
+		   		alert(msgs.DI043);
 		   	}
 		}
 	});
@@ -1035,7 +1035,7 @@ function admIpList() {
 	
 	if(!level){
 		$(".modalWarnText").show();
-		$(".modalWarnText > span").text("권한을 선택하세요.");
+		$(".modalWarnText > span").text(msgs.TX082+msgs.AL009);
 	} else {
 		var dataObj = {
 			level: level,
