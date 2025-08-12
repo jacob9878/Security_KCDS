@@ -214,7 +214,7 @@
 					<hr class="modal-hr"/>
 				</div>
 				<div class="modal-body">
-					<ul style="padding-left: 0px;">						
+					<ul style="padding-left: 0px; width: 50%;">						
 			        	<li>
 			        		<span class="madalSub">* ${msgs.TX140}</span>
 			        		<span class="modalChkText modalLocalIp" id="modalUriText"></span>
