@@ -577,6 +577,10 @@ li.treeview.focus > a > .tree_drop {
 .securityLogTable > tbody > tr > .securityLogTh {
 	width: 8%;	
 }
+.dpiTable > tbody > tr > th {
+	width: 8%;
+	min-width: 80px;
+}
 .table > tbody > tr > th,
 .table > tbody > tr > td {
 	border: none;
@@ -648,7 +652,7 @@ li.treeview.focus > a > .tree_drop {
 	width: 545px;
 }
 .form-control3 {
-	width: 240px;
+	width: 245px;
 }
 .form-control4 {
 	width: 222px;
@@ -702,6 +706,9 @@ li.treeview.focus > a > .tree_drop {
 
 .form-control15 {
 	width: 304px;
+}
+.form-control16 {
+	width: 258px;
 }
 
 .form-textarea{

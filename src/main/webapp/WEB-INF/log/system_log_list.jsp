@@ -20,12 +20,9 @@
          <%@ include file="/WEB-INF/includes/info.jsp" %>
          
          <div class="content-wrapper">
-            <form id="systemLogForm" commandName="systemLogInfo" action="systemLog" method="POST"  onsubmit="return false">
-            <form:checkbox path="/systemLog"/>
+            <form id="systemLogForm" action="systemLog" method="POST"  onsubmit="return false">
                <input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
                <input type="hidden" id="page" name="page" value="${systemLogListInfo.page}"/>
-               <input type="hidden" id="selectSystemLogType" name="selectSystemLogType" value="${systemLogListInfo.selectSystemLogType}"/>
-               <input type="hidden" id="selectSystemLogLevel" name="selectSystemLogLevel" value="${systemLogListInfo.selectSystemLogLevel}"/>
 			   <input type="hidden" id="selectHideBtn" name="selectHideBtn" value="${systemLogListInfo.selectHideBtn}"/>
                <input type="hidden" id="errCode" name="errCode" value="${systemLogListInfo.errCode}"/>
                
@@ -81,58 +78,29 @@
                                         <div class="form-control form-control7" id="selectSystemLogLevelGrp">
                                            <div class="selectSystemLogLevelDiv">
                                               <label>
-                                              	<input type="checkbox" id="level_all" data-toggle="checkbox" value="0" 
-                                              		<c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level"> 
-                                              			<c:if test="${level =='0'}">checked="checked"</c:if> 
-                                              		</c:forEach>
-                                              	>${msgs.TX036}
+                                              	<input type="checkbox" id="allLevel" name="selectSystemLogLevel" data-toggle="checkbox" value="" 
+                                              		<c:if test="${systemLogListInfo.selectSystemLogLevel == ''}">checked</c:if>>
+                                              		${msgs.TX036}
                                               </label> 
                                            </div>
-                                           <div class="selectSystemLogLevelDiv">
-												<label>
-													<input type="checkbox" id="info" name="systemLogLevel" data-toggle="checkbox" value="1" 
+                                           <c:forEach var="levelList" items="${systemLogListInfo.levelList}" varStatus="levels" >
+						        				<div class="selectSystemLogLevelDiv">
+													<label>
+								        				<input type="checkbox" id="${levelList.msg_code}" name="selectSystemLogLevel" data-toggle="checkbox" value="${levelList.key_code}" 
 														<c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level"> 
-															<c:if test="${level =='0' || level == '1'}">checked="checked"</c:if> 
-														</c:forEach>
-													>${msgs.TX060}
-												</label>
-                                           </div>
-                                           <div class="selectSystemLogLevelDiv">
-												<label>
-													<input type="checkbox" id="debug" name="systemLogLevel" data-toggle="checkbox" value="2" 
-														<c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level"> 
-															<c:if test="${level =='0' || level == '2'}">checked="checked"</c:if> 
-														</c:forEach>
-													>${msgs.TX061}
-												</label>
-                                           </div>
-                                           <div class="selectSystemLogLevelDiv">
-												<label>
-													<input type="checkbox" id="warning" name="systemLogLevel" data-toggle="checkbox" value="4" 
-														<c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level">
-															<c:if test="${level =='0' || level == '4'}">checked="checked"</c:if>
-														</c:forEach>
-													>${msgs.TX062}
-												</label>
-                                           </div>
-                                           <div class="selectSystemLogLevelDiv">
-												<label>
-													<input type="checkbox" id="error" name="systemLogLevel" data-toggle="checkbox" value="8" 
-														<c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level"> 
-															<c:if test="${level =='0' || level == '8'}">checked="checked"</c:if> 
-														</c:forEach>
-													>${msgs.TX063}
-												</label>
-                                           </div>
-                                           <div class="selectSystemLogLevelDiv">
-												<label>
-													<input type="checkbox" id="packet" name="systemLogLevel" data-toggle="checkbox" value="16" 
-														<c:forEach items="${fn:split(systemLogListInfo.selectSystemLogLevel,',')}" var="level">
-															<c:if test="${level =='0' || level == '16'}">checked="checked"</c:if>
-														</c:forEach>
-													>${msgs.TX064}
-												</label>
-                                           </div>
+															<c:if test="${level == levelList.key_code}">checked</c:if> 
+														</c:forEach>/>
+														<c:choose>
+													        <c:when test="${msgs[levelList.msg_code] != null}">
+													            ${msgs[levelList.msg_code]}
+													        </c:when>
+													        <c:otherwise>
+													        	${levelList.msg_code}
+													        </c:otherwise>
+													    </c:choose>
+								        			</label>
+							        			</div>
+											</c:forEach>
                                        </div>
                                      </td>
                                      <th>${msgs.DI010}</th>
@@ -140,36 +108,34 @@
                                           <div class="form-control" id="selectSystemLogTypeGrp" style="width: 100%">
                                              <div class="selectSystemLogTypeDiv">
 												<label>
-													<input type="checkbox" id="all" data-toggle="checkbox" value="0"  
-														<c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type"> 
-															<c:if test="${type =='0'}">checked="checked"</c:if>
-														</c:forEach>
-													>${msgs.TX036}
+													<input type="checkbox" id="allType" name="selectSystemLogType" data-toggle="checkbox" value="" 
+														<c:if test="${systemLogListInfo.selectSystemLogType == ''}">checked</c:if>>
+														${msgs.TX036}
 												</label>
                                              </div>
                                           <div class="selectSystemLogTypeDiv">
                                           	<label>
-                                          		<input type="checkbox" id="general" name="systemLogType" data-toggle="checkbox" value="1" 
+                                          		<input type="checkbox" id="general" name="selectSystemLogType" data-toggle="checkbox" value="1" 
                                           			<c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type">
-                                          				<c:if test="${type =='0'|| type=='1'}">checked="checked"</c:if>
+                                          				<c:if test="${type=='1'}">checked</c:if>
                                           			</c:forEach>
                                           		>${msgs.TX057}
 											</label>
                                           </div>
                                           <div class="selectSystemLogTypeDiv">
                                           	<label>
-                                          		<input type="checkbox" id="start" name="systemLogType" data-toggle="checkbox" value="2" 
+                                          		<input type="checkbox" id="start" name="selectSystemLogType" data-toggle="checkbox" value="2" 
                                           			<c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type">
-                                          				<c:if test="${type =='0'|| type=='2'}">checked="checked"</c:if>
+                                          				<c:if test="${type=='2'}">checked</c:if>
                                           			</c:forEach>
                                           		>${msgs.TX055}
                                           	</label>
                                           </div>
                                           <div class="selectSystemLogTypeDiv">
                                           	<label>
-                                                <input type="checkbox" id="stop" name="systemLogType" data-toggle="checkbox" value="3" 
+                                                <input type="checkbox" id="stop" name="selectSystemLogType" data-toggle="checkbox" value="3" 
                                                 	<c:forEach items="${fn:split(systemLogListInfo.selectSystemLogType,',')}" var="type">
-                                                		<c:if test="${type =='0'|| type=='3'}">checked="checked"</c:if>
+                                                		<c:if test="${type=='3'}">checked</c:if>
                                                 	</c:forEach>
                                                 >${msgs.TX056}
                                               </label>

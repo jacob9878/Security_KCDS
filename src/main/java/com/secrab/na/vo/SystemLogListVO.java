@@ -12,6 +12,7 @@ import lombok.ToString;
 @Alias("SystemLogListVO")
 public class SystemLogListVO {
    private List<SystemLogVO> systemLogList;
+   private List<CodeVO> levelList;
    //private String filterLanguage;
    
    /*  서버의 종류 

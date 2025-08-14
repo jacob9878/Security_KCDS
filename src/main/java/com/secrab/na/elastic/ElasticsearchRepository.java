@@ -19,7 +19,9 @@ import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.PreserializedJson;
+import com.secrab.na.vo.DpiLogListVO;
 import com.secrab.na.vo.IntegrityLogListVO;
 import com.secrab.na.vo.RestfulLogListVO;
 import com.secrab.na.vo.SecurityLogListVO;
@@ -97,7 +99,7 @@ public class ElasticsearchRepository {
         }
         
         // 로그 타입 검색조건 검색 여부 체크
-        if((vo.getSelectSystemLogType().equals("0") == false && vo.getSelectSystemLogType() != "")) {	
+        if(vo.getSelectSystemLogType() != "") {	
         		//terms 쿼리 안에 getSelectSystemLogType로 검색 조건을 넣어줘야함.
         		String[] typeArr = vo.getSelectSystemLogType().split(",");
         		
@@ -118,7 +120,7 @@ public class ElasticsearchRepository {
 		}
         
         // log level 검색조건 2024-03-06 추가 
-        if((vo.getSelectSystemLogLevel().equals("0") == false && vo.getSelectSystemLogLevel() != "" )) {
+        if(vo.getSelectSystemLogLevel() != "" ) {
         	String[] levelArr = vo.getSelectSystemLogLevel().split(",");
         	// FieldValue를 List에 넣어서 쿼리로 조회해야함.
     		List<FieldValue> levelList = new ArrayList<FieldValue>();
@@ -708,6 +710,219 @@ public class ElasticsearchRepository {
         }
         // 검색 요청 후 응답해주는 response 
      	response = (server < 2) ? cdsClient.search(req, Object.class) : client.search(req, Object.class);
+     		
+     	return response;
+    }
+	
+	/**
+	 * DPI Log search
+	 * @param pageStart
+	 * @param listCount
+	 * @param vo
+	 * @return
+	 * @throws IOException
+	 * @throws ParseException
+	 */
+	public Object dpiLogSearch( int pageStart, int listCount, DpiLogListVO vo ) throws IOException, ParseException {
+		String index = ConstUtil.ES_DPI;
+		SearchRequest req = null;
+		Builder totalQuery = new BoolQuery.Builder();
+		
+		// 등록일시 검색 조건 검색 여부 체크
+        if(vo.getSelectDate() != "") {
+        	SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
+        	Date to = transFormat.parse(vo.getFilterStartDate());
+			Date from = transFormat.parse(vo.getFilterEndDate());
+			
+			// 등륙일시 검색 조건 관련 쿼리를 생성시켜준다.(범위를 나타내는 쿼리를 사용)
+			totalQuery.must(RangeQuery.of(r -> r	
+					.field("timestamp")
+					.gte(JsonData.of(to))
+					.lte(JsonData.of(from))
+					)._toQuery());
+        }
+        if(vo.getSelectDate() != null || vo.getSelectDate().equals("")) {
+        	SimpleDateFormat initualizeCal = new SimpleDateFormat("EEE MMM dd HH:mm:ss zzz yyyy", Locale.ENGLISH);
+            Calendar cal = Calendar.getInstance();
+    		cal.add(Calendar.DATE, -7);
+    		cal.set(Calendar.HOUR, 0);
+    		cal.set(Calendar.MINUTE, 0);
+    		cal.set(Calendar.SECOND, 0);
+    			
+    		Date to = initualizeCal.parse(cal.getTime().toString());
+    		// 등륙일시 검색 조건 관련 쿼리를 생성시켜준다.(범위를 나타내는 쿼리를 사용)
+    		totalQuery.must(RangeQuery.of(r -> r	
+    				.field("timestamp")
+    				.gte(JsonData.of(to))	
+    				)._toQuery());
+        }
+        // 접속방향 검색조건
+     	if(vo.getSelectLocation() > -1 ) {
+     		totalQuery.must(MatchQuery.of(m -> m 
+     				.field("location")
+     				.query(vo.getSelectLocation())
+     				)._toQuery());
+     	}
+     	
+     	// 보안 통제 로그 type 검색조건
+     	vo.setSelectType(vo.getSelectType().indexOf(',') == 0 ? "" : vo.getSelectType());
+     	if(!vo.getSelectType().equals("")) {
+     		//terms 쿼리 안에 getSelectSystemLogType로 검색 조건을 넣어줘야함.
+    		String[] typeArr = vo.getSelectType().split(",");
+    		
+    		// FieldValue를 List에 넣어서 쿼리로 조회해야함.
+    		List<FieldValue> typeList = new ArrayList<FieldValue>();
+    		for (String type : typeArr) {
+    			if ( !type.equals("") ) {
+    				typeList.add(FieldValue.of(type));
+    			}
+			}
+    		
+    		TermsQueryField termsQueryField = new TermsQueryField.Builder()
+						.value(typeList)
+						.build();
+            totalQuery.must(TermsQuery.of(t -> t
+					.terms(termsQueryField)
+					.field("type")
+				)._toQuery());
+     	}
+     	
+     	// 보안 통제 로그 Code 검색조건
+     	vo.setSelectCode(vo.getSelectCode().indexOf(',') == 0 ? "" : vo.getSelectCode());
+     	if(!vo.getSelectCode().equals("")) {
+     		//terms 쿼리 안에 getSelectSystemLogType로 검색 조건을 넣어줘야함.
+    		String[] codeArr = vo.getSelectCode().split(",");
+    		
+    		// FieldValue를 List에 넣어서 쿼리로 조회해야함.
+    		List<FieldValue> codeList = new ArrayList<FieldValue>();
+    		boolean isBool = false;
+    		for (String code : codeArr) {
+    			if ( !code.equals("") ) {
+    				if ( code.equals("100") ) {
+    					isBool = true;
+    				}
+    				else {
+    					codeList.add(FieldValue.of(code));
+    				}
+    			}
+			}
+    		if ( codeList.size() > 0 ) {
+	    		TermsQueryField termsQueryField = new TermsQueryField.Builder()
+							.value(codeList)
+							.build();
+	    		if ( isBool ) {
+	    			totalQuery.should(TermsQuery.of(t -> t
+										.terms(termsQueryField)
+										.field("code")
+									)._toQuery(), 
+	            					RangeQuery.of(r -> r	
+										.field("code")
+										.gte(JsonData.of("100"))
+									)._toQuery()).minimumShouldMatch("1");
+	    		}
+	    		else {
+	    			totalQuery.must(TermsQuery.of(t -> t
+							.terms(termsQueryField)
+							.field("code")
+						)._toQuery());
+	    		}
+    		}
+    		else {
+    			totalQuery.must(RangeQuery.of(r -> r	
+						.field("code")
+						.gte(JsonData.of("100"))
+					)._toQuery());
+    		}
+     	}
+     	
+     	// 세션 ID 검색조건
+     	if (vo.getSelectSessionId()!= null && !vo.getSelectSessionId().equals("")) {
+     		Integer sessionID = Integer.parseInt(vo.getSelectSessionId());
+     		totalQuery.must(MatchQuery.of(w -> w
+					.field("session_id")
+					.query(sessionID))
+					._toQuery()); 
+     	}
+     	
+     	// 보안 통제 로그 level 검색조건
+     	if(!vo.getSelectLevel().equals("0,") && vo.getSelectLevel() != "") {
+     		//terms 쿼리 안에 getSelectSystemLogType로 검색 조건을 넣어줘야함.
+    		String[] levelArr = vo.getSelectLevel().split(",");
+    		// FieldValue를 List에 넣어서 쿼리로 조회해야함.
+    		List<FieldValue> levelList = new ArrayList<FieldValue>();
+    		for (String level : levelArr) {
+    			levelList.add(FieldValue.of(level));
+			}
+    		
+    		TermsQueryField termsQueryField = new TermsQueryField.Builder()
+						.value(levelList)
+						.build();
+            totalQuery.must(TermsQuery.of(t -> t
+					.terms(termsQueryField)
+					.field("level")
+				)._toQuery());
+     	}
+     	
+	     // 프로토콜 검색조건
+	 	if (vo.getSelectProtocol()!= null && !vo.getSelectProtocol().equals("")) {
+	 		Integer protocol = Integer.parseInt(vo.getSelectProtocol());
+	 		totalQuery.must(MatchQuery.of(w -> w
+					.field("protocol")
+					.query(protocol))
+					._toQuery()); 
+	 	}
+	     	
+	    // 파일명 검색조건
+	 	if (vo.getSelectFilename()!= null && !vo.getSelectFilename().equals("")) {
+	 		List<FieldValue> fieldList = new ArrayList<FieldValue>();
+	 		fieldList.add(FieldValue.of(vo.getSelectFilename()));
+	 		TermsQueryField termsQueryField = new TermsQueryField.Builder()
+						.value(fieldList)
+						.build();
+		    totalQuery.must(TermsQuery.of(t -> t
+					.terms(termsQueryField)
+					.field("filename")
+				)._toQuery());
+	 	}
+	 	
+ 		// 메시지(detail) 검색조건
+ 	 	if (vo.getSelectDetail()!= null && !vo.getSelectDetail().equals("")) {
+ 	 		List<FieldValue> fieldList = new ArrayList<FieldValue>();
+ 	 		fieldList.add(FieldValue.of(vo.getSelectDetail()));
+ 	 		TermsQueryField termsQueryField = new TermsQueryField.Builder()
+ 						.value(fieldList)
+ 						.build();
+ 		    totalQuery.must(TermsQuery.of(t -> t
+ 					.terms(termsQueryField)
+ 					.field("detail")
+ 				)._toQuery());
+ 	 	}
+     	
+        // 검색 결과를 가져온다.
+     	SearchResponse<Object> response = null;
+     	BoolQuery totals = totalQuery.build();
+     	
+     	// 검색 조건이 없는 경우 모든 elasticsearch데이터를 출력
+        if(totals.must().size() == 0) {
+        	req = SearchRequest.of(sr -> sr 
+		 			.trackTotalHits(h ->h.enabled(Boolean.TRUE)) // 이 값이 false면 hits내에 존재하는 값들을 로그로 보여줄 수 없음.
+		  			.size(listCount) 
+		  			.from(pageStart) 
+		  			.index(index)
+		  			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc))))
+        			.sort(st -> st.field( FieldSort.of(f -> f.field("session_id").order(SortOrder.Desc)))));
+        }else {
+        	req = SearchRequest.of(sr -> sr 
+        			.trackTotalHits(h ->h.enabled(Boolean.TRUE)) 
+        			.size(listCount) 
+        			.from(pageStart) 
+        			.index(index)
+        			.query(totals._toQuery())
+        			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc))))
+        			.sort(st -> st.field( FieldSort.of(f -> f.field("session_id").order(SortOrder.Desc)))));
+        }
+        // 검색 요청 후 응답해주는 response 
+     	response = (vo.getSelectServer() < ConstUtil.NA) ? cdsClient.search(req, Object.class) : client.search(req, Object.class);
      		
      	return response;
     }
