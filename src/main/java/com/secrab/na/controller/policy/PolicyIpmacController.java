@@ -446,6 +446,7 @@ public class PolicyIpmacController {
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) policy.get("msg");
 		String strResult = "fail";
+		RpcUtil rpcUtil = new RpcUtil();
 		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
@@ -460,10 +461,10 @@ public class PolicyIpmacController {
 				if ( socketRet.contains("ok") ) {
 					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, command, cds_ip);
 					if ( !socketRet.contains("ok") ){
-						strResult = "ReloadPolicy config : Fail CDS (H)";
+						msg = "ReloadPolicy config : Fail CDS (H)";
 					}
 				}else {
-					 strResult = "ReloadPolicy config : Fail CDS (N)";
+					msg = "ReloadPolicy config : Fail CDS (N)";
 				}
 			}
 			
@@ -471,14 +472,14 @@ public class PolicyIpmacController {
 			if (policy.get("tabId").toString() != "#cdsIpMac") {
 				logger.info("Policy Sync Start Mode("+userVO.getNa_pairmode()+")");
 				if ( socketRet.contains("ok") || policy.get("tabId").toString().equals("#naIpMac")) {
-					String reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_H_PORT,ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONNECT_FAIL_CNT0);
-					if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
-						 strResult = "ReloadPolicy config : Fail NA (H)";
+					retMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONN_IN_H_PORT, "policy");
+					if(!retMap.get("result").equals("ok")) {
+						msg = "ReloadPolicy config : Fail NA (H)";
 					}else {
 			               if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE ) {
-			            	   reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
-			            	   if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
-			            		   strResult = "ReloadPolicy config : fail (N)";
+			            	   retMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONN_IN_N_PORT, "policy");
+			            	   if(!retMap.get("result").equals("ok")) {
+			            		   msg = "ReloadPolicy config : fail (N)";
 			            	   }
 			            	   else {
 				            	   strResult = "success";

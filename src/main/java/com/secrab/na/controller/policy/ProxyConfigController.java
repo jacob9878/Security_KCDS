@@ -38,6 +38,7 @@ import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
+import com.secrab.na.util.RpcUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
@@ -494,6 +495,7 @@ public class ProxyConfigController {
 			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 			String command = ConstUtil.getCommand("db", "config_proxy");
 			String socketRet = "fail";
+			RpcUtil rpcUtil = new RpcUtil();
 
 			//CDS 동기화
 			if ( !proxy.get("tabId").toString().equals("#naproxy")) {
@@ -501,10 +503,10 @@ public class ProxyConfigController {
 				if ( socketRet.contains("ok") ) {
 					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
 					if ( !socketRet.contains("ok") ) {
-						strResult = "ReloadPolicy config : Fail CDS (N)";
+						msg = "ReloadPolicy config : Fail CDS (N)";
 					}
 				}else {
-					 strResult = "ReloadPolicy config : Fail CDS (H)";
+					msg = "ReloadPolicy config : Fail CDS (H)";
 				}
 			}
 			
@@ -512,14 +514,14 @@ public class ProxyConfigController {
 			if (proxy.get("tabId").toString() != "#cdsproxy") {
 				logger.info("Proxy Sync Start Mode("+userVO.getNa_pairmode()+")");
 				if ( socketRet.contains("ok") || proxy.get("tabId").toString().equals("#naproxy")) {
-					String reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_H_PORT,ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONNECT_FAIL_CNT0);
-					if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
-						 strResult = "ReloadPolicy config : Fail NA (H)";
+					retMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONN_IN_H_PORT, "config_proxy");
+					if(!retMap.get("result").equals("ok")) {
+						msg = "ReloadPolicy config : Fail NA (H)";
 					}else {
 			               if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE ) {
-			            	   reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
-			            	   if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
-			            		   strResult = "ReloadPolicy config : fail (N)";
+								retMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONN_IN_N_PORT, "config_proxy");
+								if(!retMap.get("result").equals("ok")) {
+									msg = "ReloadPolicy config : fail (N)";
 			            	   }
 			            	   else {
 				            	   strResult = "success";

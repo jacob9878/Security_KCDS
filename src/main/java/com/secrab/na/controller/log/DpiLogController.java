@@ -53,7 +53,6 @@ import com.secrab.na.vo.DpiLogVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.ReturnVO;
-import com.secrab.na.vo.SystemLogVO;
 
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletRequest;

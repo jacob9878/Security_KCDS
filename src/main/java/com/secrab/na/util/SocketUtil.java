@@ -20,8 +20,6 @@ import org.apache.thrift.protocol.TBinaryProtocol;
 import org.apache.thrift.protocol.TMultiplexedProtocol;
 import org.apache.thrift.protocol.TProtocol;
 import org.apache.thrift.transport.TTransport;
-import org.json.simple.JSONObject;
-import org.json.simple.parser.JSONParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -125,67 +123,6 @@ public class SocketUtil {
 	public static String nasyncRequest(int port, int type, String addr, int failCnt) throws UnknownHostException {
 		return nasyncRequest(port, type, connTimeout, addr, failCnt);
 	}
-	
-	public static String policySyncRequest(int port, String[] msg, int connTimeout, String addr) throws UnknownHostException {
-		addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
-		String sockResult = "fail";
-		connTimeout = connTimeout*1000;
-		
-		try {
-			logger.info("INFO :: Connect IP : "+addr+"/ Port : "+port);
-
-			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext(null).getSocketFactory();
-			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
-			sslSocket.setSoTimeout(connTimeout);
-			SSLParameters sslParams = sslSocket.getSSLParameters();
-            SNIHostName serverName = new SNIHostName("localhost6");
-            List<SNIServerName> sniHostNames = Collections.singletonList(serverName);
-            sslParams.setServerNames(sniHostNames);
-
-            // SSLSocket에 설정 적용
-            sslSocket.setSSLParameters(sslParams);
-			sslSocket.startHandshake();
-			
-			OutputStream os = sslSocket.getOutputStream();
-			
-			for (String msgCommand : msg) {
-				os.write(msgCommand.getBytes());
-				StringBuilder sb = new StringBuilder();
-				BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
-				int line;
-				
-				while ((line = br.read()) > 0) {
-					sb.append((char)line);
-				}
-				
-				JSONParser jsonParser = new JSONParser();
-	            JSONObject inJsonObject = (JSONObject) jsonParser.parse(sb.toString().trim());
-	            sockResult = inJsonObject.get("result").toString();
-				
-	            if(!sockResult.equals("ok")) {
-	            	sockResult = msg + ": fail";
-	            }else {
-	            	sockResult = "success";
-	            }
-	    		logger.debug("final sockResult : " + sockResult);  
-			
-			}
-			
-			sslSocket.close();
-		}catch (SocketTimeoutException e) {
-            System.err.println("socketTest Err : Connect timed out after " + connTimeout + "ms");
-            sockResult = "error";
-        }catch (IOException e) {
-			logger.error("socketTest Err : "+e);
-			sockResult = "error";
-		}catch (Exception e) {
-			logger.error("socketTest Err : "+e);
-			sockResult = "error";
-		}
-
-		return sockResult;
-	}
-	
 	
 	public static String syncRequest(int port, String msg, int connTimeout, String addr) throws UnknownHostException {
 		addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
@@ -318,7 +255,7 @@ public class SocketUtil {
 						break;
 					}
 					case ConstUtil.RPC_POLICY: {
-						ret = prox2Comm.ReloadPolicy().trim();
+						ret = prox2Comm.ReloadPolicy("all").trim();
 						break;
 					}
 					case ConstUtil.RPC_STOP: {

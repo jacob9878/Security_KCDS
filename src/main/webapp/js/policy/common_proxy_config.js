@@ -337,7 +337,7 @@ function modalSyncBtn(){
 					alert(msgs.TX011+msgs.AL001);
 					search();
 				} else {
-					alert(msgs.TX011+msgs.AL002+ " " +result);
+					alert(msgs.TX011+msgs.AL002+ " " +msg);
 				}
 			}
 		});

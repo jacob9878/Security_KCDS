@@ -378,6 +378,7 @@ public class ServerInfoController {
 		String msg = (String) kcdsIp.get("msg");
 		String strResult = "fail";
 		Map<String, Object> retMap= new HashMap<>();
+		Map<String, String> rpcMap= new HashMap<>();
 		String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
 		String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 		String cdsIps = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIpNAll(), "localhost") ;
@@ -427,8 +428,8 @@ public class ServerInfoController {
 				if ( strResult.equals("success")) {
 					//Na H
 					logger.info("NA H Sync Req");
-					String reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_H_PORT,ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
-					if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+					rpcMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONN_IN_H_PORT, "kcds_ip");
+					if(!rpcMap.get("result").equals("ok")) {
 						msg = "Kcds Ip Sync Fail Result : NA (H)";
 					}else {
 						//CDS H
@@ -453,8 +454,8 @@ public class ServerInfoController {
 											logger.error("NA N Config Modify Failed!");
 											strResult = "fail";
 										}
-										reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
-										if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+										rpcMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONN_IN_N_PORT, "kcds_ip");
+										if(!rpcMap.get("result").equals("ok")) {
 											strResult = "ReloadPolicy config : fail (N)";
 										}else {
 											logger.error("NA N Policy Sync Failed!");

@@ -390,7 +390,7 @@ $(function() {
 					alert(msgs.TX011+msgs.AL001);
 					search();
 				} else {
-					alert(msgs.TX011+msgs.AL002+result);
+					alert(msgs.TX011+msgs.AL002+msg);
 				}
 			}
 		});
@@ -416,22 +416,10 @@ function search() {
 }
 
 function goPage(page) {
-	var form = document.getElementById(getFormId());
-	var syncTag = $("#syncTag").val();
-	if ($(form).find('input[name="syncTag"]').length === 0) {
-		const newInput = $('<input>', {
-			type: 'hidden',
-			name: 'syncTag',
-			value: syncTag
-		});
-		$(form).append(newInput);
-	}else{
-		$('input[name="syncTag"]').val(syncTag);
-	}
 	$("#page").val(page);
 	$("#naPage").val(page);
 	$("#ipmacPage").val(page);
-	form.submit();
+	search();
 }
 
 function doExcel() {
