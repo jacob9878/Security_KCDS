@@ -75,12 +75,12 @@ $(function() {
 					console.log("search err : "+e.responseText);
 				},
 				success: function(result){
-					$("#modalCdsProxyLogMask").empty();
+					$("#modalProxyLogMask").empty();
 					
 					var logMaskData = result.logMaskList;
 					
 					$.each(logMaskData, function(i){
-						$("#modalCdsProxyLogMask").append("<div class='modalProxyLogMaskDiv'>"
+						$("#modalProxyLogMask").append("<div class='modalProxyLogMaskDiv'>"
 														  +"<label><input type='checkbox' name='cdslogMask' value='"+logMaskData[i].key_code+"'>"
 														  +logMaskData[i].msg_code+"</input></label></div>");
 					});
@@ -99,44 +99,44 @@ $(function() {
 							$("#cdsProxyConfigModal #modalRegistBtn").text("수정");
 							
 							if(data[0].location == 1){
-								$('#modalCdsProxyLocation').val("H");
+								$('#modalProxyLocation').val("H");
 							}else{
-								$('#modalCdsProxyLocation').val("N");
+								$('#modalProxyLocation').val("N");
 							}
 							
 							$('#modalProxyName').val(data[0].name);
 							$('#cdsValueFilter').val(data[0].filter);
 							
 							if(data[0].filter == "CODE-proxy-G_LOG_MASK-chk"){
-								$('#modalCdsProxyValue').hide();
+								$('#modalProxyValue').hide();
 								$('#cdsUseYNPattern').hide();
-								$('#modalCdsProxyLogMask').show();
+								$('#modalProxyLogMask').show();
 								setBitOptions("cdslogMask", data[0].value);
 								}else if(data[0].filter == "YN_PATTERN"){
 									
 									if(data[0].value == 1){
 										$("input:checkbox[name=cdsUseYNPatternValue]").prop("checked", true);
-										$('#modalCdsProxyValue').hide();
-										$('#modalCdsProxyLogMask').hide();
+										$('#modalProxyValue').hide();
+										$('#modalProxyLogMask').hide();
 										$('#cdsUseYNPattern').show();
 										$('#cdsUseYNPatternValue').val(data[0].value);
 									}else{
 										$("input:checkbox[name=cdsUseYNPatternValue]").prop("checked", false);
-										$('#modalCdsProxyValue').hide();
-										$('#modalCdsProxyLogMask').hide();
+										$('#modalProxyValue').hide();
+										$('#modalProxyLogMask').hide();
 										$('#cdsUseYNPattern').show();
 										$('#cdsUseYNPatternValue').val(data[0].value);
 									}
 									
 								}else {
 									$('#cdsUseYNPattern').hide();
-									$('#modalCdsProxyLogMask').hide();
-									$('#modalCdsProxyValue').show();
-									$('#modalCdsProxyValue').val(data[0].value);
+									$('#modalProxyLogMask').hide();
+									$('#modalProxyValue').show();
+									$('#modalProxyValue').val(data[0].value);
 								}
 							
 							$('#modalProxyDescription').val(data[0].description);
-							$('#modalCdsProxyIdx').val(proxyConfigKey);
+							$('#modalProxyIdx').val(proxyConfigKey);
 						},
 						complete: function(response, textStatus) {
 							$(".modalWarnText").hide();
@@ -163,7 +163,7 @@ function proxyModalRegistBtn(){
 		value,
 		filter = $("#cdsValueFilter").val(),
 		description = $('#modalProxyDescription').val(),
-		location = $('#modalCdsProxyLocation').val(),
+		location = $('#modalProxyLocation').val(),
 		msg = "범용 보안 통제서버 Proxy 수정 : 도메인 = "+location+", key 이름 : "+name+", Description = "+description,
 		tabId = $("#tabId").val(),
 		locationValue;
@@ -185,7 +185,7 @@ function proxyModalRegistBtn(){
 			value = ($("input:checkbox[name=cdsUseYNPatternValue]").is(":checked") == true) ? '1' : '2';
 		}
 		else{
-			value = $("#modalCdsProxyValue").val();
+			value = $("#modalProxyValue").val();
 			var objArr = [
 				{ key : filter, value : value, range:true, min:1, max:32, text:value }
 		 	];

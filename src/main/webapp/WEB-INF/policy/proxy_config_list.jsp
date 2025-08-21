@@ -7,7 +7,7 @@
 	<head>
 		<meta name="_csrf" content="${_csrf.token}"/>
 		<%@ include file="/WEB-INF/includes/common.jsp" %>
-		<script src="/js/policy/common_proxy_config.js"></script>
+		<script src="/js/policy/proxy_config.js"></script>
 		<script src="/js/policy/na_proxy_config.js"></script>
 		<script src="/js/policy/cds_proxy_config.js"></script>
 	</head>
@@ -25,8 +25,8 @@
 				<section class="content-header">
 					<ol>
 						<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-						<li><a href="#"><span>/ 정책 설정</span></a></li>
-						<li><a href="#"><span>/ PROXY 관리</span></a></li>
+						<li><a href="#"><span>/ ${msgs.MN004}</span></a></li>
+						<li><a href="#"><span>/ ${msgs.MN044}</span></a></li>
 					</ol>
 						
 					<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -35,7 +35,7 @@
 				<section class="content">
 					<ul class="nav menu-tab">
 						 <li class="nav-item active">
-						   <a id="tabcommonproxy" class="nav-link active" data-toggle="tab" href="#commonproxy">PROXY 관리</a>
+						   <a id="tabcommonproxy" class="nav-link active" data-toggle="tab" href="#commonproxy">${msgs.MN044}</a>
 						 </li>
 						 <c:if test="${userlevel eq 999}">
 							 <li class="nav-item">
@@ -48,13 +48,13 @@
 					</ul>
 						
 					<div class="excelDiv tabDiv">
-						<span id="proxyConfigSyncBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
+						<span id="proxyConfigSyncBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" onClick="modalSyncBtn()" title="${msgs.TX011}"></span>
 						<input type="hidden" id="tabId" name="tabId" value="${tabId}"/>
 						<input type="hidden" id="syncTag" name="syncTag" value="${proxyConfigListInfo.syncTag}"/>
 					</div>
 						
 					<div class="box-body tab-pane fade show active in" id="commonproxy">
-						<form id="commonProxyForm" commandName="proxyConfigVO" action="proxyConfig" method="POST">
+						<form id="commonProxyForm" action="proxyConfig" method="POST">
 						<input type="hidden" name="tabId" value="${tabId}"/>
 						<input type="hidden" id="page" name="page" value="${proxyConfigListInfo.page}"/>
 						<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
@@ -63,7 +63,7 @@
 		                       		<table class="table">
 										<tbody>
 											<tr>
-												<th>도메인</th>
+												<th>${msgs.TX038}</th>
 												<td>
 													<select id="selectCommonProxyLocation" name="selectProxyLocation" class="form-control">
 														<option value="0">전체</option>
@@ -80,13 +80,13 @@
 									</table>
 			                       	
 			                       	<div class="search_btn">
-										<button class="btn" onclick="search()">검색</button>
+										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
 		                       	</div>
 			                       	
 		                            <div class="mt-10">
 		                            	<div class="btnDiv">
-				                            <span id="proxyConfigModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
+				                            <span id="proxyConfigModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="right" title="${msgs.TX009}"></span>
 		                            	</div>
 		                            	
 		                          		<div class="listBox">
@@ -94,16 +94,16 @@
 											  	<div class="total_box">Total <c:out value="${proxyConfigListInfo.count}" /></div>
 											  	
 											  	<select class="page_box" id="pageNumList" name="listCount">
-													<option value="10" <c:out value="${proxyConfigListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
-													<option value="20" <c:out value="${proxyConfigListInfo.listCount eq '20'?'selected':''}"/>>20개씩</option>
-													<option value="30" <c:out value="${proxyConfigListInfo.listCount eq '30'?'selected':''}"/>>30개씩</option>
-													<option value="40" <c:out value="${proxyConfigListInfo.listCount eq '40'?'selected':''}"/>>40개씩</option>
-													<option value="50" <c:out value="${proxyConfigListInfo.listCount eq '50'?'selected':''}"/>>50개씩</option>												
+													<option value="10" <c:out value="${proxyConfigListInfo.listCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+													<option value="20" <c:out value="${proxyConfigListInfo.listCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
+													<option value="30" <c:out value="${proxyConfigListInfo.listCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>
+													<option value="40" <c:out value="${proxyConfigListInfo.listCount eq '40'?'selected':''}"/>>40${msgs.TX032}</option>
+													<option value="50" <c:out value="${proxyConfigListInfo.listCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>												
 												</select>
 											</div>
 											
 											<div class="tableSubDiv">
-												<table class="table-bordered tableList" id="selectTable">
+												<table class="table-bordered tableList" id="commonProxyTable">
 													<colgroup>
 														<col width="1%" />
 														<col width="4%" />
@@ -128,7 +128,7 @@
 													<c:choose>
 														<c:when test="${proxyConfigListInfo.count eq 0 }">
 															<tr>
-																<td colspan="7" class="nosearch_row">검색 결과가 없습니다.</td>
+																<td colspan="7" class="nosearch_row">${msgs.TX022}</td>
 															</tr>
 														</c:when>
 														<c:otherwise>
@@ -162,8 +162,8 @@
 														<navi:pager totalCnt="${proxyConfigListInfo.count}" pg="${proxyConfigListInfo.page}"
 															groupSize="${proxyConfigListInfo.listCount}" pagingSize="10"
 															jsFuncNm="goPage"
-															prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-															nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+															prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+															nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 															styleNo="1" />
 													</div>
 												</c:if>
@@ -175,7 +175,7 @@
 			          	</div>
 			          	
 			          	<div class="box-body tab-pane fade" id="naproxy" >
-				          	<form id="naProxyForm" commandName="naProxyInfo" action="naproxyconfig" method="POST">
+				          	<form id="naProxyForm" action="proxyConfig" method="POST">
 				          		<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 				          		<input type="hidden" id="naPage" name="naPage" value="${proxyConfigListInfo.naPage}"/>
 								<input type="hidden" name="tabId" value="${tabId}"/>
@@ -293,7 +293,7 @@
 				                </form>
 			          	</div>
 			          	<div class="box-body tab-pane fade" id="cdsproxy" >
-			          		<form id="cdsProxyForm" commandName="cdsProxyInfo" action="cdsproxy" method="POST">
+			          		<form id="cdsProxyForm" action="proxyConfig" method="POST">
 			          			<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 								<input type="hidden" id="proxyPage" name="proxyPage" value="${proxyConfigListInfo.proxyPage}"/>
 								<input type="hidden" name="tabId" value="${tabId}"/>
@@ -422,11 +422,6 @@
 			        	<li>
 			        		<span class="madalSub">* 도메인</span>
 			        		<input class="form-control modalInput" type="text" readonly="readonly" id="modalNaProxyLocation" name="modalNaProxyLocation" disabled="disabled"/>
-			        		<!-- <select class="form-control modalInput" id="modalNaProxyLocation" name="modalNaProxyLocation">
-								<option value="">선택</option>
-							  	<option value="1">H</option>
-							  	<option value="2">N</option>
-							</select> -->
 			        	</li>
 			        	<li>
 			        		<span class="madalSub">* Key</span>
@@ -436,6 +431,21 @@
 			        		<span class="madalSub">* Value</span>
 			        		<input class="form-control modalInput" type="text" id="modalProxyConfigValue" name="modalProxyConfigValue" />
 			        		<div class="modalInput" id="modalProxyConfigLogMask"></div>
+			        		<div class="modalInput" id="modalProxyConfigNtp" style="margin-left:119px; margin-top:4px;">
+								<table class="modalAdmIpTable tableList" id="modalNtpTable">
+									<thead>
+								    	<tr class="modalSubTitle modalProxySubTitle">
+								        	<th width="5%">&nbsp;</th>
+								            <th width="25%">서버 타입</th>
+								            <th width="70%">서버 IP</th>
+								        </tr>
+								     </thead>
+								     <tbody>
+									</tbody>
+								</table>
+								<button type="button" class="btn modalChkBtn8" id="modalNtpTableAdd">등록</button>
+								<button type="button" class="btn modalChkBtn8" id="modalNtpTableDel">삭제</button>
+			        		</div>
 			        		<input type="hidden" id="valueFilter" />
 			        		<label class="switch modalInput" id="naUseYNPattern">
 								<input class="switch-input" type="checkbox" id="naUseYNPatternValue" name="naUseYNPatternValue" checked="checked"/>
@@ -447,122 +457,19 @@
 			        		<span class="madalSub">note</span>
 			        		<input class="form-control modalInput" type="text" readonly="readonly" id="modalProxyConfigNote" name="modalProxyConfigNote" />
 			        	</li>
-			        	
-			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-			        	<input class="form-control modalInput" type="hidden" id="modalNaProxyIdx" name="modalNaProxyIdx" />
+			        	<li>
+				        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        	</li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="naModalRegistBtn()">수정</button>
+			        <button type="button" class="btn btn-default" id="modalConfigProxyUpdtBtn" >수정</button>
 			      </div>
 			    </div>
 			  </div>
 			</div>
-			
-			<!-- cds cofig proxy 수정 Modal -->
-			<div class="modal fade" id="cdsProxyConfigModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog">
-			    <div class="modal-content">
-			      <div class="modal-header">
-			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">proxy 수정</h4>
-			        <hr class="modal-hr"/>
-			      </div>
-			      <div class="modal-body">
-			        <ul>
-			        	<li>
-			        		<span class="madalSub">* 도메인</span>
-			        		<input class="form-control modalInput" type="text" readonly="readonly" id="modalCdsProxyLocation" name="modalCdsProxyLocation" />
-			        		<!-- <select class="form-control modalInput" id="modalProxyLocation" name="modalProxyLocation">
-								<option value="">선택</option>
-							  	<option value="1">H</option>
-							  	<option value="2">N</option>
-							</select> -->
-			        	</li>
-			        	<li>
-			        		<span class="madalSub">* 이름</span>
-			        		<input class="form-control modalInput" type="text" readonly="readonly" id="modalProxyName" name="modalProxyName" />
-			        	</li>
-			        	<li>
-			        		<span class="madalSub">* Value</span>
-			        		<input class="form-control modalInput" type="text" id="modalCdsProxyValue" name="modalCdsProxyValue" />
-			        		<div class="modalInput" id="modalCdsProxyLogMask"></div>
-			        		<input type="hidden" id="cdsValueFilter" />
-			        		<label class="switch modalInput" id="cdsUseYNPattern">
-								<input class="switch-input" type="checkbox" id="cdsUseYNPatternValue" name="cdsUseYNPatternValue" checked="checked"/>
-								<span class="switch-label"></span> 
-								<span class="switch-handle"></span> 
-							</label>
-			        		
-			        	</li>
-			        	<li>
-			        		<span class="madalSub">Description</span>
-			        		<input class="form-control modalInput" type="text" readonly="readonly" id="modalProxyDescription" name="modalProxyDescription" />
-			        	</li>
-			        	
-			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-			        	
-			        	<input class="form-control modalInput" type="hidden" id="modalCdsProxyIdx" name="modalCdsProxyIdx" />
-			        </ul>
-			      </div>
-			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="proxyModalRegistBtn()">수정</button>
-			      </div>
-			    </div>
-			  </div>
-			</div>
-			
-			<!-- 경고 Modal -->
-			<div class="modal fade" id="proxyConfigWarnModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog2">
-			    <div class="modal-content">
-			      <div class="modal-header">
-			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
-			        <hr class="modal-hr"/>
-			      </div>
-			      <div class="modal-body">
-			      	<img class="modalImg" src="/img/img-notice_err.png" />
-			      	<p class="modalWarnMsg">정책을 선택하세요.</p>
-			      	<ul class="modalWarnSubMsgDiv">
-			      		<li class="modalWarnSubMsg">* 정책 수정 시 정책이 선택되어야 합니다.</li>
-			      	</ul>
-			      	<hr class="modal-hr2"/>
-			      </div>
-			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>
-			      </div>
-			    </div>
-			  </div>
-			</div>
-			
-			<!-- 동기화 Modal -->
-			<div class="modal fade" id="proxySyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog2">
-			    <div class="modal-content">
-			      <div class="modal-header">
-			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
-			        <hr class="modal-hr"/>
-			      </div>
-			      <div class="modal-body">
-			      	<img class="modalImg" src="/img/img-notice_help.png" />
-			      	<p class="modalSyncMsg">동기화하시겠습니까?</p>
-			      	<ul class="modalSyncSubMsgDiv">
-			      		<li class="modalSyncSubMsg">* 동기화 전에는 정책이 반영 되지 않습니다.</li>
-			      	</ul>
-			      	<hr class="modal-hr2"/>
-			      </div>
-			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">확인</button>
-			      </div>
-			    </div>
-			  </div>
-			</div>
-			
+			<%@include file="/WEB-INF/includes/modal.jsp"%>
 			<%@include file="/WEB-INF/includes/footer.jsp"%>
 		</div>
 	</body>
