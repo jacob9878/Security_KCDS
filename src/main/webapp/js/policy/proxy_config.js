@@ -69,18 +69,19 @@ $(function() {
 	$(".colorTdH").parent().css("background-color", "#f1f0e8");
 	$(".colorTdN").parent().css("background-color", "#e9eff1");
 	
-	$("#pageNumList").change(function(){
+	$(".page_box").change(function(){
 		search();
 	});
 	
 	//수정 버튼
-	$("#proxyConfigModifyBtn").click(function(){
+	$(".modifybtn").click(function(){
 		//필수 값 체크
-		var proxyConfigKey = $(":input:radio[name=selectCommonProxyConfigKey]:checked").val();
+		var proxyConfigKey = $(":input:radio[name="+$(this).attr("id")+"]:checked").val(),
+			tabId = $("#tabId").val();
 		
 		var dataObj = {
-				idx: Number(proxyConfigKey)
-
+			idx: Number(proxyConfigKey),
+			tabId: tabId
 		}
 
 		if(!proxyConfigKey){
@@ -120,7 +121,7 @@ $(function() {
 							}else{
 								$('#modalNaProxyLocation').val("N");
 							}
-							$('#modalProxyConfigKey').val(data[0].pkey);
+							$('#modalProxyConfigKey').val(data[0].name);
 							$('#valueFilter').val(data[0].filter);
 							
 							if(data[0].filter == "CODE-proxy-G_LOG_MASK-chk"){
@@ -178,7 +179,7 @@ $(function() {
 								$('#modalProxyConfigValue').val(data[0].value);
 							}
 							$('#modalNaProxyIdx').val(proxyConfigKey);
-							$('#modalProxyConfigNote').val(data[0].note);
+							$('#modalProxyConfigNote').val(data[0].description);
 						},
 						complete: function(response, textStatus) {
 							$(".modalWarnText").hide();
@@ -327,7 +328,15 @@ function search() {
 }
 
 function goPage(page) {
-	$("#page").val(page);
+	if ( $("#tabId").val() == "#commonproxy" ){
+		$("#page").val(page);
+	}
+	if ( $("#tabId").val() == "#naproxy" ){
+		$("#naPage").val(page);
+	}
+	if ( $("#tabId").val() == "#cdsproxy" ){
+		$("#proxyPage").val(page);
+	}
 	search();
 }
 //동기화 모달

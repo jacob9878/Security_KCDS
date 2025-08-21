@@ -8,8 +8,6 @@
 		<meta name="_csrf" content="${_csrf.token}"/>
 		<%@ include file="/WEB-INF/includes/common.jsp" %>
 		<script src="/js/policy/proxy_config.js"></script>
-		<script src="/js/policy/na_proxy_config.js"></script>
-		<script src="/js/policy/cds_proxy_config.js"></script>
 	</head>
 	<body>
 		<div class="wrapper">
@@ -86,7 +84,7 @@
 			                       	
 		                            <div class="mt-10">
 		                            	<div class="btnDiv">
-				                            <span id="proxyConfigModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="right" title="${msgs.TX009}"></span>
+				                            <span id="selectCommonProxyConfigKey" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="right" title="${msgs.TX009}"></span>
 		                            	</div>
 		                            	
 		                          		<div class="listBox">
@@ -205,7 +203,7 @@
 				                       	
 			                            <div class="mt-10">
 			                            	<div class="btnDiv">
-					                            <span id="proxyNaConfigModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
+					                            <span id="selectProxyConfigKey" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
 			                            	</div>
 			                            	
 			                          		<div class="listBox">
@@ -280,7 +278,7 @@
 														<div class="paging">
 															<navi:pager totalCnt="${proxyConfigListInfo.naCount}" pg="${proxyConfigListInfo.naPage}"
 																groupSize="${proxyConfigListInfo.naListCount}" pagingSize="10"
-																jsFuncNm="naGoPage"
+																jsFuncNm="goPage"
 																prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
 																nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
 																styleNo="1" />
@@ -321,7 +319,7 @@
 			          				</div>
 			          				<div class="mt-10">
 			          					<div class="btnDiv">
-					                        <span id="cdsProxyConfigModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
+					                        <span id="selectCdsProxyConfigKey" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
 			                            </div>
 			                            <div class="listBox">
 			                            	<div class="page_count">
@@ -392,7 +390,7 @@
 													<div class="paging">
 														<navi:pager totalCnt="${proxyConfigListInfo.proxyCount}" pg="${proxyConfigListInfo.proxyPage}"
 															groupSize="${proxyConfigListInfo.proxyListCount}" pagingSize="10"
-															jsFuncNm="cdsGoPage"
+															jsFuncNm="goPage"
 															prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
 															nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
 															styleNo="1" />

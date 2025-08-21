@@ -14,7 +14,7 @@
 		SELECT count(*) FROM config_proxy
 		WHERE 1=1
 		<if test="selectCdsProxyLocation > 0">AND location = #{selectCdsProxyLocation}</if>
-		<if test="selectCdsProxyName != '' and selectCdsProxyName != null">AND name like CONCAT('%',#{selectCdsProxyName},'%')</if>
+		<if test="cdsInputProxyConfigKey != '' and cdsInputProxyConfigKey != null">AND name like CONCAT('%',#{cdsInputProxyConfigKey},'%')</if>
 	</select>
 
 	<select id="insProxy" parameterType="ConfigProxyVO">
@@ -32,6 +32,12 @@
 	<select id="uptProxy" parameterType="ConfigProxyVO">
 		UPDATE config_proxy SET
 		value = #{value}
+		WHERE location = #{location} AND name= #{name}
+	</select>
+	
+	<select id="uptProxyConfigNtp" parameterType="ConfigProxyVO">
+		UPDATE config_proxy SET
+		value = concat('server ', (SELECT  IFNULL(SUBSTRING_INDEX(ip, ',', 1), "") as na_ip FROM kcds_ip WHERE direct = #{location}))
 		WHERE location = #{location} AND name= #{name}
 	</select>
 </mapper>

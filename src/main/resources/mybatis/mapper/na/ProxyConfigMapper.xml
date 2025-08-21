@@ -57,7 +57,11 @@
 	</select>
 	
 	<select id="selectProxyConfigModifyView" resultType="ConfigProxyVO" parameterType="ConfigProxyVO">
-		SELECT * FROM config_proxy
+		SELECT 
+			*,
+			pkey as name,
+			note as description
+		FROM config_proxy
 		WHERE idx = #{idx}
 	</select>
 	
