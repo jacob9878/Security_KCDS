@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.FilterUserMapper">
+	<select id="selectFilterUserList" resultType="FilterUserVO">
+		SELECT * FROM filter_user 
+		WHERE version_idx = #{version_idx}
+	</select>
+	
+	<select id="selectFilterUserModifyView" resultType="FilterUserVO" parameterType="FilterUserVO">
+		SELECT * FROM filter_user
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="insUptFilterUser" parameterType="FilterUserVO">
+	    INSERT INTO filter_user (version_idx, division, `user`, start_date, end_date, blocked, ins_date)
+	    VALUES (
+	        #{version_idx},
+	        #{division},
+	        #{user},
+	        #{start_date},
+	        #{end_date},
+	        #{blocked},
+	        NOW()
+	    )
+	</select>
+
+	<select id="uptFilterUser" parameterType="FilterUserVO">
+		UPDATE filter_user SET
+		`user` = #{user},  start_date = #{start_date}, end_date = #{end_date}
+		WHERE idx = #{idx}
+	</select>
+
+	<select id="delFilterUser" parameterType="FilterUserVO">
+		DELETE FROM filter_user WHERE idx= #{idx}
+	</select>
+</mapper>
