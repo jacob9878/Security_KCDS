@@ -1,6 +1,45 @@
 //0: 등록, 1: 수정
 var mode = 0;
 $(function() {
+	
+// 시작일, 종료일 달력으로 지정하기 위함!!
+const DISP_FMT = 'YYYY-MM-DD';   // 화면 표시용
+const start = $('[name="modalStartDate"]');
+const end   = $('[name="modalEndDate"]');
+
+// 픽커는 "시작" 인풋 하나에만 붙인다 (중복 초기화 방지)
+start.daterangepicker({
+  timePicker: false,
+  timePicker24Hour: false,
+  timePickerSeconds: false,
+  timePickerIncrement: 1,
+  autoUpdateInput: false,          // 입력칸 자동 채우기 끔 (우리가 수동으로 두 칸 채움)
+  locale: {
+    format: DISP_FMT,
+    separator: ' - ',
+    applyLabel: '적용',
+    cancelLabel: '지움'
+  }
+});
+
+// "끝" 인풋을 눌러도 같은 픽커 열리게
+end.on('focus click', function () {
+  start.data('daterangepicker').show();
+});
+
+// 적용 시 두 칸 채우기
+start.on('apply.daterangepicker', function (ev, picker) {
+  // 화면에 보일 값
+  start.val(picker.startDate.format(DISP_FMT));
+  end.val(picker.endDate.format(DISP_FMT));
+
+});
+
+// 취소 시 칸 비우기
+start.on('cancel.daterangepicker', function () {
+  start.val('');
+  end.val('');
+});
 
 	// 등록 버튼
 	$("#filterUserRegBtn").click(function(){
@@ -53,81 +92,8 @@ $(function() {
 			$("#deleteModal  .btn-default").attr("id", "filterUserDelete");
 		}
 	});
-	
-// 시작일, 종료일 달력으로 지정하기 위함!!
-const DISP_FMT = 'YYYY-MM-DD';   // 화면 표시용
 
-const start = $('[name="modalStartDate"]');
-const end   = $('[name="modalEndDate"]');
-
-// 픽커는 "시작" 인풋 하나에만 붙인다 (중복 초기화 방지)
-start.daterangepicker({
-  timePicker: false,
-  timePicker24Hour: false,
-  timePickerSeconds: false,
-  timePickerIncrement: 1,
-  autoUpdateInput: false,          // 입력칸 자동 채우기 끔 (우리가 수동으로 두 칸 채움)
-  locale: {
-    format: DISP_FMT,
-    separator: ' - ',
-    applyLabel: '적용',
-    cancelLabel: '지움'
-  }
-});
-
-// "끝" 인풋을 눌러도 같은 픽커 열리게
-end.on('focus click', function () {
-  start.data('daterangepicker').show();
-});
-
-// 적용 시 두 칸 채우기
-start.on('apply.daterangepicker', function (ev, picker) {
-  // 화면에 보일 값
-  start.val(picker.startDate.format(DISP_FMT));
-  end.val(picker.endDate.format(DISP_FMT));
-
-  // 필요하면 hidden에 저장용 통일 포맷도 같이 넣기 (옵션)
-  // $('#hiddenStart').val(picker.startDate.format(SAVE_FMT));
-  // $('#hiddenEnd').val(picker.endDate.format(SAVE_FMT));
-});
-
-// 취소 시 칸 비우기
-start.on('cancel.daterangepicker', function () {
-  start.val('');
-  end.val('');
-});
-
-// 사용자가 수동으로 입력하는 걸 막고 싶으면 readonly 유지.
-// 수동 입력을 허용하고 포맷 통일을 하고 싶다면 아래 블러 핸들러 추가 (옵션)
-function normalizeManualInput(el) {
-  const raw = $el.val();
-  if (!raw) return;
-
-  // 허용 포맷들 시도
-  const tryFormats = [
-    'YYYY-MM-DD',
-    'YYYY-MM-DD HH',
-    'YYYY-MM-DD HH:mm',
-    'YYYY-MM-DD HH:mm:ss',
-    'YYYYMMDD',
-    'YYYYMMDD HH',
-    'YYYYMMDD HH:mm',
-    'YYYYMMDD HH:mm:ss'
-  ];
-  const m = moment(raw, tryFormats, true);
-  if (m.isValid()) {
-    $el.val(m.format(DISP_FMT));
-  } else {
-    alert(raw + ' 는 유효하지 않은 날짜 형식입니다.');
-    $el.val('');
-  }
-}
-
-// 수동 입력을 허용한다면 주석 해제
-// $start.on('blur', () => normalizeManualInput($start));
-// $end.on('blur',   () => normalizeManualInput($end));
-	
-	//모달 등록/수정 버튼 클릭 시
+//모달 등록/수정 버튼 클릭 시
 	$("#modalFilterUserRegistBtn").click(function(){
 		var idx = $(":input:radio[name=filterUserIdx]:checked").val(),
 			version_idx = $("#version_idx").val(),

@@ -113,8 +113,6 @@ public class FilterMimeController {
 						vo.setFilterMimeCount(nFmTotalCount);
 					}			
 					mav.addObject("mimeTypeListInfo", vo);
-					
-					mav.addObject("filterMimeListInfo", vo);
 				        
 					
 				}else {

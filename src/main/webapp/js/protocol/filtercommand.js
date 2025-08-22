@@ -84,7 +84,7 @@ $(function() {
 	    var value = $(this).val().toLowerCase();
 	    $("#commandTable > tbody > tr").filter(function() {
 	        // 두 번째 <td> (index 2) 안의 텍스트만 검사
-	        var command_Text = $(this).find("td").eq(2).text().toLowerCase();
+	        var command_Text = $(this).find("td").eq(1).text().toLowerCase();
 	        return $(this).toggle(command_Text.indexOf(value) > -1);
 	    });
 	    $("#selectCommandIdxAll").prop("checked", false);
