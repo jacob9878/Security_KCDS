@@ -161,7 +161,7 @@ public class DpiLogController {
 							int nTotalCount = (int) map.get("total");
 							int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
 							if( !vo.getExportTag() ) {
-								if ( nTotalPages < vo.getPage() ) {
+								if ( nTotalPages > 0 && nTotalPages < vo.getPage() ) {
 									vo.setPage(1);
 									map = elasticService.dpiLogSearch(0, vo.getListCount(), vo);
 								}
