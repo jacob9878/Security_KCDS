@@ -98,7 +98,7 @@ function modalRegistBtn(){
 		filter = $('#valueFilter').val(),
 		use_yn = 1,//($("input:checkbox[name=modalAdmPolicyUse]").is(":checked") == true) ? 1 : 2,
 		note = $("#modalAdmPolicyNote").val(),
-		useyn_text = (use_yn == 2) ? "미사용" : "사용";
+		useyn_text = (use_yn == 2) ? msgs.TX100 : msgs.TX099;
 		value = "",
 		value_chk = 0;
 		
@@ -153,7 +153,7 @@ function modalRegistBtn(){
 	        event.preventDefault();
 	        
 			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("Password에 영문대/소문자,숫자,특수문자를 사용하세요.");
+			$(".modalWarnText > span").text(msgs.DI047);
 			
 			vaildChk = 0;
 			return;
@@ -165,7 +165,7 @@ function modalRegistBtn(){
 	        event.preventDefault();
 	        
 			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("Password에 ID가 포함되어 있습니다.");
+			$(".modalWarnText > span").text(msgs.DI044);
 			
 			vaildChk = 0;
 			return ;
@@ -177,7 +177,7 @@ function modalRegistBtn(){
 	        event.preventDefault();
 	        
 			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("Password에 연속되는 문자가 포함되어 있습니다.");
+			$(".modalWarnText > span").text(msgs.DI045);
 			
 			vaildChk = 0;
 			return ;
@@ -188,7 +188,7 @@ function modalRegistBtn(){
 	        event.preventDefault();
 	        
 	        $(".modalWarnText").show();
-			$(".modalWarnText > span").text("Password에 동일문자는 4회 이상 반복이 불가능합니다.");
+			$(".modalWarnText > span").text(msgs.DI048);
 			
 			vaildChk = 0;
 			return ;
@@ -208,7 +208,7 @@ function modalRegistBtn(){
 	        event.preventDefault();
 	        
 			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("Password는 6자 이상을 사용하세요.");
+			$(".modalWarnText > span").text(msgs.DI049);
 			
 			vaildChk = 0;
 			return;
@@ -222,7 +222,7 @@ function modalRegistBtn(){
                 event.preventDefault();
                 
                 $(".modalWarnText").show();
-                $(".modalWarnText > span").text("Password에 메일 서버 ID가 포함되어 있습니다.");
+                $(".modalWarnText > span").text(msgs.DI050);
                 
                 vaildChk = 0;
                 return ;
@@ -285,17 +285,17 @@ function modalRegistBtn(){
 		data: JSON.stringify(dataObj),
 		error: function(e){
 			console.log("modify err : "+e.responseText);
-			alert("수정에 실패하였습니다.");
+			alert(msgs.TX009+ msgs.AL002);
 		},
 		success: function(responseData) {
 			var myJObject = eval(responseData);
 		    var result = myJObject.result;
 		    
 		   	if(result == "success"){
-		   		alert("수정에 성공하였습니다.");
+		   		alert(msgs.TX009+ msgs.AL001);
 		   		window.location.reload();
 		   	} else {
-		   		alert("수정에 실패하였습니다.");
+		   		alert(msgs.TX009+ msgs.AL002);
 		   	}
 		}
 	});

@@ -39,8 +39,8 @@ $(function() {
 		}
 		
 		$('#modalAdmKeyCommand').val("export");
-		$('#modalAdmKeyMsg').val("전체 키내보내기");
-		$('.admPswdChkModalText').text("전체 키내보내기를 위해 Password를 입력해주세요.");
+		$('#modalAdmKeyMsg').val(msgs.TX033 + msgs.TX199);
+		$('.admPswdChkModalText').text(msgs.DI055);
 		
 		$('#admKeyPswdModal').modal('show');
 	});
@@ -57,7 +57,7 @@ $(function() {
 		}
 		
 		$('#modalAdmKeyCommand').val("import");
-		$('#modalAdmKeyMsg').val("전체 키가져오기");
+		$('#modalAdmKeyMsg').val(msgs.TX033 + msgs.TX198);
 		$('.admPswdChkModalText').text("전체 키가져오기를 위해 Password를 입력해주세요.");
 		
 		$('#admKeyPswdModal').modal('show');
@@ -79,7 +79,7 @@ $(function() {
 		$('#modalAdmKeyIndex').show();
 		
 		$('#modalAdmKeyCommand').val("issue");
-		$('#modalAdmKeyMsg').val("보안저장매체 키수령");
+		$('#modalAdmKeyMsg').val(msgs.TX200);
 		$('.admPswdChkModalText').text("보안저장매체 키수령을 위해 Password를 입력해주세요.");
 		
 		$('#admKeyPswdModal').modal('show');
@@ -101,7 +101,7 @@ $(function() {
 			var dataObj = {
 				server: chkValue,
 				command: "generate",
-				msg: "키 생성"
+				msg: msgs.TX201
 			}
 			
 			$.ajax({
@@ -122,7 +122,7 @@ $(function() {
 						outResult = myJObject.outResult;
 					
 					if ( result == "ok" ){
-						alert("키 생성 성공.");
+						alert(msgs.TX201+ msgs.TX004);
 						window.location.reload();
 					} else {
 						alert("키 생성 실패.\n ※ 로그를 확인해주세요."+"Reason > H : "+result);
@@ -133,7 +133,7 @@ $(function() {
 		} else {
 			var dataObj = {
 				command: "generate",
-				msg: "키 생성"
+				msg: msgs.TX201
 			}
 			
 			$.ajax({
@@ -154,7 +154,7 @@ $(function() {
 						outResult = myJObject.outResult;
 					
 					if ( result == "ok" ){
-						alert("키 생성 성공.");
+						alert(msgs.TX201+ msgs.TX004);
 						window.location.reload();
 					} else {
 						alert("키 생성 실패.\n ※ 로그를 확인해주세요."+"Reason > H : "+result);
@@ -211,13 +211,13 @@ $(function() {
 			
 			//필수 값 체크
 			var objArr = [
-				{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:"Password" }
+				{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:msgs.TX002}
 			 ];
 			
 			//필수 값 체크 - usb key발급
 			var objArr2 = [
-				{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:"Password" },
-				{ key : "USBKEYIDX_PATTERN", value : index, min:1, max:2, text:"Group Index" }
+				{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:msgs.TX002},
+				{ key : "USBKEYIDX_PATTERN", value : index, min:1, max:2, text:msgs.TX203}
 				];
 			
 			var retObj = nullChk(objArr);
@@ -273,7 +273,7 @@ $(function() {
 						var result = myJObject.result;
 						
 						if ( result == "ok" ){
-							alert(msg+" 성공.");
+							alert(msg+msgs.TX004);
 						} else {
 							alert(msg+" 실패.\n ※ 로그를 확인해주세요."+"Reason > H : "+result);
 						}
@@ -309,13 +309,13 @@ $(function() {
 			
 			//필수 값 체크
 			var objArr = [
-				{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:"Password" }
+				{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:msgs.TX002}
 			 ];
 			
 			//필수 값 체크 - usb key발급
 			var objArr2 = [
-				{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:"Password" },
-				{ key : "USBKEYIDX_PATTERN", value : index, min:1, max:2, text:"Group Index" }
+				{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:msgs.TX002},
+				{ key : "USBKEYIDX_PATTERN", value : index, min:1, max:2, text:msgs.TX203}
 				];
 			
 			var retObj = nullChk(objArr);
@@ -371,7 +371,7 @@ $(function() {
 						var result = myJObject.result;
 						
 						if ( result == "ok" ){
-							alert(msg+" 성공.");
+							alert(msg+msgs.TX004);
 						} else {
 							alert(msg+" 실패.\n ※ 로그를 확인해주세요."+"Reason > H : "+result);
 						}

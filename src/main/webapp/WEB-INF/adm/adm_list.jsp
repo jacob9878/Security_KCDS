@@ -28,8 +28,8 @@
 					<section class="content-header">
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-						    <li><a href="#"><span>/ 관리자 설정</span></a></li>
-						    <li><a href="#"><span>/ 관리자</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN002}</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN010}</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -37,7 +37,7 @@
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">관리자</h3>
+							<h3 class="box-title">${msgs.MN010}</h3>
 							<!-- <div class="excelDiv">
 								<span id="admExportBtn" class="exportBtn" onclick="doExcel()"></span>
 	                			<span id="admImportBtn" class="importBtn"></span>
@@ -50,11 +50,11 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
-												<th>ID</th>
+												<th>${msgs.TX001}</th>
 											    <td><input class="form-control" type="text" id="selectAdmId" name="selectAdmId" value="${admListInfo.selectAdmId}"></td>
-											    <th>성명</th>
+											    <th>${msgs.TX018}</th>
 											    <td><input class="form-control" type="text" id="selectdmName" name="selectdmName" value="${admListInfo.selectdmName}"></td>
-											    <th>권한</th>
+											    <th>${msgs.TX082}</th>
 											    <td>
 													<select id="selectAdmLevel" name="selectAdmLevel" class="form-control">
 													  <option value="0">전체</option>
@@ -62,7 +62,7 @@
 													  <option value="2" <c:if test="${admListInfo.selectAdmLevel eq 2}">selected</c:if>>Lv2</option>
 													</select>
 											    </td>
-											    <th>부서</th>
+											    <th>${msgs.TX186}</th>
 											    <td><input class="form-control" type="text" id="selectAdmDept" name="selectAdmDept" value="${admListInfo.selectAdmDept}"></td>
 											    <%-- <th>등록일시</th>
 											    <td><input class="form-control" type="text" id="reservation" name="selectAdmDate" value="${admListInfo.selectAdmDate}"></td> --%>
@@ -71,16 +71,16 @@
 									</table>
 		                       	
 		                       		<div class="search_btn">
-										<button class="btn" onclick="search()">검색</button>
+										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
 	                       		</div>
 		                       	
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
-	                            		<span id="admRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
-			                            <span id="admModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
-			                            <span id="admDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
-			                            <span id="admPasswordInittBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="top" title="초기화"></span>
+	                            		<span id="admRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX008}"></span>
+			                            <span id="admModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
+			                            <span id="admDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
+			                            <span id="admPasswordInittBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX187}"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
@@ -118,25 +118,25 @@
 											          <tr class="title">
 											          	<th width="1%">&nbsp;</th>
 											            <th width="4%">No</th>
-											            <th width="10%">ID</th>
-											            <th width="8%">성명</th>
-											            <th width="8%">HP</th>
-											            <th width="4%">권한</th>
-											            <th width="8%">부서</th>
-											            <th width="10%">이메일</th>
-											            <th width="4%">사용여부</th>
-											            <th>IP</th>
-											            <th width="6%">로그인 실패 횟수</th>
-											            <th width="10%">잠금 일시</th>
-											            <th width="10%">등록일시</th>
-											            <th width="10%">수정일시</th>
+											            <th width="10%">${msgs.TX001}</th>
+											            <th width="8%">${msgs.TX018}</th>
+											            <th width="8%">${msgs.TX188}</th>
+											            <th width="4%">${msgs.TX082}</th>
+											            <th width="8%">${msgs.TX186}</th>
+											            <th width="10%">${msgs.TX132}</th>
+											            <th width="4%">${msgs.TX098}</th>
+											            <th>${msgs.TX175}</th>
+											            <th width="6%">${msgs.TX189}</th>
+											            <th width="10%">${msgs.TX190}</th>
+											            <th width="10%">${msgs.TX020}</th>
+											            <th width="10%">${msgs.TX021}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
 												<c:choose>
 													<c:when test="${admListInfo.count eq 0 }">
 														<tr>
-															<td colspan="13" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="13" class="nosearch_row">${msgs.TX022}</td>
 														</tr>
 													</c:when>
 													<c:otherwise>
@@ -156,7 +156,7 @@
 																		<td>Lv2</td>
 																	</c:when>
 																	<c:when test="${admList.level eq '999'}">
-																		<td>엔지니어</td>
+																		<td>${msgs.TX191}</td>
 																	</c:when>
 																	<c:otherwise>
 																		<c:out value="${admList.level}" />
@@ -165,10 +165,10 @@
 																<td><c:out value="${admList.dept}" /></td>
 																<td><c:out value="${admList.mail}" /></td>
 																<c:if test="${admList.use_yn eq '2'}">
-																	<td>미사용</td>
+																	<td>${msgs.TX100}</td>
 																</c:if>
 																<c:if test="${admList.use_yn eq '1'}">
-																	<td>사용</td>
+																	<td>${msgs.TX099}</td>
 																</c:if>
 																<td><c:out value="${admList.ip}" /></td>
 																<td><c:out value="${admList.fail_cnt}" /></td>
@@ -190,8 +190,8 @@
 													<navi:pager totalCnt="${admListInfo.count}" pg="${admListInfo.page}"
 														groupSize="${admListInfo.listCount}" pagingSize="10"
 														jsFuncNm="goPage"
-														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+														prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+														nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 														styleNo="1" />
 												</div>
 											</c:if>
@@ -211,40 +211,40 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">관리자 등록</h4>
+			        <h4 class="modal-title">${msgs.MN021} ${msgs.TX008}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body modal-adm-body">
 			        <ul>
 			        	<li>
-			        		<span class="madalSub admSub">* ID</span>
+			        		<span class="madalSub admSub">* ${msgs.TX001}</span>
 			        		<input class="form-control modalInput modalInput2" type="text" id="modalAdmId" name="modalAdmId" />
-			        		<button type="button" class="btn modalChkBtn">중복확인</button>
+			        		<button type="button" class="btn modalChkBtn">${msgs.TX110}</button>
 			        		
 			        		<p class="modalChkText modalIdChkText" style="display: none;"></p>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub admSub">* Password</span>
+			        		<span class="madalSub admSub">* ${msgs.TX002}</span>
 			        		<input class="form-control modalInput" type="password" id="modalAdmPswd" name="modalAdmPswd" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub admSub">* Password 확인</span>
+			        		<span class="madalSub admSub">* ${msgs.TX003}</span>
 			        		<input class="form-control modalInput" type="password" id="modalAdmPswdChk" name="modalAdmPswdChk" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub admSub">* 성명</span>
+			        		<span class="madalSub admSub">* ${msgs.TX018}</span>
 			        		<input class="form-control modalInput" type="text" id="modalAdmName" name="modalAdmName" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub admSub">* 권한</span>
+			        		<span class="madalSub admSub">* ${msgs.TX082}</span>
 			        		<select class="form-control modalInput" id="modalAdmLevel" name="modalAdmLevel">
-								<option value="">선택</option>
+								<option value="">${msgs.TX041}</option>
 							  	<option value="1">Lv1</option>
 							  	<option value="2">Lv2</option>
 							</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub admSub">사용여부</span>
+			        		<span class="madalSub admSub">${msgs.TX098}</span>
 			        		<label class="switch modalInput">
 								<input class="switch-input" type="checkbox" id="modalAdmUse" name="modalAdmUse" checked="checked"/>
 								<span class="switch-label"></span> 
@@ -252,33 +252,33 @@
 							</label>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub admSub">* IP</span>
+			        		<span class="madalSub admSub">* ${msgs.TX175}</span>
 			        		<input class="form-control modalInput modalInput2" type="text" id="modalAdmIp" name="modalAdmIp" disabled="disabled"/>
-			        		<button type="button" class="btn modalChkBtn2" id="modalIpSearchBtn">검색</button>
+			        		<button type="button" class="btn modalChkBtn2" id="modalIpSearchBtn">${msgs.TX031}</button>
 			        		<p class="modalIpChkText" style="display: none;"></p>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub admSub">부서</span>
+			        		<span class="madalSub admSub">${msgs.TX186}</span>
 			        		<input class="form-control modalInput" type="text" id="modalAdmDept" name="modalAdmDept" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub admSub">HP</span>
+			        		<span class="madalSub admSub">${msgs.TX188}</span>
 			        		<input class="form-control modalInput modalInput4" type="tel" id="modalAdmHp01" name="modalAdmHp01" />
 			        		<input class="form-control modalInput modalInput3" type="tel" id="modalAdmHp02" name="modalAdmHp02" />
 			        		<input class="form-control modalInput modalInput3" type="tel" id="modalAdmHp03" name="modalAdmHp03" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub admSub">TEL</span>
+			        		<span class="madalSub admSub">${msgs.TX192}</span>
 			        		<input class="form-control modalInput modalInput4" type="tel" id="modalAdmTel01" name="modalAdmTel01" />
 			        		<input class="form-control modalInput modalInput3" type="tel" id="modalAdmTel02" name="modalAdmTel02" />
 			        		<input class="form-control modalInput modalInput3" type="tel" id="modalAdmTel03" name="modalAdmTel03" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub admSub">이메일</span>
+			        		<span class="madalSub admSub">${msgs.TX132}</span>
 			        		<input class="form-control modalInput modalInput6" type="text" id="modalAdmMail01" name="modalAdmMail01" />@
 			        		<input class="form-control modalInput modalInput5" type="text" id="modalAdmMail02" name="modalAdmMail02" />
 			        		<select class="form-control modalInput modalInput6" id="modalAdmMail03" name="modalAdmMail03">
-								<option value="0">직접입력</option>
+								<option value="0">${msgs.TX193}</option>
 							  	<option value="naver.com">naver.com</option>
 							  	<option value="daum.com">daum.com</option>
 							  	<option value="gmail.com">gmail.com</option>
@@ -286,7 +286,7 @@
 							</select>
 			        	</li>
 			        	
-			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
 			        	
 			        	<input class="form-control modalInput" type="hidden" id="modalAdmIdx" name="modalAdmIdx" />
 			        </ul>
@@ -302,21 +302,21 @@
 									<thead>
 								    	<tr class="modalSubTitle modalAdmIpSubTitle">
 								        	<th>&nbsp;</th>
-								            <th>ip</th>
+								            <th>${msgs.TX175}</th>
 								        </tr>
 								     </thead>
 								     <tbody></tbody>
 								</table>
 			        		</div>
 			        		
-			        		<button type="button" class="btn modalChkBtn2" id="modalAdmIpSelectBtn" onclick="modalAdmIpSelectBtn()">선택</button>
+			        		<button type="button" class="btn modalChkBtn2" id="modalAdmIpSelectBtn" onclick="modalAdmIpSelectBtn()">${msgs.TX041}</button>
 			        		<input class="form-control modalInput" type="hidden" id="modalAdmIpSelect" name="modalAdmIpSelect" />
 			        	</li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="modalRegistBtn()">등록</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="modalRegistBtn()">${msgs.TX008}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -328,20 +328,20 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice.png" />
-			      	<p class="modalDelMsg">삭제하시겠습니까?</p>
+			      	<p class="modalDelMsg">${msgs.DI005}</p>
 			      	<ul class="modalDelSubMsgDiv">
-			      		<li class="modalDelSubMsg">* 삭제한 관리자(은/는) 복구하실 수 없습니다.</li>
+			      		<li class="modalDelSubMsg">* ${msgs.DI006}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalDeleteBtn()">확인</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalDeleteBtn()">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -353,19 +353,19 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice_err.png" />
-			      	<p class="modalWarnMsg">관리자를 선택하세요.</p>
+			      	<p class="modalWarnMsg">${msgs.MN010}${msgs.DI019}</p>
 			      	<ul class="modalWarnSubMsgDiv">
-			      		<li class="modalWarnSubMsg">* 관리자 수정 시 관리자가 선택되어야 합니다.</li>
+			      		<li class="modalWarnSubMsg">* ${msgs.MN010} ${msgs.TX009} 시 ${msgs.TX009}${msgs.MN008}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>
+			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -377,20 +377,20 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice.png" />
-			      	<p class="modalInitMsg">로그인 실패 횟수를 초기화 하시겠습니까?</p>
+			      	<p class="modalInitMsg">${msgs.TX189}${msgs.DI034}</p>
 			      	<ul class="modalInitSubMsgDiv">
-			      		<li class="modalDelSubMsg">* 관리자의 Password가 초기 Password로 변경됩니다.</li>
+			      		<li class="modalDelSubMsg">${msgs.DI035}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalInitBtn()">확인</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalInitBtn()">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -402,23 +402,23 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="admPswdMadal-title">Password 확인</h4>
+			        <h4 class="admPswdMadal-title">${msgs.TX002} ${msgs.DI002}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			        <ul>
-			        	<p class="admPswdChkModalText">관리자 수정을 위해 Password를 입력해주세요.</p>
+			        	<p class="admPswdChkModalText">${msgs.DI036}</p>
 			        	<li>
-			        		<span class="admPswdMadalSub">* Password</span>
+			        		<span class="admPswdMadalSub">* ${msgs.DI036}</span>
 							<input class="form-control modalInput" type="password" id="admPswdChk" name="admPswdChk" onkeyup="enterKeyEvent('admPswd')" />
 						</li>
 			        	
-			        	<p class="admPswdChkModalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        	<p class="admPswdChkModalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="admPswdChkModalBtn" data-dismiss="modal" onclick="admPswdChkModalBtn()">확인</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" id="admPswdChkModalBtn" data-dismiss="modal" onclick="admPswdChkModalBtn()">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>

@@ -32,8 +32,8 @@
 					<section class="content-header">
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-						    <li><a href="#"><span>/ 관리자 설정</span></a></li>
-						    <li><a href="#"><span>/ 보안저장매체 관리</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN002}</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN029}</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -41,7 +41,7 @@
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">보안저장매체 관리</h3>
+							<h3 class="box-title">${msgs.MN029}</h3>
 						</div>
 						
 						<div class="box-body">
@@ -50,14 +50,14 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
-											    <th>작업내용</th>
+											    <th>${msgs.TX197}</th>
 											    <td>
 													<select id="selectAdmKeyMsg" name="selectAdmKeyMsg" class="form-control">
-														<option value="0">전체</option>
-														<option value="1" <c:if test="${admKeyListInfo.selectAdmKeyMsg eq 1}">selected</c:if>>키 생성</option>
-														<option value="2" <c:if test="${admKeyListInfo.selectAdmKeyMsg eq 2}">selected</c:if>>전체 키가져오기</option>
-														<option value="3" <c:if test="${admKeyListInfo.selectAdmKeyMsg eq 3}">selected</c:if>>전체 키내보내기</option>
-														<option value="4" <c:if test="${admKeyListInfo.selectAdmKeyMsg eq 4}">selected</c:if>>보안저장매체 키수령</option>
+														<option value="0">${msgs.TX033}</option>
+														<option value="1" <c:if test="${admKeyListInfo.selectAdmKeyMsg eq 1}">selected</c:if>>${msgs.TX195} ${msgs.TX152}</option>
+														<option value="2" <c:if test="${admKeyListInfo.selectAdmKeyMsg eq 2}">selected</c:if>>${msgs.TX033} ${msgs.TX198}</option>
+														<option value="3" <c:if test="${admKeyListInfo.selectAdmKeyMsg eq 3}">selected</c:if>>${msgs.TX033} ${msgs.TX199}</option>
+														<option value="4" <c:if test="${admKeyListInfo.selectAdmKeyMsg eq 4}">selected</c:if>>${msgs.TX200}</option>
 													</select>
 											    </td>
 											</tr>
@@ -65,22 +65,22 @@
 									</table>
 		                       	
 		                       		<div class="search_btn">
-										<button class="btn" onclick="search()">검색</button>
+										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
 	                       		</div>
 		                       	
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
 	                            		
-	                            		<c:if test="${userlevel eq 999}"><span id="admKeyGenerateBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="키 생성"></span></c:if>
-	                            		<span id="admKeyImportBtn" class="iconBtn allImportBtn" data-toggle="tooltip" data-placement="top" title="전체 키가져오기"></span>
-	                            		<span id="admKeyExportBtn" class="iconBtn allExportBtn" data-toggle="tooltip" data-placement="top" title="전체 키내보내기"></span>
-	                            		<span id="admKeyIssueBtn" class="iconBtn issueImportBtn" data-toggle="tooltip" data-placement="top" title="보안저장매체 키수령"></span>
+	                            		<c:if test="${userlevel eq 999}"><span id="admKeyGenerateBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX201}"></span></c:if>
+	                            		<span id="admKeyImportBtn" class="iconBtn allImportBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX033} ${msgs.TX198}"></span>
+	                            		<span id="admKeyExportBtn" class="iconBtn allExportBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX033} ${msgs.TX199}"></span>
+	                            		<span id="admKeyIssueBtn" class="iconBtn issueImportBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX200}"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
 	                          			<div class="page_count">
-										  	<div class="total_box">Total <c:out value="${admKeyListInfo.count}" /></div>
+										  	<div class="total_box">${msgs.TX033} <c:out value="${admKeyListInfo.count}" /></div>
 										  	
 										  	<select class="page_box" id="pageNumList" name="listCount">
 												<option value="10" <c:out value="${admKeyListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
@@ -104,17 +104,17 @@
 												<thead>
 											          <tr class="title">
 											          	<th width="4%">No</th>
-											            <th width="10%">ID</th>
-											            <th width="10%">접속 IP</th>
-											            <th width="20%">작업 내용</th>
-											            <th width="10%">등록일시</th>
+											            <th width="10%">${msgs.TX001}</th>
+											            <th width="10%">${msgs.TX097}</th>
+											            <th width="20%">${msgs.TX197}</th>
+											            <th width="10%">${msgs.TX020}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
 												<c:choose>
 													<c:when test="${admKeyListInfo.count eq 0 }">
 														<tr>
-															<td colspan="6" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="6" class="nosearch_row">${msgs.TX022}</td>
 														</tr>
 													</c:when>
 													<c:otherwise>
@@ -141,8 +141,8 @@
 													<navi:pager totalCnt="${admKeyListInfo.count}" pg="${admKeyListInfo.page}"
 														groupSize="${admKeyListInfo.listCount}" pagingSize="10"
 														jsFuncNm="goPage"
-														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+														prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+														nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 														styleNo="1" />
 												</div>
 											</c:if>
@@ -161,28 +161,28 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="admPswdMadal-title">Password 입력</h4>
+			        <h4 class="admPswdMadal-title">${msgs.TX002} ${msgs.TX202}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			        <ul>
-			        	<p class="admPswdChkModalText">키 생성을 위해 Password를 입력해주세요.</p>
+			        	<p class="admPswdChkModalText">${msgs.DI051}</p>
 			        	<li>
-			        		<span class="admPswdMadalSub">* Password</span>
+			        		<span class="admPswdMadalSub">* ${msgs.TX002}</span>
 							<input class="form-control modalInput" type="password" id="admPswdChk" name="admPswdChk" />
 						</li>
 						<li>
-			        		<span class="madalSub">* Group Index</span>
+			        		<span class="madalSub">* ${msgs.TX203}</span>
 			        		<input class="form-control modalInput" type="text" id="modalAdmKeyIndex" name="modalAdmKeyIndex" />
 			        	</li>
 			        	
 			        	<div class="keyProgressDiv">
 							<div class="loadingDiv"><img src="/img/loading.gif"/></div>
-							<p>약 1분 이상의 시간이 소요될 수 있습니다.</p>
+							<p>${msgs.DI052}</p>
 						</div>
 			        	
 			        	<div class="selectRestoreDiv" style="top: auto;left: 10px;">
-			        		<span class="admPswdMadalSub" style="margin-right: 10px;">* Server Type</span>
+			        		<span class="admPswdMadalSub" style="margin-right: 10px;">* ${msgs.TX204}</span>
 			      			<input type="checkbox" id="selectCheckCdsH" name="selectCds" value="1"><label for="selectCheckCdsH">CDS H</label>
      						<input type="checkbox" id="selectCheckCdsN" name="selectCds" value="2"><label for="selectCheckCdsN">CDS N</label>
 			      		</div>
@@ -191,12 +191,12 @@
 			        	<input class="form-control modalInput" type="hidden" id="modalAdmKeyMsg" name="modalAdmKeyMsg" />
 			        	<input type="hidden" id="RSAModulus" value="${RSAModulus}" />
 						<input type="hidden" id="RSAExponent" value="${RSAExponent}" />
-			        	<p class="admPswdChkModalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        	<p class="admPswdChkModalWarnText" style="display: none;">* ${msgs.TX030} : <span></span></p>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="admKeyPswdModalBtn">확인</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" id="admKeyPswdModalBtn">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -208,14 +208,14 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice.png" />
-			      	<p class="modalDelMsg">키를 생성하시겠습니까?</p>
+			      	<p class="modalDelMsg">${msgs.DI053}</p>
 			      	<ul class="modalDelSubMsgDiv">
-			      		<li class="modalDelSubMsg">* 키 생성 후 동기화전까지 서비스 사용이 불가합니다.</li>
+			      		<li class="modalDelSubMsg">* ${msgs.DI054}</li>
 			      	</ul>
 			      	<div class="selectRestoreDiv">
 			      		<input type="checkbox" id="selectCheckCreateCdsH" name="selectCds" value="1"><label for="selectCheckCreateCdsH">CDS H</label>
@@ -224,8 +224,8 @@
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" id="admKeyWanOk">확인</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" id="admKeyWanOk">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
