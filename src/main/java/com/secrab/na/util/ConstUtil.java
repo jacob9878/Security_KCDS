@@ -41,6 +41,7 @@ public class ConstUtil {
 	public static final String ES_INTEGRITY =  "secrab-integrity";
 	public static final String ES_DBBACKUP =  "secrab-dbbackup";
 	public static final String ES_RESTFUL =  "secrab-restful";
+	public static final String ES_DPI =  "secrab-dpi";
 	//자체시험로그 템플릿 추가
 	
 	// 페어모드 구분

@@ -19,4 +19,5 @@ public interface ProxyMapper {
 	public void uptProxy(Map<String, Object> proxy) throws Exception;
 	public void delProxy(Map<String, Object> proxy) throws Exception;
 	public List<ConfigProxyVO> selectProxyExcel(ProxyListVO vo) throws Exception;
+	public void uptProxyConfigNtp(Map<String, Object> proxy);
 }

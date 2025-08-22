@@ -1347,7 +1347,7 @@ tr.modalSubTitle3 {
 	border-bottom: 1px solid #c3c3c3;
 	border-top: 1px solid;
 }
-tr.modalSvrKeySubTitle, tr.modalAdmIpSubTitle, tr.modalMenuTopSubTitle, tr.modalMessageCodeSubTitle {
+tr.modalSvrKeySubTitle, tr.modalAdmIpSubTitle, tr.modalMenuTopSubTitle, tr.modalMessageCodeSubTitle, tr.modalProxySubTitle {
 	margin: -39px 0px 0px 0px;
 }
 tr.modalSvrKeySubTitle2 {
@@ -1358,6 +1358,10 @@ tr.modalSvrKeySubTitle3 {
 }
 tr.modalIpmacSubTitle {
     width: 33%;
+}
+
+tr.modalProxySubTitle {
+    width: 285px;
 }
 .modalSvrKeyTable > thead > tr, .modalSvrKeyTable > tbody > tr > td > input, .modalIpmacTable > thead > tr {
 	text-align: center;
@@ -2560,7 +2564,7 @@ p.top_na {
 .modal-svrPolicy-dialog .modal-ipmac-dialog .modal-footer {
 	padding-right: 35px;
 }
-.modalChkBtn, .modalChkBtn2 {
+.modalChkBtn, .modalChkBtn2, .modalChkBtn8{
 	background: #b9aea2;
 	color: #40352a;
 	font-size: 14px !important;
@@ -2597,6 +2601,9 @@ p.top_na {
 }
 .modalChkBtn7{
 	width: 25%;
+}
+.modalChkBtn8{
+	width: 49%;
 }
 
 .btn-warn-modal {

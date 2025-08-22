@@ -552,7 +552,7 @@ public class ElasticsearchRepository {
 					.lte(JsonData.of(from))
 					)._toQuery());
         }
-        if(vo.getSelectSecurityLogDate() != null || vo.getSelectSecurityLogDate().equals("")) {
+        if(vo.getSelectSecurityLogDate() == null || vo.getSelectSecurityLogDate().equals("")) {
         	SimpleDateFormat initualizeCal = new SimpleDateFormat("EEE MMM dd HH:mm:ss zzz yyyy", Locale.ENGLISH);
             Calendar cal = Calendar.getInstance();
     		cal.add(Calendar.DATE, -7);
@@ -729,7 +729,7 @@ public class ElasticsearchRepository {
 		Builder totalQuery = new BoolQuery.Builder();
 		
 		// 등록일시 검색 조건 검색 여부 체크
-        if(vo.getSelectDate() != "") {
+        if(!vo.getSelectDate().equals("")) {
         	SimpleDateFormat transFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSZ");
         	Date to = transFormat.parse(vo.getFilterStartDate());
 			Date from = transFormat.parse(vo.getFilterEndDate());
@@ -741,7 +741,8 @@ public class ElasticsearchRepository {
 					.lte(JsonData.of(from))
 					)._toQuery());
         }
-        if(vo.getSelectDate() != null || vo.getSelectDate().equals("")) {
+        
+        if(vo.getSelectDate() == null || vo.getSelectDate().equals("")) {
         	SimpleDateFormat initualizeCal = new SimpleDateFormat("EEE MMM dd HH:mm:ss zzz yyyy", Locale.ENGLISH);
             Calendar cal = Calendar.getInstance();
     		cal.add(Calendar.DATE, -7);
@@ -753,9 +754,10 @@ public class ElasticsearchRepository {
     		// 등륙일시 검색 조건 관련 쿼리를 생성시켜준다.(범위를 나타내는 쿼리를 사용)
     		totalQuery.must(RangeQuery.of(r -> r	
     				.field("timestamp")
-    				.gte(JsonData.of(to))	
+    				.gte(JsonData.of(to))
     				)._toQuery());
         }
+        
         // 접속방향 검색조건
      	if(vo.getSelectLocation() > -1 ) {
      		totalQuery.must(MatchQuery.of(m -> m 
