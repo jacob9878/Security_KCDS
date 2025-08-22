@@ -328,14 +328,14 @@ function search() {
 }
 
 function goPage(page) {
-	if ( $("#tabId").val() == "#commonproxy" ){
-		$("#page").val(page);
-	}
 	if ( $("#tabId").val() == "#naproxy" ){
 		$("#naPage").val(page);
 	}
-	if ( $("#tabId").val() == "#cdsproxy" ){
+	else if ( $("#tabId").val() == "#cdsproxy" ){
 		$("#proxyPage").val(page);
+	}
+	else{
+		$("#page").val(page);
 	}
 	search();
 }
