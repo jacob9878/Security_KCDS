@@ -58,20 +58,21 @@
 														</c:when>
 														<c:otherwise>
 															<c:set var="index" value="1"/>
+															<c:set var="todayYmd">
+																<fmt:formatDate value="${today}" pattern="yyyy-MM-dd"/>
+															</c:set>
 															<c:forEach var="filterUserList" items="${filterUserListInfo.filterUserList}" varStatus="filterUser" > 
+																<c:set var="endYmd">
+																	<fmt:formatDate value="${filterUserList.end_date}" pattern="yyyy-MM-dd"/>
+																</c:set>
 																<tr id="row-${index}" onclick='clickListEvent(this, "filterUserIdx")' onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);">	
 																	<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="filterUserIdx" value="<c:out value="${filterUserList.idx}" />">
 																	<td><c:out value="${index}" /></td>
 																	<td><c:out value="${filterUserList.user}" /></td>
 																	<td><fmt:formatDate value="${filterUserList.start_date}" pattern="yyyy-MM-dd" /></td>
-																	<c:choose>
-																		<c:when test='${filterUserList.end_date lt today}'>
-																			<td class="colorTdGray"><fmt:formatDate value="${filterUserList.end_date}" pattern="yyyy-MM-dd" /></td>
-																		</c:when>
-																		<c:otherwise>
-																			<td><fmt:formatDate value="${filterUserList.end_date}" pattern="yyyy-MM-dd" /></td>
-																		</c:otherwise>
-																	</c:choose>
+																	<td class="${endYmd lt todayYmd ? 'colorTdGray' : ''}">
+																		<fmt:formatDate value="${filterUserList.end_date}" pattern="yyyy-MM-dd" />
+																	</td>
 																	<td><c:out value="${filterUserList.ins_date}" /></td>
 																</tr>
 																<c:set var="index" value="${index+1}"/>

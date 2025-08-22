@@ -83,7 +83,7 @@ $(function() {
 	$("#selectCommand").on("keyup", function() {
 	    var value = $(this).val().toLowerCase();
 	    $("#commandTable > tbody > tr").filter(function() {
-	        // 두 번째 <td> (index 2) 안의 텍스트만 검사
+	        // 두 번째 <td> (index 1) 안의 텍스트만 검사
 	        var command_Text = $(this).find("td").eq(1).text().toLowerCase();
 	        return $(this).toggle(command_Text.indexOf(value) > -1);
 	    });
@@ -92,15 +92,15 @@ $(function() {
 	});
 	
 	// filter_command 검색
-	$("#selectFilterMime").on("keyup", function() {
+	$("#selectFilterCommand").on("keyup", function() {
 	    var value = $(this).val().toLowerCase();
-	    $("#filterMimeTable > tbody > tr").filter(function() {
-	       // 두 번째 <td> (index 3) 안의 텍스트만 검사
-	        var filter_mime_Text = $(this).find("td").eq(3).text().toLowerCase();
+	    $("#filterCommandTable > tbody > tr").filter(function() {
+	       // 두 번째 <td> (index 1) 안의 텍스트만 검사
+	        var filter_mime_Text = $(this).find("td").eq(1).text().toLowerCase();
 	        return $(this).toggle(filter_mime_Text.indexOf(value) > -1);
 	    });
-	    $("#selectfilterMimeAll").prop("checked", false);
-		mergetables("filterMimeTable");
+	    $("#selectfilterCommandIdx").prop("checked", false);
+		mergetables("filterCommandTable");
 	});
 	
 	// filtercommand 등록 버튼
