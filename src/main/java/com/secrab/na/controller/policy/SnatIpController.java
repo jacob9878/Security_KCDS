@@ -37,6 +37,7 @@ import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
+import com.secrab.na.util.RpcUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
@@ -457,6 +458,7 @@ public class SnatIpController {
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) snat.get("msg");
 		String strResult = "fail";
+		RpcUtil rpcUtil = new RpcUtil();
 		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
@@ -483,13 +485,13 @@ public class SnatIpController {
 			if ( !snat.get("tabId").toString().equals("#cdssnatip")) {
 				logger.info("Policy Sync Start Mode("+userVO.getNa_pairmode()+")");
 				if ( socketRet.contains("ok") || snat.get("tabId").toString().equals("#naPolicy")) {
-					String reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_H_PORT,ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONNECT_FAIL_CNT0);
-					if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+					retMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONN_IN_H_PORT, "policy");
+					if(!retMap.get("result").equals("ok")) {
 						 strResult = "ReloadPolicy config : Fail NA (H)";
 					}else {
 			               if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE ) {
-			            	   reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
-			            	   if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
+			            	   retMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONN_IN_N_PORT, "policy");
+			            	   if(!retMap.get("result").equals("ok")) {
 			            		   strResult = "ReloadPolicy config : fail (N)";
 			            	   }
 			            	   else {

@@ -6,8 +6,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import javax.sql.DataSource;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,7 +20,6 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.secrab.na.elastic.ElasticUtil;
-import com.secrab.na.mapper.cds.CdsCodeMapper;
 import com.secrab.na.mapper.cds.ProxyMapper;
 import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.mapper.na.LogMapper;
@@ -38,6 +35,7 @@ import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
+import com.secrab.na.util.RpcUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
@@ -63,10 +61,6 @@ public class ProxyConfigController {
 	UserSessionChk userSessionChk;
 	
 	@Autowired
-	@Resource(name = "cdsDatasource")
-	private DataSource cdsDatasource;
-	
-	@Autowired
 	SchedulerRunner runner;
 	
 	@Autowired
@@ -86,9 +80,6 @@ public class ProxyConfigController {
 	
 	@Resource(name="com.secrab.na.mapper.na.UserMapper")
 	UserMapper userMapper;
-	
-	@Autowired
-	private CdsCodeMapper cdsCodeMapper;
 	
 	@Autowired
 	private CodeMapper codeMapper;
@@ -279,27 +270,6 @@ public class ProxyConfigController {
 		return mav;
 	}
 	
-	@RequestMapping(value={"/proxyCdsCodeList"}, method= {RequestMethod.POST})
-	public @ResponseBody Map<String, Object> selectAjaxView (HttpServletRequest req, HttpServletResponse res)  {
-		List<CodeVO> logMaskList = new ArrayList<CodeVO>();
-		Map<String, Object> map = new HashMap<>();
-		
-		try {
-			logger.info("proxyCodeList Start");
-			
-			logMaskList = cdsCodeMapper.selectProxyCodeList("G_LOG_MASK");
-			
-			map.put("logMaskList", logMaskList);
-			
-		} catch (Exception e) {
-			logger.error("proxyCodeList Err " + e);
-		}
-		
-		logger.info("proxyCodeList End");
-		
-		return map;
-	}
-	
 	@RequestMapping(value={"/naCodeList"}, method= {RequestMethod.POST})
 	public @ResponseBody Map<String, Object> naSelectAjaxView (HttpServletRequest req, HttpServletResponse res) {
 		List<CodeVO> logMaskList = new ArrayList<CodeVO>();
@@ -349,70 +319,19 @@ public class ProxyConfigController {
 		return "redirect:/proxyConfig?"+encdeSessionID;
 	}
 	
-	@RequestMapping(value={"/naproxyconfig"}, method= {RequestMethod.POST})
-	public String naProxyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("proxyConfigListInfo") ProxyListVO  vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) {
-		logger.info("naProxyList Redirect Start");
-		
-		if(null != params) {
-			vo = (ProxyListVO) params.get("proxyConfigListInfo");
-		}
-		
-		redirectAttributes.addFlashAttribute("proxyConfigListInfo", vo);
-		
-		String encdeSessionID = "";
-		try {
-			encdeSessionID = Pbkdf2PasswordEncoderUtil.encode(httpSession.getId());
-			
-		} catch (Exception e) {
-			try {
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
-			} catch (IOException ioe) {
-				logger.error(ioe.getMessage());
-			}
-		}
-		
-		logger.info("naProxyList Redirect End");
-		
-		return "redirect:/proxyConfig?"+encdeSessionID;
-	}
-	@RequestMapping(value={"/cdsproxy"}, method= {RequestMethod.POST})
-	public String cdsProxyListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("proxyConfigListInfo") ProxyListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) {
-		logger.info("proxyList Redirect Start");
-		
-		if(null != params) {
-			vo = (ProxyListVO) params.get("proxyConfigListInfo");
-		}
-		
-		redirectAttributes.addFlashAttribute("proxyConfigListInfo", vo);
-		
-		String encdeSessionID = "";
-		try {
-			encdeSessionID = Pbkdf2PasswordEncoderUtil.encode(httpSession.getId());
-			
-		} catch (Exception e) {
-			try {
-				elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_SYSTEM).level(ConstUtil.ERROR).node(1).location(1).type(ConstUtil.GENERAL).code(0)
-				         .message("Pbkdf2PasswordEncoder Could not create hash").module("kcds_web").build(), "");
-			} catch (IOException ioe) {
-				logger.error(ioe.getMessage());
-			}
-		}
-		
-		logger.info("proxyList Redirect End");
-		
-		return "redirect:/proxyConfig?"+encdeSessionID;
-	}
-	
-	
 	@RequestMapping(value={"/proxyConfigModifyView"}, method=RequestMethod.POST)
-	public @ResponseBody List<ConfigProxyVO> proxyConfigModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy){
+	public @ResponseBody List<ConfigProxyVO> proxyConfigModifyView ( @RequestBody Map<String, Object> policy){
 		List<ConfigProxyVO> proxyConfigList = new ArrayList<ConfigProxyVO>();
+		String tabId = (String) policy.get("tabId");
 		
 		try {
 			logger.info("ProxyConfigModifyView Start");
-			
-			proxyConfigList = proxyConfigMapper.selectProxyConfigModifyView(policy);
+			if ( tabId.equals("#cdsproxy")) {
+				proxyConfigList = proxyMapper.selectProxyModifyView(policy);
+			}
+			else {
+				proxyConfigList = proxyConfigMapper.selectProxyConfigModifyView(policy);
+			}
 			
 		} catch (Exception e) {
 			logger.error("ProxyConfigModifyView Err " + e);
@@ -434,15 +353,16 @@ public class ProxyConfigController {
 		
 		try {
 			
-			if ( tabId.equals("#naproxy")) {
-				proxyConfigMapper.uptProxyConfig(proxy);
-			}
-			
-			else if ( tabId.equals("#cdsproxy")) {
-				proxyMapper.uptProxy(proxy);
-			}else {
+			if ( !tabId.equals("#naproxy")) {
 				proxy.put("name", proxy.get("pkey").toString());
-				proxyMapper.uptProxy(proxy);
+				if ( (tabId.equals("") || tabId.equals("#commonproxy")) && proxy.get("name").equals("ntp_server")) {
+					proxyMapper.uptProxyConfigNtp(proxy);
+				}
+				else {
+					proxyMapper.uptProxy(proxy);
+				}
+			}
+			if ( !tabId.equals("#cdsproxy")) {
 				proxyConfigMapper.uptProxyConfig(proxy);
 			}
 			strResult = "success";
@@ -463,24 +383,6 @@ public class ProxyConfigController {
 		return retMap;
 	}
 	
-	@RequestMapping(value={"/cdsProxyConfigModifyView"}, method=RequestMethod.POST)
-	public @ResponseBody List<ConfigProxyVO> proxyModifyView (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy) {
-		List<ConfigProxyVO> proxyList = new ArrayList<ConfigProxyVO>();
-		
-		try {
-			logger.info("proxyCdsModifyView Start");
-			
-			proxyList = proxyMapper.selectProxyModifyView(proxy);
-			
-		} catch (Exception e) {
-			logger.error("proxyCdsModifyView Err " + e);
-		} 
-		
-		logger.info("proxyModifyView End");
-		
-		return proxyList;
-	}
-	
 	@RequestMapping(value={"/proxyConfigSync"}, method=RequestMethod.POST)
 	public @ResponseBody Map<String, String> naproxySyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
@@ -494,6 +396,7 @@ public class ProxyConfigController {
 			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
 			String command = ConstUtil.getCommand("db", "config_proxy");
 			String socketRet = "fail";
+			RpcUtil rpcUtil = new RpcUtil();
 
 			//CDS 동기화
 			if ( !proxy.get("tabId").toString().equals("#naproxy")) {
@@ -501,10 +404,10 @@ public class ProxyConfigController {
 				if ( socketRet.contains("ok") ) {
 					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
 					if ( !socketRet.contains("ok") ) {
-						strResult = "ReloadPolicy config : Fail CDS (N)";
+						msg = "ReloadPolicy config : Fail CDS (N)";
 					}
 				}else {
-					 strResult = "ReloadPolicy config : Fail CDS (H)";
+					msg = "ReloadPolicy config : Fail CDS (H)";
 				}
 			}
 			
@@ -512,14 +415,14 @@ public class ProxyConfigController {
 			if (proxy.get("tabId").toString() != "#cdsproxy") {
 				logger.info("Proxy Sync Start Mode("+userVO.getNa_pairmode()+")");
 				if ( socketRet.contains("ok") || proxy.get("tabId").toString().equals("#naproxy")) {
-					String reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_H_PORT,ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONNECT_FAIL_CNT0);
-					if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
-						 strResult = "ReloadPolicy config : Fail NA (H)";
+					retMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONN_IN_H_PORT, "config_proxy");
+					if(!retMap.get("result").equals("ok")) {
+						msg = "ReloadPolicy config : Fail NA (H)";
 					}else {
 			               if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE ) {
-			            	   reloadPolicy = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT,ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONNECT_FAIL_CNT0);
-			            	   if(!CommonUtil.isRequestSuccessful(reloadPolicy)) {
-			            		   strResult = "ReloadPolicy config : fail (N)";
+								retMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONN_IN_N_PORT, "config_proxy");
+								if(!retMap.get("result").equals("ok")) {
+									msg = "ReloadPolicy config : fail (N)";
 			            	   }
 			            	   else {
 				            	   strResult = "success";
@@ -531,10 +434,7 @@ public class ProxyConfigController {
 			        }
 				}
 			}
-			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
-			
-			
 		} catch (Exception e) {
 			logger.error("Proxy Sync Err " + e);
 			retMap.put("msg", e.toString());

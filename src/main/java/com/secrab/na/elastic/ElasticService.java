@@ -17,6 +17,8 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.secrab.na.util.ConstUtil;
+import com.secrab.na.vo.DpiLogListVO;
+import com.secrab.na.vo.DpiLogVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.IntegrityLogListVO;
 import com.secrab.na.vo.IntegrityLogVO;
@@ -711,4 +713,102 @@ public class ElasticService {
    public void snapshotDel(String snapName, String server) throws IOException {
       repository.snapshotDel(snapName, server);
    }
+
+   public Map<String, Object> dpiLogSearch( int pageIndex, int listCount, DpiLogListVO vo) {
+	   Map<String, Object> map = new HashMap<>();
+	   List<DpiLogVO> logList = new ArrayList<>();
+	   List<DpiLogVO> productList = new ArrayList<>();
+	   int total = 0;
+	   
+	   try {
+		   //무결성 검증 로그 검색 시 목록수와 목록을 전부 가져온다. 검색 응답을 return 시킨다면 둘다 가져올 수 있음.
+		   Object hitsObject = repository.dpiLogSearch(pageIndex, listCount, vo);
+		   if(hitsObject instanceof SearchResponse) {
+			   SearchResponse<Object> dpiLogList = (SearchResponse<Object>) hitsObject;
+  
+			   //목록 총수
+			   total = (int)dpiLogList.hits().total().value();
+			   List<Hit<Object>>hits = dpiLogList.hits().hits();
+			   
+			   if (total > -1) {
+				   for (Hit<Object> hit: hits) {
+					   Object product = hit.source();
+					   ObjectMapper objectMapper = new ObjectMapper();
+					   Map<String, Object> result = objectMapper.convertValue(product, Map.class);
+					   String timestampOriData = result.get("timestamp").toString();
+					   String timestampNewData2;
+             
+						switch (timestampOriData.length()) {
+						case 30:
+							timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-7)+"Z";
+							break;
+						case 29:
+							timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-6)+"Z";
+							break;
+						case 28:
+							timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-5)+"Z";
+							break;
+						case 27:
+							timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-4)+"Z";
+							break;
+						case 26:
+							timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-3)+"Z";
+							break;
+						case 25:
+							timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-2)+"Z";
+							break;
+						case 24:
+							timestampNewData2 = timestampOriData.substring(0, timestampOriData.length()-1)+"Z";
+							break;
+						default:
+							timestampNewData2 = timestampOriData;
+							break;
+						}
+						
+						SimpleDateFormat original_format2 = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'");
+						original_format2.setTimeZone(TimeZone.getTimeZone("UTC"));
+						SimpleDateFormat new_format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.S");
+						String timestampNewData = null;
+            
+						try {
+							// 날짜 형식을 원하는 타입으로 변경한다. 
+							Date original_date = original_format2.parse(timestampNewData2);
+							timestampNewData = new_format.format(original_date);
+						} catch (Exception e) {
+							e.printStackTrace();
+						}
+						
+						productList.add(DpiLogVO.builder()
+						.server(vo.getSelectServer())
+						.level(result.containsKey("level") ? Integer.valueOf(result.get("level").toString()) : -1)
+						.node(result.containsKey("node") ? Integer.valueOf(result.get("node").toString()) : -1)
+						.location(result.containsKey("location") ? Integer.valueOf(result.get("location").toString()) : -1)
+						.type(result.containsKey("type") ? Integer.valueOf(result.get("type").toString()) : -1)
+						.code(result.containsKey("code") ? Integer.valueOf(result.get("code").toString()) : -1)
+						.protocol(result.containsKey("protocol") ? Integer.valueOf(result.get("protocol").toString()) : -1)
+						.version(result.containsKey("version") ? String.valueOf(result.get("version")) : "")
+						.detail(result.containsKey("detail") ? String.valueOf(result.get("detail")) : "")
+						.filename(result.containsKey("filename") ? String.valueOf(result.get("filename")) : "")
+						.message(result.containsKey("message") ? String.valueOf(result.get("message")) : "")
+						.session_id(result.containsKey("session_id") ? Integer.valueOf(result.get("session_id").toString()) : -1)
+						.timestamp(timestampNewData).build());
+  			  	}
+         
+  			  	logList.addAll(productList);
+  		  	}
+  		  	map.put("logList", logList);
+  	  	}
+    	}catch(Exception e) {
+    		if(e.getMessage().contains("index_not_found_exception")) { //인덱스 없음
+  			total = -2;
+    		}else { //연결 실패
+    			e.getStackTrace();
+    			logger.info("security log search error : {}", e.getMessage());
+  			total = -1;
+    		}
+    	}
+    	map.put("total", total);
+      
+      return map;
+	}
 }

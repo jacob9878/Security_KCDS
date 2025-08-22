@@ -3,6 +3,7 @@ package com.secrab.na.controller.log;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
 
@@ -38,6 +39,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.secrab.na.elastic.ElasticService;
 import com.secrab.na.elastic.ElasticUtil;
+import com.secrab.na.mapper.na.CodeMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.UserMapper;
@@ -79,6 +81,9 @@ public class SystemLogController {
 	
 	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.CodeMapper")
+	CodeMapper codeMapper;
 	
 	@RequestMapping(value={"/systemLog"}, method= {RequestMethod.GET})
 	public @ResponseBody ModelAndView admLogView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("systemLogListInfo") SystemLogListVO vo, HttpSession httpSession) throws Exception {
@@ -177,7 +182,7 @@ public class SystemLogController {
 						
 						vo.setCount(nTotalCount);
 						vo.setPages(nTotalPages);
-						
+						vo.setLevelList(codeMapper.selectLogProtocolCodeList("LEVEL"));
 						mav.addObject("systemLogListInfo", vo);
 						
 						logger.info("systemLogList End");
@@ -209,13 +214,8 @@ public class SystemLogController {
 	}
 	
 	@RequestMapping(value={"/systemLog"}, method= {RequestMethod.POST})
-	public String admLogListView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("systemLogListInfo") SystemLogListVO vo, Map<String, Object> params, RedirectAttributes redirectAttributes, HttpSession httpSession) throws Exception {
+	public String admLogListView ( @ModelAttribute("systemLogListInfo") SystemLogListVO vo, RedirectAttributes redirectAttributes, HttpSession httpSession){
 		logger.info("systemLogList Redirect Start");
-		
-		if(null != params) {
-			vo = (SystemLogListVO) params.get("systemLogListInfo");
-		}
-		
 		redirectAttributes.addFlashAttribute("systemLogListInfo", vo);
 		
 		String encdeSessionID = "";
@@ -228,7 +228,7 @@ public class SystemLogController {
 						ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
 						.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
 						.module("kcds_web").build());
-			} catch (IOException ioe) {
+			} catch (IOException | ParseException ioe) {
 				logger.error(ioe.getMessage());
 			}
 		}

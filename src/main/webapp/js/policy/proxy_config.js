@@ -69,27 +69,21 @@ $(function() {
 	$(".colorTdH").parent().css("background-color", "#f1f0e8");
 	$(".colorTdN").parent().css("background-color", "#e9eff1");
 	
-	$("#pageNumList").change(function(){
-		var page = $("#page").val(),
-			listCount = $("#pageNumList option:selected").val();
-		
-		var form = document.getElementById("commonProxyForm");
-		
-		document.getElementById("page").value = page;
-		
-		form.submit();
+	$(".page_box").change(function(){
+		search();
 	});
 	
 	//수정 버튼
-	$("#proxyConfigModifyBtn").click(function(){
+	$(".modifybtn").click(function(){
 		//필수 값 체크
-		var proxyConfigKey = $(":input:radio[name=selectCommonProxyConfigKey]:checked").val();
+		var proxyConfigKey = $(":input:radio[name="+$(this).attr("id")+"]:checked").val(),
+			tabId = $("#tabId").val();
 		
 		var dataObj = {
-				idx: Number(proxyConfigKey)
-
+			idx: Number(proxyConfigKey),
+			tabId: tabId
 		}
-		console.log("test");
+
 		if(!proxyConfigKey){
 			$('#proxyConfigWarnModal').modal('show');
 		} else {
@@ -127,12 +121,13 @@ $(function() {
 							}else{
 								$('#modalNaProxyLocation').val("N");
 							}
-							$('#modalProxyConfigKey').val(data[0].pkey);
+							$('#modalProxyConfigKey').val(data[0].name);
 							$('#valueFilter').val(data[0].filter);
 							
 							if(data[0].filter == "CODE-proxy-G_LOG_MASK-chk"){
 								$('#modalProxyConfigValue').hide();
 								$('#naUseYNPattern').hide();
+								$('#modalProxyConfigNtp').hide();
 								$('#modalProxyConfigLogMask').show();
 								setBitOptions("logMask", data[0].value);
 							}else if(data[0].filter == "YN_PATTERN"){	
@@ -140,24 +135,51 @@ $(function() {
 									$("input:checkbox[name=naUseYNPatternValue]").prop("checked", true);
 									$('#modalProxyConfigLogMask').hide();
 									$('#modalProxyConfigValue').hide();
+									$('#modalProxyConfigNtp').hide();
 									$('#naUseYNPattern').show();
 									$('#naUseYNPatternValue').val(data[0].value);
 								}else{
 									$("input:checkbox[name=naUseYNPatternValue]").prop("checked", false);
 									$('#modalProxyConfigValue').hide();;
 									$('#modalProxyLogMask').hide();
+									$('#modalProxyConfigNtp').hide();
 									$('#naUseYNPattern').show();
 									$('#naUseYNPatternValue').val(data[0].value);
 								}
-								
-							}else {
+							}
+							else if (data[0].filter == "SERVER_IP_PATTERN"){
+								$('#naUseYNPattern').hide();
+								$('#modalProxyConfigLogMask').hide();
+								$('#modalProxyConfigValue').hide();
+								$('#modalProxyConfigNtp').show();
+								$("#modalNtpTable > tbody").find("tr").remove();
+								if ( data[0].value != '' ){
+									let ntps = data[0].value.split(",");
+									ntps.forEach(function(item, index) {
+										var type = item.split(" ");
+									    $("#modalNtpTable > tbody").append("<tr>"
+									    									+"<td><input type='checkbox' name='ntpServerCheckBox'/></td>"
+									    									+"<td><select class='form-control modalInput4' name='modalNtpServerType'>"
+									    										+"<option value='server'"+(type[0] == "server"? "selected":"")+">server</option>"
+									    										+"<option value='pool' "+(type[0] == "pool"? "selected":"")+">pool</option>"
+									    									+"</select></td>"
+									    									+"<td><input class='form-control modalInput9' type='text' name='modalNtpServer' value='"+type[1]+"' /></td>"
+									    									+"</tr>");
+									});
+								}
+								else{
+									$("#modalNtpTableAdd").trigger("click");
+								}
+							}
+							else {
 								$('#naUseYNPattern').hide();
 								$('#modalProxyConfigLogMask').hide();
 								$('#modalProxyConfigValue').show();
+								$('#modalProxyConfigNtp').hide();
 								$('#modalProxyConfigValue').val(data[0].value);
 							}
 							$('#modalNaProxyIdx').val(proxyConfigKey);
-							$('#modalProxyConfigNote').val(data[0].note);
+							$('#modalProxyConfigNote').val(data[0].description);
 						},
 						complete: function(response, textStatus) {
 							$(".modalWarnText").hide();
@@ -172,67 +194,36 @@ $(function() {
 	$("#proxyConfigSyncBtn").click(function(){
 		$('#proxySyncModal').modal('show');
 	});
-});
-
-function search() {
-	var form = document.getElementById(getFormId());
-	if ($(form).find('input[name="syncTag"]').length === 0) {
-		var syncTag = $("#syncTag").val();
-		const newInput = $('<input>', {
-			type: 'hidden',
-			name: 'syncTag',
-			value: syncTag
-		});
-		$(form).append(newInput);
-	}else{
-		$('input[name="syncTag"]').val(syncTag);
-	}
-	form.submit();
-
-	return false;
-}
-
-function goPage(page) {
-	var form = document.getElementById(getFormId());
-	var syncTag = $("#syncTag").val();
-	if ($(form).find('input[name="syncTag"]').length === 0) {
-		const newInput = $('<input>', {
-			type: 'hidden',
-			name: 'syncTag',
-			value: syncTag
-		});
-		$(form).append(newInput);
-	}else{
-		$('input[name="syncTag"]').val(syncTag);
-	}
 	
-	$("#page").val(page);
+	//Ntp list add
+	$("#modalNtpTableAdd").click(function(){
+		if ( $("#modalNtpTable > tbody > tr").length < 2 ){
+		$("#modalNtpTable > tbody").append("<tr>"
+	    									+"<td><input type='checkbox' name='ntpServerCheckBox'/></td>"
+	    									+"<td><select class='form-control modalInput4' name='modalNtpServerType'>"
+	    										+"<option value='server'>server</option>"
+	    										+"<option value='pool'>pool</option>"
+	    									+"</select></td>"
+	    									+"<td><input class='form-control modalInput9' type='text' name='modalNtpServer' value='' /></td>"
+	    									+"</tr>");
+		}
+		else{
+			$(".modalWarnText").show();
+			$(".modalWarnText > span").text("NTP 서버는 최대 2개까지만 등록이 가능합니다.");
+		}
+	});
 	
-	form.submit();
-}
-
-function cdsGoPage(page) {
-var form = document.getElementById(getFormId());
-	var syncTag = $("#syncTag").val();
-	if ($(form).find('input[name="syncTag"]').length === 0) {
-		const newInput = $('<input>', {
-			type: 'hidden',
-			name: 'syncTag',
-			value: syncTag
+	//Ntp list delete
+	$("#modalNtpTableDel").click(function(){
+		$("input[name=ntpServerCheckBox]:checked").each(function(){
+			$(this).closest("tr").remove();
 		});
-		$(form).append(newInput);
-	}else{
-		$('input[name="syncTag"]').val(syncTag);
-	}
-	$("#proxyPage").val(page);
-	form.submit();
-}
-
-//수정 모달
-function naModalRegistBtn(){
+	});
 	
-	var pkey = $("#modalProxyConfigKey").val(),
-		value,
+	//모달 수정버튼 클릭 시
+	$("#modalConfigProxyUpdtBtn").click(function(){
+		var pkey = $("#modalProxyConfigKey").val(),
+		value="",
 		filter = $("#valueFilter").val(),
 		note = $('#modalProxyConfigNote').val(),
 		location = $('#modalNaProxyLocation').val(),
@@ -256,6 +247,15 @@ function naModalRegistBtn(){
 		else if ( filter.includes('YN_PATTERN')){
 			value = ($("input:checkbox[name=naUseYNPatternValue]").is(":checked") == true) ? 1 : 2;
 		}
+		else if (filter == "SERVER_IP_PATTERN"){
+			$("#modalNtpTable > tbody > tr").each(function(index){
+				let ntpServer = $(this).find("input[name=modalNtpServer]").val();
+				let ntpServerType = $(this).find("select[name=modalNtpServerType]").val();
+				if (  ntpServer != "" ){
+					value += ntpServerType+" "+ntpServer+(index < $("#modalNtpTable > tbody > tr").length-1 ? "," : "");
+				}
+			});
+		}
 		else{
 			value = $("#modalProxyConfigValue").val();
 			var objArr = [
@@ -274,7 +274,7 @@ function naModalRegistBtn(){
 				return;
 		    }
 		}
-		
+
 		var dataObj = {
 			location: Number(locationValue),
 			pkey: pkey,
@@ -306,9 +306,39 @@ function naModalRegistBtn(){
 					   	alert(msgs.TX009+msgs.AL002);
 					}
 				}
-		});	
+		});
+	});
+});
+
+function search() {
+	var form = document.getElementById(getFormId());
+	if ($(form).find('input[name="syncTag"]').length === 0) {
+		var syncTag = $("#syncTag").val();
+		const newInput = $('<input>', {
+			type: 'hidden',
+			name: 'syncTag',
+			value: syncTag
+		});
+		$(form).append(newInput);
+	}else{
+		$('input[name="syncTag"]').val(syncTag);
+	}
+	form.submit();
+	return false;
 }
 
+function goPage(page) {
+	if ( $("#tabId").val() == "#commonproxy" ){
+		$("#page").val(page);
+	}
+	if ( $("#tabId").val() == "#naproxy" ){
+		$("#naPage").val(page);
+	}
+	if ( $("#tabId").val() == "#cdsproxy" ){
+		$("#proxyPage").val(page);
+	}
+	search();
+}
 //동기화 모달
 function modalSyncBtn(){
 	var tabId = $('#tabId').val();
@@ -337,7 +367,7 @@ function modalSyncBtn(){
 					alert(msgs.TX011+msgs.AL001);
 					search();
 				} else {
-					alert(msgs.TX011+msgs.AL002+ " " +result);
+					alert(msgs.TX011+msgs.AL002+ " " +msg);
 				}
 			}
 		});
@@ -345,7 +375,6 @@ function modalSyncBtn(){
 
 function getFormId(){
 	var activeTab = $("#tabId").val(), retStr="commonProxyForm";
-	
 	if(activeTab=="#cdsproxy"){
 		retStr = "cdsProxyForm";
 	} 
@@ -354,8 +383,6 @@ function getFormId(){
 	}
 	return retStr;
 }
-
-
 
 //get bitMask data
 function setBitOptions( name, value ){

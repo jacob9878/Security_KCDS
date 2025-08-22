@@ -66,7 +66,8 @@ public class RpcUtil {
 						break;
 					}
 					case ConstUtil.RPC_POLICY: {
-						ret = prox2Comm.ReloadPolicy().trim();
+						String cmd = (data.length > 0 ? (data[0].equals("") ?  "all" : data[0])  : "all");
+						ret = prox2Comm.ReloadPolicy(cmd).trim();
 						break;
 					}
 					case ConstUtil.RPC_STOP: {
@@ -172,7 +173,7 @@ public class RpcUtil {
 						break;
 					}
 					case ConstUtil.RPC_POLICY: {
-						ret = prox2Comm.ReloadPolicy().trim();
+						ret = prox2Comm.ReloadPolicy("all").trim();
 						break;
 					}
 					case ConstUtil.RPC_STOP: {

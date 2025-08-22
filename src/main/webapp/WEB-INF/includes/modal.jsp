@@ -48,7 +48,7 @@
   </div>
 </div>
 
-<!-- 경고 Modal -->
+<!-- 알림 Modal -->
 <div class="modal fade" id="warnModal2" role="dialog" data-keyboard="false" data-backdrop="static">
   <div class="modal-dialog2">
     <div class="modal-content">
