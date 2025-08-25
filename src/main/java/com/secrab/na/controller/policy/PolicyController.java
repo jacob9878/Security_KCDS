@@ -375,6 +375,7 @@ public class PolicyController {
 							logger.error(e.getStackTrace().toString());
 							mav.setViewName("error/405");
 						}
+						mav.addObject("pairMode", userVO2.getNa_pairmode());
 						mav.addObject("policyListInfo", vo);
 						logger.info("policyList End");
 						String tabId = vo.getTabId() == null ? "#commonPolicy" : vo.getTabId();

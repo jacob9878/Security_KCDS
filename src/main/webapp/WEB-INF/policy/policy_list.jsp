@@ -59,6 +59,7 @@
 							<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 							<input type="hidden" id="l7Protocol" name="l7Protocol" value="${policyListInfo.selectL4Protocol}"/>
 							<input type="hidden" id="page" name="page" value="${policyListInfo.page}"/>
+							<input type="hidden" id="pairMode" name="pairMode" value="${pairMode}">
 							<input type="hidden" name="tabId" value="${tabId}"/>
 	                       	<div class="content">
 	                       		<div class="tableDiv">

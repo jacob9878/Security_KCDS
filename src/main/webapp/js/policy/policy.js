@@ -161,6 +161,23 @@ $(function() {
 		}
 	}); 
 	
+	// 등록/수정 모달창에서 프로토콜 L7 변경 시 이벤트 처리(single모드면서 프로토콜이 ssh인 경우 체크 해제 시키기 위함.)
+	// 1.single 모드 여부를 jsp hidden에서 불러온다.
+	// modalL7Protocol 선택 시 이벤트
+	$("#modalL7Protocol").change(function() {
+		var pairMode = $("#pairMode").val();
+    	var selectedVal = $(this).val();   // value 기준
+	    // value 또는 text가 "ssh"일 경우 체크 해제
+	    if (selectedVal.toLowerCase() === "ssh" && pairMode === "0") {
+	        // proxyOptions 체크박스 전체를 감싸는 li 숨기기
+        	$('input[name="proxyOptions"]').closest("li").hide();
+    	} else {
+        	// 다른 값 선택되면 다시 보이게
+        	$('input[name="proxyOptions"]').closest("li").show();
+    	}
+	});
+
+	
 	//등록 버튼
 	$(".registBtn").click(function(){
 		modalClear();
