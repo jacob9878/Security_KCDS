@@ -67,7 +67,7 @@ $(function() {
 		}
 		
 		if (deletable === "0") {
-			$("#warnModal .modalWarnSubMsg").text(msgs.TX010+msgs.DI056);
+			$("#warnModal .modalWarnSubMsg").text(msgs.DI056);
 			$("#warnModal").modal("show");
 		}	
 		

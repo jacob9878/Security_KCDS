@@ -88,16 +88,18 @@
 													<col width="1%" />
 													<col width="4%" />
 													<col width="30%" />
-													<col width="35%" />
-													<col width="30%" />
+													<col width="40%" />
+													<col width="15%" />
+													<col width="10%" />
 												</colgroup>
 												<thead>
 										          <tr class="title">
 										          	<th width="1%">&nbsp;</th>
 										            <th width="4%">No</th>
-										            <th width="30%">${msgs.TX205}</th>
-										            <th width="35%">${msgs.TX139}</th>
-										            <th width="30%">${msgs.TX206}</th>
+										            <th width="30">${msgs.TX205}</th>
+										            <th width="40%">${msgs.TX139}</th>
+										            <th width="15%">${msgs.TX020}</th>
+										            <th width="10%">${msgs.TX206}</th>
 										          </tr>
 										      </thead>
 										      <tbody class="tbodyLine">
@@ -117,7 +119,8 @@
 																</td>
 																<td><c:out value="${index}" /></td>
 																<td class="inLine"><c:out value="${commandList.command}" /></td>
-																<td class="inLine"><c:out value="${commandList.options}" /></td>  
+																<td class="inLine"><c:out value="${commandList.options}" /></td>
+																<td class="inLine"><c:out value="${commandList.ins_date}" /></td>   
 																<c:choose>
 																	<c:when test="${commandList.deletable eq 1}">
 																		<td>${msgs.TX105}</td>
