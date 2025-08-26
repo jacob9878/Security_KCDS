@@ -57,14 +57,25 @@ $(function() {
 	//삭제 버튼 클릭 시
 	$("#commandDeleteBtn").click(function(){
 		var idx = $(":input:radio[name=selectCommandIdx]:checked");
+		
+		var deletable = $("#deletable").val();
+		
+		
 		if ( idx.length === 0 ){
 			$("#warnModal .modalWarnSubMsg").text(msgs.TX010+msgs.DI008);
 			$("#warnModal").modal("show");
 		}
+		
+		if (deletable === "0") {
+			$("#warnModal .modalWarnSubMsg").text(msgs.TX010+msgs.DI056);
+			$("#warnModal").modal("show");
+		}	
+		
 		else{
 			$("#deleteModal").modal("show");
 			$("#deleteModal  .btn-default").attr("id", "commandDelete");
 		}
+		
 	});
 	
 	//모달 등록 / 수정 버튼 클릭 시
