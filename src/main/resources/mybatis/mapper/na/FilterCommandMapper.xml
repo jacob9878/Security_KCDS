@@ -6,7 +6,6 @@
 		* 
 		FROM command_list 
 		WHERE idx NOT IN (SELECT command_idx FROM filter_command WHERE version_idx = #{version_idx}) 
-		<if test="selectFilterCommand != '' and selectFilterCommand != null">AND command LIKE CONCAT('%', #{selectFilterCommand}, '%')</if>
 		ORDER BY command
 	</select>
 	
