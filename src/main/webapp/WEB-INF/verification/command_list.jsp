@@ -88,16 +88,18 @@
 													<col width="1%" />
 													<col width="4%" />
 													<col width="30%" />
-													<col width="35%" />
-													<col width="30%" />
+													<col width="40%" />
+													<col width="15%" />
+													<col width="10%" />
 												</colgroup>
 												<thead>
 										          <tr class="title">
 										          	<th width="1%">&nbsp;</th>
 										            <th width="4%">No</th>
-										            <th width="30%">${msgs.TX205}</th>
-										            <th width="35%">${msgs.TX139}</th>
-										            <th width="30%">${msgs.TX206}</th>
+										            <th width="30">${msgs.TX205}</th>
+										            <th width="40%">${msgs.TX139}</th>
+										            <th width="15%">${msgs.TX020}</th>
+										            <th width="10%">${msgs.TX206}</th>
 										          </tr>
 										      </thead>
 										      <tbody class="tbodyLine">
@@ -110,15 +112,15 @@
 													<c:otherwise>
 														<c:set var="index" value="${1 + ((commandListInfo.page - 1) * commandListInfo.listCount)}"/>
 														<c:forEach var="commandList" items="${commandListInfo.commandList}" varStatus="system" >
+															<input type="hidden" id="deletable" name="deletable" value="${commandList.deletable}">
 															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick="clickListEvent(this,'selectCommandIdx')">	
 																<td class="hiddenRadio">
-																	<c:if test="${commandList.deletable eq 1}">
-																		<input type=radio class="hiddenRadio" name="selectCommandIdx" value="${commandList.idx}">
-																	</c:if>
+																	<input type=radio class="hiddenRadio" name="selectCommandIdx" value="${commandList.idx}">
 																</td>
 																<td><c:out value="${index}" /></td>
 																<td class="inLine"><c:out value="${commandList.command}" /></td>
-																<td class="inLine"><c:out value="${commandList.options}" /></td>  
+																<td class="inLine"><c:out value="${commandList.options}" /></td>
+																<td class="inLine"><c:out value="${commandList.ins_date}" /></td>   
 																<c:choose>
 																	<c:when test="${commandList.deletable eq 1}">
 																		<td>${msgs.TX105}</td>
