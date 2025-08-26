@@ -150,7 +150,7 @@ $(document).on('click', '#protocolSync', function(e) {
 		tabId = "#naPolicy";
 	
 	$("#syncTag").val("true");
-		
+	$("#syncModal").modal("hide");
 	var dataObj = {
 			msg : msg,
 			tabId : tabId
@@ -174,7 +174,6 @@ $(document).on('click', '#protocolSync', function(e) {
 		   	} else {
 		   		alert(msgs.TX011+msgs.AL002);
 		   	}
-		   	$("#syncModal").modal("hide");
 		}
 	});
 });

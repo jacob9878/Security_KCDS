@@ -210,7 +210,7 @@
 			        	<li class="options" id="commonOptions">
 			        		<div class="option-group">
 				        		<span class="madalSub">* ${msgs.TX108}</span>
-				        		<div class="option-group-row">
+				        		<div class="option-group-row2">
 					        		<c:forEach var="commonOptions" items="${protocolVerListInfo.commonOptions}" varStatus="commonOpt" >
 								  		<label class="commonOptionsLabel">
 				        				<input type='checkbox' name='commonOptions' value='<c:out value="${commonOptions.key_code}" />'>
