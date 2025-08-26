@@ -11,7 +11,7 @@ window.onload = function(){
 	});
 };
 
-//filter_mime 삭제
+//filter_command 삭제
 $(document).on('click', '#filterCommandDeleteBtn', function(e) {
 	  const idx_checked = $("input[type=checkbox][name=selectfilterCommandIdx]:checked");
 	    
@@ -173,7 +173,7 @@ function deleteAjax(url, dataObj){
 		    var result = myJObject.result;
 		   	if(result == "success"){
 		   		$("#deleteModal").modal("hide");
-		   		search_command();
+		   		 search_command();
 		   	} else {
 		   		alert(msgs.TX010+msgs.AL002);
 		   	}
