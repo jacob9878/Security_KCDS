@@ -925,6 +925,20 @@ li.treeview.focus > a > .tree_drop {
 	background: url(/img/btn-reset-n-hover.png) no-repeat left center;
 	cursor: pointer;
 }
+.calendarBtn {
+	background: url(/img/btn-calendar.png) no-repeat left center;
+	background-size: cover;
+    width: 20px;
+    height: 20px;
+    display: inline-block;
+    cursor: pointer;
+    vertical-align: top;
+}
+.calendarBtn:hover {
+	background: url(/img/btn-calendar-hover.png) no-repeat left center;
+	background-size: cover;
+	cursor: pointer;
+}
 .excelDiv {
 	display: inline-block;
 	position: absolute;
@@ -2439,7 +2453,10 @@ p.top_na {
 .modalInput17 {
 	width: 264px;
 }
-
+.modalInput18 {
+	width: 123px;
+	display: inline-block;
+}
 .modalJsonSchemaTextarea {			/* [프로토콜 설정 > JSON 관리] 화면의 'Json 관리' 탭에서 'Json Schema 등록' 버튼 클릭 시 'Json Data(Textarea)' 영역 */
 	display: inline-block;
 	vertical-align: middle;

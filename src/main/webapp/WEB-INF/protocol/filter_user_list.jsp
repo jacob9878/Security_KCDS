@@ -104,25 +104,18 @@
 			        		<input class="form-control modalInput" type="text" id="modalUser" name="modalUser" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* ${msgs.TX211}</span>
-			        		<input type="text" class="form-control modalInput" name="modalStartDate" readonly="readonly"/>
-			        	</li>
-			        	<li>
-			        		<span class="madalSub">* ${msgs.TX212}</span>
-			        		<input type="text" class="form-control modalInput" name="modalEndDate"  readonly="readonly"/>
+			        		<span class="madalSub">* ${msgs.TX211} - ${msgs.TX212}</span>
+			        		<label style="margin-top: 2px;">
+			        		<input type="text" class="form-control modalInput18" name="modalStartDate" readonly="readonly"/>
+			        		-
+			        		<input type="text" class="form-control modalInput18" name="modalEndDate"  readonly="readonly"/>
+			        		<span class="iconBtn calendarBtn"></span>
+			        		</label>
 			        	</li>
 			        	<li>
 			        		<p class="modalWarnText" style="display: none;">* ${msgs.TX030}<span></span></p>
 			        		<input class="form-control modalInput" type="hidden" id="modalfilterUserfIdx" name="modalfilterUserfIdx" />
 			        	</li>
-			        	<%-- <li>
-			        		<span class="madalSub">* ${msgs.TX123}</span>
-			        		<label class="switch modalInput">
-									<input class="switch-input" type="checkbox" id="modalBlocked" name="modalBlocked" checked="checked"/>
-									<span class="switch-label"></span> 
-									<span class="switch-handle"></span> 
-							</label>			
-			        	</li> --%>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
