@@ -214,7 +214,7 @@ public class LoginChkController {
 	            String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
 	            AdmUserVO naInVerVO = CommonService.getInProxyVersion(na_ip, ConstUtil.NA);
 	            
-	            String naProxyVerH = naInVerVO.getProxy_h_ver();
+	            String naProxyVerH = ( naInVerVO.getProxy_h_ver() == null ? "" : naInVerVO.getProxy_h_ver());
 	            naProxyVerH = (naProxyVerH.equals("unknown")) ? naProxyVerH : "v"+naProxyVerH;
 	            
 	            //cds 프록시 버전
