@@ -356,7 +356,12 @@ public class ProxyConfigController {
 			if ( !tabId.equals("#naproxy")) {
 				proxy.put("name", proxy.get("pkey").toString());
 				if ( (tabId.equals("") || tabId.equals("#commonproxy")) && proxy.get("name").equals("ntp_server")) {
-					proxyMapper.uptProxyConfigNtp(proxy);
+					if ( userVO.getNa_pairmode() == ConstUtil.SINGLE_MODE && Integer.parseInt(proxy.get("location").toString())  == ConstUtil.LOC_N) {
+						proxyMapper.uptProxy(proxy);
+					}
+					else {
+						proxyMapper.uptProxyConfigNtp(proxy);
+					}
 				}
 				else {
 					proxyMapper.uptProxy(proxy);

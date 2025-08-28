@@ -79,6 +79,7 @@ public class ConstUtil {
 	public static final int RPC_SWSTATUS=8;
 	public static final int RPC_MOD_CONFIG=9;
 	public static final int RPC_JSON_TEST=10;
+	public static final int RPC_NTP=11;
 	
 	// 소켓 커넥트 실패 횟수
 	public static final int CONNECT_FAIL_CNT0 = 0;

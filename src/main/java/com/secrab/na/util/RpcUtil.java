@@ -99,6 +99,10 @@ public class RpcUtil {
 						}
 						break;
 					}
+					case ConstUtil.RPC_NTP:{
+						ret = prox2Comm.NtpCommand();
+						break;
+					}
 					default:
 						logger.error("Unexpected value: " + type);
 						throw new IllegalArgumentException("Unexpected value: " + type);

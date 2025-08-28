@@ -208,6 +208,7 @@ public class ServerInfoController {
 		String strResult = "fail";
 		String msg=CommonUtil.getStringDefault(kcdsIps.get("msg").toString(), "");
 		Map<String, Object> retMap= new HashMap<>();
+		int mode = Integer.parseInt(kcdsIps.get("mode").toString()); 
 
 		try {
 			logger.info("Kcds ip Insert Start");
@@ -253,6 +254,10 @@ public class ServerInfoController {
 				            		+ "		VALUES "
 				            		+ "		("+dataMap.get("mode").toString()+", "+dataMap.get("direct").toString()+", '"
 				            		+ dataMap.get("ip").toString()+"', '"+dataMap.get("name").toString()+"', now(), now())");
+		            //Single 모드 일때 Ntp 서버 정보 업데이트
+	            	statement.addBatch("UPDATE config_proxy "
+				            			+ "SET value = concat('server ', (SELECT  IFNULL(SUBSTRING_INDEX(ip, ',', 1), \"\") as na_ip FROM kcds_ip WHERE direct = 1)) "
+				            			+ "WHERE location = 1 AND name='ntp_server' AND value != ''");
 		            statement.executeBatch();
 		            statement.clearBatch();
 		            statement.close();
@@ -275,6 +280,11 @@ public class ServerInfoController {
 					            		+ "		VALUES "
 					            		+ "		("+dataMap.get("mode").toString()+", "+dataMap.get("direct").toString()+", '"
 					            		+ dataMap.get("ip").toString()+"', '"+dataMap.get("name").toString()+"', now(), now())");
+			            if ( mode == ConstUtil.PAIR_MODE ) {
+			            	statement.addBatch("UPDATE config_proxy "
+						            			+ "SET value = concat('server ', (SELECT  IFNULL(SUBSTRING_INDEX(ip, ',', 1), \"\") as na_ip FROM kcds_ip WHERE direct = 2)) "
+						            			+ "WHERE location = 2 AND name='ntp_server' AND value != '' ");
+			            }
 			            statement.executeBatch();
 			            statement.clearBatch();
 			            statement.close();
@@ -424,10 +434,12 @@ public class ServerInfoController {
 					//CDS H
 					logger.info("CDS H Sync Req");
 					String result = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, "db refresh kcds_ip\n", cds_ip);
+					result = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, "db refresh config_proxy\n", cds_ip);
 					if ( result.contains("ok")) {
 						//CDS N
 						logger.info("CDS N Sync Req");
 						result = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, "db refresh kcds_ip\n", cds_ip);
+						result = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, "db refresh config_proxy\n", cds_ip);
 						if ( result.contains("ok")) {
 							if ( mode == ConstUtil.PAIR_MODE ) {
 								logger.info("NA N Sync Req");
