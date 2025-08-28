@@ -189,8 +189,8 @@ function modalClear( getMode ){
 	mode = getMode;
 	$(".modal-title").text(msgs.TX205+" "+(mode == 0 ? msgs.TX008 : msgs.TX009));
 	$("#modalRegistBtn").text((mode == 0 ? msgs.TX008 : msgs.TX009));
-	$('#modalGrpName').val("");
-	$('#modalMime').val("");
+	$('#modalOptions').val("");
+	$('#modalCommand').val("");
 	$('.modalWarnText span').text("");
 	$(".modalWarnText").hide();
 }
