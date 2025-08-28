@@ -287,7 +287,7 @@ $(function() {
 					    }
 				    });
 					$('#modalPolicyDstIp').val(policyData.dst_ip);
-					if ( policyData.dst_port !=  policyData.b_port && Number(policyData.dst_port) != 0){
+					if ( Number(policyData.proxy_port) != 0 || (policyData.dst_port !=  policyData.b_port && Number(policyData.dst_port) != 0)){
 						$('#modalPolicyDstport').val(policyData.dst_port);
 						$("#dstPortCheckbox").prop("checked", false);
 						$('#modalPolicyDstport').prop("disabled", false);
@@ -315,7 +315,6 @@ $(function() {
 				    });
 				    
 					$('#modalPolicyBindIp').val(policyData.b_ip);
-					//$('#modalPolicyProxyIp').val(policyData.proxy_ip);
 					// H :1 N:2
 					if ((Number(policyData.direct) == 1 && policyData.proxy_port != policyData.b_port ||
 						(Number(policyData.direct) == 2 && policyData.proxy_port != policyData.b_port))
