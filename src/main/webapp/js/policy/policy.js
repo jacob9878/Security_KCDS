@@ -765,7 +765,7 @@ function modalRegistBtn(){
 	var sni = $("input[name='dstOptions'][value='1024']").prop('checked');
 	if ( (sNat || keepSrc || sni) && !kcds.prop('checked')){
 		$(".modalProxyWarnText").show();
-		$(".modalProxyWarnText > span").text("S-NAT, 출발지 포트 유지, SNI가 선택된 경우 KCDS 헤더가 설정되어야 합니다.");
+		$(".modalProxyWarnText > span").text(msgs.DI065);
 		kcds.prop('checked', true);
 		return;
 	}
