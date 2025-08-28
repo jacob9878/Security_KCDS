@@ -922,15 +922,15 @@
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice.png" />
-			      	<p class="modalDelMsg">삭제하시겠습니까?</p>
+			      	<p class="modalDelMsg">${msgs.DI005}</p>
 			      	<ul class="modalDelSubMsgDiv">
-			      		<li class="modalDelSubMsg">* 삭제한 정책(은/는) 복구하실 수 없습니다.</li>
+			      		<li class="modalDelSubMsg">* ${msgs.DI006}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal">확인</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -942,14 +942,14 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice_err.png" />
-			      	<p class="modalWarnMsg">정책을 선택하세요.</p>
+			      	<p class="modalWarnMsg">${msgs.DI007}</p>
 			      	 <ul class="modalWarnSubMsgDiv">
-			      		<li class="modalWarnSubMsg">* 정책 수정 시 정책이 선택되어야 합니다.</li>
+			      		<li class="modalWarnSubMsg">* ${msgs.DI046}</li>
 			      	</ul> 
 			      	<hr class="modal-hr2"/>
 			      </div>
@@ -968,20 +968,20 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice_help.png" />
-			      	<p class="modalSyncMsg">동기화하시겠습니까?</p>
+			      	<p class="modalSyncMsg">${msgs.DI028}</p>
 			      	<ul class="modalSyncSubMsgDiv">
-			      		<li class="modalSyncSubMsg">* 동기화 전에는 정책이 반영되지 않습니다.</li>
+			      		<li class="modalSyncSubMsg">* ${msgs.DI029}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">확인</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>

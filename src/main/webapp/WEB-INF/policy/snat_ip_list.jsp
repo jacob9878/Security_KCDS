@@ -23,7 +23,7 @@
 				<section class="content-header">
 					<ol>
 						<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-						<li><a href="#"><span>/ 정책 설정</span></a></li>
+						<li><a href="#"><span>/ ${msgs.MN004}</span></a></li>
 						<li><a href="#"><span>/ ${msgs.MN045}</span></a></li>
 					</ol>
 						
@@ -61,31 +61,31 @@
 		                       		<table class="table">
 										<tbody>
 											<tr>
-												<th>도메인</th>
+												<th>${msgs.TX038}</th>
 												<td>
 													<select id="selectSnatIpLocation" name="selectSnatIpLocation" class="form-control">
-														<option value="0">전체</option>
+														<option value="0">${msgs.TX036}</option>
 														<option value="1" <c:if test="${snatIpListInfo.selectSnatIpLocation eq 1}">selected</c:if>>H</option>
 														<option value="2" <c:if test="${snatIpListInfo.selectSnatIpLocation eq 2}">selected</c:if>>N</option>						
 													</select>
 												</td>
-												<th>사용여부</th>
+												<th>${msgs.TX098}</th>
 												<td>
 													<select id="selectSnatIpEnable" name="selectSnatIpEnable" class="form-control">
-														<option value="-1">전체</option>
-														<option value="1" <c:if test="${snatIpListInfo.selectSnatIpEnable eq 1}">selected</c:if>>사용</option>
-														<option value="0" <c:if test="${snatIpListInfo.selectSnatIpEnable eq 0}">selected</c:if>>미사용</option> 
+														<option value="-1">${msgs.TX036}</option>
+														<option value="1" <c:if test="${snatIpListInfo.selectSnatIpEnable eq 1}">selected</c:if>>${msgs.TX099}</option>
+														<option value="0" <c:if test="${snatIpListInfo.selectSnatIpEnable eq 0}">selected</c:if>>${msgs.TX100}</option> 
 													</select>
 												</td>
-												<th>Source-IP</th>
+												<th>${msgs.TX220}</th>
 												<td>
 													<input class="form-control" type="text" id="inputSourceIp" name="inputSourceIp" value="${snatIpListInfo.inputSourceIp}">
 												</td>
-												<th>NAT-IP</th>
+												<th>${msgs.TX222}</th>
 												<td>
 													<input class="form-control" type="text" id="inputNATIp" name="inputNATIp" value="${snatIpListInfo.inputNATIp}">
 												</td>
-												<th>이름</th>
+												<th>${msgs.TX101}</th>
 												<td>
 													<input class="form-control" type="text" id="inputName" name="inputName" value="${snatIpListInfo.inputName}">
 												</td>
@@ -110,11 +110,11 @@
 											  	<div class="total_box">Total <c:out value="${snatIpListInfo.count}" /></div>
 											  	
 											  	<select class="page_box" id="pageNumList" name="listCount">
-													<option value="10" <c:out value="${snatIpListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
-													<option value="20" <c:out value="${snatIpListInfo.listCount eq '20'?'selected':''}"/>>20개씩</option>
-													<option value="30" <c:out value="${snatIpListInfo.listCount eq '30'?'selected':''}"/>>30개씩</option>
-													<option value="40" <c:out value="${snatIpListInfo.listCount eq '40'?'selected':''}"/>>40개씩</option>
-													<option value="50" <c:out value="${snatIpListInfo.listCount eq '50'?'selected':''}"/>>50개씩</option>												
+													<option value="10" <c:out value="${snatIpListInfo.listCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+													<option value="20" <c:out value="${snatIpListInfo.listCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
+													<option value="30" <c:out value="${snatIpListInfo.listCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>
+													<option value="40" <c:out value="${snatIpListInfo.listCount eq '40'?'selected':''}"/>>40${msgs.TX032}</option>
+													<option value="50" <c:out value="${snatIpListInfo.listCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>												
 												</select>
 											</div>
 											
@@ -133,18 +133,18 @@
 												          <tr class="title">
 												          	<th width="1%">&nbsp;</th>
 												            <th width="4%">No</th>
-												            <th width="5%">도메인</th>
-												            <th width="5%">사용여부</th>
-												            <th width="15%">Source-IP</th>
-												            <th width="15%">NAT-IP</th>
-												            <th width="20%">이름</th>
+												            <th width="5%">${msgs.TX038}</th>
+												            <th width="5%">${msgs.TX098}</th>
+												            <th width="15%">${msgs.TX220}</th>
+												            <th width="15%">${msgs.TX222}</th>
+												            <th width="20%">${msgs.TX101}</th>
 												          </tr>
 												      </thead>
 												      <tbody>
 													<c:choose>
 														<c:when test="${snatIpListInfo.count eq 0 }">
 															<tr>
-																<td colspan="7" class="nosearch_row">검색 결과가 없습니다.</td>
+																<td colspan="7" class="nosearch_row">${msgs.TX022}</td>
 															</tr>
 														</c:when>
 														<c:otherwise>
@@ -160,10 +160,10 @@
 																		<td class="colorTdN">N</td>
 																	</c:if>
 																	<c:if test="${snatIpList.enabled eq '0'}">
-																		<td>미사용</td>
+																		<td>${msgs.TX100}</td>
 																	</c:if>
 																	<c:if test="${snatIpList.enabled eq '1'}">
-																		<td>사용</td>
+																		<td>${msgs.TX099}</td>
 																	</c:if>
 																	<td><c:out value="${snatIpList.org_ip}" /></td>
 																	<td><c:out value="${snatIpList.nat_ip}" /></td>
@@ -183,8 +183,8 @@
 														<navi:pager totalCnt="${snatIpListInfo.count}" pg="${snatIpListInfo.page}"
 															groupSize="${snatIpListInfo.listCount}" pagingSize="10"
 															jsFuncNm="goPage"
-															prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-															nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+															prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+															nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 															styleNo="1" />
 													</div>
 												</c:if> 
@@ -205,29 +205,29 @@
 			                       			<table class="table">
 												<tbody>
 													<tr>
-														<th>도메인</th>
+														<th>${msgs.TX038}</th>
 													    <td><select id="selectNaSnatIpLocation" name="selectNaSnatIpLocation" class="form-control">
-																<option value="0">전체</option>
+																<option value="0">${msgs.TX036}</option>
 															  	<option value="1" <c:if test="${snatIpListInfo.selectNaSnatIpLocation eq 1}">selected</c:if>>H</option>
 															  	<option value="2" <c:if test="${snatIpListInfo.selectNaSnatIpLocation eq 2}">selected</c:if>>N</option>
 															</select></td>
 													    <th>사용여부</th>
 														<td>
 															<select id="selectNaSnatIpEnable" name="selectNaSnatIpEnable" class="form-control">
-																<option value="-1">전체</option>
+																<option value="-1">${msgs.TX098}</option>
 																<option value="1" <c:if test="${snatIpListInfo.selectNaSnatIpEnable eq 1}">selected</c:if>>사용</option>
 																<option value="0" <c:if test="${snatIpListInfo.selectNaSnatIpEnable eq 0}">selected</c:if>>미사용</option> 
 															</select>
 														</td>
-														<th>Source-IP</th>
+														<th>${msgs.TX220}</th>
 														<td>
 															<input class="form-control" type="text" id="inputNaSourceIp" name="inputNaSourceIp" value="${snatIpListInfo.inputNaSourceIp}">
 														</td>
-														<th>NAT-IP</th>
+														<th>${msgs.TX222}</th>
 														<td>
 															<input class="form-control" type="text" id="inputNaNATIp" name="inputNaNATIp" value="${snatIpListInfo.inputNaNATIp}">
 														</td>
-														<th>이름</th>
+														<th>${msgs.TX101}</th>
 														<td>
 															<input class="form-control" type="text" id="inputNaName" name="inputNaName" value="${snatIpListInfo.inputNaName}">
 														</td>
@@ -250,14 +250,14 @@
 			                            	
 			                          		<div class="listBox">
 			                          			<div class="page_count">
-												  	<div class="total_box">Total <c:out value="${naSnatIpListInfo.naCount}" /></div>
+												  	<div class="total_box">${msgs.TX033} <c:out value="${naSnatIpListInfo.naCount}" /></div>
 												  	
 												  	<select class="page_box" id="naPageNumList" name="naListCount">
-														<option value="10" <c:out value="${snatIpListInfo.naListCount eq '10'?'selected':''}"/>>10개씩</option>
-														<option value="20" <c:out value="${snatIpListInfo.naListCount eq '20'?'selected':''}"/>>20개씩</option>
-														<option value="30" <c:out value="${snatIpListInfo.naListCount eq '30'?'selected':''}"/>>30개씩</option>
-														<option value="40" <c:out value="${snatIpListInfo.naListCount eq '40'?'selected':''}"/>>40개씩</option>
-														<option value="50" <c:out value="${snatIpListInfo.naListCount eq '50'?'selected':''}"/>>50개씩</option>												
+														<option value="10" <c:out value="${snatIpListInfo.naListCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+														<option value="20" <c:out value="${snatIpListInfo.naListCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
+														<option value="30" <c:out value="${snatIpListInfo.naListCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>
+														<option value="40" <c:out value="${snatIpListInfo.naListCount eq '40'?'selected':''}"/>>40${msgs.TX032}</option>
+														<option value="50" <c:out value="${snatIpListInfo.naListCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>												
 													</select>
 												</div>
 												
@@ -276,18 +276,18 @@
 													        <tr class="title">
 													          	<th width="1%">&nbsp;</th>
 													            <th width="4%">No</th>
-													            <th width="5%">도메인</th>
-													            <th width="5%">사용여부</th>
-													            <th width="15%">Source-IP</th>
-													            <th width="15%">NAT-IP</th>
-													            <th width="20%">이름</th>
+													            <th width="5%">${msgs.TX038}</th>
+													            <th width="5%">${msgs.TX098}</th>
+													            <th width="15%">${msgs.TX220}</th>
+													            <th width="15%">${msgs.TX222}</th>
+													            <th width="20%">${msgs.TX101}</th>
 												          	</tr>
 													     </thead>
 													     <tbody>
 															 <c:choose>
 																<c:when test="${snatIpListInfo.naCount eq 0 }">
 																	<tr>
-																		<td colspan="7" class="nosearch_row">검색 결과가 없습니다.</td>
+																		<td colspan="7" class="nosearch_row">${msgs.TX022}</td>
 																	</tr>
 																</c:when>
 																<c:otherwise>
@@ -303,10 +303,10 @@
 																				<td class="colorTdN">N</td>
 																			</c:if>
 																			<c:if test="${naSnatIpList.enabled eq '0'}">
-																				<td>미사용</td>
+																				<td>${msgs.TX100}</td>
 																			</c:if>
 																			<c:if test="${naSnatIpList.enabled eq '1'}">
-																				<td>사용</td>
+																				<td>${msgs.TX099}</td>
 																			</c:if>
 																			<td><c:out value="${naSnatIpList.org_ip}" /></td>
 																			<td><c:out value="${naSnatIpList.nat_ip}" /></td>
@@ -326,8 +326,8 @@
 															<navi:pager totalCnt="${snatIpListInfo.naCount}" pg="${snatIpListInfo.naPage}"
 																groupSize="${snatIpListInfo.naListCount}" pagingSize="10"
 																jsFuncNm="naGoPage"
-																prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-																nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+																prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+																nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 																styleNo="1" />
 														</div>
 													</c:if> 
@@ -347,29 +347,29 @@
 			          					<table class="table">
 			          						<tbody>
 			          							<tr>
-													<th>도메인</th>
+													<th>${msgs.TX038}</th>
 												    <td><select id="selectCdsSnatIpLocation" name="selectCdsSnatIpLocation" class="form-control">
-															<option value="0">전체</option>
+															<option value="0">${msgs.TX036}</option>
 														  	<option value="1" <c:if test="${snatIpListInfo.selectCdsSnatIpLocation eq 1}">selected</c:if>>H</option>
 														  	<option value="2" <c:if test="${snatIpListInfo.selectCdsSnatIpLocation eq 2}">selected</c:if>>N</option>
 														</select></td>
-												     <th>사용여부</th>
+												     <th>${msgs.TX098}</th>
 													 <td>
 														<select id="selectCdsSnatIpEnable" name="selectCdsSnatIpEnable" class="form-control">
-															<option value="-1">전체</option>
-															<option value="1" <c:if test="${snatIpListInfo.selectCdsSnatIpEnable eq 1}">selected</c:if>>사용</option>
-															<option value="0" <c:if test="${snatIpListInfo.selectCdsSnatIpEnable eq 0}">selected</c:if>>미사용</option> 
+															<option value="-1">${msgs.TX036}</option>
+															<option value="1" <c:if test="${snatIpListInfo.selectCdsSnatIpEnable eq 1}">selected</c:if>>${msgs.TX099}</option>
+															<option value="0" <c:if test="${snatIpListInfo.selectCdsSnatIpEnable eq 0}">selected</c:if>>${msgs.TX100}</option> 
 														</select>
 													</td>
-													<th>Source-IP</th>
+													<th>${msgs.TX219}</th>
 													<td>
 														<input class="form-control" type="text" id="inputCdsSourceIp" name="inputCdsSourceIp" value="${snatIpListInfo.inputCdsSourceIp}">
 													</td>
-													<th>NAT-IP</th>
+													<th>${msgs.TX221}</th>
 													<td>
 														<input class="form-control" type="text" id="inputCdsNATIp" name="inputCdsNATIp" value="${snatIpListInfo.inputCdsNATIp}">
 													</td>
-													<th>이름</th>
+													<th>${msgs.TX101}</th>
 													<td>
 														<input class="form-control" type="text" id="inputCdsName" name="inputCdsName" value="${snatIpListInfo.inputCdsName}">
 													</td>
@@ -390,11 +390,11 @@
 			                            	<div class="page_count">
 											<div class="total_box">Total <c:out value="${snatIpListInfo.cdsCount}" /></div>  	
 												<select class="page_box" id="cdsPageNumList" name="cdsListCount">
-													<option value="10" <c:out value="${snatIpListInfo.cdsListCount eq '10'?'selected':''}"/>>10개씩</option>
-													<option value="20" <c:out value="${snatIpListInfo.cdsListCount eq '20'?'selected':''}"/>>20개씩</option>
-													<option value="30" <c:out value="${snatIpListInfo.cdsListCount eq '30'?'selected':''}"/>>30개씩</option>
-													<option value="40" <c:out value="${snatIpListInfo.cdsListCount eq '40'?'selected':''}"/>>40개씩</option>
-													<option value="50" <c:out value="${snatIpListInfo.cdsListCount eq '50'?'selected':''}"/>>50개씩</option>												
+													<option value="10" <c:out value="${snatIpListInfo.cdsListCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+													<option value="20" <c:out value="${snatIpListInfo.cdsListCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
+													<option value="30" <c:out value="${snatIpListInfo.cdsListCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>
+													<option value="40" <c:out value="${snatIpListInfo.cdsListCount eq '40'?'selected':''}"/>>40${msgs.TX032}</option>
+													<option value="50" <c:out value="${snatIpListInfo.cdsListCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>												
 												</select>
 											</div>
 											<div class="tableSubDiv">
@@ -412,18 +412,18 @@
 												          <tr class="title">
 												          	<th width="1%">&nbsp;</th>
 												            <th width="4%">No</th>
-												            <th width="5%">도메인</th>
-												            <th width="5%">사용여부</th>
-												            <th width="15%">Source-IP</th>
-												            <th width="15%">NAT-IP</th>
-												            <th width="20%">이름</th>
+												            <th width="5%">${msgs.TX038}</th>
+												            <th width="5%">${msgs.TX098}</th>
+												            <th width="15%">${msgs.TX219}</th>
+												            <th width="15%">${msgs.TX221}</th>
+												            <th width="20%">${msgs.TX101}</th>
 												          </tr>
 												     </thead>
 													 <tbody>
 														<c:choose>
 															<c:when test="${snatIpListInfo.cdsCount eq 0 }">
 																<tr>
-																	<td colspan="7" class="nosearch_row">검색 결과가 없습니다.</td>
+																	<td colspan="7" class="nosearch_row">${msgs.TX022}</td>
 																</tr>
 															</c:when>
 															<c:otherwise>
@@ -439,10 +439,10 @@
 																			<td class="colorTdN">N</td>
 																		</c:if>										
 																		<c:if test="${cdsSnatIpList.enabled eq '0'}">
-																			<td>미사용</td>
+																			<td>${msgs.TX100}</td>
 																		</c:if>
 																		<c:if test="${cdsSnatIpList.enabled eq '1'}">
-																			<td>사용</td>
+																			<td>${msgs.TX099}</td>
 																		</c:if>
 																		<td><c:out value="${cdsSnatIpList.org_ip}" /></td>
 																		<td><c:out value="${cdsSnatIpList.nat_ip}" /></td>
@@ -461,8 +461,8 @@
 														<navi:pager totalCnt="${snatIpListInfo.cdsCount}" pg="${snatIpListInfo.cdsPage}"
 															groupSize="${snatIpListInfo.cdsListCount}" pagingSize="10"
 															jsFuncNm="cdsGoPage"
-															prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-															nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+															prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+															nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 															styleNo="1" />
 													</div>
 												</c:if> 
@@ -482,21 +482,21 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">SNAT-IP 등록</h4>
+			        <h4 class="modal-title">${msgs.TX223} ${msgs.TX008}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			        <ul>
 			        	<li>
-			        		<span class="madalSub">* 도메인 </span>
+			        		<span class="madalSub">* ${msgs.TX038} </span>
 			        		<select class="form-control modalInput" id="modalSelectLocation" name="modalSelectLocation">
-			        			<option value="">선택</option>
+			        			<option value="">${msgs.TX041}</option>
 							  	<option value="1">H</option>
 							  	<option value="2">N</option>
 			        		</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 사용여부</span>
+			        		<span class="madalSub">* ${msgs.TX098}</span>
 			        		<label class="switch modalInput">
 								<input class="switch-input" type="checkbox" id="modalSelectEnable" name="modalSelectEnable" checked="checked"/>
 								<span class="switch-label"></span> 
@@ -504,19 +504,19 @@
 							</label>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 이름</span>
+			        		<span class="madalSub">* ${msgs.TX101}</span>
 			        		<input class="form-control modalInput" type="text" id="modalLabel"/>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Source-IP</span>
+			        		<span class="madalSub">* ${msgs.TX219}</span>
 			        		<input class="form-control modalInput" type="text" id="modalSourceIp" name="modalSourceIp" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* NAT-IP</span>
+			        		<span class="madalSub">* ${msgs.TX221}</span>
 			        		<input class="form-control modalInput" type="text" id="modalNatIp" name="modalNatIp" />
 			        	</li>
 			        	<li>
-			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+			        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} : <span></span></p>
 			        	</li>
 			        </ul>
 			      </div>
@@ -534,19 +534,19 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice_err.png" />
-			      	<p class="modalWarnMsg">snat-ip 정보를 선택하세요.</p>
+			      	<p class="modalWarnMsg">${msgsg.TX223} ${msgs.DI007}</p>
 			      	<ul class="modalWarnSubMsgDiv">
-			      		<li class="modalWarnSubMsg">* snat-ip 정보 수정 시 snat-ip 정보가 선택되어야 합니다.</li>
+			      		<li class="modalWarnSubMsg">* ${msgs.DI063}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>
+			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -558,20 +558,20 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice.png" />
-			      	<p class="modalDelMsg">삭제하시겠습니까?</p>
+			      	<p class="modalDelMsg">${msgs.DI005}</p>
 			      	<ul class="modalDelSubMsgDiv">
-			      		<li class="modalDelSubMsg">* 삭제한 데이터는 복구하실 수 없습니다.</li>
+			      		<li class="modalDelSubMsg">* ${msgs.DI006}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal">확인</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -583,20 +583,20 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice_help.png" />
-			      	<p class="modalSyncMsg">동기화하시겠습니까?</p>
+			      	<p class="modalSyncMsg">${msgs.DI028}</p>
 			      	<ul class="modalSyncSubMsgDiv">
-			      		<li class="modalSyncSubMsg">* 동기화 전에는 정책이 반영 되지 않습니다.</li>
+			      		<li class="modalSyncSubMsg">* ${msgs.DI029}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">확인</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>

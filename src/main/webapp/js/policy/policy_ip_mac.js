@@ -70,7 +70,7 @@ $(function() {
 		var syncTag = $("#syncTag").val();
 		if( syncTag == "false" ){
 			e.preventDefault(); // (선택) 링크 이동 막기
-			alert("정책 변경 후 동기화가 이루어지지 않았습니다.\n동기화 요청 후 이동해주시기 바랍니다.");
+			alert(msgs.AL010);
 		}
 	});	
 	
