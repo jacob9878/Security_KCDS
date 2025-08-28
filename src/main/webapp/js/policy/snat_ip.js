@@ -63,7 +63,7 @@ $(function() {
 		var syncTag = $("#syncTag").val();
 		if( syncTag == "false" ){
 			e.preventDefault(); // (선택) 링크 이동 막기
-			alert("정책 변경 후 동기화가 이루어지지 않았습니다.\n동기화 요청 후 이동해주시기 바랍니다.");
+			alert(msgs.AL010);
 		}
 	});	
 	
@@ -90,8 +90,8 @@ $(function() {
 		}
 		
 		if(!idx) {
-			$(".modalWarnMsg").text("snat-ip를 선택하세요.");
-			$(".modalWarnSubMsg").text("* SNAT-IP 수정 시 snat-ip가 선택되어야 합니다.");
+			$(".modalWarnMsg").text(msgs.TX223+msgs.AL009);
+			$(".modalWarnSubMsg").text("* "+ msgs.DI063);
 			
 			$('#snatIpWarnModal').modal('show');	
 		}else{
@@ -105,8 +105,8 @@ $(function() {
 				},
 				success: function(data) {
 					reg_mode = 1;
-					$(".modal-title").text("SNAT-IP 수정");
-					$("#modalRegistBtn").text("수정");
+					$(".modal-title").text(msgs.TX223+" "+msgs.TX009);
+					$("#modalRegistBtn").text(msgs.TX009);
 					$("#modalSelectLocation").val(data[0].location);
 					$("#modalSelectEnable").val(data[0].enabled);
 					$("#modalLabel").val(data[0].label);
@@ -126,8 +126,8 @@ $(function() {
 		//필수 값 체크
 		var idx = $(":input:radio[name=select"+getTabId()+"SnatIpIdx]:checked").val();
 		if(!idx){
-			$(".modalWarnMsg").text("SNAT-IP 정보를 선택하세요.");
-			$(".modalWarnSubMsg").text("* SNAT-IP 정보 삭제 시 정책이 선택되어야 합니다.");
+			$(".modalWarnMsg").text(msgs.TX223+msgs.DI007);
+			$(".modalWarnSubMsg").text("* "+msgs.DI064);
 			$("#snatIpWarnModal").modal('show');
 		} else{
 			$('#snatDelModal .btn-default').removeAttr("onclick");
@@ -157,17 +157,17 @@ $(function() {
 			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("delete err : "+e.responseText);
-				alert("삭제에 실패하였습니다.");
+				alert(msgs.TX010+msgs.AL002);
 			},
 			success: function(responseData) {
 				var myJObject = eval(responseData);
 			    var result = myJObject.result;
 			   	if(result == "success"){
-			   		alert("삭제 성공 하였습니다.");
+			   		alert(msgs.TX010+msgs.AL001);
 			   		$("#syncTag").val(false);
 			   		search();
 			   	} else {
-			   		alert("삭제 실패하였습니다.");
+			   		alert(msgs.TX010+msgs.AL002);
 			   	}
 			}
 		});
@@ -254,7 +254,7 @@ function modalRegistBtn(){
 		org_ip = $("#modalSourceIp").val(),
 		nat_ip = $("#modalNatIp").val(),
 		tabId = $("#tabId").val(),
-		msg="S-NAT관리 "+(reg_mode == 0? "등록" : "수정")+"[ Source-IP : "+org_ip+", NAT-IP : "+nat_ip+"]";
+		msg=msgs.MN045+" "+(reg_mode == 0? msgs.TX008 : msgs.TX009)+"[ "+msgs.TX219+ ": "+org_ip+", "+msgs.TX221 + " : "+nat_ip+"]";
 
 	var dataObj={
 		idx: Number(idx),
@@ -268,10 +268,10 @@ function modalRegistBtn(){
 	}
 	//필수 값 체크
 	var objArr = [
-		{ key : "NUM", value : location, min:1, max:2, text:"도메인"},
-		{ key : "TEXT", value : label, max:16, text:"이름"},
-		{ key : "IPV46_PATTERN", value : org_ip, min:1, max:32, text:"Source-ip"},
-		{ key : "IPV46_PATTERN", value : nat_ip, min:1, max:32, text:"NAT-IP"}
+		{ key : "NUM", value : location, min:1, max:2, text:msgs.TX038},
+		{ key : "TEXT", value : label, max:16, text:msgs.TX101},
+		{ key : "IPV46_PATTERN", value : org_ip, min:1, max:32, text:msgs.TX219},
+		{ key : "IPV46_PATTERN", value : nat_ip, min:1, max:32, text:msgs.TX221}
 	 ];
 	 
 	 var retObj = nullChk(objArr);
@@ -325,19 +325,19 @@ function modalRegistBtn(){
 			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("snatModify err : "+e.responseText);
-				alert(msgs.TX008 + msgs.AL002)
+				alert(msgs.TX008 + msgs.AL002);
 			},
 			success: function(responseData) {
 				var myJObject = eval(responseData);
 			    var result = myJObject.result;
 			    
 			   	if(result == "success"){
-			   		alert("수정 성공 하였습니다.");
+			   		alert(msgs.TX008 + msgs.AL001);
 			   		$('#snatModal').modal('hide');
 			   		$("#syncTag").val(false);
 			   		search();
 			   	} else {
-			   		alert("수정 실패");
+			   		alert(msgs.TX008 + msgs.AL002);
 			   	}
 			}
 		});	
