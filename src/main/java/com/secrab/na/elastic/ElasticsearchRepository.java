@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 
@@ -889,15 +890,10 @@ public class ElasticsearchRepository {
 	 	
  		// 메시지(detail) 검색조건
  	 	if (vo.getSelectDetail()!= null && !vo.getSelectDetail().equals("")) {
- 	 		List<FieldValue> fieldList = new ArrayList<FieldValue>();
- 	 		fieldList.add(FieldValue.of(vo.getSelectDetail()));
- 	 		TermsQueryField termsQueryField = new TermsQueryField.Builder()
- 						.value(fieldList)
- 						.build();
- 		    totalQuery.must(TermsQuery.of(t -> t
- 					.terms(termsQueryField)
- 					.field("detail")
- 				)._toQuery());
+ 		   totalQuery.must(MatchQuery.of(m -> m
+					.field("detail")
+					.query(vo.getSelectDetail())
+					)._toQuery());
  	 	}
      	
         // 검색 결과를 가져온다.
@@ -909,7 +905,7 @@ public class ElasticsearchRepository {
         	req = SearchRequest.of(sr -> sr 
 		 			.trackTotalHits(h ->h.enabled(Boolean.TRUE)) // 이 값이 false면 hits내에 존재하는 값들을 로그로 보여줄 수 없음.
 		  			.size(listCount) 
-		  			.from(pageStart) 
+		  			.from(pageStart)
 		  			.index(index)
 		  			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc))))
         			.sort(st -> st.field( FieldSort.of(f -> f.field("session_id").order(SortOrder.Desc)))));

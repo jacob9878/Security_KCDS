@@ -758,6 +758,17 @@ function modalRegistBtn(){
 		return;
 	}
 	
+	//S-NAT IP, 출발지 포트 유지, SNI목적지의 경우 KCDS가 필수 이다.
+	var sNat = $("input[name='dstOptions'][value='256']").prop('checked');
+	var keepSrc = $("input[name='dstOptions'][value='512']").prop('checked');
+	var sni = $("input[name='dstOptions'][value='1024']").prop('checked');
+	if ( (sNat || keepSrc || sni) && !kcds.prop('checked')){
+		$(".modalProxyWarnText").show();
+		$(".modalProxyWarnText > span").text("S-NAT, 출발지 포트 유지, SNI가 선택된 경우 KCDS 헤더가 설정되어야 합니다.");
+		kcds.prop('checked', true);
+		return;
+	}
+	
 	var msg = "정책 관리 "+mode_text+" : 접속방향 = "+direct_text+", 사용여부 = "+enabled_text
 			  +", 정책명 = "+label+", 반입 = "+flow_in+", 반출 = "+flow_out+", 출발지 IP = "+src_ip+", Bind IP = "+b_ip+", Bind PORT = "+b_port
 			  //+", Proxy IP = "+proxy_ip
@@ -966,9 +977,7 @@ function modalClear(){
 	$('#modalPolicySrcIp').val("");
 	$('#modalPolicyBindIp').val("");
 	$('#modalPolicyBindPort').val("");
-	//$("#naProxyPortLi").hide();
 	$("input[name='srcOptions']").prop("checked", false); 
-	//$('#modalPolicyProxyIp').val("");
 	$('#modalPolicyProxyPort').val("");
 	$('#modalPolicyDstIp').val("");
 	$('#modalPolicyDstport').val("");
