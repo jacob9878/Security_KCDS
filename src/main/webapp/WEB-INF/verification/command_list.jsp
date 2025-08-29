@@ -112,10 +112,10 @@
 													<c:otherwise>
 														<c:set var="index" value="${1 + ((commandListInfo.page - 1) * commandListInfo.listCount)}"/>
 														<c:forEach var="commandList" items="${commandListInfo.commandList}" varStatus="system" >
-															<input type="hidden" id="deletable" name="deletable" value="${commandList.deletable}">
 															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick="clickListEvent(this,'selectCommandIdx')">	
 																<td class="hiddenRadio">
 																	<input type=radio class="hiddenRadio" name="selectCommandIdx" value="${commandList.idx}">
+																	<input type="hidden" name="deletable" value="${commandList.deletable}">
 																</td>
 																<td><c:out value="${index}" /></td>
 																<td class="inLine"><c:out value="${commandList.command}" /></td>
@@ -128,9 +128,6 @@
 																	<c:when test="${commandList.deletable eq 0}">
 																		<td class="colorTdGray">${msgs.TX106}</td>
 																	</c:when>
-																	<c:otherwise>
-																		<td><c:out value="${commandList.deletable}" /></td>
-																	</c:otherwise>
 																</c:choose>
 															</tr>
 															<c:set var="index" value="${index+1}"/>
