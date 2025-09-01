@@ -58,8 +58,11 @@ $(function() {
 	$("#commandDeleteBtn").click(function(){
 		var idx = $(":input:radio[name=selectCommandIdx]:checked");
 		
-		var deletable = $("#deletable").val();
+		// 선택된 radio의 row 찾기
+		var row = idx.closest("tr")
 		
+		// 그 row 안에서 name='deletable' 찾기
+		var deletable = row.find("input[name='deletable']").val();
 		
 		if ( idx.length === 0 ){
 			$("#warnModal .modalWarnSubMsg").text(msgs.TX010+msgs.DI008);

@@ -10,7 +10,7 @@ const DISP_FMT = 'YYYY-MM-DD';   // 화면 표시용
 const start = $('[name="modalStartDate"]');
 const end   = $('[name="modalEndDate"]');
 
-// 픽커는 "시작" 인풋 하나에만 붙인다 (중복 초기화 방지)
+// 픽커는 "시작일" 인풋 하나에만 붙인다 (중복 초기화 방지)
 start.daterangepicker({
   timePicker: false,
   timePicker24Hour: false,
@@ -25,7 +25,7 @@ start.daterangepicker({
   }
 });
 
-// "끝" 인풋을 눌러도 같은 픽커 열리게
+// "종료일" 인풋을 눌러도 같은 픽커 열리게
 end.on('focus click', function () {
   start.data('daterangepicker').show();
 });
