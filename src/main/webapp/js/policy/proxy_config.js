@@ -62,7 +62,7 @@ $(function() {
 	$('.sidebar-menu a').on('click', function (e) {
 		if( syncTag == "false" ){
 			e.preventDefault(); // (선택) 링크 이동 막기
-			alert("정책 변경 후 동기화가 이루어지지 않았습니다.\n동기화 요청 후 이동해주시기 바랍니다.");
+			alert(msgs.AL010);
 		}
 	});	
 	
@@ -209,7 +209,7 @@ $(function() {
 		}
 		else{
 			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("NTP 서버는 최대 2개까지만 등록이 가능합니다.");
+			$(".modalWarnText > span").text(getMsg(msgs.DI066, [msgs.TX224, "2"]));
 		}
 	});
 	
@@ -227,7 +227,7 @@ $(function() {
 		filter = $("#valueFilter").val(),
 		note = $('#modalProxyConfigNote').val(),
 		location = $('#modalNaProxyLocation').val(),
-		msg = "Proxy 수정 : 도메인 : "+location+", key 이름 : "+pkey+", Notes : "+note,
+		msg = msgs.MN044+" "+msgs.TX009+"[ "+msgs.TX038+" : "+location+", "+msgs.TX195+" : "+pkey+", "+msgs.TX196+" : "+note,
 		tabId = $("#tabId").val(),
 		locationValue;
 		
@@ -292,7 +292,7 @@ $(function() {
 				data: JSON.stringify(dataObj),
 				error: function(e){
 					console.log("modify err : "+e.responseText);
-					alert("수정에 실패하였습니다.");
+					alert(msgs.TX009+msgs.AL002);
 				},
 				success: function(responseData) {
 					var myJObject = eval(responseData);

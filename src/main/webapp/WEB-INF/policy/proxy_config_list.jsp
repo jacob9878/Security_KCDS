@@ -64,12 +64,12 @@
 												<th>${msgs.TX038}</th>
 												<td>
 													<select id="selectCommonProxyLocation" name="selectProxyLocation" class="form-control">
-														<option value="0">전체</option>
+														<option value="0">${msgs.TX036}</option>
 														<option value="1" <c:if test="${proxyConfigListInfo.selectProxyLocation eq 1}">selected</c:if>>H</option>
 														<option value="2" <c:if test="${proxyConfigListInfo.selectProxyLocation eq 2}">selected</c:if>>N</option>
 													</select>
 												</td>
-												<th>key</th>
+												<th>${msgs.TX195}</th>
 												<td>
 													<input class="form-control" type="text" id="commonInputProxyConfigKey" name="inputProxyConfigKey" value="${proxyConfigListInfo.inputProxyConfigKey}">
 												</td>
@@ -89,7 +89,7 @@
 		                            	
 		                          		<div class="listBox">
 		                          			<div class="page_count">
-											  	<div class="total_box">Total <c:out value="${proxyConfigListInfo.count}" /></div>
+											  	<div class="total_box">${msgs.TX033} <c:out value="${proxyConfigListInfo.count}" /></div>
 											  	
 											  	<select class="page_box" id="pageNumList" name="listCount">
 													<option value="10" <c:out value="${proxyConfigListInfo.listCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
@@ -114,12 +114,12 @@
 													<thead>
 												          <tr class="title">
 												          	<th width="1%">&nbsp;</th>
-												            <th width="4%">No</th>
-												            <th width="5%">도메인</th>
-												            <th width="10%">Key</th>
-												            <th width="5%">Value</th>
-												            <th width="20%">설명</th>
-												            <th width="20%">수정일시</th>
+												            <th width="4%">${msgs.TX042}</th>
+												            <th width="5%">${msgs.TX038}</th>
+												            <th width="10%">${msgs.TX195}</th>
+												            <th width="5%">${msgs.TX122}</th>
+												            <th width="20%">${msgs.TX196}</th>
+												            <th width="20%">${msgs.TX021}</th>
 												          </tr>
 												      </thead>
 												      <tbody>
@@ -182,13 +182,13 @@
 			                       			<table class="table">
 												<tbody>
 													<tr>
-														<th>도메인</th>
+														<th>${msgs.TX038}</th>
 													    <td><select id="selectNaProxyLocation" name="selectNaProxyLocation" class="form-control">
-																<option value="0">전체</option>
+																<option value="0">${msgs.TX036}</option>
 															  	<option value="1" <c:if test="${proxyConfigListInfo.selectNaProxyLocation eq 1}">selected</c:if>>H</option>
 															  	<option value="2" <c:if test="${proxyConfigListInfo.selectNaProxyLocation eq 2}">selected</c:if>>N</option>
 															</select></td>
-													     <th>key</th>
+													     <th>${msgs.TX195}</th>
 													    <td>
 															<input class="form-control" type="text" id="naInputProxyConfigKey" name="naInputProxyConfigKey" value="${proxyConfigListInfo.naInputProxyConfigKey}">
 													    </td>
@@ -197,25 +197,25 @@
 											</table>
 				                       	
 				                       		<div class="search_btn">
-												<button class="btn" onclick="search()">검색</button>
+												<button class="btn" onclick="search()">${msgs.TX031}</button>
 											</div>
 			                       		</div>
 				                       	
 			                            <div class="mt-10">
 			                            	<div class="btnDiv">
-					                            <span id="selectProxyConfigKey" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
+					                            <span id="selectProxyConfigKey" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
 			                            	</div>
 			                            	
 			                          		<div class="listBox">
 			                          			<div class="page_count">
-												  	<div class="total_box">Total <c:out value="${proxyConfigListInfo.naCount}" /></div>
+												  	<div class="total_box">${msgs.TX033} <c:out value="${proxyConfigListInfo.naCount}" /></div>
 												  	
 												  	<select class="page_box" id="naPageNumList" name="listCount">
-														<option value="10" <c:out value="${proxyConfigListInfo.naListCount eq '10'?'selected':''}"/>>10개씩</option>
-														<option value="20" <c:out value="${proxyConfigListInfo.naListCount eq '20'?'selected':''}"/>>20개씩</option>
-														<option value="30" <c:out value="${proxyConfigListInfo.naListCount eq '30'?'selected':''}"/>>30개씩</option>
-														<option value="40" <c:out value="${proxyConfigListInfo.naListCount eq '40'?'selected':''}"/>>40개씩</option>
-														<option value="50" <c:out value="${proxyConfigListInfo.naListCount eq '50'?'selected':''}"/>>50개씩</option>												
+														<option value="10" <c:out value="${proxyConfigListInfo.naListCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+														<option value="20" <c:out value="${proxyConfigListInfo.naListCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
+														<option value="30" <c:out value="${proxyConfigListInfo.naListCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>
+														<option value="40" <c:out value="${proxyConfigListInfo.naListCount eq '40'?'selected':''}"/>>40${msgs.TX032}</option>
+														<option value="50" <c:out value="${proxyConfigListInfo.naListCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>												
 													</select>
 												</div>
 												
@@ -233,19 +233,19 @@
 														<thead>
 													          <tr class="title">
 													          	<th width="1%">&nbsp;</th>
-													            <th width="4%">No</th>
-													            <th width="5%">도메인</th>
-													            <th width="10%">Key</th>
-													            <th width="5%">Value</th>
-													            <th width="20%">설명</th>
-													            <th width="20%">수정일시</th>
+													            <th width="4%">${msgs.TX042}</th>
+													            <th width="5%">${msgs.TX038}</th>
+													            <th width="10%">${msgs.TX195}</th>
+													            <th width="5%">${msgs.TX122}</th>
+													            <th width="20%">${msgs.TX196}</th>
+													            <th width="20%">${msgs.TX021}</th>
 													          </tr>
 													      </thead>
 													      <tbody>
 														<c:choose>
 															<c:when test="${proxyConfigListInfo.naCount eq 0 }">
 																<tr>
-																	<td colspan="7" class="nosearch_row">검색 결과가 없습니다.</td>
+																	<td colspan="7" class="nosearch_row">${msgs.TX022}</td>
 																</tr>
 															</c:when>
 															<c:otherwise>
@@ -279,8 +279,8 @@
 															<navi:pager totalCnt="${proxyConfigListInfo.naCount}" pg="${proxyConfigListInfo.naPage}"
 																groupSize="${proxyConfigListInfo.naListCount}" pagingSize="10"
 																jsFuncNm="goPage"
-																prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-																nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+																prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+																nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 																styleNo="1" />
 														</div>
 													</c:if>
@@ -300,13 +300,13 @@
 			          					<table class="table">
 			          						<tbody>
 			          							<tr>
-													<th>도메인</th>
+													<th>${msgs.TX038}</th>
 												    <td><select id="selectCdsProxyLocation" name="selectCdsProxyLocation" class="form-control">
-															<option value="0">전체</option>
+															<option value="0">${msgs.TX036}</option>
 														  	<option value="1" <c:if test="${proxyConfigListInfo.selectCdsProxyLocation eq 1}">selected</c:if>>H</option>
 														  	<option value="2" <c:if test="${proxyConfigListInfo.selectCdsProxyLocation eq 2}">selected</c:if>>N</option>
 														</select></td>
-												     <th>key</th>
+												     <th>${msgs.TX195}</th>
 												    <td>
 														<input class="form-control" type="text" id="cdsInputProxyConfigKey" name="cdsInputProxyConfigKey" value="${proxyConfigListInfo.cdsInputProxyConfigKey}">
 												    </td>
@@ -314,22 +314,22 @@
 			          						</tbody>				
 			          					</table>
 			          					<div class="search_btn">
-											<button class="btn" onclick="search()">검색</button>
+											<button class="btn" onclick="search()">${msgs.TX031}</button>
 										</div>
 			          				</div>
 			          				<div class="mt-10">
 			          					<div class="btnDiv">
-					                        <span id="selectCdsProxyConfigKey" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
+					                        <span id="selectCdsProxyConfigKey" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
 			                            </div>
 			                            <div class="listBox">
 			                            	<div class="page_count">
-											<div class="total_box">Total <c:out value="${proxyConfigListInfo.proxyCount}" /></div>  	
+											<div class="total_box">${msgs.TX033}<c:out value="${proxyConfigListInfo.proxyCount}" /></div>  	
 												<select class="page_box" id="cdsPageNumList" name="proxyListCount">
-													<option value="10" <c:out value="${proxyConfigListInfo.proxyListCount eq '10'?'selected':''}"/>>10개씩</option>
-													<option value="20" <c:out value="${proxyConfigListInfo.proxyListCount eq '20'?'selected':''}"/>>20개씩</option>
-													<option value="30" <c:out value="${proxyConfigListInfo.proxyListCount eq '30'?'selected':''}"/>>30개씩</option>
-													<option value="40" <c:out value="${proxyConfigListInfo.proxyListCount eq '40'?'selected':''}"/>>40개씩</option>
-													<option value="50" <c:out value="${proxyConfigListInfo.proxyListCount eq '50'?'selected':''}"/>>50개씩</option>												
+													<option value="10" <c:out value="${proxyConfigListInfo.proxyListCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+													<option value="20" <c:out value="${proxyConfigListInfo.proxyListCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
+													<option value="30" <c:out value="${proxyConfigListInfo.proxyListCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>
+													<option value="40" <c:out value="${proxyConfigListInfo.proxyListCount eq '40'?'selected':''}"/>>40${msgs.TX032}</option>
+													<option value="50" <c:out value="${proxyConfigListInfo.proxyListCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>												
 												</select>
 											</div>
 											<div class="tableSubDiv">
@@ -346,19 +346,19 @@
 													<thead>
 													    <tr class="title">
 													      	<th width="1%">&nbsp;</th>
-													        <th width="4%">No</th>
-													        <th width="5%">도메인</th>
-													        <th width="10%">Key</th>
-													        <th width="5%">Value</th>
-													        <th width="20%">설명</th>
-													        <th width="20%">수정일시</th>
+												            <th width="4%">${msgs.TX042}</th>
+												            <th width="5%">${msgs.TX038}</th>
+												            <th width="10%">${msgs.TX195}</th>
+												            <th width="5%">${msgs.TX122}</th>
+												            <th width="20%">${msgs.TX196}</th>
+												            <th width="20%">${msgs.TX021}</th>
 													     </tr>
 													</thead>
 													<tbody>
 														<c:choose>
 															<c:when test="${cdsProxyConfigListInfo.proxyCount eq 0 }">
 																<tr>
-																	<td colspan="6" class="nosearch_row">검색 결과가 없습니다.</td>
+																	<td colspan="6" class="nosearch_row">${msgs.TX022}</td>
 																</tr>
 															</c:when>
 															<c:otherwise>
@@ -391,8 +391,8 @@
 														<navi:pager totalCnt="${proxyConfigListInfo.proxyCount}" pg="${proxyConfigListInfo.proxyPage}"
 															groupSize="${proxyConfigListInfo.proxyListCount}" pagingSize="10"
 															jsFuncNm="goPage"
-															prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-															nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+															prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+															nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 															styleNo="1" />
 													</div>
 												</c:if>
@@ -412,21 +412,21 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">proxy 수정</h4>
+			        <h4 class="modal-title">${msgs.MN044} ${msgs.TX009}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			        <ul>
 			        	<li>
-			        		<span class="madalSub">* 도메인</span>
+			        		<span class="madalSub">* ${msgs.TX038}</span>
 			        		<input class="form-control modalInput" type="text" readonly="readonly" id="modalNaProxyLocation" name="modalNaProxyLocation" disabled="disabled"/>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Key</span>
+			        		<span class="madalSub">* ${msgs.TX195}</span>
 			        		<input class="form-control modalInput" type="text" readonly="readonly" id="modalProxyConfigKey" name="modalProxyConfigKey" disabled="disabled"/>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* Value</span>
+			        		<span class="madalSub">* ${msgs.TX122}</span>
 			        		<input class="form-control modalInput" type="text" id="modalProxyConfigValue" name="modalProxyConfigValue" />
 			        		<div class="modalInput" id="modalProxyConfigLogMask"></div>
 			        		<div class="modalInput" id="modalProxyConfigNtp" style="margin-left:119px; margin-top:4px;">
@@ -434,15 +434,15 @@
 									<thead>
 								    	<tr class="modalSubTitle modalProxySubTitle">
 								        	<th width="5%">&nbsp;</th>
-								            <th width="25%">서버 타입</th>
-								            <th width="70%">서버 IP</th>
+								            <th width="25%">${msgs.TX114}</th>
+								            <th width="70%">${msgs.TX034}</th>
 								        </tr>
 								     </thead>
 								     <tbody>
 									</tbody>
 								</table>
-								<button type="button" class="btn modalChkBtn8" id="modalNtpTableAdd">등록</button>
-								<button type="button" class="btn modalChkBtn8" id="modalNtpTableDel">삭제</button>
+								<button type="button" class="btn modalChkBtn8" id="modalNtpTableAdd">${msgs.TX008}</button>
+								<button type="button" class="btn modalChkBtn8" id="modalNtpTableDel">${msgs.TX010}</button>
 			        		</div>
 			        		<input type="hidden" id="valueFilter" />
 			        		<label class="switch modalInput" id="naUseYNPattern">
@@ -456,13 +456,13 @@
 			        		<input class="form-control modalInput" type="text" readonly="readonly" id="modalProxyConfigNote" name="modalProxyConfigNote" />
 			        	</li>
 			        	<li>
-				        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+				        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030}<span></span></p>
 			        	</li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalConfigProxyUpdtBtn" >수정</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" id="modalConfigProxyUpdtBtn" >${msgs.TX009}</button>
 			      </div>
 			    </div>
 			  </div>

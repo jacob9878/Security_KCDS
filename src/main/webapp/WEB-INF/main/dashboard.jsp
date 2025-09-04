@@ -29,38 +29,38 @@
 			<div class="content-wrapper" style="overflow: hidden;">
 				<section class="left-content">
 					<div class="dashboardMargin">
-						<h3 class="box-title box-title2">High Security Domain<img src="/img/icon-high.png"/></h3>
+						<h3 class="box-title box-title2">${msgs.TX225}<img src="/img/icon-high.png"/></h3>
 						<hr class="dashboard-hr"/>
 						<div>
-							<p class="dashboard_subTitle2">일일 접속 현황</p>
+							<p class="dashboard_subTitle2">${msgs.DS009}</p>
 							<div class="dashboardSectionDiv">
 								<ul class="dashboardConnDiv">
 									<li>
-										<p class="connTitle">Total</p>
+										<p class="connTitle">${msgs.TX033}</p>
 										<p class="connCount connTotal"></p>
 									</li>
 									<li>
-										<p class="connTitle">IP차단</p>
+										<p class="connTitle">${msgs.TX175}${msgs.TX126}</p>
 										<p class="connCount connIp"></p>
 									</li>
 									<li>
-										<p class="connTitle">MAC차단</p>
+										<p class="connTitle">${msgs.TX091}${msgs.TX126}</p>
 										<p class="connCount connMac"></p>
 									</li>
 									<li>
-										<p class="connTitle">악성코드차단</p>
+										<p class="connTitle">${msgs.DS010}${msgs.TX126}</p>
 										<p class="connCount connVirus"></p>
 									</li>
 									<li>
-										<p class="connTitle">프로토콜차단</p>
+										<p class="connTitle">${msgs.TX107}${msgs.TX126}</p>
 										<p class="connCount connProtocol"></p>
 									</li>
 									<li>
-										<p class="connTitle">소켓연결오류</p>
+										<p class="connTitle">${msgs.DS011}</p>
 										<p class="connCount connSocket"></p>
 									</li>
 									<li>
-										<p class="connTitle">기타오류</p>
+										<p class="connTitle">${msgs.DS012}</p>
 										<p class="connCount connEtc"></p>
 									</li>
 								</ul>								
@@ -68,17 +68,17 @@
 						</div>
 						
 						<div>
-							<p class="dashboard_subTitle2">실시간 세션 현황</p>
+							<p class="dashboard_subTitle2">${msgs.DS013}</p>
 							<div class="dashboardSectionDiv">							
 								<div id="chart"></div>
 							</div>
 						</div>
 						
 						<div>
-							<p class="dashboard_subTitle2">통제장비</p>
+							<p class="dashboard_subTitle2">${msgs.DS014}</p>
 							<ul id="chartUl">
-								<li><p class=top_cds></p>범용보안통제서버</li>
-								<li><p class="top_na"></p>체계연동통제서버</li>
+								<li><p class=top_cds></p>${msgs.MN034}</li>
+								<li><p class="top_na"></p>${msgs.MN035}</li>
 							</ul>
 							
 							<div class="dashboardSectionDiv dashboardSectionDiv2">
@@ -93,7 +93,7 @@
 									<li>
 										<div class="dashboardStatus">
 											<ul>
-												<li>동작상태<span id="dashboardRestart" class="iconBtn restartBtn" onclick="serviceRestartBtn('0')"></span></li>
+												<li>${msgs.DS015}<span id="dashboardRestart" class="iconBtn restartBtn" onclick="serviceRestartBtn('0')"></span></li>
 												<li class="cdsInResult"><div class="states"></div></li>
 												<li class="naInResult"><div class="states"></div></li>
 											</ul>
@@ -102,7 +102,7 @@
 									<li>
 										<div class="dashboardStatus">
 											<ul>
-												<li>무결성 검증 결과</li>
+												<li>${msgs.DS016}</li>
 												<li class="cdsInIntegrityStatus"><div class="states"></div></li>
 												<li class="naInIntegrityStatus"><div class="states"></div></li>
 											</ul>
@@ -115,7 +115,7 @@
 										<li id="chartFirstDiv">
 											<!-- CPU -->
 											<div class="dashboardStatus">
-												<p class="chartBackText">CPU</p>
+												<p class="chartBackText">${msgs.DS005}</p>
 												<div id="cpuChart"></div>
 												
 												<p class="dashboard_in_cpu_error"></p>
@@ -124,7 +124,7 @@
 										<!-- DISK -->
 										<li class="dashboardDiskDiv inDiskDiv">
 											<div class="dashboardStatus">
-												<p class="dashboardChartTitle">DISK</p>
+												<p class="dashboardChartTitle">${msgs.DS007}</p>
 												<div id="diskChart"></div>
 												<div id="diskChart2"></div>
 												<div class="dashboardDiskTextDiv inDiskTextDiv">
@@ -141,7 +141,7 @@
 										<li id="chartFirstDiv">
 											<!-- MEMORY -->
 											<div class="dashboardStatus">
-												<p class="chartBackText">MEMORY</p>
+												<p class="chartBackText">${msgs.DS006}</p>
 												<div id="memChart"></div>
 												
 												<p class="dashboard_in_memory_error"></p>
@@ -150,7 +150,7 @@
 										<!-- LOG -->
 										<li class="dashboardDiskDiv logDiv">
 											<div class="dashboardStatus">
-												<p class="dashboardChartTitle">LOG</p>
+												<p class="dashboardChartTitle">${msgs.DS008}</p>
 												<div id="logChart"></div>
 												<div id="logChart2"></div>
 												<div class="dashboardDiskTextDiv logTextDiv">
@@ -171,38 +171,38 @@
 				<!-- 외부 -->
 				<section class="right-content">
 					<div class="dashboardMargin">
-						<h3 class="box-title box-title2">Normal Security Domain<img src="/img/icon-normal.png"/></h3>
+						<h3 class="box-title box-title2">${msgs.TX226}<img src="/img/icon-normal.png"/></h3>
 						<hr class="dashboard-hr"/>
 						<div>
-							<p class="dashboard_subTitle2">일일 접속 현황</p>
+							<p class="dashboard_subTitle2">${msg.DS009}</p>
 							<div class="dashboardSectionDiv">
 								<ul class="dashboardConnDiv">
 									<li>
-										<p class="connTitle">Total</p>
+										<p class="connTitle">${msgs.TX033}</p>
 										<p class="connCount outConnTotal"></p>
 									</li>
 									<li>
-										<p class="connTitle">IP차단</p>
+										<p class="connTitle">${msgs.TX175}${msgs.TX126}</p>
 										<p class="connCount outConnIp"></p>
 									</li>
 									<li>
-										<p class="connTitle">MAC차단</p>
+										<p class="connTitle">${msgs.TX091}${msgs.TX126}</p>
 										<p class="connCount outConnMac"></p>
 									</li>
 									<li>
-										<p class="connTitle">악성코드차단</p>
+										<p class="connTitle">${msgs.DS010}${msgs.TX126}</p>
 										<p class="connCount outConnVirus"></p>
 									</li>
 									<li>
-										<p class="connTitle">프로토콜차단</p>
+										<p class="connTitle">${msgs.TX107}${msgs.TX126}</p>
 										<p class="connCount outConnProtocol"></p>
 									</li>
 									<li>
-										<p class="connTitle">소켓연결오류</p>
+										<p class="connTitle">${msgs.DS011}</p>
 										<p class="connCount outConnSocket"></p>
 									</li>
 									<li>
-										<p class="connTitle">기타오류</p>
+										<p class="connTitle">${msgs.DS012}</p>
 										<p class="connCount outConnEtc"></p>
 									</li>
 								</ul>								
@@ -210,14 +210,14 @@
 						</div>
 						
 						<div>
-							<p class="dashboard_subTitle2">실시간 세션 현황</p>
+							<p class="dashboard_subTitle2">${msgs.DS013}</p>
 							<div class="dashboardSectionDiv">
 								<div id="outChart"></div>
 							</div>
 						</div>
 						
 						<div>
-							<p class="dashboard_subTitle2">통제장비</p>
+							<p class="dashboard_subTitle2">${msgs.DS014}</p>
 							<ul id="chartUl">
 								<li><p class=top_cds></p>범용보안통제서버</li>
 								<li><p class="top_na"></p>체계연동통제서버</li>
@@ -236,7 +236,7 @@
 									<li>
 										<div class="dashboardStatus">
 											<ul>
-												<li>동작상태<span id="dashboardRestart" class="iconBtn restartBtn2" onclick="serviceRestartBtn('3')"></span></li>
+												<li>${msgs.DS015}<span id="dashboardRestart" class="iconBtn restartBtn2" onclick="serviceRestartBtn('3')"></span></li>
 												<li class="cdsOutResult"><div class="states"></div></li>
 												<li class="naOutResult"><div class="states"></div></li>
 											</ul>
@@ -245,7 +245,7 @@
 									<li>
 										<div class="dashboardStatus">
 											<ul>
-												<li>무결성 검증 결과</li>
+												<li>${msgs.DS016}</li>
 												<li class="cdsOutIntegrityStatus"><div class="states"></div></li>
 												<li class="naOutIntegrityStatus"><div class="states"></div></li>
 											</ul>
@@ -258,7 +258,7 @@
 										<li id="chartFirstDiv">
 											<!-- CPU -->
 											<div class="dashboardStatus">
-												<p class="chartBackText">CPU</p>
+												<p class="chartBackText">${msgs.DS005}</p>
 												<div id="outCpuChart"></div>
 												
 												<p class="dashboard_out_cpu_error"></p>
@@ -267,7 +267,7 @@
 										<!-- DISK -->
 										<li class="dashboardDiskDiv inDiskDiv">
 											<div class="dashboardStatus">
-												<p class="dashboardChartTitle2">DISK</p>
+												<p class="dashboardChartTitle2">${msgs.DS007}</p>
 												<div id="outDiskChart"></div>
 												<div id="outDiskChart2"></div>
 												<div class="dashboardDiskTextDiv outDiskTextDiv">
@@ -284,7 +284,7 @@
 										<li id="chartFirstDiv">
 											<!-- MEMORY -->
 											<div class="dashboardStatus">
-												<p class="chartBackText">MEMORY</p>
+												<p class="chartBackText">${msgs.DS006}</p>
 												<div id="outMemChart"></div>
 												
 												<p class="dashboard_out_memory_error"></p>
@@ -306,25 +306,25 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice_help.png" />
-			      	<p class="modalSyncMsg">재기동하시겠습니까?</p>
+			      	<p class="modalSyncMsg">${msgs.DI069}</p>
 			      	<ul class="modalSyncSubMsgDiv">
-			      		<li class="modalSyncSubMsg">* 재기동 요청 시 약간의 시간이 소요될 수 있습니다.</li>
+			      		<li class="modalSyncSubMsg">* ${msgs.DI070}</li>
 			      	</ul>
 			      	<div class="selectRestoreDiv">
-			      		<input type="checkbox" id="selectRestartCds" name="selectDashboardRestart" value="1"><label for="selectRestartCds">범용보안통제서버</label>
-     					<input type="checkbox" id="selectRestartNa" name="selectDashboardRestart" value="2"><label for="selectRestartNa" style="display: none;">체계연동통제서버</label>
+			      		<input type="checkbox" id="selectRestartCds" name="selectDashboardRestart" value="1"><label for="selectRestartCds">${msgs.MN034}</label>
+     					<input type="checkbox" id="selectRestartNa" name="selectDashboardRestart" value="2"><label for="selectRestartNa" style="display: none;">${msgs.MN035}</label>
 			      	</div>
 			      	<hr class="modal-hr2"/>
 			      	<input class="form-control modalInput" type="hidden" id="modalServiceRestartType" name="modalServiceRestartType" />
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" onclick="modalRestartBtn()">확인</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" onclick="modalRestartBtn()">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>

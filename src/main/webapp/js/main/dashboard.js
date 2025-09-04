@@ -1349,7 +1349,7 @@ function serviceRestartBtn(server) {
 function modalRestartBtn(){
 	var server = Number($("#modalServiceRestartType").val());
 	var chkValue = server;
-	var msg = "대시보드 서비스 재기동 요청 : ";
+	var msg = msgs.TX227+ " : ";
 	
 	if($('input:checkbox[name=selectDashboardRestart]:checked').length > 0){
 		if($('input[id="selectRestartCds"]').is(":checked")) {
@@ -1373,15 +1373,15 @@ function modalRestartBtn(){
 			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("serverRestart err : "+e.responseText);
-				alert("재기동 요청에 실패하였습니다.");
+				alert(msgs.TX228+msgs.AL002);
 			},
 			success: function(responseData) {
 				var result = responseData.result;
 				if(result == "ok"){
-					alert("재기동 요청에 성공하였습니다. \n 재기동은 최대 1분정도 시간이 소요될 수 있습니다.");
+					alert(msgs.TX228+msgs.AL001+" \n "+msgs.AL011);
 					$("#serviceRestartModal").modal("hide");
 				} else {
-					alert("재기동 요청에 실패하였습니다. Result >> "+result);
+					alert(msgs.TX228+msgs.AL002+" Result >> "+result);
 				} 
 			}
 		});
