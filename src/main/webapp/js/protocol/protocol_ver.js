@@ -18,9 +18,9 @@ $(function() {
 		search();
 	});
 	
-	$('#protocolVerSynctBtn').click(function(){
+	$('#protocolVerSyncBtn').click(function(){
 		$("#syncModal").modal("show");
-		$("#syncModal  .btn-default").attr("id", "protocolVerSynctBtn");
+		$("#syncModal  .btn-default").attr("id", "protocolVerSync");
 	});
 	
 	// L4 protocol 선택시 L7프로토콜 선택

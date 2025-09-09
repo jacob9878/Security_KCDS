@@ -174,7 +174,7 @@
 						<h3 class="box-title box-title2">${msgs.TX226}<img src="/img/icon-normal.png"/></h3>
 						<hr class="dashboard-hr"/>
 						<div>
-							<p class="dashboard_subTitle2">${msg.DS009}</p>
+							<p class="dashboard_subTitle2">${msgs.DS009}</p>
 							<div class="dashboardSectionDiv">
 								<ul class="dashboardConnDiv">
 									<li>

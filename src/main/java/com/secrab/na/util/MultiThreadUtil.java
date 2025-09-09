@@ -176,7 +176,7 @@ public class MultiThreadUtil {
                       logger.debug("transport process start!! [loc:"+loc+"]");
                       if(transport == null || !transport.isOpen()) {
                          if ( failCnt > 0 ) {
-                        	 logger.info("NA Server Connect Fail then Start (loc : "+loc+")");
+                        	 logger.debug("NA Server Connect Fail then Start (loc : "+loc+")");
                             failCnt = ( failCnt > 10 ? 10 : failCnt);
                             Thread.sleep(1000 * failCnt);
                          } 

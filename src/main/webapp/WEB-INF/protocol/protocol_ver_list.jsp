@@ -37,8 +37,8 @@
 					<section class="content">
 						<div class="box-header">
 							<h3 class="box-title">${msgs.MN013}</h3>
-							<div class="excelDiv tabDiv">
-								<span id="protocolVerSynctBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX011}"></span>
+							<div class="excelDiv">
+								<span id="protocolVerSyncBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX011}"></span>
 								<input type="hidden" id="syncTag" name="syncTag" value="${syncTag}"/>
 							</div>
 						</div>
