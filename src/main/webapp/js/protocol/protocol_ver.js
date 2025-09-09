@@ -18,6 +18,11 @@ $(function() {
 		search();
 	});
 	
+	$('#protocolVerSynctBtn').click(function(){
+		$("#syncModal").modal("show");
+		$("#syncModal  .btn-default").attr("id", "protocolVerSynctBtn");
+	});
+	
 	// L4 protocol 선택시 L7프로토콜 선택
 	$(".l4Selectbox").change(function(){
 		var id = $(this).attr("id");
@@ -322,6 +327,39 @@ $(document).on('click', '#protocolVerDelete', function() {
 	});
 });
 
+//프로토콜상세 동기화
+$(document).on('click', '#protocolVerSync', function(e) {
+	e.stopImmediatePropagation();
+	var	msg =  msgs.MN013+" "+msgs.TX011,tabId = "#naPolicy";
+	
+	$("#syncTag").val("true");
+	$("#syncModal").modal("hide");
+	var dataObj = {
+			msg : msg,
+			tabId : tabId
+	}
+	$.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: "/policySync",
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("protocolVerSync err : "+e.responseText);
+		   	alert(msgs.TX011+msgs.AL002);
+		},
+		success: function(responseData) {
+			var myJObject = eval(responseData);
+		    var result = myJObject.result;
+		   	if(result == "success"){
+		   		alert(msgs.TX011+msgs.AL001);
+		   	} else {
+		   		alert(msgs.TX011+msgs.AL002);
+		   	}
+		}
+	});
+});
 
 function search() {
 	var form = document.getElementById("protocolVerForm");
