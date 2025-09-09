@@ -375,7 +375,6 @@ $(function() {
 		if(!selectChk){
 			$(".modalWarnMsg").text("*"+msgs.DI005);
 			$(".modalWarnSubMsg").text("*"+msgs.DI071);
-			+
 			$('#policyWarnModal').modal('show');
 		} else {
 			
