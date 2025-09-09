@@ -129,6 +129,9 @@ $(function() {
 			$(".modalWarnMsg").text(msgs.TX223+msgs.DI007);
 			$(".modalWarnSubMsg").text("* "+msgs.DI064);
 			$("#warnModal").modal('show');
+			// 🚀 모달이 열린 후 드래그 가능하게 적용
+   			//$("#warnModal").draggable();
+			
 		} else{
 			$("#deleteModal").modal("show");
 			$("#deleteModal .btn-default").attr("id", "snatDelModal");
