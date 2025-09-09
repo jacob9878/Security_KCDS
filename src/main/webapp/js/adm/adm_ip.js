@@ -36,10 +36,10 @@ $(function() {
 		}
 		
 		if(!admIdx){
-			$(".modalWarnMsg").text("* IP를 선택하세요.");
-			$(".modalWarnSubMsg").text("* IP 수정 시 IP가 선택되어야 합니다.");
+			$(".modalWarnMsg").text("* "+ msgs.TX175 + msgs.DI007);
+			$(".modalWarnSubMsg").text("* "+ msgs.DI067);
 			
-			$('#admIpWarnModal').modal('show');
+			$('#warnModal').modal('show');
 		} else {
 			$.ajax({
 				url: "/admIpModifyView",
@@ -79,13 +79,14 @@ $(function() {
 			level = $(":input:radio[name=selectAdmIp]:checked").parent().parent().children().eq(3).text();
 		
 		if(!selectChk){
-			$(".modalWarnMsg").text("* IP를 선택하세요.");
-			$(".modalWarnSubMsg").text("* IP 삭제 시 IP가 선택되어야 합니다.");
+			$(".modalWarnMsg").text("* "+ msgs.TX175 + msgs.DI019);
+			$(".modalWarnSubMsg").text("* "+msgs.DI068);
 			
-			$('#admIpWarnModal').modal('show');
+			$('#warnModal').modal('show');
 		} else {
 			if(level != "Lv1"){
-				$('#admIpDelModal').modal('show');
+				$("#deleteModal").modal("show");
+				$("#deleteModal .btn-default").attr("id", "admIpDel");
 			} else {
 				var dataObj = {
 					ip: selectChk
@@ -101,13 +102,14 @@ $(function() {
 					data: JSON.stringify(dataObj),
 					error: function(e){
 						console.log("admIpLvNumCnt err : "+e.responseText);
-						alert("삭제에 실패하였습니다.");
+						alert(msgs.TX010+msgs.AL002);
 					},
 					success: function(data){
 						if(data > 1) {
-							$('#admIpDelModal').modal('show');
+							$("#deleteModal").modal("show");
+							$("#deleteModal .btn-default").attr("id", "admIpDel");
 						} else {
-							alert("Lv1 IP는 최소 1개가 등록되어 있어야 합니다.");
+							alert(msgs.AL003);
 						}
 					}
 				});
@@ -115,6 +117,44 @@ $(function() {
 		}
 	});
 });
+
+//삭제 확인 버튼 클릭 시
+$(document).on('click', '#admIpDel', function(e) {
+	var idx = $(":input:radio[name=selectAdmIpIdx]:checked").val(),
+		ip = $(":input:radio[name=selectAdmIpIdx]:checked").parent().parent().children().eq(2).text(),
+		msg = msgs.MN010 + msgs.TX175+msgs.TX010 +" : "+ msgs.TX175 +" = " +ip;
+	
+	var dataObj = {
+			idx: Number(idx),
+			msg: msg
+	}
+	
+	$.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: "/admIpDelete",
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("delete err : "+e.responseText);
+			alert(msgs.TX010+msgs.AL002);
+		},
+		success: function(responseData) {
+			var myJObject = eval(responseData);
+		    var result = myJObject.result;
+		    
+		   	if(result == "success"){
+		   		alert(msgs.TX010+msgs.AL001);
+		   		window.location.reload();
+		   	} else {
+		   		alert(msgs.TX010+msgs.AL002);
+		   	}
+		}
+	});
+});
+
+
 
 function search() {
 	var form = document.getElementById("admIpForm");
@@ -149,9 +189,9 @@ function modalRegistBtn(){
 		adm_id = $("#modaladmIpId").val(),
 		idx = $("#modaladmIpIdx").val(),
 		note = $("#modalAdmIpNote").val(),
-		mode_text = (mode < 1) ? "등록" : "수정",
+		mode_text = (mode < 1) ? msgs.TX008 : msgs.TX009,
 		level_text = (level > 1) ? "Lv2" : "Lv1",
-		msg = "관리자 IP "+mode_text+" : ip = "+ip+", 권한 = "+level_text+", 비고 = "+note;
+		msg = msgs.MN010+ msgs.TX175+ " : " +mode_text+" : "+ msgs.TX175+" = "+ip+", "+msgs.TX082 + " = "+level_text+", "+msgs.TX024 +" = "+note;
 	
 	var dataObj = {
 			idx: Number(idx),
@@ -164,9 +204,9 @@ function modalRegistBtn(){
 	
 	//필수 값 체크
 	var objArr = [
-		{ key : "IP_PATTERN", value : ip, min:1, max:32, text:"IP" },
-		{ key : "NUM", value : level, min:1, max:2, text:"권한" },
-		{ key : "TEXT_PATTERN", value : note, required:false, min:0, max:256, text:"비고" }
+		{ key : "IP_PATTERN", value : ip, min:1, max:32, text:msgs.TX175},
+		{ key : "NUM", value : level, min:1, max:2, text:msgs.TX082},
+		{ key : "TEXT_PATTERN", value : note, required:false, min:0, max:256, text:msgs.TX024}
 	 ];
 	
 	var retObj = nullChk(objArr);
@@ -204,11 +244,11 @@ function modalRegistBtn(){
 			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("admIpLvNumCnt err : "+e.responseText);
-				alert("중복체크에 실패하였습니다.");
+				alert(msgs.TX185+msgs.AL002);
 			},
 			success: function(data){
 				if(data > 0) {
-					alert("이미 등록된 IP가 존재합니다.");
+					alert(msgs.AL004);
 				} else {
 					var level = $("#modalAdmIpLevel option:selected").val();
 					
@@ -223,11 +263,11 @@ function modalRegistBtn(){
 							data: JSON.stringify(dataObj),
 							error: function(e){
 								console.log("admIpLvNumCnt err : "+e.responseText);
-								alert("중복체크에 실패하였습니다.");
+								alert(msgs.TX185+msgs.AL002);
 							},
 							success: function(data){
 								if(data > 1) {
-									alert("Lv1 관리자 IP는 최대 2개만 등록 가능합니다.");
+									alert(msgs.AL006);
 								} else {
 									$.ajax({
 										contentType: "application/json; charset=utf-8",
@@ -238,17 +278,17 @@ function modalRegistBtn(){
 										data: JSON.stringify(dataObj),
 										error: function(e){
 											console.log("regist err : "+e.responseText);
-											alert("등록에 실패하였습니다.");
+											alert(msgs.TX008+ msgs.AL002);
 										},
 										success: function(responseData) {
 											var myJObject = eval(responseData);
 										    var result = myJObject.result;
 										    
 										   	if(result == "success"){
-										   		alert("등록에 성공하였습니다.");
+										   		alert(msgs.TX008+ msgs.AL001);
 										   		window.location.reload();
 										   	} else {
-										   		alert("등록에 실패하였습니다.");
+										   		alert(msgs.TX008+ msgs.AL002);
 										   	}
 										}
 									});
@@ -265,17 +305,17 @@ function modalRegistBtn(){
 							data: JSON.stringify(dataObj),
 							error: function(e){
 								console.log("regist err : "+e.responseText);
-								alert("등록에 실패하였습니다.");
+								alert(msgs.TX008+ AL002);
 							},
 							success: function(responseData) {
 								var myJObject = eval(responseData);
 							    var result = myJObject.result;
 							    
 							   	if(result == "success"){
-							   		alert("등록에 성공하였습니다.");
+							   		alert(msgs.TX008+ AL001);
 							   		window.location.reload();
 							   	} else {
-							   		alert("등록에 실패하였습니다.");
+							   		alert(msgs.TX008+ AL001);
 							   	}
 							}
 						});
@@ -294,11 +334,11 @@ function modalRegistBtn(){
 			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("admIpLvNumCnt err : "+e.responseText);
-				alert("중복체크에 실패하였습니다.");
+				alert(msgs.TX009+ AL002);
 			},
 			success: function(data){
 				if(data > 0) {
-					alert("이미 등록된 IP가 존재합니다.");
+					alert(msgs.AL004);
 				} else {
 					$.ajax({
 						contentType: "application/json; charset=utf-8",
@@ -309,17 +349,17 @@ function modalRegistBtn(){
 						data: JSON.stringify(dataObj),
 						error: function(e){
 							console.log("modify err : "+e.responseText);
-							alert("수정에 실패하였습니다.");
+							alert(msgs.TX009+ AL002);
 						},
 						success: function(responseData) {
 							var myJObject = eval(responseData);
 						    var result = myJObject.result;
 						    
 						   	if(result == "success"){
-						   		alert("수정에 성공하였습니다.");
+						   		alert(msgs.TX009+ AL001);
 						   		window.location.reload();
 						   	} else {
-						   		alert("수정에 실패하였습니다.");
+						   		alert(msgs.TX009+ AL002);
 						   	}
 						}
 					});
@@ -328,43 +368,6 @@ function modalRegistBtn(){
 		});
 	}
 }
-
-//삭제 모달
-function modalDeleteBtn(){
-	var idx = $(":input:radio[name=selectAdmIpIdx]:checked").val(),
-		ip = $(":input:radio[name=selectAdmIpIdx]:checked").parent().parent().children().eq(2).text(),
-		msg = "관리자 IP 삭제 : IP = "+ip;
-	
-	var dataObj = {
-			idx: Number(idx),
-			msg: msg
-	}
-	
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/admIpDelete",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("delete err : "+e.responseText);
-			alert("삭제에 실패하였습니다.");
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-		    var result = myJObject.result;
-		    
-		   	if(result == "success"){
-		   		alert("삭제에 성공하였습니다.");
-		   		window.location.reload();
-		   	} else {
-		   		alert("삭제에 실패하였습니다.");
-		   	}
-		}
-	});
-}
-
 //모달 초기화
 function modalClear(){
 	mode = 0;

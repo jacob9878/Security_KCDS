@@ -93,7 +93,7 @@ $(function() {
 			$(".modalWarnMsg").text(msgs.TX223+msgs.AL009);
 			$(".modalWarnSubMsg").text("* "+ msgs.DI063);
 			
-			$('#snatIpWarnModal').modal('show');	
+			$('#warnModal').modal('show');	
 		}else{
 			$.ajax({
 				url: "/snatModifyView",
@@ -128,21 +128,25 @@ $(function() {
 		if(!idx){
 			$(".modalWarnMsg").text(msgs.TX223+msgs.DI007);
 			$(".modalWarnSubMsg").text("* "+msgs.DI064);
-			$("#snatIpWarnModal").modal('show');
+			$("#warnModal").modal('show');
 		} else{
-			$('#snatDelModal .btn-default').removeAttr("onclick");
-			$('#snatDelModal').modal('show');
+			$("#deleteModal").modal("show");
+			$("#deleteModal .btn-default").attr("id", "snatDelModal");
 		}
 		
 	});
 	//동기화 버튼
 	$("#snatIpSyncBtn").click(function(){
-		$("#snatSyncModal").modal('show');
+		$("#syncModal").modal('show');
+		$("#syncModal .btn-default").attr("id", "snatIPSync");
 	});
 	
-	//삭제 버튼 클릭시 이벤트
-	$("#snatDelModal").click(function(){
-		var idx =$(":input:radio[name=select"+getTabId()+"SnatIpIdx]:checked").val();
+});
+
+
+//삭제 확인 버튼 클릭 시
+$(document).on('click', '#snatDelModal', function(e) {
+	var idx =$(":input:radio[name=select"+getTabId()+"SnatIpIdx]:checked").val();
 		var dataObj = {
 			idx : Number(idx),
 			tabId : $("#tabId").val()
@@ -160,18 +164,53 @@ $(function() {
 				alert(msgs.TX010+msgs.AL002);
 			},
 			success: function(responseData) {
+			 var myJObject = eval(responseData);
+			 var result = myJObject.result;
+			 if(result == "success"){
+			   	alert(msgs.TX010+msgs.AL001);
+			   	$("#syncTag").val(false);
+			   	search();
+			}else {
+			   	alert(msgs.TX010+msgs.AL002);
+			}
+		}
+	});
+});
+
+//동기화 확인 클릭
+$(document).on('click', '#snatIPSync', function(e) {
+	e.stopImmediatePropagation();
+
+	var tabId = $('#tabId').val();
+	$("#syncTag").val(true);
+	var msg = msgs.MN016+" "+msgs.TX011+msgs.TX054+"/"+tabId;
+		var dataObj = {
+			tabId : tabId,
+			msg: msg
+		}
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/snatSync",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("SnatIPSync err : "+e.responseText);
+				alert(msgs.TX011+msgs.AL002);
+			},
+			success: function(responseData) {
 				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			   	if(result == "success"){
-			   		alert(msgs.TX010+msgs.AL001);
-			   		$("#syncTag").val(false);
-			   		search();
-			   	} else {
-			   		alert(msgs.TX010+msgs.AL002);
-			   	}
+				var result = myJObject.result;
+				
+				if(result == "success"){
+					alert(msgs.TX011+msgs.AL001);
+					search();
+				} else {
+					alert(msgs.TX011+msgs.AL002+ " " +result);
+				}
 			}
 		});
-	});
 });
 
 function search() {
@@ -345,39 +384,6 @@ function modalRegistBtn(){
 	
 }
 
-//동기화 모달
-function modalSyncBtn(){
-	var tabId = $('#tabId').val();
-	$("#syncTag").val(true);
-	var msg = msgs.MN016+" "+msgs.TX011+msgs.TX054+"/"+tabId;
-		var dataObj = {
-			tabId : tabId,
-			msg: msg
-		}
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/snatSync",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("SnatIPSync err : "+e.responseText);
-				alert(msgs.TX011+msgs.AL002);
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-				var result = myJObject.result;
-				
-				if(result == "success"){
-					alert(msgs.TX011+msgs.AL001);
-					search();
-				} else {
-					alert(msgs.TX011+msgs.AL002+ " " +result);
-				}
-			}
-		});
-}
 function modalClear(){
 	reg_mode = 0;	
 	$("#modalSelectNaLocation").val("");

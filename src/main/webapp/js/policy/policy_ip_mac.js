@@ -163,7 +163,9 @@ $(function() {
 		}
 		
 		if(!idx){
-			$('#policyWarnModal').modal('show');
+			$(".modalWarnMsg").text(msgs.TX009+msgs.DI007);
+			$(".modalWarnSubMsg").text("* "+ msgs.TX009+" " +msgs.DI008);
+			$('#warnModal').modal('show');
 		} else {
 			modalClear();
 			$.ajax({
@@ -208,9 +210,9 @@ $(function() {
 		if(!selectChk){
 			$(".modalWarnMsg").text("* "+msgs.TX010+msgs.DI007);
 			$(".modalWarnSubMsg").text("* "+msgs.TX010+msgs.DI008);
-			$('#policyWarnModal').modal('show');
+			$('#warnModal').modal('show');
 		} else {
-			$('#policyIpMAcDelModal').modal('show');
+			$('#deleteModal').modal('show');
 		}
 	});
 	
@@ -318,9 +320,16 @@ $(function() {
 		}
 	});
 	
-	//삭제 확인 버튼
-	$("#delIpMacBtn").click(function(){
-		var idx = $(":input:radio[name="+getIdxId()+"]:checked").val(),
+	//동기화 버튼
+	$("#policySynctBtn").click(function(){
+		$("#policyIpMacSyncModal").modal('show');
+	});
+	
+});
+
+//삭제 확인 버튼 클릭 시
+$(document).on('click', '#delIpMacBtn', function(e) {
+	var idx = $(":input:radio[name="+getIdxId()+"]:checked").val(),
 		ip = $(":input:radio[name="+getIdxId()+"]:checked").parent().parent().children().eq(4).text(),
 		mac = $(":input:radio[name="+getIdxId()+"]:checked").parent().parent().children().eq(5).text(),
 		tabId = $("#tabId").val(),
@@ -356,47 +365,44 @@ $(function() {
 			   	}
 			}
 		});
-	});
-	//동기화 버튼
-	$("#policySynctBtn").click(function(){
-		$("#policyIpMacSyncModal").modal('show');
-	});
-	
-	//동기화 확인 버튼
-	$("#modalSyncOkBtn").click(function(){
-		var tabId = $("#tabId").val();
-		$("#syncTag").val(true);
-		var msg = msgs.MN016+" "+msgs.TX011+msgs.TX054+"/"+tabId;
-		var dataObj = {
-				tabId : tabId,
-				msg: msg
-		}
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/policIpMacSync",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("policySync err : "+e.responseText);
-				alert(msgs.TX011+msgs.AL002);
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-				var result = myJObject.result;
-				
-				if(result == "success"){
-					alert(msgs.TX011+msgs.AL001);
-					search();
-				} else {
-					alert(msgs.TX011+msgs.AL002+msg);
-				}
-			}
-		});
-	});
 });
 
+
+//동기화 확인 클릭
+$(document).on('click', '#modalSyncOkBtn', function(e) {
+	e.stopImmediatePropagation();
+
+	var tabId = $("#tabId").val();
+	$("#syncTag").val(true);
+	var msg = msgs.MN016+" "+msgs.TX011+msgs.TX054+"/"+tabId;
+	var dataObj = {
+			tabId : tabId,
+			msg: msg
+	}
+	$.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: "/policIpMacSync",
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("policySync err : "+e.responseText);
+			alert(msgs.TX011+msgs.AL002);
+		},
+		success: function(responseData) {
+			var myJObject = eval(responseData);
+			var result = myJObject.result;
+			
+			if(result == "success"){
+				alert(msgs.TX011+msgs.AL001);
+				search();
+			} else {
+				alert(msgs.TX011+msgs.AL002+msg);
+			}
+		}
+	});
+});
 function search() {
 	var form = document.getElementById(getFormId());
 	var syncTag = $("#syncTag").val();

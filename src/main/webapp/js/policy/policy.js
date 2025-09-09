@@ -373,8 +373,8 @@ $(function() {
 		//필수 값 체크
 		var selectChk = $(":input:radio[name=select"+tabId+"No]:checked").val();
 		if(!selectChk){
-			$(".modalWarnMsg").text("*"+msgs.DI057);
-			$(".modalWarnSubMsg").text("*"+msgs.DI058);
+			$(".modalWarnMsg").text("*"+msgs.DI005);
+			$(".modalWarnSubMsg").text("*"+msgs.DI071);
 			+
 			$('#policyWarnModal').modal('show');
 		} else {
