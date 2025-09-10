@@ -85,7 +85,11 @@ $(function() {
 		}
 
 		if(!proxyConfigKey){
-			$('#proxyConfigWarnModal').modal('show');
+			$(".modalWarnMsg").text(msgs.TX009+msgs.DI007);
+			$(".modalWarnSubMsg").text("* "+ msgs.TX009+" " +msgs.DI008);
+			$('#warnModal').modal('show');
+			// 🚀 모달이 열린 후 드래그 가능하게 적용
+   			$(".modal-dialog2").draggable();
 		} else {
 			$.ajax({
 				url: "/naCodeList",
@@ -184,6 +188,8 @@ $(function() {
 						complete: function(response, textStatus) {
 							$(".modalWarnText").hide();
 							$('#proxyConfigModal').modal('show');
+							// 🚀 모달이 열린 후 드래그 가능하게 적용
+   							$(".modal-dialog").draggable();
 						}
 					});
 				}
@@ -192,7 +198,10 @@ $(function() {
 	});
 	
 	$("#proxyConfigSyncBtn").click(function(){
-		$('#proxySyncModal').modal('show');
+		$('#syncModal').modal('show');
+		// 🚀 모달이 열린 후 드래그 가능하게 적용
+   		$(".modal-dialog2").draggable();
+   		$("#syncModal .btn-default").attr("id", modalSyncBtn());
 	});
 	
 	//Ntp list add

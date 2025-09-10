@@ -151,6 +151,9 @@ $(function() {
 	$(".registBtn").click(function(){
 		modalClear();
 		$('#policyIpMacModal').modal('show');
+		// 🚀 모달이 열린 후 드래그 가능하게 적용
+   		$(".modal-dialog").draggable();
+		
 	});
 
 	//수정 버튼
@@ -166,6 +169,8 @@ $(function() {
 			$(".modalWarnMsg").text(msgs.TX009+msgs.DI007);
 			$(".modalWarnSubMsg").text("* "+ msgs.TX009+" " +msgs.DI008);
 			$('#warnModal').modal('show');
+			// 🚀 모달이 열린 후 드래그 가능하게 적용
+   			$(".modal-dialog2").draggable();
 		} else {
 			modalClear();
 			$.ajax({
@@ -197,6 +202,8 @@ $(function() {
 				complete: function() {
 					$(".modalWarnText").hide();
 					$('#policyIpMacModal').modal('show');
+					// 🚀 모달이 열린 후 드래그 가능하게 적용
+   					$(".modal-dialog").draggable();
 				}
 			});
 		}
@@ -211,8 +218,12 @@ $(function() {
 			$(".modalWarnMsg").text("* "+msgs.TX010+msgs.DI007);
 			$(".modalWarnSubMsg").text("* "+msgs.TX010+msgs.DI008);
 			$('#warnModal').modal('show');
+			// 🚀 모달이 열린 후 드래그 가능하게 적용
+   			$(".modal-dialog2").draggable();
 		} else {
 			$('#deleteModal').modal('show');
+			// 🚀 모달이 열린 후 드래그 가능하게 적용
+   			$(".modal-dialog2").draggable();
 		}
 	});
 	
@@ -322,7 +333,10 @@ $(function() {
 	
 	//동기화 버튼
 	$("#policySynctBtn").click(function(){
-		$("#policyIpMacSyncModal").modal('show');
+		$("#syncModal").modal('show');
+		// 🚀 모달이 열린 후 드래그 가능하게 적용
+   		$(".modal-dialog2").draggable();
+   		$("#syncModal .btn-default").attr("id", "modalSyncOkBtn");
 	});
 	
 });
