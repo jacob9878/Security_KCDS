@@ -20,7 +20,7 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="protocolVerForm" commandName="protocolVerInfo" action="protocolVer" method="POST">
+				<form id="protocolVerForm" action="protocolVer" method="POST">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${protocolVerListInfo.page}"/>
 					
@@ -37,10 +37,10 @@
 					<section class="content">
 						<div class="box-header">
 							<h3 class="box-title">${msgs.MN013}</h3>
-							<!-- <div class="excelDiv">
-								<span id="protocolExportBtn" class="exportBtn" onclick="doExcel()"></span>
-	                			<span id="protocolImportBtn" class="importBtn"></span>
-							</div> -->
+							<div class="excelDiv">
+								<span id="protocolVerSyncBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX011}"></span>
+								<input type="hidden" id="syncTag" name="syncTag" value="${syncTag}"/>
+							</div>
 						</div>
 						
 						<div class="box-body">
