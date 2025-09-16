@@ -201,7 +201,7 @@ $(function() {
 		$('#syncModal').modal('show');
 		// 🚀 모달이 열린 후 드래그 가능하게 적용
    		$(".modal-dialog2").draggable();
-   		$("#syncModal .btn-default").attr("id", modalSyncBtn());
+   		$("#syncModal .btn-default").attr("id", "proxySyncBtn");
 	});
 	
 	//Ntp list add
@@ -318,7 +318,41 @@ $(function() {
 		});
 	});
 });
-
+//동기화 확인 클릭
+$(document).on('click', '#proxySyncBtn', function(e) {
+	e.stopImmediatePropagation();
+	$('#syncModal').modal('hide');
+	var tabId = $('#tabId').val();
+	var msg = msgs.MN044+" "+msgs.TX011+msgs.TX054;
+	$("#syncTag").val(true);
+		var dataObj = {
+			tabId : tabId,
+			msg: msg
+		}
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/proxyConfigSync",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("proxySync err : "+e.responseText);
+				alert(msgs.TX011+msgs.AL002);
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+				var result = myJObject.result;
+				
+				if(result == "success"){
+					alert(msgs.TX011+msgs.AL001);
+					search();
+				} else {
+					alert(msgs.TX011+msgs.AL002+result);
+				}
+			}
+		});
+});
 function search() {
 	var form = document.getElementById(getFormId());
 	if ($(form).find('input[name="syncTag"]').length === 0) {
@@ -348,40 +382,6 @@ function goPage(page) {
 	}
 	search();
 }
-//동기화 모달
-function modalSyncBtn(){
-	var tabId = $('#tabId').val();
-	var msg = msgs.MN016+" "+msgs.TX011+msgs.TX054+"/"+tabId;
-	$("#syncTag").val(true);
-		var dataObj = {
-			tabId : tabId,
-			msg: msg
-		}
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/proxyConfigSync",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("proxySync err : "+e.responseText);
-				alert(msgs.TX011+msgs.AL002);
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-				var result = myJObject.result;
-				
-				if(result == "success"){
-					alert(msgs.TX011+msgs.AL001);
-					search();
-				} else {
-					alert(msgs.TX011+msgs.AL002+ " " +msg);
-				}
-			}
-		});
-}
-
 function getFormId(){
 	var activeTab = $("#tabId").val(), retStr="commonProxyForm";
 	if(activeTab=="#cdsproxy"){
