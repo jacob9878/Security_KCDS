@@ -37,7 +37,6 @@ $(document).ready(function (){
 		$(tabId).addClass("show active in");
 		$(tabId).show();
 		$("input[name='tabId']").val(tabId);
-		
 	});
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
@@ -77,6 +76,8 @@ $(function() {
 	$(".registBtn").click(function(){
 		modalClear();
 		$('#snatModal').modal('show');	
+		// 🚀 모달이 열린 후 드래그 가능하게 적용
+   		$(".modal-dialog").draggable();
 	});
 	
 	//수정 버튼 클릭시 이벤트
@@ -94,6 +95,9 @@ $(function() {
 			$(".modalWarnSubMsg").text("* "+ msgs.DI063);
 			
 			$('#warnModal').modal('show');	
+			
+			// 🚀 모달이 열린 후 드래그 가능하게 적용
+   			$(".modal-dialog2").draggable();
 		}else{
 			$.ajax({
 				url: "/snatModifyView",
@@ -116,6 +120,9 @@ $(function() {
 				complete: function(response, textStatus) {
 					$(".modalWarnText").hide();
 					$("#snatModal").modal('show');
+					// 🚀 모달이 열린 후 드래그 가능하게 적용
+   					$(".modal-dialog").draggable();
+					
 				}
 			});	
 		}
@@ -130,10 +137,12 @@ $(function() {
 			$(".modalWarnSubMsg").text("* "+msgs.DI064);
 			$("#warnModal").modal('show');
 			// 🚀 모달이 열린 후 드래그 가능하게 적용
-   			//$("#warnModal").draggable();
+   			$(".modal-dialog2").draggable();
 			
 		} else{
 			$("#deleteModal").modal("show");
+			// 🚀 모달이 열린 후 드래그 가능하게 적용
+   			$(".modal-dialog2").draggable();
 			$("#deleteModal .btn-default").attr("id", "snatDelModal");
 		}
 		
@@ -141,6 +150,8 @@ $(function() {
 	//동기화 버튼
 	$("#snatIpSyncBtn").click(function(){
 		$("#syncModal").modal('show');
+		// 🚀 모달이 열린 후 드래그 가능하게 적용
+   		$(".modal-dialog2").draggable();
 		$("#syncModal .btn-default").attr("id", "snatIPSync");
 	});
 	

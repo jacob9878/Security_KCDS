@@ -936,32 +936,6 @@
 			  </div>
 			</div>
 			
-			<!-- 경고 Modal -->
-			<div class="modal fade" id="policyWarnModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog2">
-			    <div class="modal-content">
-			      <div class="modal-header">
-			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">${msgs.DI001}</h4>
-			        <hr class="modal-hr"/>
-			      </div>
-			      <div class="modal-body">
-			      	<img class="modalImg" src="/img/img-notice_err.png" />
-			      	<p class="modalWarnMsg">${msgs.DI007}</p>
-			      	 <ul class="modalWarnSubMsgDiv">
-			      		<li class="modalWarnSubMsg">* ${msgs.DI046}</li>
-			      	</ul> 
-			      	<hr class="modal-hr2"/>
-			      </div>
-			      <div class="modal-footer2">
-			      	<button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalSyncBtn()">확인</button>
-			       <!--  <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button> -->
-			      </div>
-			    </div>
-			  </div>
-			</div>
-			
 			<!-- 동기화 Modal -->
 			<div class="modal fade" id="policySyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
 			  <div class="modal-dialog2">
@@ -986,6 +960,7 @@
 			    </div>
 			  </div>
 			</div>
+			<%@include file="/WEB-INF/includes/modal.jsp"%>
 			<%@include file="/WEB-INF/includes/footer.jsp"%>
 		</div>
 	</body>
