@@ -689,43 +689,13 @@ function search() {
 }
 
 function goPage(page) {
-	var form = document.getElementById(getFormId());
-	var syncTag = $("#syncTag").val();
-	if ($(form).find('input[name="syncTag"]').length === 0) {
-		const newInput = $('<input>', {
-			type: 'hidden',
-			name: 'syncTag',
-			value: syncTag
-		});
-		$(form).append(newInput);
-	}else{
-		$('input[name="syncTag"]').val(syncTag);
-	}
-	if ($(form).find('input[name="exportTag"]').length !== 0) {
-		$('input[name="exportTag"]').val(false);
-	}
-	document.getElementById("page").value = page;
-	form.submit();
+	$("#page").val(page);
+	search();
 }
 
 function cdsGoPage(page) {
-	var form = document.getElementById(getFormId());
-	var syncTag = $("#syncTag").val();
-	if ($(form).find('input[name="syncTag"]').length === 0) {
-		const newInput = $('<input>', {
-			type: 'hidden',
-			name: 'syncTag',
-			value: syncTag
-		});
-		$(form).append(newInput);
-	}else{
-		$('input[name="syncTag"]').val(syncTag);
-	}
-	if ($(form).find('input[name="exportTag"]').length !== 0) {
-		$('input[name="exportTag"]').val(false);
-	}
-	document.getElementById("cdsPage").value = page;
-	form.submit();
+	$("#cdsPage").val(page);
+	search();
 }
 //정책 등록/수정 모달
 function modalRegistBtn(){
@@ -917,7 +887,7 @@ function modalDeleteBtn(){
 //동기화 모달
 function modalSyncBtn(){
 	var tabId = $("#tabId").val();
-	var msg = "체계연동통제서버 정책 동기화 요청";
+	var msg = msgs.MN011+msgs.TX011+msgs.TX054;
 	$("#syncTag").val("true");
 	var dataObj = {
 			tabId : tabId,
