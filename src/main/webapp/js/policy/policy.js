@@ -394,10 +394,11 @@ $(function() {
 	});
 	
 	//동기화 버튼
-	$("#policySynctBtn").click(function(){
-		$('#policySyncModal').modal('show');
+	$(".syncBtn").click(function(){
+		$('#syncModal').modal('show');
 		// 🚀 모달이 열린 후 드래그 가능하게 적용
    		$(".modal-dialog2").draggable();
+   		$("#syncModal .btn-default").attr("id","modalSyncOkBtn");
 	});
 	
 	//송/수신 권한 체크시 이벤트
@@ -603,7 +604,7 @@ $(function() {
 		$(".modalIpDiv").hide();
 		$("#modalDetailShowBtn").show();
 		$(".modal-footer").show();
-	});
+	});+
 	
 	//목적지 포트 체크 박스
 	$("#dstPortCheckbox").change(function(){
@@ -653,6 +654,44 @@ $(function() {
 		return false;
 	});
 });
+
+
+//동기화 확인 클릭
+$(document).on('click', '#modalSyncOkBtn', function(e) {
+	var tabId = $("#tabId").val();
+	var msg = "체계연동통제서버 정책 동기화 요청";
+	$("#syncTag").val("true");
+	var dataObj = {
+			tabId : tabId,
+			msg: msg
+	}
+	$.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: "/policySync",
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("policySync err : "+e.responseText);
+			alert(msgs.TX011 + msgs.TX054 + msgs.AL002);
+		},
+		success: function(responseData) {
+			var myJObject = eval(responseData);
+			var result = myJObject.result;
+			
+			if(result == "success"){
+				alert(msgs.TX011 + msgs.TX054 + msgs.AL001);
+				search();
+				
+			} else {
+				alert(msgs.TX011 + msgs.TX054 + msgs.AL002+ "Result >> "+result);
+			}
+		}
+	});
+
+});
+
 
 function search() {
 	var form = document.getElementById(getFormId());
@@ -910,40 +949,6 @@ function modalDeleteBtn(){
 		   	} else {
 		   		alert("삭제에 실패하였습니다.");
 		   	}
-		}
-	});
-}
-
-//동기화 모달
-function modalSyncBtn(){
-	var tabId = $("#tabId").val();
-	var msg = "체계연동통제서버 정책 동기화 요청";
-	$("#syncTag").val("true");
-	var dataObj = {
-			tabId : tabId,
-			msg: msg
-	}
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/policySync",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e){
-			console.log("policySync err : "+e.responseText);
-			alert(msgs.TX011 + msgs.TX054 + msgs.AL002);
-		},
-		success: function(responseData) {
-			var myJObject = eval(responseData);
-			var result = myJObject.result;
-			
-			if(result == "success"){
-				alert(msgs.TX011 + msgs.TX054 + msgs.AL001);
-				search();
-			} else {
-				alert(msgs.TX011 + msgs.TX054 + msgs.AL002+ "Result >> "+result);
-			}
 		}
 	});
 }

@@ -147,6 +147,14 @@ $(function() {
 		$(".modal-footer").show();
 	});
 	
+	// cancle ip mac
+	$("#modalIpMacCancleBtn").click(function(){	
+		$(".modalIpmacDiv").hide();
+		$(".modal-ipmac-dialog").css({"width": "500px"});
+		$(".modal-footer").show();
+	});
+	
+	
 	//등록 버튼
 	$(".registBtn").click(function(){
 		modalClear();

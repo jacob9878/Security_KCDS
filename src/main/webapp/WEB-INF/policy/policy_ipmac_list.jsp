@@ -524,8 +524,10 @@
 								     <tbody></tbody>
 								</table>
 			        		</div>
-			        		
-			        		<button type="button" class="btn modalChkBtn" id="modalIpMacSelectBtn">${msgs.TX041}</button>
+			        		<div class="modalIpMacList">
+			        			<button type="button" class="btn btn-cancle" id="modalIpMacCancleBtn">${msgs.DI003}</button>
+			        			<button type="button" class="btn btn-default" id="modalIpMacSelectBtn">${msgs.TX041}</button>
+			        		</div>
 			        	</li>
 			        	<li>
 			        		<p class="modalSourceIpWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
