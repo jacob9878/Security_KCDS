@@ -67,11 +67,13 @@ $(function() {
 		if ( idx.length === 0 ){
 			$("#warnModal .modalWarnSubMsg").text(msgs.TX010+msgs.DI008);
 			$("#warnModal").modal("show");
+			return;
 		}
 		
 		if (deletable === "0") {
 			$("#warnModal .modalWarnSubMsg").text(msgs.DI056);
 			$("#warnModal").modal("show");
+			return;
 		}	
 		
 		else{
