@@ -2766,10 +2766,16 @@ p.top_na {
     padding: 0;
     padding-top: 23px;
 }
-#modalSvrKeySelectBtn, #modalAdmIpSelectBtn, #modalIpmacSelectBtn, #modalJsonUriSelectBtn {
+#modalSvrKeySelectBtn, #modalAdmIpSelectBtn,#modalJsonUriSelectBtn {
 	margin-top: 10px;
     width: 100%;
 }
+
+#modalIpmacSelectBtn, #modalIpMacCancleBtn {
+	margin-top: 10px;
+    width: 48%;
+}
+
 #modalMenuTopSelectBtn, #modalMessageCodeSelectBtn {
 	margin-top: 10px;
     width: 110%;

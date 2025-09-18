@@ -160,7 +160,8 @@ $(function() {
 
 //삭제 확인 버튼 클릭 시
 $(document).on('click', '#snatDelModal', function(e) {
-	var idx =$(":input:radio[name=select"+getTabId()+"SnatIpIdx]:checked").val();
+		e.stopImmediatePropagation();
+		var idx =$(":input:radio[name=select"+getTabId()+"SnatIpIdx]:checked").val();
 		var dataObj = {
 			idx : Number(idx),
 			tabId : $("#tabId").val()
