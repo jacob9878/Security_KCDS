@@ -341,19 +341,19 @@ function modalRegistBtn(){
 			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("snatModify err : "+e.responseText);
-				alert(msgs.TX008 + msgs.AL002);
+				alert(msgs.TX009 + msgs.AL002);
 			},
 			success: function(responseData) {
 				var myJObject = eval(responseData);
 			    var result = myJObject.result;
 			    
 			   	if(result == "success"){
-			   		alert(msgs.TX008 + msgs.AL001);
+			   		alert(msgs.TX009 + msgs.AL001);
 			   		$('#snatModal').modal('hide');
 			   		$("#syncTag").val(false);
 			   		search();
 			   	} else {
-			   		alert(msgs.TX008 + msgs.AL002);
+			   		alert(msgs.TX009 + msgs.AL002);
 			   	}
 			}
 		});	
