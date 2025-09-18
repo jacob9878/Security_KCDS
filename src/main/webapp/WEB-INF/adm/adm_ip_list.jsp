@@ -251,6 +251,7 @@
 			  </div>
 			</div>
 			
+			<%@include file="/WEB-INF/includes/modal.jsp"%>
 			<%@include file="/WEB-INF/includes/footer.jsp"%>
 		</div>
 	</body>
