@@ -18,6 +18,11 @@ $(function(){
 		 $(".menuIcon").css({"vertical-align":"middle"});
 	 }
 	
+	
+	// 🚀 모달이 열린 후 드래그 가능하게 적용
+   	$(".modal-dialog").draggable();
+   	$(".modal-dialog2").draggable();
+	
 	//검색조건 숨기기
      $(".searchHideText").click(function(){
 		 var searchTable = $(this).closest(".tableDiv").find(".table");

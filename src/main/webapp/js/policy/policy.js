@@ -182,8 +182,6 @@ $(function() {
 	$(".registBtn").click(function(){
 		modalClear();
 		$('#policyModal').modal('show');
-		// 🚀 모달이 열린 후 드래그 가능하게 적용
-   		$(".modal-dialog").draggable();
 	});
 
 	//수정 버튼
@@ -202,8 +200,6 @@ $(function() {
 			$(".modalWarnMsg").text(msgs.TX170 + msgs.AL009);
 			$(".modalWarnSubMsg").text(msgs.DI046);
 			$('#warnModal').modal('show');
-			// 🚀 모달이 열린 후 드래그 가능하게 적용
-   			$(".modal-dialog2").draggable();
 		} else {
 			var l4Protocol = protocol.split("_")[0];
 			//프로토콜 버튼 클릭
@@ -366,8 +362,6 @@ $(function() {
 				complete: function() {
 					$(".modalWarnText").hide();
 					$('#policyModal').modal('show');
-					// 🚀 모달이 열린 후 드래그 가능하게 적용
-   					$(".modal-dialog").draggable();
 				}
 			});
 		}
@@ -382,22 +376,16 @@ $(function() {
 			$(".modalWarnMsg").text("*" +msgs.TX170 + msgs.AL009);
 			$(".modalWarnSubMsg").text("*"+msgs.DI071);
 			$('#warnModal').modal('show');
-			// 🚀 모달이 열린 후 드래그 가능하게 적용
-   			$(".modal-dialog2").draggable();
 		} else {
 			$('#deleteModal .btn-default').removeAttr("onclick");
 			$('#deleteModal .btn-default').attr("onclick", "modalDeleteBtn()");
 			$('#deleteModal').modal('show');
-			// 🚀 모달이 열린 후 드래그 가능하게 적용
-   			$(".modal-dialog").draggable();
 		}
 	});
 	
 	//동기화 버튼
 	$(".syncBtn").click(function(){
 		$('#syncModal').modal('show');
-		// 🚀 모달이 열린 후 드래그 가능하게 적용
-   		$(".modal-dialog2").draggable();
    		$("#syncModal .btn-default").attr("id","modalSyncOkBtn");
 	});
 	
