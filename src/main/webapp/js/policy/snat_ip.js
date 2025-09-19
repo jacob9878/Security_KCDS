@@ -194,10 +194,10 @@ $(document).on('click', '#snatDelModal', function(e) {
 //동기화 확인 클릭
 $(document).on('click', '#snatIPSync', function(e) {
 	e.stopImmediatePropagation();
-
+	$('#syncModal').modal('hide');
 	var tabId = $('#tabId').val();
 	$("#syncTag").val(true);
-	var msg = msgs.MN016+" "+msgs.TX011+msgs.TX054+"/"+tabId;
+	var msg = msgs.MN045+" "+msgs.TX011+msgs.TX054+"/"+tabId;
 		var dataObj = {
 			tabId : tabId,
 			msg: msg
@@ -245,56 +245,18 @@ function search() {
 }
 
 function goPage(page) {
-	var form = document.getElementById(getFormId());
-	var syncTag = $("#syncTag").val();
-	if ($(form).find('input[name="syncTag"]').length === 0) {
-		const newInput = $('<input>', {
-			type: 'hidden',
-			name: 'syncTag',
-			value: syncTag
-		});
-		$(form).append(newInput);
-	}else{
-		$('input[name="syncTag"]').val(syncTag);
-	}
-	document.getElementById("page").value = page;
-	
-	form.submit();
+	$("#page").val(page);
+	search();
 }
 
 function naGoPage(page) {
-	var form = document.getElementById(getFormId());
-	var syncTag = $("#syncTag").val();
-	if ($(form).find('input[name="syncTag"]').length === 0) {
-		const newInput = $('<input>', {
-			type: 'hidden',
-			name: 'syncTag',
-			value: syncTag
-		});
-		$(form).append(newInput);
-	}else{
-		$('input[name="syncTag"]').val(syncTag);
-	}
-	document.getElementById("naPage").value = page;
-	
-	form.submit();
+	$("#naPage").val(page);
+	search();
 }
 
 function cdsGoPage(page) {
-	var form = document.getElementById(getFormId());
-	var syncTag = $("#syncTag").val();
-	if ($(form).find('input[name="syncTag"]').length === 0) {
-		const newInput = $('<input>', {
-			type: 'hidden',
-			name: 'syncTag',
-			value: syncTag
-		});
-		$(form).append(newInput);
-	}else{
-		$('input[name="syncTag"]').val(syncTag);
-	}
-	document.getElementById("cdsPage").value = page;
-	form.submit();
+	$("#cdsPage").val(page);
+	search();
 }
 
 //수정 모달

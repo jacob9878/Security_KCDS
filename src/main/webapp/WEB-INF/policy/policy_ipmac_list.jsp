@@ -373,7 +373,7 @@
 	                          			<div class="page_count">
 										  	<div class="total_box">${msgs.TX033} <c:out value="${ipMacListInfo.ipmacCount}" /></div>
 										  	
-										  	<select class="page_box" name="listCount">
+										  	<select class="page_box" name="ipmacListCount">
 												<option value="10" <c:out value="${ipMacListInfo.ipmacListCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
 												<option value="20" <c:out value="${ipMacListInfo.ipmacListCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
 												<option value="30" <c:out value="${ipMacListInfo.ipmacListCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>

@@ -213,7 +213,6 @@ $(function() {
 	$(".delBtn").click(function(){
 		//필수 값 체크
 		var selectChk = $(":input:radio[name="+getIdxId()+"]:checked").val();
-		console.log(getIdxId());
 		if(!selectChk){
 			$(".modalWarnMsg").text("* "+msgs.TX010+msgs.DI007);
 			$(".modalWarnSubMsg").text("* "+msgs.TX010+msgs.DI008);
@@ -224,6 +223,7 @@ $(function() {
 			$('#deleteModal').modal('show');
 			// 🚀 모달이 열린 후 드래그 가능하게 적용
    			$(".modal-dialog2").draggable();
+			$("#deleteModal .btn-default").attr("id", "delIpMacBtn");
 		}
 	});
 	
@@ -343,6 +343,7 @@ $(function() {
 
 //삭제 확인 버튼 클릭 시
 $(document).on('click', '#delIpMacBtn', function(e) {
+	e.stopImmediatePropagation();
 	var idx = $(":input:radio[name="+getIdxId()+"]:checked").val(),
 		ip = $(":input:radio[name="+getIdxId()+"]:checked").parent().parent().children().eq(4).text(),
 		mac = $(":input:radio[name="+getIdxId()+"]:checked").parent().parent().children().eq(5).text(),
@@ -385,7 +386,7 @@ $(document).on('click', '#delIpMacBtn', function(e) {
 //동기화 확인 클릭
 $(document).on('click', '#modalSyncOkBtn', function(e) {
 	e.stopImmediatePropagation();
-
+	$("#syncModal").modal('hide');
 	var tabId = $("#tabId").val();
 	$("#syncTag").val(true);
 	var msg = msgs.MN016+" "+msgs.TX011+msgs.TX054+"/"+tabId;
@@ -412,7 +413,7 @@ $(document).on('click', '#modalSyncOkBtn', function(e) {
 				alert(msgs.TX011+msgs.AL001);
 				search();
 			} else {
-				alert(msgs.TX011+msgs.AL002+msg);
+				alert(msgs.TX011+msgs.AL002+result);
 			}
 		}
 	});
