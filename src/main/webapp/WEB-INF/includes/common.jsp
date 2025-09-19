@@ -15,8 +15,8 @@
 
 <!-- JS -->
 <script src="/js/include/jquery.min.js"></script>
-<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
-<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.js"></script>
+<script src="/js/include/jquery-ui.css"></script>
+<script src="/js/include/jquery-ui.js"></script>
 <script src="/js/include/app.min.js"></script>
 <script src="/js/include/bootstrap.min.js"></script>
 <script src="/js/include/crypto/core-min.js"></script>
