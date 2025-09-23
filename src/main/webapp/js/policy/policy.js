@@ -234,6 +234,7 @@ $(function() {
 					$("#modalPolicyIdx").val(policyData.idx);
 					$('#modalPolicyDirect').val(policyData.connection_dir).prop("selected", true);
 					$('#modalPolicyLabel').val(policyData.label);
+					
 					if(policyData.enabled != 0) {
 						$('#modalPolicyEnabled').prop("checked", true);
 					} else {
@@ -358,6 +359,20 @@ $(function() {
 							$("#modalDetailShowBtn").trigger('click');
 						}	
 					}
+					
+					var pairMode = $("#pairMode").val();
+			    	var selectedVal = $("#modalL7Protocol").val();   // value 기준
+			    	
+			    	console.log("selecttedVal: "+selectedVal.toLowerCase());
+				    // value 또는 text가 "ssh"일 경우 체크 해제
+				    if (selectedVal.toLowerCase() === "ssh" && pairMode === "0") {
+				        // proxyOptions 체크박스 전체를 감싸는 li 숨기기
+			        	$('input[name="proxyOptions"]').closest("li").hide();
+			    	} else {
+			        	// 다른 값 선택되면 다시 보이게
+			        	$('input[name="proxyOptions"]').closest("li").show();
+			    	}	
+					
 				},
 				complete: function() {
 					$(".modalWarnText").hide();
