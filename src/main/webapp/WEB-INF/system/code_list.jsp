@@ -128,7 +128,7 @@
 														<c:set var="index" value="${1 + ((codeListInfo.page - 1) * codeListInfo.listCount)}"/>
 														<c:forEach var="codeList" items="${codeListInfo.codeList}" varStatus="system" >
 															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick="clickListEvent(this,'selectCodeKey')">	
-																<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectCodeKey" value="${codeList.key_code}"></td>
+																<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectCodeKey" value="${codeList.grp_name}_${codeList.key_code}"></td>
 																<td><c:out value="${index}" /></td>
 																<td><c:out value="${codeList.grp}" /></td>
 																<td><c:out value="${codeList.grp_name}" /></td>

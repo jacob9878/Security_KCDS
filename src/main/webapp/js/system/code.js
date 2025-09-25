@@ -31,8 +31,12 @@ $(function() {
 	$("#codeModifyBtn").click(function(){
 		var codeKey = $(":input:radio[name=selectCodeKey]:checked").val();
 		
+
+		var parts = codeKey.split("_", 2); // 최대 2개로만 split
+		
 		var dataObj = {
-				key_code: codeKey
+			grp_name: parts[0],
+			key_code: parts[1]
 		}
 		
 		$.ajax({

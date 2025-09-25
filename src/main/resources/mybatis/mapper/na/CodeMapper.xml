@@ -37,7 +37,7 @@
 	
 	<select id="selectCodeModifyView" resultType="CodeVO" parameterType="CodeVO">
 		SELECT * FROM code
-		WHERE key_code = #{key_code}
+		WHERE key_code = #{key_code} AND grp_name = #{grp_name}
 	</select>
 	
 	<select id="uptCode" parameterType="CodeVO">
@@ -47,7 +47,7 @@
 	</select>
 	
 	<select id="delCode" parameterType="CodeVO">
-		DELETE FROM code WHERE key_code = #{key_code}
+		DELETE FROM code WHERE key_code = #{key_code} AND grp_name = #{grp_name}
 	</select>
 	
 	<select id="selectCodeLists" resultType="CodeVO">
