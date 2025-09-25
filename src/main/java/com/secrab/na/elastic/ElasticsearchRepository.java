@@ -40,6 +40,7 @@ import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery.Builder;
 import co.elastic.clients.elasticsearch._types.query_dsl.MatchQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch._types.query_dsl.RangeQuery;
+import co.elastic.clients.elasticsearch._types.query_dsl.SimpleQueryStringQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.TermsQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.TermsQueryField;
 import co.elastic.clients.elasticsearch._types.query_dsl.WildcardQuery;
@@ -877,15 +878,14 @@ public class ElasticsearchRepository {
 	     	
 	    // 파일명 검색조건
 	 	if (vo.getSelectFilename()!= null && !vo.getSelectFilename().equals("")) {
-	 		List<FieldValue> fieldList = new ArrayList<FieldValue>();
-	 		fieldList.add(FieldValue.of(vo.getSelectFilename()));
-	 		TermsQueryField termsQueryField = new TermsQueryField.Builder()
-						.value(fieldList)
-						.build();
-		    totalQuery.must(TermsQuery.of(t -> t
-					.terms(termsQueryField)
+	 		
+	 		// 검색어를 소문자로 변환
+	 	    String searchFilename = vo.getSelectFilename().toLowerCase();
+
+	 		totalQuery.must(MatchQuery.of(m -> m
 					.field("filename")
-				)._toQuery());
+					.query(searchFilename)
+					)._toQuery());
 	 	}
 	 	
  		// 메시지(detail) 검색조건
