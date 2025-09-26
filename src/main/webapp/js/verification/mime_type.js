@@ -61,7 +61,9 @@ $(function() {
 			$("#warnModal .modalWarnSubMsg").text(msgs.TX010+msgs.DI008);
 			$("#warnModal").modal("show");
 		}
-		else{
+		else{		
+			//2025-09-26 수정			
+			$("#deleteModal .modalDelSubMsg").text("*" + msgs.DI072);
 			$("#deleteModal").modal("show");
 			$("#deleteModal  .btn-default").attr("id", "mimeTypeDelete");
 		}
@@ -132,6 +134,7 @@ $(document).on('click', '#mimeTypeDelete', function() {
   	msg = msgs.TX103+msgs.TX010+" : "+msgs.TX103+" = "+idx;
   	var dataObj = {
 		idx: Number(idx),
+		mime_idx: Number(idx),
 		msg : msg
 	}
   	$.ajax({

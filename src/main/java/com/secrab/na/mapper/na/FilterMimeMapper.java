@@ -17,4 +17,5 @@ public interface FilterMimeMapper {
 	public void insFilterMime(Map<String, Object> filterMime);
 	public void updFilterMime(Map<String, Object> filterMime);
 	public void delFilterMime(Map<String, Object> filterMime);
+	public void delBothFilterMime(Map<String, Object> filterMime);
 }

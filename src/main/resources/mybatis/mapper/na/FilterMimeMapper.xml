@@ -56,4 +56,8 @@
 		DELETE FROM filter_mime 
 		WHERE idx = #{idx}
 	</select>
+	<select id="delBothFilterMime" parameterType="MimeTypeVO">
+		DELETE FROM filter_mime 
+		WHERE mime_idx = #{mime_idx}
+	</select>
 </mapper>

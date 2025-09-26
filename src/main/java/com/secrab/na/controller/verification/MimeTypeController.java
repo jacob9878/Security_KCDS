@@ -18,6 +18,7 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.secrab.na.elastic.ElasticUtil;
+import com.secrab.na.mapper.na.FilterMimeMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
 import com.secrab.na.mapper.na.MimeTypeMapper;
@@ -61,6 +62,9 @@ public class MimeTypeController {
 	
 	@Resource(name="com.secrab.na.mapper.na.LogMapper")
 	LogMapper logMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.FilterMimeMapper")
+	FilterMimeMapper filterMimeMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
@@ -282,7 +286,9 @@ public class MimeTypeController {
 		HashMap<String, String> retMap = new HashMap<>();
 		try {
 			logger.info("mimeType Delete Start");
+			
 			mimeTypeMapper.delMimeType(mimeType);
+			filterMimeMapper.delBothFilterMime(mimeType);
 			strResult = "success";
 		} catch (Exception e) {
 			logger.error("mimeType Delete Err " + e);
