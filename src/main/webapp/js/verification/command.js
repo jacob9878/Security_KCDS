@@ -1,7 +1,6 @@
 //0: 등록, 1: 수정
 var mode = 0;
 $(function() {
-	
 	const columnIndex = 2; // 병합할 열 인덱스 (0: 첫 번째 열)
 	let prevCell = null;
 	let rowspan = 1;
@@ -27,9 +26,6 @@ $(function() {
 	$("#pageNumList, .tableDiv .form-control").change(function(){
 		search();
 	});
-	
-	//리스트 색상 초기화
-	$(".colorTdGray").parent().css("background-color", "#e8e8e8");
 	
 	//등록 버튼 클릭 시
 	$("#commandRegistBtn").click(function(){

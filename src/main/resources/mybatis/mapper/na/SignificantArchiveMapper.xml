@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.secrab.na.mapper.na.SignificantArchiveMapper">
+	<select id="selectSignificantArchive" resultType="SignificantArchiveVO">
+		SELECT 
+			*
+		FROM significant_archive
+		WHERE 1=1
+		<if test="selectSignificant != '' and selectSignificant != null">AND significant like CONCAT('%',#{selectSignificant},'%')</if>
+		<if test="selectEnabled != '' and selectEnabled != null">AND enabled = #{selectEnabled}</if>
+		<if test="selectEditable != '' and selectEditable != null">AND editable = #{selectEditable}</if>
+		ORDER BY idx
+		LIMIT #{pageIndex}, #{listCount} 
+	</select>
+	
+	<select id="selectSignificantArchiveCnt" resultType="int">
+		SELECT 
+			count(*)
+		FROM significant_archive
+		WHERE 1=1
+		<if test="selectSignificant != '' and selectSignificant != null">AND significant like CONCAT('%',#{selectSignificant},'%')</if>
+		<if test="selectEnabled != '' and selectEnabled != null">AND enabled = #{selectEnabled}</if>
+		<if test="selectEditable != '' and selectEditable != null">AND editable = #{selectEditable}</if>
+	</select>
+	
+	<select id="insSignificantArchive" parameterType="SignificantArchiveVO">
+		INSERT INTO significant_archive
+		(significant, enabled , editable, ins_date) 
+		VALUES 
+		(#{significant}, #{enabled}, 1, now())
+	</select>
+	
+	<select id="updSignificantArchive" parameterType="SignificantArchiveVO">
+		UPDATE significant_archive
+		SET significant= #{significant}, 
+			enabled= #{enabled}
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="delSignificantArchive" parameterType="MimeTypeVO">
+		DELETE FROM significant_archive
+		WHERE idx = #{idx}
+	</select>
+</mapper>

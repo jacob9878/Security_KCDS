@@ -12,10 +12,10 @@
 <link href="/css/common.css" rel="stylesheet">
 <link href="/css/layout.css" rel="stylesheet">
 <link href="/css/tabLayout.css" rel="stylesheet">
+<link href="/css/include/jquery-ui.css" rel="stylesheet">
 
 <!-- JS -->
 <script src="/js/include/jquery.min.js"></script>
-<script src="/js/include/jquery-ui.css"></script>
 <script src="/js/include/jquery-ui.js"></script>
 <script src="/js/include/app.min.js"></script>
 <script src="/js/include/bootstrap.min.js"></script>

@@ -9,9 +9,6 @@ $(function() {
 			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
 		}
 	});
-	
-	//리스트 색상 초기화
-	$(".colorTdGray").parent().css("background-color", "#e8e8e8");
 
 	//변경시 즉시 조회
 	$("#pageNumList, #selectL7Protocol, #selectProtocolVer").change(function(){

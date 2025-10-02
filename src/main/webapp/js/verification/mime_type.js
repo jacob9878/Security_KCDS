@@ -28,9 +28,6 @@ $(function() {
 		search();
 	});
 	
-	//리스트 색상 초기화
-	$(".colorTdGray").parent().css("background-color", "#e8e8e8");
-	
 	//등록 버튼 클릭 시
 	$("#mimeTypeRegistBtn").click(function(){
 		modalClear(0);

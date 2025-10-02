@@ -2,8 +2,6 @@
 var mode = 0;
 $(function() {
 	
-//리스트 색상 초기화
-$(".colorTdGray").parent().css("background-color", "#e8e8e8");
 	
 // 시작일, 종료일 달력으로 지정하기 위함!!
 const DISP_FMT = 'YYYY-MM-DD';   // 화면 표시용

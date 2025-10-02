@@ -122,6 +122,14 @@ $(function(){
 			 $(".menuIcon").css({"vertical-align":"middle"});
 		 }
      });
+     
+     
+	//리스트 색상 초기화
+	$(".colorTdGray").parent().css("background-color", "#e8e8e8");
+	
+	//리스트 색상 초기화
+	$(".colorTdH").parent().css("background-color", "#f1f0e8");
+	$(".colorTdN").parent().css("background-color", "#e9eff1");
 });
 
 /**
