@@ -1,7 +1,3 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
-<%@ taglib prefix="navi" uri="/tld/navi.tld"%>
 <html>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<head>
@@ -27,8 +23,8 @@
 					<section class="content-header">
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-						    <li><a href="#"><span>/ 관리자 설정</span></a></li>
-						    <li><a href="#"><span>/ IP 관리</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN002}</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN027}</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -36,7 +32,7 @@
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">IP 관리</h3>
+							<h3 class="box-title">${msgs.MN027}</h3>
 							<!-- <div class="excelDiv">
 								<span id="protocolExportBtn" class="exportBtn" onclick="doExcel()"></span>
 	                			<span id="protocolImportBtn" class="importBtn"></span>
@@ -49,34 +45,34 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
-											    <th>IP</th>
+											    <th>${msgs.TX175}</th>
 												<td><input class="form-control" type="text" id="inputAdmIp" name="inputAdmIp" value="${admIpListInfo.inputAdmIp}"></td>
 											</tr>
 										</tbody>
 									</table>
 		                       	
 		                       		<div class="search_btn">
-										<button class="btn" onclick="search()">검색</button>
+										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
 	                       		</div>
 		                       	
 	                            <div class="mt-10">
 	                            	<div class="btnDiv">
-	                            		<span id="admIpRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
-	                            		<span id="admIpModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="수정"></span>
-			                            <span id="admIpDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
+	                            		<span id="admIpRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX008}"></span>
+	                            		<span id="admIpModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
+			                            <span id="admIpDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
 	                          			<div class="page_count">
-										  	<div class="total_box">Total <c:out value="${admIpListInfo.count}" /></div>
+										  	<div class="total_box">${msgs.TX036} <c:out value="${admIpListInfo.count}" /></div>
 										  	
 										  	<select class="page_box" id="pageNumList" name="listCount">
-												<option value="10" <c:out value="${admIpListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
-												<option value="20" <c:out value="${admIpListInfo.listCount eq '20'?'selected':''}"/>>20개씩</option>
-												<option value="30" <c:out value="${admIpListInfo.listCount eq '30'?'selected':''}"/>>30개씩</option>
-												<option value="40" <c:out value="${admIpListInfo.listCount eq '40'?'selected':''}"/>>40개씩</option>
-												<option value="50" <c:out value="${admIpListInfo.listCount eq '50'?'selected':''}"/>>50개씩</option>												
+												<option value="10" <c:out value="${admIpListInfo.listCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+												<option value="20" <c:out value="${admIpListInfo.listCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
+												<option value="30" <c:out value="${admIpListInfo.listCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>
+												<option value="40" <c:out value="${admIpListInfo.listCount eq '40'?'selected':''}"/>>40${msgs.TX032}</option>
+												<option value="50" <c:out value="${admIpListInfo.listCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>												
 											</select>
 										</div>
 										
@@ -92,17 +88,17 @@
 												<thead>
 											          <tr class="title">
 											          	<th width="1%">&nbsp;</th>
-											            <th width="4%">No</th>
-											            <th width="30%">IP</th>
-											            <th width="20%">권한</th>
-											            <th>비고</th>
+											            <th width="4%">${msgs.TX042}</th>
+											            <th width="30%">${msgs.TX175}</th>
+											            <th width="20%">${msgs.TX082}</th>
+											            <th>${msgs.TX024}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
 												<c:choose>
 													<c:when test="${admIpListInfo.count eq 0 }">
 														<tr>
-															<td colspan="8" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="8" class="nosearch_row">${msgs.TX022}</td>
 														</tr>
 													</c:when>
 													<c:otherwise>
@@ -120,7 +116,7 @@
 																		<td>Lv2</td>
 																	</c:when>
 																	<c:when test="${admIpList.level eq '999'}">
-																		<td>엔지니어</td>
+																		<td>${msgs.TX191}</td>
 																	</c:when>
 																	<c:otherwise>
 																		<c:out value="${admIpList.level}" />
@@ -142,8 +138,8 @@
 													<navi:pager totalCnt="${admIpListInfo.count}" pg="${admIpListInfo.page}"
 														groupSize="${admIpListInfo.listCount}" pagingSize="10"
 														jsFuncNm="goPage"
-														prevImg="img src='/img/icon_arrow_before_on.png' title='이전목록' alt='이전목록'"
-														nextImg="img src='/img/icon_arrow_back_on.png' title='다음목록' alt='다음목록'"
+														prevImg="img src='/img/icon_arrow_before_on.png' title='${msgs.TX028}' alt='${msgs.TX028}'"
+														nextImg="img src='/img/icon_arrow_back_on.png' title='${msgs.TX029}' alt='${msgs.TX029}'"
 														styleNo="1" />
 												</div>
 											</c:if>
@@ -162,41 +158,41 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title">IP 등록</h4>
+			        <h4 class="modal-title">${msgs.TX175} ${msgs.TX008}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			        <ul>
 			        	<li>
-			        		<span class="madalSub">* Local IP</span>
+			        		<span class="madalSub">* ${msgs.TX184} ${msgs.TX175}</span>
 			        		<p class="modalChkText modalLocalIp">${admIpListInfo.localIp}</p>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* IP</span>
+			        		<span class="madalSub">* ${msgs.TX175}</span>
 			        		<input class="form-control modalInput" type="text" id="modalAdmIp" name="modalAdmIp" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* 권한</span>
+			        		<span class="madalSub">* ${msgs.TX082}</span>
 			        		<select class="form-control modalInput" id="modalAdmIpLevel" name="modalAdmIpLevel">
-								<option value="">선택</option>
+								<option value="">${msgs.TX041}</option>
 							  	<option value="1">Lv1</option>
 							  	<option value="2">Lv2</option>
 							</select>
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">비고</span>
+			        		<span class="madalSub">${msgs.TX024}</span>
 			        		<input class="form-control modalInput" type="text" id="modalAdmIpNote" name="modalAdmIpNote" />
 			        	</li>
-			        	
-			        	<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
-			        	
-			        	<input class="form-control modalInput" type="hidden" id="modaladmIpId" name="modaladmIpId" />
-			        	<input class="form-control modalInput" type="hidden" id="modaladmIpIdx" name="modaladmIpIdx" />
+			        	<li>
+				        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
+				        	<input class="form-control modalInput" type="hidden" id="modaladmIpId" name="modaladmIpId" />
+				        	<input class="form-control modalInput" type="hidden" id="modaladmIpIdx" name="modaladmIpIdx" />
+			        	</li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="modalRegistBtn()">등록</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="modalRegistBtn()">${msgs.TX008}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -208,20 +204,20 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice.png" />
-			      	<p class="modalDelMsg">삭제하시겠습니까?</p>
+			      	<p class="modalDelMsg">${msgs.DI005}</p>
 			      	<ul class="modalDelSubMsgDiv">
-			      		<li class="modalDelSubMsg">* 삭제한 IP(은/는) 복구하실 수 없습니다.<br/>* 관리자에 등록된 IP가 같이 삭제됩니다.</li>
+			      		<li class="modalDelSubMsg">* ${msgs.DI006}<br/>* ${msgs.DI075}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalDeleteBtn()">확인</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalDeleteBtn()">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -233,19 +229,19 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice_err.png" />
-			      	<p class="modalWarnMsg">IP를 선택하세요.</p>
+			      	<p class="modalWarnMsg">${msgs.TX175} ${msgs.DI019}</p>
 			      	<ul class="modalWarnSubMsgDiv">
-			      		<li class="modalWarnSubMsg">* IP 삭제 시 IP가 선택되어야 합니다.</li>
+			      		<li class="modalWarnSubMsg">* ${msgs.TX175} ${msgs.DI023}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">확인</button>
+			        <button type="button" class="btn btn-warn-modal" data-dismiss="modal">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
