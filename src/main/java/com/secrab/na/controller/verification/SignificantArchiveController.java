@@ -20,6 +20,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
+import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.SignificantArchiveMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
@@ -61,6 +62,9 @@ public class SignificantArchiveController {
 	
 	@Resource(name="com.secrab.na.mapper.na.SignificantArchiveMapper")
 	SignificantArchiveMapper significantArchiveMapper;
+	
+	@Resource(name="com.secrab.na.mapper.na.ServerInfoMapper")
+	ServerInfoMapper serverInfoMapper;
 	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();

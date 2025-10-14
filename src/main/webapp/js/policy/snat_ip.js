@@ -189,11 +189,12 @@ $(document).on('click', '#snatIPSync', function(e) {
 	var msg = msgs.MN045+" "+msgs.TX011+msgs.TX054+"/"+tabId;
 		var dataObj = {
 			tabId : tabId,
-			msg: msg
+			msg: msg,
+			cmd : "snat_ip"
 		}
 		$.ajax({
 			contentType: "application/json; charset=utf-8",
-			url: "/snatSync",
+			url: "/policySyncCmd",
 			type: "POST",
 			cache: false,
 			dataType: "json",

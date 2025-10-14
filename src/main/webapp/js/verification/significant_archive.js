@@ -101,7 +101,47 @@ $(function() {
 			}
 		});
 	});
+	// 동기화 버튼
+	$("#significantSyncBtn").click(function(){
+		$("#syncModal").modal("show");
+		$("#syncModal  .btn-default").attr("id", "siginificantSync");
+	});
 });
+
+//동기화
+$(document).on('click', '#siginificantSync', function(e) {
+	e.stopImmediatePropagation();
+	var	msg =  msgs.MN051+" "+msgs.TX011;
+	$("#syncTag").val("true");
+	$("#syncModal").modal("hide");
+	var dataObj = {
+		msg : msg,
+		tabId : "#na",
+		cmd : "significant_archive"
+	}
+	$.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: "/policySyncCmd",
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("siginificantSync err : "+e.responseText);
+		   	alert(msgs.TX011+msgs.AL002);
+		},
+		success: function(responseData) {
+			var myJObject = eval(responseData);
+		    var result = myJObject.result;
+		   	if(result == "success"){
+		   		alert(msgs.TX011+msgs.AL001);
+		   	} else {
+		   		alert(msgs.TX011+msgs.AL002);
+		   	}
+		}
+	});
+});
+
 //삭제 확인 버튼 클릭 시
 $(document).on('click', '#significantArchiveDelete', function() {
   	var idx = $(":input:radio[name=selectSignificantArchiveIdx]:checked").val(),

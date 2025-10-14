@@ -33,12 +33,9 @@ import com.secrab.na.scheduler.SchedulerRunner;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
-import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
-import com.secrab.na.util.RpcUtil;
-import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
@@ -450,69 +447,4 @@ public class SnatIpController {
 		retMap.put("result", strResult);
 		return retMap;
 	}
-	
-	@RequestMapping(value={"/snatSync"}, method=RequestMethod.POST)
-	public @ResponseBody Map<String, String> policySyncProcess (HttpServletRequest req, HttpServletResponse res, 
-																@RequestBody Map<String, Object> snat, HttpSession httpSession){
-		String sourceIP = CommonUtil.getIp(req);
-		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String msg = (String) snat.get("msg");
-		String strResult = "fail";
-		RpcUtil rpcUtil = new RpcUtil();
-		HashMap<String, String> retMap = new HashMap<>();
-		
-		try {
-			String[] na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",");
-			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
-			String command = ConstUtil.getCommand("db", "snat_ip");
-			String socketRet = "fail";
-			
-			//CDS 동기화
-			if ( !snat.get("tabId").toString().equals("#nasnatip")) {
-				socketRet =SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
-				if ( socketRet.contains("ok") ) {
-					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, command, cds_ip);
-					if ( !socketRet.contains("ok") ) {
-						strResult = "ReloadPolicy config : Fail CDS (H)";
-					}else {
-						strResult = "success";
-					}
-				}else {
-					 strResult = "ReloadPolicy config : Fail CDS (N)";
-				}
-			}
-			//NA 동기화
-			if ( !snat.get("tabId").toString().equals("#cdssnatip")) {
-				logger.info("Policy Sync Start Mode("+userVO.getNa_pairmode()+")");
-				if ( socketRet.contains("ok") || snat.get("tabId").toString().equals("#naPolicy")) {
-					retMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONN_IN_H_PORT, "policy");
-					if(!retMap.get("result").equals("ok")) {
-						 strResult = "ReloadPolicy config : Fail NA (H)";
-					}else {
-			               if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE ) {
-			            	   retMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONN_IN_N_PORT, "policy");
-			            	   if(!retMap.get("result").equals("ok")) {
-			            		   strResult = "ReloadPolicy config : fail (N)";
-			            	   }
-			            	   else {
-				            	   strResult = "success";
-			            	   }
-			               }
-			               else {
-			            	   strResult = "success";
-			               }
-			        }
-				}
-			}
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
-		} catch (Exception e) {
-			logger.error("SNAT-IP Sync Err " + e);
-			retMap.put("msg", e.getMessage());
-		}
-		
-		logger.info("SNAT-IP Sync End");
-		retMap.put("result", strResult);
-		return retMap;
-	}
-	
 }

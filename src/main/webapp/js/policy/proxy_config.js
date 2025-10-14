@@ -321,11 +321,12 @@ $(document).on('click', '#proxySyncBtn', function(e) {
 	$("#syncTag").val(true);
 		var dataObj = {
 			tabId : tabId,
-			msg: msg
+			msg: msg,
+			cmd : "config_proxy"
 		}
 		$.ajax({
 			contentType: "application/json; charset=utf-8",
-			url: "/proxyConfigSync",
+			url: "/policySyncCmd",
 			type: "POST",
 			cache: false,
 			dataType: "json",

@@ -384,11 +384,12 @@ $(document).on('click', '#modalSyncOkBtn', function(e) {
 	var msg = msgs.MN016+" "+msgs.TX011+msgs.TX054+"/"+tabId;
 	var dataObj = {
 			tabId : tabId,
-			msg: msg
+			msg: msg,
+			cmd : "ipmac"
 	}
 	$.ajax({
 		contentType: "application/json; charset=utf-8",
-		url: "/policIpMacSync",
+		url: "/policySyncCmd",
 		type: "POST",
 		cache: false,
 		dataType: "json",
@@ -435,12 +436,6 @@ function goPage(page) {
 	search();
 }
 
-function doExcel() {
-	var form = document.getElementById(getFormId());
-	form.action = "/policyIpExcel";
-	form.submit();
-	return false;
-}
 //모달 초기화
 function modalClear(){
 	mode = 0;

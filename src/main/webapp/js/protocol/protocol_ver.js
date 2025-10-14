@@ -327,17 +327,18 @@ $(document).on('click', '#protocolVerDelete', function() {
 //프로토콜상세 동기화
 $(document).on('click', '#protocolVerSync', function(e) {
 	e.stopImmediatePropagation();
-	var	msg =  msgs.MN013+" "+msgs.TX011,tabId = "#naPolicy";
+	var	msg =  msgs.MN013+" "+msgs.TX011;
 	
 	$("#syncTag").val("true");
 	$("#syncModal").modal("hide");
 	var dataObj = {
 			msg : msg,
-			tabId : tabId
+			tabId : "#na",
+			cmd : "policy"
 	}
 	$.ajax({
 		contentType: "application/json; charset=utf-8",
-		url: "/policySync",
+		url: "/policySyncCmd",
 		type: "POST",
 		cache: false,
 		dataType: "json",

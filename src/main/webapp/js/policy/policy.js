@@ -663,11 +663,12 @@ $(document).on('click', '#modalSyncOkBtn', function(e) {
 	$("#syncTag").val("true");
 	var dataObj = {
 			tabId : tabId,
-			msg: msg
+			msg: msg,
+			cmd : "policy"
 	}
 	$.ajax({
 		contentType: "application/json; charset=utf-8",
-		url: "/policySync",
+		url: "/policySyncCmd",
 		type: "POST",
 		cache: false,
 		dataType: "json",

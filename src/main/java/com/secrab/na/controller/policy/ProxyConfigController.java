@@ -31,12 +31,9 @@ import com.secrab.na.scheduler.SchedulerRunner;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.CommonUtil;
-import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
-import com.secrab.na.util.RpcUtil;
-import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
@@ -386,69 +383,5 @@ public class ProxyConfigController {
 		logger.info("Proxy Modify End");	
 		
 		return retMap;
-	}
-	
-	@RequestMapping(value={"/proxyConfigSync"}, method=RequestMethod.POST)
-	public @ResponseBody Map<String, String> naproxySyncProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> proxy, HttpSession httpSession) {
-		String sourceIP = CommonUtil.getIp(req);
-		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String msg = (String) proxy.get("msg");
-		String strResult = "fail";
-		HashMap<String, String> retMap = new HashMap<>();
-		
-		try {
-			String[] na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",");
-			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
-			String command = ConstUtil.getCommand("db", "config_proxy");
-			String socketRet = "fail";
-			RpcUtil rpcUtil = new RpcUtil();
-
-			//CDS 동기화
-			if ( !proxy.get("tabId").toString().equals("#naproxy")) {
-				socketRet =SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, command, cds_ip);
-				if ( socketRet.contains("ok") ) {
-					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
-					if ( !socketRet.contains("ok") ) {
-						msg = "ReloadPolicy config : Fail CDS (N)";
-					}
-				}else {
-					msg = "ReloadPolicy config : Fail CDS (H)";
-				}
-			}
-			
-			//NA 동기화
-			if (proxy.get("tabId").toString() != "#cdsproxy") {
-				logger.info("Proxy Sync Start Mode("+userVO.getNa_pairmode()+")");
-				if ( socketRet.contains("ok") || proxy.get("tabId").toString().equals("#naproxy")) {
-					retMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONN_IN_H_PORT, "config_proxy");
-					if(!retMap.get("result").equals("ok")) {
-						msg = "ReloadPolicy config : Fail NA (H)";
-					}else {
-			               if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE ) {
-								retMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONN_IN_N_PORT, "config_proxy");
-								if(!retMap.get("result").equals("ok")) {
-									msg = "ReloadPolicy config : fail (N)";
-			            	   }
-			            	   else {
-				            	   strResult = "success";
-			            	   }
-			               }
-			               else {
-			            	   strResult = "success";
-			               }
-			        }
-				}
-			}
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
-		} catch (Exception e) {
-			logger.error("Proxy Sync Err " + e);
-			retMap.put("msg", e.toString());
-			
-		}
-		
-		logger.info("Proxy Sync End");
-		retMap.put("result", strResult);
-		return retMap;
-		
 	}
 }

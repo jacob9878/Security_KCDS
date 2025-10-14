@@ -438,70 +438,6 @@ public class PolicyIpmacController {
 		return retMap;
 	}
 	
-	//동기화
-	@RequestMapping(value={"/policIpMacSync"}, method=RequestMethod.POST)
-	public @ResponseBody Map<String, String> policIpMacSync (HttpServletRequest req, HttpServletResponse res, 
-																@RequestBody Map<String, Object> policy, HttpSession httpSession) throws Exception {
-		String sourceIP = CommonUtil.getIp(req);
-		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String msg = (String) policy.get("msg");
-		String strResult = "fail";
-		RpcUtil rpcUtil = new RpcUtil();
-		HashMap<String, String> retMap = new HashMap<>();
-		
-		try {
-			String[] na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",");
-			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost") ;
-			String command = ConstUtil.getCommand("db", "ipmac");
-			String socketRet = "fail";
-
-			//CDS 동기화
-			if ( !policy.get("tabId").toString().equals("#naIpMac")) {
-				socketRet =SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, command, cds_ip);
-				if ( socketRet.contains("ok") ) {
-					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, command, cds_ip);
-					if ( !socketRet.contains("ok") ){
-						msg = "ReloadPolicy config : Fail CDS (H)";
-					}
-				}else {
-					msg = "ReloadPolicy config : Fail CDS (N)";
-				}
-			}
-			
-			//NA 동기화
-			if (policy.get("tabId").toString() != "#cdsIpMac") {
-				logger.info("Policy Sync Start Mode("+userVO.getNa_pairmode()+")");
-				if ( socketRet.contains("ok") || policy.get("tabId").toString().equals("#naIpMac")) {
-					retMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, na_ip[0], ConstUtil.CONN_IN_H_PORT, "policy");
-					if(!retMap.get("result").equals("ok")) {
-						msg = "ReloadPolicy config : Fail NA (H)";
-					}else {
-			               if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE ) {
-			            	   retMap = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONN_IN_N_PORT, "policy");
-			            	   if(!retMap.get("result").equals("ok")) {
-			            		   msg = "ReloadPolicy config : fail (N)";
-			            	   }
-			            	   else {
-				            	   strResult = "success";
-			            	   }
-			               }
-			               else {
-			            	   strResult = "success";
-			               }
-			        }
-				}
-			}
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
-		} catch (Exception e) {
-			logger.error("policIpMacSync Sync Err " + e);
-			retMap.put("msg", e.getMessage());
-		}
-		
-		logger.info("policIpMacSync Sync End");
-		retMap.put("result", strResult);
-		return retMap;
-	}
-	
 	/**
 	 * ip,domain list get
 	 * @param req
@@ -602,4 +538,104 @@ public class PolicyIpmacController {
 		
 		return map;
 	}
+
+//	private void SaveExcel(List<PolicyIpVO> listVO, String filePath) {
+//		try {
+//			Workbook workbook = new XSSFWorkbook();
+//			Sheet sheet = workbook.createSheet("정책 IP 관리");
+//
+//			for (int i=0;i<100;i++) { // 너비를 자동으로 맞춰줌 
+//				sheet.autoSizeColumn(i);
+//				sheet.setColumnWidth(i, (sheet.getColumnWidth(i))+1500 );
+//		    }
+//
+//		    //기본 설정
+//			CellStyle cellStyle = workbook.createCellStyle();
+//			cellStyle.setAlignment(HorizontalAlignment.CENTER);
+//			cellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+//			cellStyle.setBorderTop(BorderStyle.THIN);
+//			cellStyle.setBorderBottom(BorderStyle.THIN);
+//			cellStyle.setBorderLeft(BorderStyle.THIN);
+//			cellStyle.setBorderRight(BorderStyle.THIN);
+//		    cellStyle.setWrapText(true);
+//		    
+//		    //타이틀 설정
+//		    XSSFCellStyle titleCellStyle = (XSSFCellStyle) workbook.createCellStyle();
+//		    titleCellStyle.setAlignment(HorizontalAlignment.CENTER);
+//		    titleCellStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+//		    titleCellStyle.setBorderTop(BorderStyle.THIN);
+//		    titleCellStyle.setBorderBottom(BorderStyle.THIN);
+//		    titleCellStyle.setBorderLeft(BorderStyle.THIN);
+//		    titleCellStyle.setBorderRight(BorderStyle.THIN);
+//		    titleCellStyle.setWrapText(true);
+//		    
+//		    //font 설정
+//		    XSSFFont font = (XSSFFont) workbook.createFont();
+//		    font.setFontName("맑은 고딕");
+//		    titleCellStyle.setFont(font);
+//		    titleCellStyle.setFillForegroundColor(new XSSFColor(new byte[] {(byte) 234,(byte) 234,(byte) 234}, null));
+//		    titleCellStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+//		    
+//		    sheet.setDisplayGridlines(false);
+//
+//			// Column 너비 지정
+//			sheet.setColumnWidth(0, 3500); //방향
+//			sheet.setColumnWidth(1, 7000); //IP
+//			sheet.setColumnWidth(2, 3500); //사용여부
+//			sheet.setColumnWidth(3, 7000); //등록일시
+//			
+//			//Row 생성
+//			Row row = sheet.createRow(0);
+//
+//			// Cell 생성
+//			String [] colNames = { "방향", "IP", "사용여부", "등록일시"};
+//			for (int i = 0; i < colNames.length; i++) {
+//				Cell cell = row.createCell(i);
+//				cell.setCellValue(colNames[i]);
+//				cell.setCellStyle(titleCellStyle);
+//			}
+//
+//			int i = 0;
+//			for (PolicyIpVO vo : listVO) {
+//				row = sheet.createRow(i+1);
+//
+//				Cell cell = row.createCell(0);
+//				if (vo.getDirect() == 1 ) {
+//					cell.setCellValue("체계->연동");
+//		        } else if (vo.getDirect() == 2 ) {
+//		        	cell.setCellValue("연동->체계");
+//		        } else {
+//		        	cell.setCellValue(vo.getDirect());
+//		        }
+//				cell.setCellStyle(cellStyle);
+//
+//				cell = row.createCell(1);
+//				cell.setCellValue(vo.getIp());
+//				cell.setCellStyle(cellStyle);
+//				
+//				cell = row.createCell(2);
+//				if (vo.getUse_yn() == 1 ) {
+//		        	cell.setCellValue("사용");
+//		        } else {
+//		        	cell.setCellValue("미사용");
+//		        }
+//				cell.setCellStyle(cellStyle);
+//				
+//				cell = row.createCell(3);
+//				cell.setCellValue(vo.getIns_date());
+//				cell.setCellStyle(cellStyle);
+//				
+//				i++;
+//			}
+//
+//			File file = new File(filePath);
+//			FileOutputStream fileOutput = new FileOutputStream(file);
+//			workbook.write(fileOutput);
+//			fileOutput.close();
+//
+//			workbook.close();
+//		} catch(Exception ex) {
+//			ex.printStackTrace();
+//		}
+//	}
 }
