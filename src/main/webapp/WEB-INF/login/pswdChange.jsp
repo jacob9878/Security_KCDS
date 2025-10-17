@@ -1,11 +1,8 @@
 <%@page import="com.secrab.na.vo.AdmUserVO"%>
 <%@page import="com.secrab.na.session.SessionConfig"%>
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ taglib uri="http://java.sun.com/jstl/core_rt" prefix="c"%>
 <% 
 	AdmUserVO vo = (AdmUserVO) session.getAttribute(SessionConfig.USER_INFO_KEY);
 %>
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -29,20 +26,20 @@
 					<p><img src="/img/logo.png" alt="logo"></p>
 				</div>
 	      		<div class="login_body">
-	                <p class="login_notice">※ Password 사용기간이 만료되었습니다.</p>
+	                <p class="login_notice">${msgs.LO013}</p>
 	                <div class="login_form">
 	                	<input type="text" name="id" style="display: none;" value="${ret.id}"/>
 	                    <div class="login_form_group">
-	                    	<input type="password" id="userPwd" name="pswd" class="login_input" tabindex="2" placeholder="PASSWORD" autocomplete="off"/>
+	                    	<input type="password" id="userPwd" name="pswd" class="login_input" tabindex="2" placeholder="${msgs.TX002}" autocomplete="off"/>
 	                    </div>
 	                    <div class="login_form_group">
-	                    	<input type="password" id="userPwd2" name="pswd2" class="login_input" tabindex="2" placeholder="PASSWORD확인" autocomplete="off"/>
+	                    	<input type="password" id="userPwd2" name="pswd2" class="login_input" tabindex="2" placeholder="${msgs.TX003}" autocomplete="off"/>
 	                    </div>
 	                </div>
 	                <p class="login_err">&nbsp;${ret.error}</p>
 	                <input type="hidden" id="modalPswdLen" name="modalPswdLen" value="<% out.print(vo.getPswd_len()); %>" />
 	                
-	                <button id="loginSubmit" type="submit" class="login_btn" tabindex="4">변경</button>
+	                <button id="loginSubmit" type="submit" class="login_btn" tabindex="4">${msgs.TX230}</button>
 	            </div>
 	      	</div>
 	      	<div class="copyright">

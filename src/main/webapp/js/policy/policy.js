@@ -630,6 +630,7 @@ $(document).on('click', '#modalSyncOkBtn', function(e) {
 	e.stopImmediatePropagation();
 	var tabId = $("#tabId").val();
 	var msg = msgs.MN011+msgs.TX011+msgs.TX054;
+	$('#syncModal').modal('hide');
 	$("#syncTag").val("true");
 	var dataObj = {
 			tabId : tabId,

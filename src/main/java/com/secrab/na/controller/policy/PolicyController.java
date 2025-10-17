@@ -369,7 +369,6 @@ public class PolicyController {
 						}
 						catch( Exception e) {
 							logger.error("policyListInfo ERROR");
-							logger.error(e.getStackTrace().toString());
 							mav.setViewName("error/405");
 						}
 						mav.addObject("policyListInfo", vo);
@@ -431,7 +430,6 @@ public class PolicyController {
 		} else {
 			mav.setViewName("error/405");
 		}
-		
 		return mav;
 	}
 	
