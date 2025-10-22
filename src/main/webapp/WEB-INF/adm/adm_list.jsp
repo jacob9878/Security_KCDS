@@ -57,9 +57,9 @@
 											    <th>${msgs.TX082}</th>
 											    <td>
 													<select id="selectAdmLevel" name="selectAdmLevel" class="form-control">
-													  <option value="0">전체</option>
-													  <option value="1" <c:if test="${admListInfo.selectAdmLevel eq 1}">selected</c:if>>Lv1</option>
-													  <option value="2" <c:if test="${admListInfo.selectAdmLevel eq 2}">selected</c:if>>Lv2</option>
+													  <option value="0">${msgs.TX036}</option>
+													  <option value="1" <c:if test="${admListInfo.selectAdmLevel eq 1}">selected</c:if>>${msgs.TX231}</option>
+													  <option value="2" <c:if test="${admListInfo.selectAdmLevel eq 2}">selected</c:if>>${msgs.TX232}</option>
 													</select>
 											    </td>
 											    <th>${msgs.TX186}</th>
@@ -85,14 +85,14 @@
 	                            	
 	                          		<div class="listBox">
 	                          			<div class="page_count">
-										  	<div class="total_box">Total <c:out value="${admListInfo.count}" /></div>
+										  	<div class="total_box">${msgs.TX033} <c:out value="${admListInfo.count}" /></div>
 										  	
 										  	<select class="page_box" id="pageNumList" name="listCount">
-												<option value="10" <c:out value="${admListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
-												<option value="20" <c:out value="${admListInfo.listCount eq '20'?'selected':''}"/>>20개씩</option>
-												<option value="30" <c:out value="${admListInfo.listCount eq '30'?'selected':''}"/>>30개씩</option>
-												<option value="40" <c:out value="${admListInfo.listCount eq '40'?'selected':''}"/>>40개씩</option>
-												<option value="50" <c:out value="${admListInfo.listCount eq '50'?'selected':''}"/>>50개씩</option>				 								
+												<option value="10" <c:out value="${admListInfo.listCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+												<option value="20" <c:out value="${admListInfo.listCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
+												<option value="30" <c:out value="${admListInfo.listCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>
+												<option value="40" <c:out value="${admListInfo.listCount eq '40'?'selected':''}"/>>40${msgs.TX032}</option>
+												<option value="50" <c:out value="${admListInfo.listCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>				 								
 											</select>
 										</div>
 										
@@ -150,10 +150,10 @@
 																<td><c:out value="${admList.hp}" /></td>
 																<c:choose>
 																	<c:when test="${admList.level eq '1'}">
-																		<td>Lv1</td>
+																		<td>${msgs.TX231}</td>
 																	</c:when>
 																	<c:when test="${admList.level eq '2'}">
-																		<td>Lv2</td>
+																		<td>${msgs.TX232}</td>
 																	</c:when>
 																	<c:when test="${admList.level eq '999'}">
 																		<td>${msgs.TX191}</td>
@@ -239,8 +239,8 @@
 			        		<span class="madalSub admSub">* ${msgs.TX082}</span>
 			        		<select class="form-control modalInput" id="modalAdmLevel" name="modalAdmLevel">
 								<option value="">${msgs.TX041}</option>
-							  	<option value="1">Lv1</option>
-							  	<option value="2">Lv2</option>
+							  	<option value="1">${msgs.TX231}</option>
+							  	<option value="2">${msgs.TX232}</option>
 							</select>
 			        	</li>
 			        	<li>
@@ -407,9 +407,9 @@
 			      </div>
 			      <div class="modal-body">
 			        <ul>
-			        	<p class="admPswdChkModalText">${msgs.DI036}</p>
+			        	<p class="admPswdChkModalText">* ${msgs.DI036}</p>
 			        	<li>
-			        		<span class="admPswdMadalSub">* ${msgs.DI036}</span>
+			        		<span class="admPswdMadalSub">* ${msgs.TX002}</span>
 							<input class="form-control modalInput" type="password" id="admPswdChk" name="admPswdChk" onkeyup="enterKeyEvent('admPswd')" />
 						</li>
 			        	
@@ -418,7 +418,7 @@
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
-			        <button type="button" class="btn btn-default" id="admPswdChkModalBtn" data-dismiss="modal" onclick="admPswdChkModalBtn()">${msgs.DI002}</button>
+			        <button type="button" class="btn btn-default" id="admPswdChkModalBtn" onclick="admPswdChkModalBtn()">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>

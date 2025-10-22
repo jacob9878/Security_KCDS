@@ -110,10 +110,10 @@
 																<td><c:out value="${admIpList.ip}" /></td>
 																<c:choose>
 																	<c:when test="${admIpList.level eq '1'}">
-																		<td>Lv1</td>
+																		<td>${msgs.TX231}</td>
 																	</c:when>
 																	<c:when test="${admIpList.level eq '2'}">
-																		<td>Lv2</td>
+																		<td>${msgs.TX232}</td>
 																	</c:when>
 																	<c:when test="${admIpList.level eq '999'}">
 																		<td>${msgs.TX191}</td>
@@ -175,8 +175,8 @@
 			        		<span class="madalSub">* ${msgs.TX082}</span>
 			        		<select class="form-control modalInput" id="modalAdmIpLevel" name="modalAdmIpLevel">
 								<option value="">${msgs.TX041}</option>
-							  	<option value="1">Lv1</option>
-							  	<option value="2">Lv2</option>
+							  	<option value="1">${msgs.TX231}</option>
+							  	<option value="2">${msgs.TX232}</option>
 							</select>
 			        	</li>
 			        	<li>

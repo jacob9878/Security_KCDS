@@ -312,10 +312,10 @@ function modalRegistBtn(){
 							    var result = myJObject.result;
 							    
 							   	if(result == "success"){
-							   		alert(msgs.TX008+ AL001);
+							   		alert(msgs.TX008+ msgs.AL001);
 							   		window.location.reload();
 							   	} else {
-							   		alert(msgs.TX008+ AL001);
+							   		alert(msgs.TX008+ msgs.AL001);
 							   	}
 							}
 						});
