@@ -15,12 +15,14 @@
 		AND c.grp='protocol'
 		<if test="selectPolicyName != '' and selectPolicyName != null">AND p.name like CONCAT('%',#{selectPolicyName},'%')</if>
 		<if test="selectPolicyDirect > 0">AND p.direct = #{selectPolicyDirect}</if>
-		<if test="selectPolicyUse > 0">AND p.use_yn = #{selectPolicyUse}</if>
+		<if test="selectPolicyUse > -1">AND p.use_yn = #{selectPolicyUse}</if>
 		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p.s_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
 		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND p.b_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
 		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p.d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
 		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND c.grp_name like CONCAT('%',#{selectL4Protocol},'%')</if>
-		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND c.key_code like CONCAT('%',#{selectL7Protocol},'%')</if>
+		<if test="selectL4Protocol != '' and selectL4Protocol != null and selectL7Protocol != '' and selectL7Protocol != null">
+			AND c.key_code like CONCAT('%',#{selectL7Protocol},'%')
+		</if>
 		ORDER BY policy_no
 		LIMIT #{pageIndex}, #{listCount}
 	</select>
@@ -35,17 +37,19 @@
 		AND c.grp='protocol'
 		<if test="selectPolicyName != '' and selectPolicyName != null">AND name like CONCAT('%',#{selectPolicyName},'%')</if>
 		<if test="selectPolicyDirect > 0">AND p.direct = #{selectPolicyDirect}</if>
-		<if test="selectPolicyUse > 0">AND p.use_yn = #{selectPolicyUse}</if>
+		<if test="selectPolicyUse > -1">AND p.use_yn = #{selectPolicyUse}</if>
 		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p.s_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
 		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND p.b_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
 		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p.d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
 		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND c.grp_name like CONCAT('%',#{selectL4Protocol},'%')</if>
-		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND c.msg_code like CONCAT('%',#{selectL7Protocol},'%')</if>
+		<if test="selectL4Protocol != '' and selectL4Protocol != null and selectL7Protocol != '' and selectL7Protocol != null">
+			AND c.msg_code like CONCAT('%',#{selectL7Protocol},'%')
+		</if>
 	</select>
 	
 	<select id="selectUnionPolicy" resultType="PolicyVO">
 		SELECT
-			p1.*
+			p.*
 			,concat(c.grp_name, '_',c.msg_code) AS protocol_text
 		FROM 
 		(
@@ -69,7 +73,7 @@
 		WHERE 1=1
 		AND p2.direct = 2
 		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p2.d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
-		<if test="selectPolicySrcIp != '' and selectPolicyDstIp == '' and selectPolicySrcIp != null">AND p2.d_ip = ""</if>
+		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null and selectPolicyDstIp == '' ">AND p2.d_ip = ""</if>
 		<if test="selectPolicyDstPort != '' and selectPolicyDstPort != null">AND p2.d_port like CONCAT('%',#{selectPolicyDstPort},'%')</if>
 		<if test="selectPolicySrcPort != '' and selectPolicyDstPort == '' and selectPolicyDstPort != null">AND p2.d_port = ""</if>
 		) p
@@ -79,11 +83,12 @@
 		AND c.grp='protocol'
 		<if test="selectPolicyName != '' and selectPolicyName != null">AND p.name like CONCAT('%',#{selectPolicyName},'%')</if>
 		<if test="selectPolicyDirect > 0">AND p.direct = #{selectPolicyDirect}</if>
-		<if test="selectPolicyUse > 0">AND p.use_yn = #{selectPolicyUse}</if>
+		<if test="selectPolicyUse > -1">AND p.use_yn = #{selectPolicyUse}</if>
 		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND c.grp_name like CONCAT('%',#{selectL4Protocol},'%')</if>
-		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND c.key_code like CONCAT('%',#{selectL7Protocol},'%')</if>
+		<if test="selectL4Protocol != '' and selectL4Protocol != null and selectL7Protocol != '' and selectL7Protocol != null">
+			AND c.key_code like CONCAT('%',#{selectL7Protocol},'%')
+		</if>
 		ORDER BY policy_no
-		LIMIT #{pageIndex}, #{listCount}
 	</select>
 	
 	<select id="selectUnionPolicyCnt" resultType="int">
@@ -99,7 +104,9 @@
 		WHERE 1=1
 		AND p1.direct = 1
 		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p1.s_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
+		<if test="selectPolicyDstIp != '' and selectPolicySrcIp == '' and selectPolicySrcIp != null">AND p1.s_ip = ""</if>
 		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND p1.b_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
+		<if test="selectPolicyDstPort != '' and selectPolicySrcPort == '' and selectPolicySrcPort != null">AND p1.s_port = ""</if>
 		UNION DISTINCT
 		SELECT 
 			p2.*
@@ -109,7 +116,8 @@
 		WHERE 1=1
 		AND p2.direct = 2
 		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p2.d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
-		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p2.d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
+		<if test="selectPolicyDstPort != '' and selectPolicyDstPort != null">AND p2.d_port like CONCAT('%',#{selectPolicyDstPort},'%')</if>
+		<if test="selectPolicySrcPort != '' and selectPolicyDstPort == '' and selectPolicyDstPort != null">AND p2.d_port = ""</if>
 		) p
 		LEFT JOIN code c
 		ON p.protocol  = c.key_code
@@ -117,9 +125,11 @@
 		AND c.grp='protocol'
 		<if test="selectPolicyName != '' and selectPolicyName != null">AND p.name like CONCAT('%',#{selectPolicyName},'%')</if>
 		<if test="selectPolicyDirect > 0">AND p.direct = #{selectPolicyDirect}</if>
-		<if test="selectPolicyUse > 0">AND p.use_yn = #{selectPolicyUse}</if>
+		<if test="selectPolicyUse > -1">AND p.use_yn = #{selectPolicyUse}</if>
 		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND c.grp_name like CONCAT('%',#{selectL4Protocol},'%')</if>
-		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND c.key_code like CONCAT('%',#{selectL7Protocol},'%')</if>
+		<if test="selectL4Protocol != '' and selectL4Protocol != null and selectL7Protocol != '' and selectL7Protocol != null">
+			AND c.key_code like CONCAT('%',#{selectL7Protocol},'%')
+		</if>
 	</select>
 	
 	
@@ -228,7 +238,7 @@
 		WHERE 1=1
 		<if test="selectPolicyName != '' and selectPolicyName != null">AND name like CONCAT('%',#{selectPolicyName},'%')</if>
 		<if test="selectCdsPolicyDirect > 0">AND direct = #{selectCdsPolicyDirect}</if>
-		<if test="selectPolicyUse > 0">AND use_yn = #{selectPolicyUse}</if>
+		<if test="selectPolicyUse > -1">AND use_yn = #{selectPolicyUse}</if>
 		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND s_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
 		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
 		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND b_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>

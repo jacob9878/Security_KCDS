@@ -199,15 +199,11 @@ public class PolicyController {
 								vo.setListCount(listCount*100);
 							}
 							else {
-								if (userVO2.getNa_pairmode() == ConstUtil.SINGLE_MODE && searchFlag) {
-									nTotalCount = policyMapper.selectUnionPolicyCnt(vo);
-								}
-								else {
+								if ( !(userVO2.getNa_pairmode() == ConstUtil.SINGLE_MODE && searchFlag) ) {
 									nTotalCount = policyMapper.selectPolicyCnt(vo);
 								}
-								
 								nTotalPages = (nTotalCount%listCount) > 0 ? (nTotalCount/listCount) + 1 : (nTotalCount/listCount);
-								if ( nTotalPages < vo.getNaPage() ) {
+								if ( nTotalPages < vo.getPage() ) {
 									vo.setPage(1);
 								}
 								vo.setPageIndex((vo.getPage() - 1) * listCount);
@@ -232,20 +228,41 @@ public class PolicyController {
 										Set<Integer> idxSet = new HashSet<>();
 										for (PolicyVO naVo : naList) {
 										    idxSet.add(naVo.getPolicy_no());
-										    commonPolicyList.add(naVo);
+											if( ((vo.getSelectPolicySrcIp() != "" || vo.getSelectPolicySrcPort() != "") && naVo.getDirect() == 1) 
+												|| ((vo.getSelectPolicyDstIp() != "" || vo.getSelectPolicyDstPort() != "") && naVo.getDirect() == 2)) {
+												commonPolicyList.add(naVo);
+											}
 										}
 		
 										for (PolicyVO cdsVo : cdsList) {
-										    if (!idxSet.contains(cdsVo.getIdx())) {
-										    	List<PolicyVO> na = policyMapper.selectPolicyModifyView(new HashMap<String, Object>() {
+											if( ((vo.getSelectPolicySrcIp() != "" || vo.getSelectPolicySrcPort() != "") && cdsVo.getConnection_dir() == 2) 
+												|| ((vo.getSelectPolicyDstIp() != "" || vo.getSelectPolicyDstPort() != "") && cdsVo.getConnection_dir() == 1)) {
+									    		List<PolicyVO> na = policyMapper.selectPolicyModifyView(new HashMap<String, Object>() {
 										    		private static final long serialVersionUID = 1L;
-										    		{put("idx", cdsVo.getIdx());}});
-										        commonPolicyList.add(na.get(0));
-										    }
+										    		{put("idx", cdsVo.getIdx());}
+										    	});
+									    		if ( na.size() > 0 ) {
+									    			commonPolicyList.add(na.get(0));
+									    		}
+											}
 										}
 									}
 								}catch (Exception e) {
-									logger.info("CDS DB Connect Fail!");
+									logger.error("CDS DB Connect Fail!");
+									e.printStackTrace();
+								}
+								
+								// single Mode page
+								nTotalCount = commonPolicyList.size();
+								nTotalPages = (nTotalCount%listCount) > 0 ? (nTotalCount/listCount) + 1 : (nTotalCount/listCount);
+								if ( nTotalPages < vo.getPage() ) {
+									vo.setPage(1);
+								}
+								
+								if ( vo.getPage() > 1 ) {
+									for (int i = 0; i < listCount*vo.getPage(); i++) {
+										commonPolicyList.remove(i);
+									}
 								}
 							}
 							else {
@@ -281,7 +298,7 @@ public class PolicyController {
 								try {
 									cdsTotalCount = cdsPolicyMapper.selectPolicyCnt(vo);
 								}catch (Exception e) {
-									logger.info("CDS DB Connect Fail!");
+									logger.error("CDS DB Connect Fail!");
 								}
 								cdsTotalPages = (cdsTotalCount%vo.getCdsListCount()) > 0 ? (cdsTotalCount/vo.getCdsListCount()) + 1 : (cdsTotalCount/vo.getCdsListCount());
 								if ( cdsTotalPages < vo.getCdsPage() ) {
@@ -296,7 +313,7 @@ public class PolicyController {
 							try {
 								cdsPolicyList =  cdsPolicyMapper.selectPolicy(vo);
 							}catch (Exception e) {
-								logger.info("CDS DB Connect Fail!");
+								logger.error("CDS DB Connect Fail!");
 							}
 	
 							//공통 정책 리스트 생성
@@ -323,7 +340,7 @@ public class PolicyController {
 												}
 											}
 										}catch (Exception e) {
-											logger.info("CDS DB Connect Fail!");
+											logger.error("CDS DB Connect Fail!");
 										}
 								}
 								//출발지 , 목적지 Option 텍스트 생성

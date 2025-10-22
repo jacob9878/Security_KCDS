@@ -96,7 +96,7 @@
 			WHERE 1=1
 			AND p2.connection_dir = 1
 			<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p2.dst_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
-			<if test="selectPolicySrcIp != '' and selectPolicyDstIp == '' and selectPolicySrcIp != null">AND p2.dst_ip = ""</if>
+			<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null and selectPolicyDstIp == ''">AND p2.dst_ip = ""</if>
 			<if test="selectPolicyDstPort != '' and selectPolicyDstPort != null">AND p2.dst_port like CONCAT('%',#{selectPolicyDstPort},'%')</if>
 			<if test="selectPolicySrcPort != '' and selectPolicyDstPort == '' and selectPolicyDstPort != null">AND p2.dst_port = ""</if>
 		) p
