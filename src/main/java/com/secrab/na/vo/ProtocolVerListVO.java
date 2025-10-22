@@ -22,6 +22,7 @@ public class ProtocolVerListVO {
 	private String selectL4Protocol;
 	private String selectL7Protocol;
 	private String selectProtocolVer;
+	private Boolean syncTag;
 
 	/* 현재 페이지 */
 	private int page = 1;
