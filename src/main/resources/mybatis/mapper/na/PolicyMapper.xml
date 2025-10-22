@@ -61,9 +61,10 @@
 		WHERE 1=1
 		AND p1.direct = 1
 		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p1.s_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
-		<if test="selectPolicyDstIp != '' and selectPolicySrcIp == '' and selectPolicySrcIp != null">AND p1.s_ip = ""</if>
+		<if test="selectPolicyDstIp != '' and selectPolicySrcIp == '' and selectPolicySrcIp != null">AND p1.s_ip = ''</if>
 		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND p1.b_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
-		<if test="selectPolicyDstPort != '' and selectPolicySrcPort == '' and selectPolicySrcPort != null">AND p1.s_port = ""</if>
+		<if test="selectPolicyDstPort != '' and selectPolicySrcPort == '' and selectPolicySrcPort != null">AND p1.d_port = 0</if>
+		<if test="selectPolicyDstPort != '' and selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p1.b_port LIKE CONCAT('%',#{selectPolicyDstPort},'%')</if>
 		UNION DISTINCT
 		SELECT 
 			p2.*
@@ -73,9 +74,10 @@
 		WHERE 1=1
 		AND p2.direct = 2
 		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p2.d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
-		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null and selectPolicyDstIp == '' ">AND p2.d_ip = ""</if>
-		<if test="selectPolicyDstPort != '' and selectPolicyDstPort != null">AND p2.d_port like CONCAT('%',#{selectPolicyDstPort},'%')</if>
-		<if test="selectPolicySrcPort != '' and selectPolicyDstPort == '' and selectPolicyDstPort != null">AND p2.d_port = ""</if>
+		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null and selectPolicyDstIp == '' ">AND p2.d_ip = ''</if>
+		<if test="selectPolicyDstPort != '' and selectPolicyDstPort != null">AND p2.d_port LIKE CONCAT('%',#{selectPolicyDstPort},'%') or p2.b_port LIKE CONCAT('%',#{selectPolicyDstPort},'%')</if>
+		<if test="selectPolicySrcPort != '' and selectPolicyDstPort == '' and selectPolicyDstPort != null">AND p2.d_port = ''</if>
+		<if test="selectPolicyDstPort != '' and selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p2.b_port LIKE CONCAT('%',#{selectPolicySrcPort},'%')</if>
 		) p
 		LEFT JOIN code c
 		ON p.protocol  = c.key_code
@@ -103,10 +105,12 @@
 		FROM policy p1
 		WHERE 1=1
 		AND p1.direct = 1
-		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p1.s_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
+		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p1.s_ip LIKE CONCAT('%',#{selectPolicySrcIp},'%')</if>
 		<if test="selectPolicyDstIp != '' and selectPolicySrcIp == '' and selectPolicySrcIp != null">AND p1.s_ip = ""</if>
 		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND p1.b_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
-		<if test="selectPolicyDstPort != '' and selectPolicySrcPort == '' and selectPolicySrcPort != null">AND p1.s_port = ""</if>
+		<if test="selectPolicyDstPort != '' and selectPolicySrcPort == '' and selectPolicySrcPort != null">AND p1.d_port = ''</if>
+		<if test="selectPolicySrcPort != '' and selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p1.b_port LIKE CONCAT('%',#{selectPolicySrcPort},'%')</if>
+		<if test="selectPolicyDstPort != '' and selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p1.d_port LIKE CONCAT('%',#{selectPolicyDstPort},'%')</if>
 		UNION DISTINCT
 		SELECT 
 			p2.*
@@ -116,8 +120,10 @@
 		WHERE 1=1
 		AND p2.direct = 2
 		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p2.d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
-		<if test="selectPolicyDstPort != '' and selectPolicyDstPort != null">AND p2.d_port like CONCAT('%',#{selectPolicyDstPort},'%')</if>
-		<if test="selectPolicySrcPort != '' and selectPolicyDstPort == '' and selectPolicyDstPort != null">AND p2.d_port = ""</if>
+		<if test="selectPolicyDstPort != '' and selectPolicyDstPort != null">AND p2.d_port LIKE CONCAT('%',#{selectPolicyDstPort},'%') or ( p2.b_port LIKE CONCAT('%',#{selectPolicyDstPort},'%') AND p2.dst_port = 0 )</if>
+		<if test="selectPolicySrcPort != '' and selectPolicyDstPort == '' and selectPolicyDstPort != null">AND p2.d_port = ''</if>
+		<if test="selectPolicySrcPort != '' and selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p2.b_port LIKE CONCAT('%',#{selectPolicySrcPort},'%')</if>
+		<if test="selectPolicyDstPort != '' and selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p2.b_ip LIKE CONCAT('%',#{selectPolicySrcIp},'%')</if>
 		) p
 		LEFT JOIN code c
 		ON p.protocol  = c.key_code
