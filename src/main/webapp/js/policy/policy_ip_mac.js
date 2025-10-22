@@ -234,7 +234,7 @@ $(function() {
 			loc_text = $("#modalIpMacDomain option:selected").text(),
 			useyn_text = (enabled == 0) ? msgs.TX100 : msgs.TX099,
 			msg = msgs.MN016+" /"+tabId+" ["+mode_text+" : "+msgs.TX038+" : "+loc_text+", "+msgs.TX098+" : "+useyn_text+", "
-				  +msgs.TX034+" : "+ip+", "+msgs.TX091+" : "+mac+", "+msgs.TX101+" : "+label;
+				  +msgs.TX034+" : "+ip+", "+msgs.TX091+" : "+mac+", "+msgs.TX101+" : "+label+"]";
 		
 		var dataObj = {
 				idx: Number(idx),

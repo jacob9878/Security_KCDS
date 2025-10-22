@@ -400,7 +400,7 @@ public class PolicyIpmacController {
 																  @RequestBody Map<String, Object> ipMac, HttpSession httpSession) throws Exception{
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String msg = (String) ipMac.get("msg");
+		String msg = ipMac.get("msg").toString();
 		String strResult = "fail";
 		String tabId = (String) ipMac.get("tabId");
 		HashMap<String, String> retMap = new HashMap<>();
@@ -432,7 +432,7 @@ public class PolicyIpmacController {
 			retMap.put("msg", e.getMessage());
 		}
 		retMap.put("result", strResult);
-		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg+"/ Result : "+strResult));
+		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg+"/ Result : "+strResult));
 		logger.info("policyIpMacDelete Update End");
 		
 		return retMap;
