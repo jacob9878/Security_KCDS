@@ -82,7 +82,6 @@ $(function() {
 	$(".modifybtn").click(function(){
 		var tab =getTabId();
 		var idx = $(":input:radio[name=select"+tab+"SnatIpIdx]:checked").val();
-					console.log(idx);
 		var dataObj = {
 			idx : Number(idx),
 			tabId : $("#tabId").val()
@@ -150,9 +149,11 @@ $(function() {
 $(document).on('click', '#snatDelModal', function(e) {
 		e.stopImmediatePropagation();
 		var idx =$(":input:radio[name=select"+getTabId()+"SnatIpIdx]:checked").val();
+		var msg = msgs.MN045+" "+msgs.TX010+"[ "+msgs.TX112 + " : "+idx+"]";
 		var dataObj = {
 			idx : Number(idx),
-			tabId : $("#tabId").val()
+			tabId : $("#tabId").val(),
+			msg : msg
 		}
 		
 		$.ajax({
@@ -249,7 +250,7 @@ function cdsGoPage(page) {
 	search();
 }
 
-//수정 모달
+//등록 / 수정 모달
 function modalRegistBtn(){
 	var tab =getTabId(),
 		idx = (reg_mode == 0 ? 0 : $(":input:radio[name=select"+tab+"SnatIpIdx]:checked").val()),
@@ -292,7 +293,7 @@ function modalRegistBtn(){
 		$(".modalWarnText > span").text(retObj.msg);
 		return;
     }
-	
+	$('#snatModal').modal('hide');
 	//등록
 	if(reg_mode < 1) {
 		$.ajax({
@@ -312,7 +313,6 @@ function modalRegistBtn(){
 			    
 			 	if(result == "success"){
 				   	alert(msgs.TX008+msgs.AL001);
-					$('#snatModal').modal('hide');
 				   	$("#syncTag").val(false);
 				   	search();
 				} else {
@@ -338,7 +338,6 @@ function modalRegistBtn(){
 			    
 			   	if(result == "success"){
 			   		alert(msgs.TX009 + msgs.AL001);
-			   		$('#snatModal').modal('hide');
 			   		$("#syncTag").val(false);
 			   		search();
 			   	} else {

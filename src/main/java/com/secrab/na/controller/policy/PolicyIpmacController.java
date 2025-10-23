@@ -337,7 +337,7 @@ public class PolicyIpmacController {
 			retMap.put("msg", e.getMessage());
 		}
 		retMap.put("result", strResult);
-		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg+"/ Result : "+strResult));
+		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
 		logger.info("policyIpMacModify Update End");
 		
 		return retMap;
@@ -389,7 +389,7 @@ public class PolicyIpmacController {
 			retMap.put("msg", e.getMessage());
 		}
 		retMap.put("result", strResult);
-		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg+"/ Result : "+strResult));
+		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
 		logger.info("policyIpMacModify Update End");
 		
 		return retMap;
@@ -432,7 +432,7 @@ public class PolicyIpmacController {
 			retMap.put("msg", e.getMessage());
 		}
 		retMap.put("result", strResult);
-		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg+"/ Result : "+strResult));
+		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
 		logger.info("policyIpMacDelete Update End");
 		
 		return retMap;

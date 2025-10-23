@@ -46,7 +46,7 @@
 					</ul>
 						
 					<div class="excelDiv tabDiv">
-						<span id="snatIpSyncBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
+						<span id="snatIpSyncBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX011}"></span>
 						<input type="hidden" id="tabId" name="tabId" value="${tabId}"/>
 						<input type="hidden" id="syncTag" name="syncTag" value="${syncTag}"/>
 					</div>
@@ -77,14 +77,16 @@
 														<option value="0" <c:if test="${snatIpListInfo.selectSnatIpEnable eq 0}">selected</c:if>>${msgs.TX100}</option> 
 													</select>
 												</td>
-												<th>${msgs.TX220}</th>
+												<th>${msgs.TX219}</th>
 												<td>
 													<input class="form-control" type="text" id="inputSourceIp" name="inputSourceIp" value="${snatIpListInfo.inputSourceIp}">
 												</td>
-												<th>${msgs.TX222}</th>
+												<th>${msgs.TX221}</th>
 												<td>
 													<input class="form-control" type="text" id="inputNATIp" name="inputNATIp" value="${snatIpListInfo.inputNATIp}">
 												</td>
+											</tr>
+											<tr>
 												<th>${msgs.TX101}</th>
 												<td>
 													<input class="form-control" type="text" id="inputName" name="inputName" value="${snatIpListInfo.inputName}">
@@ -107,7 +109,7 @@
 		                            	
 		                          		<div class="listBox">
 		                          			<div class="page_count">
-											  	<div class="total_box">Total <c:out value="${snatIpListInfo.count}" /></div>
+											  	<div class="total_box">${msgs.TX033} <c:out value="${snatIpListInfo.count}" /></div>
 											  	
 											  	<select class="page_box" id="pageNumList" name="listCount">
 													<option value="10" <c:out value="${snatIpListInfo.listCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
@@ -135,8 +137,8 @@
 												            <th width="4%">No</th>
 												            <th width="5%">${msgs.TX038}</th>
 												            <th width="5%">${msgs.TX098}</th>
-												            <th width="15%">${msgs.TX220}</th>
-												            <th width="15%">${msgs.TX222}</th>
+												            <th width="15%">${msgs.TX219}</th>
+												            <th width="15%">${msgs.TX221}</th>
 												            <th width="20%">${msgs.TX101}</th>
 												          </tr>
 												      </thead>
@@ -211,19 +213,19 @@
 															  	<option value="1" <c:if test="${snatIpListInfo.selectNaSnatIpLocation eq 1}">selected</c:if>>H</option>
 															  	<option value="2" <c:if test="${snatIpListInfo.selectNaSnatIpLocation eq 2}">selected</c:if>>N</option>
 															</select></td>
-													    <th>사용여부</th>
+													    <th>${msgs.TX098}</th>
 														<td>
 															<select id="selectNaSnatIpEnable" name="selectNaSnatIpEnable" class="form-control">
 																<option value="-1">${msgs.TX098}</option>
-																<option value="1" <c:if test="${snatIpListInfo.selectNaSnatIpEnable eq 1}">selected</c:if>>사용</option>
-																<option value="0" <c:if test="${snatIpListInfo.selectNaSnatIpEnable eq 0}">selected</c:if>>미사용</option> 
+																<option value="1" <c:if test="${snatIpListInfo.selectNaSnatIpEnable eq 1}">selected</c:if>>${msgs.TX099}</option>
+																<option value="0" <c:if test="${snatIpListInfo.selectNaSnatIpEnable eq 0}">selected</c:if>>${msgs.TX100}</option> 
 															</select>
 														</td>
-														<th>${msgs.TX220}</th>
+														<th>${msgs.TX219}</th>
 														<td>
 															<input class="form-control" type="text" id="inputNaSourceIp" name="inputNaSourceIp" value="${snatIpListInfo.inputNaSourceIp}">
 														</td>
-														<th>${msgs.TX222}</th>
+														<th>${msgs.TX221}</th>
 														<td>
 															<input class="form-control" type="text" id="inputNaNATIp" name="inputNaNATIp" value="${snatIpListInfo.inputNaNATIp}">
 														</td>
@@ -278,8 +280,8 @@
 													            <th width="4%">No</th>
 													            <th width="5%">${msgs.TX038}</th>
 													            <th width="5%">${msgs.TX098}</th>
-													            <th width="15%">${msgs.TX220}</th>
-													            <th width="15%">${msgs.TX222}</th>
+													            <th width="15%">${msgs.TX219}</th>
+													            <th width="15%">${msgs.TX221}</th>
 													            <th width="20%">${msgs.TX101}</th>
 												          	</tr>
 													     </thead>
@@ -516,13 +518,13 @@
 			        		<input class="form-control modalInput" type="text" id="modalNatIp" name="modalNatIp" />
 			        	</li>
 			        	<li>
-			        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} : <span></span></p>
+			        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030}<span></span></p>
 			        	</li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="modalRegistBtn()" data-dismiss="modal">${msgs.TX008}</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="modalRegistBtn()">${msgs.TX008}</button>
 			      </div>
 			    </div>
 			  </div>

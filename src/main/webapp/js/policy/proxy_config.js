@@ -228,9 +228,7 @@ $(function() {
 		var pkey = $("#modalProxyConfigKey").val(),
 		value="",
 		filter = $("#valueFilter").val(),
-		note = $('#modalProxyConfigNote').val(),
 		location = $('#modalNaProxyLocation').val(),
-		msg = msgs.MN044+" "+msgs.TX009+"[ "+msgs.TX038+" : "+location+", "+msgs.TX195+" : "+pkey+", "+msgs.TX196+" : "+note,
 		tabId = $("#tabId").val(),
 		locationValue;
 		
@@ -278,6 +276,7 @@ $(function() {
 		    }
 		}
 
+		var msg = msgs.MN044+" "+msgs.TX009+"[ "+msgs.TX038+" : "+location+", "+msgs.TX195+" : "+pkey+", "+msgs.TX122+" : "+value+"]";
 		var dataObj = {
 			location: Number(locationValue),
 			pkey: pkey,
