@@ -48,96 +48,71 @@
 	</select>
 	
 	<select id="selectUnionPolicy" resultType="PolicyVO">
-		SELECT
-			p.*
-			,concat(c.grp_name, '_',c.msg_code) AS protocol_text
-		FROM 
-		(
 		SELECT 
-			p1.*
-		    , ( SELECT version FROM protocol_version WHERE version_idx = p1.flow_in) AS flow_in_ver
-		    , ( SELECT version FROM protocol_version WHERE version_idx = p1.flow_out ) AS flow_out_ver
-		FROM policy p1
-		WHERE 1=1
-		AND p1.direct = 1
-		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p1.s_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
-		<if test="selectPolicyDstIp != '' and selectPolicySrcIp == '' and selectPolicySrcIp != null">AND p1.s_ip = ''</if>
-		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND p1.b_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
-		<if test="selectPolicyDstPort != '' and selectPolicySrcPort == '' and selectPolicySrcPort != null">AND p1.d_port = 0</if>
-		<if test="selectPolicyDstPort != '' and selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p1.b_port LIKE CONCAT('%',#{selectPolicyDstPort},'%')</if>
-		UNION DISTINCT
-		SELECT 
-			p2.*
-		    , ( SELECT version FROM protocol_version WHERE version_idx = p2.flow_in) AS flow_in_ver
-		    , ( SELECT version FROM protocol_version WHERE version_idx = p2.flow_out ) AS flow_out_ver
-		FROM policy p2
-		WHERE 1=1
-		AND p2.direct = 2
-		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p2.d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
-		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null and selectPolicyDstIp == '' ">AND p2.d_ip = ''</if>
-		<if test="selectPolicyDstPort != '' and selectPolicyDstPort != null">AND p2.d_port LIKE CONCAT('%',#{selectPolicyDstPort},'%') or p2.b_port LIKE CONCAT('%',#{selectPolicyDstPort},'%')</if>
-		<if test="selectPolicySrcPort != '' and selectPolicyDstPort == '' and selectPolicyDstPort != null">AND p2.d_port = ''</if>
-		<if test="selectPolicyDstPort != '' and selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p2.b_port LIKE CONCAT('%',#{selectPolicySrcPort},'%')</if>
+		    p.*,
+		    CONCAT(c.grp_name, '_', c.msg_code) AS protocol_text
+		FROM (
+		    SELECT 
+		        p1.*,
+		        pv_in.version  AS flow_in_ver,
+		        pv_out.version AS flow_out_ver
+		    FROM policy p1
+		    LEFT JOIN protocol_version pv_in  ON pv_in.version_idx  = p1.flow_in
+		    LEFT JOIN protocol_version pv_out ON pv_out.version_idx = p1.flow_out
+		    WHERE p1.direct = 1
+		    <if test="selectPolicySrcIp != null and selectPolicySrcIp != ''">
+		        AND p1.s_ip LIKE CONCAT('%', #{selectPolicySrcIp}, '%')
+		    </if>
+		    <if test="selectPolicySrcPort != null and selectPolicySrcPort != ''">
+		        AND p1.b_port LIKE CONCAT('%', #{selectPolicySrcPort}, '%')
+		    </if>
+		    <if test="selectPolicySrcPort != null and selectPolicySrcPort != '' and 
+		    		  selectPolicyDstPort != null and selectPolicyDstPort != ''">
+		        AND (p1.d_port LIKE CONCAT('%', #{selectPolicyDstPort}, '%')
+		        OR  p1.b_port LIKE CONCAT('%', #{selectPolicyDstPort}, '%'))
+		    </if>
+		    UNION DISTINCT
+		    SELECT 
+		        p2.*,
+		        pv_in.version  AS flow_in_ver,
+		        pv_out.version AS flow_out_ver
+		    FROM policy p2
+		    LEFT JOIN protocol_version pv_in  ON pv_in.version_idx  = p2.flow_in
+		    LEFT JOIN protocol_version pv_out ON pv_out.version_idx = p2.flow_out
+		    WHERE p2.direct = 2
+		    <if test="selectPolicyDstIp != null and selectPolicyDstIp != ''">
+		        AND p2.d_ip LIKE CONCAT('%', #{selectPolicyDstIp}, '%')
+		    </if>
+		    <if test="selectPolicyDstPort != null and selectPolicyDstPort != ''">
+		        AND (p2.d_port LIKE CONCAT('%', #{selectPolicyDstPort}, '%')
+		          OR  p2.b_port LIKE CONCAT('%', #{selectPolicyDstPort}, '%'))
+		    </if>
+		    <if test="selectPolicySrcPort != null and selectPolicySrcPort != '' and
+		    		  selectPolicyDstPort != null and selectPolicyDstPort != ''">
+		        AND p2.b_port LIKE CONCAT('%', #{selectPolicySrcPort}, '%')
+		    </if>
 		) p
-		LEFT JOIN code c
-		ON p.protocol  = c.key_code
+		LEFT JOIN code c 
+		ON p.protocol = c.key_code 
+		AND c.grp = 'protocol'
 		WHERE 1=1
-		AND c.grp='protocol'
-		<if test="selectPolicyName != '' and selectPolicyName != null">AND p.name like CONCAT('%',#{selectPolicyName},'%')</if>
-		<if test="selectPolicyDirect > 0">AND p.direct = #{selectPolicyDirect}</if>
-		<if test="selectPolicyUse > -1">AND p.use_yn = #{selectPolicyUse}</if>
-		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND c.grp_name like CONCAT('%',#{selectL4Protocol},'%')</if>
-		<if test="selectL4Protocol != '' and selectL4Protocol != null and selectL7Protocol != '' and selectL7Protocol != null">
-			AND c.key_code like CONCAT('%',#{selectL7Protocol},'%')
+		<if test="selectPolicyName != null and selectPolicyName != ''">
+		    AND p.name LIKE CONCAT('%', #{selectPolicyName}, '%')
 		</if>
-		ORDER BY policy_no
-	</select>
-	
-	<select id="selectUnionPolicyCnt" resultType="int">
-		SELECT
-			count(*)
-		FROM 
-		(
-		SELECT 
-			p1.*
-		    , ( SELECT version FROM protocol_version WHERE version_idx = p1.flow_in) AS flow_in_ver
-		    , ( SELECT version FROM protocol_version WHERE version_idx = p1.flow_out ) AS flow_out_ver
-		FROM policy p1
-		WHERE 1=1
-		AND p1.direct = 1
-		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p1.s_ip LIKE CONCAT('%',#{selectPolicySrcIp},'%')</if>
-		<if test="selectPolicyDstIp != '' and selectPolicySrcIp == '' and selectPolicySrcIp != null">AND p1.s_ip = ""</if>
-		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND p1.b_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
-		<if test="selectPolicyDstPort != '' and selectPolicySrcPort == '' and selectPolicySrcPort != null">AND p1.d_port = ''</if>
-		<if test="selectPolicySrcPort != '' and selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p1.b_port LIKE CONCAT('%',#{selectPolicySrcPort},'%')</if>
-		<if test="selectPolicyDstPort != '' and selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p1.d_port LIKE CONCAT('%',#{selectPolicyDstPort},'%')</if>
-		UNION DISTINCT
-		SELECT 
-			p2.*
-		    , ( SELECT version FROM protocol_version WHERE version_idx = p2.flow_in) AS flow_in_ver
-		    , ( SELECT version FROM protocol_version WHERE version_idx = p2.flow_out ) AS flow_out_ver
-		FROM policy p2
-		WHERE 1=1
-		AND p2.direct = 2
-		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p2.d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
-		<if test="selectPolicyDstPort != '' and selectPolicyDstPort != null">AND p2.d_port LIKE CONCAT('%',#{selectPolicyDstPort},'%') or ( p2.b_port LIKE CONCAT('%',#{selectPolicyDstPort},'%') AND p2.dst_port = 0 )</if>
-		<if test="selectPolicySrcPort != '' and selectPolicyDstPort == '' and selectPolicyDstPort != null">AND p2.d_port = ''</if>
-		<if test="selectPolicySrcPort != '' and selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p2.b_port LIKE CONCAT('%',#{selectPolicySrcPort},'%')</if>
-		<if test="selectPolicyDstPort != '' and selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p2.b_ip LIKE CONCAT('%',#{selectPolicySrcIp},'%')</if>
-		) p
-		LEFT JOIN code c
-		ON p.protocol  = c.key_code
-		WHERE 1=1
-		AND c.grp='protocol'
-		<if test="selectPolicyName != '' and selectPolicyName != null">AND p.name like CONCAT('%',#{selectPolicyName},'%')</if>
-		<if test="selectPolicyDirect > 0">AND p.direct = #{selectPolicyDirect}</if>
-		<if test="selectPolicyUse > -1">AND p.use_yn = #{selectPolicyUse}</if>
-		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND c.grp_name like CONCAT('%',#{selectL4Protocol},'%')</if>
-		<if test="selectL4Protocol != '' and selectL4Protocol != null and selectL7Protocol != '' and selectL7Protocol != null">
-			AND c.key_code like CONCAT('%',#{selectL7Protocol},'%')
+		<if test="selectPolicyDirect != null and selectPolicyDirect > 0">
+		    AND p.direct = #{selectPolicyDirect}
 		</if>
+		<if test="selectPolicyUse != null and selectPolicyUse > -1">
+		    AND p.use_yn = #{selectPolicyUse}
+		</if>
+		<if test="selectL4Protocol != null and selectL4Protocol != ''">
+		    AND c.grp_name LIKE CONCAT('%', #{selectL4Protocol}, '%')
+		</if>
+		<if test="selectL7Protocol != null and selectL7Protocol != ''">
+		    AND c.key_code LIKE CONCAT('%', #{selectL7Protocol}, '%')
+		</if>
+		ORDER BY p.policy_no
 	</select>
-	
 	
 	<select id="selectPolicyNo" parameterType="PolicyVO" resultType="int">
 		SELECT 
