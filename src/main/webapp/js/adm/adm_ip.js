@@ -2,35 +2,19 @@
 var mode = 0;
 
 $(function() {
-	var csrfToken = $("meta[name='_csrf']").attr("content");
-	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
-		if (options['type'].toLowerCase() === "post") {
-			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
-		}
-	});
-
 	$("#pageNumList").change(function(){
-		var page = $("#page").val(),
-			listCount = $("#pageNumList option:selected").val();
-		
-		var form = document.getElementById("admIpForm");
-		
-		document.getElementById("page").value = page;
-		
-		form.submit();
+		search();
 	});
 	
 	//등록 버튼
 	$("#admIpRegistBtn").click(function(){
 		modalClear();
-		
 		$('#admIpModal').modal('show');
 	});
 	
 	//수정 버튼
 	$("#admIpModifyBtn").click(function(){
 		var admIdx = $(":input:radio[name=selectAdmIpIdx]:checked").val();
-		
 		var dataObj = {
 				idx: Number(admIdx)
 		}
@@ -38,7 +22,6 @@ $(function() {
 		if(!admIdx){
 			$(".modalWarnMsg").text("* "+ msgs.TX175 + msgs.DI007);
 			$(".modalWarnSubMsg").text("* "+ msgs.DI067);
-			
 			$('#warnModal').modal('show');
 		} else {
 			$.ajax({
@@ -120,6 +103,7 @@ $(function() {
 
 //삭제 확인 버튼 클릭 시
 $(document).on('click', '#admIpDel', function(e) {
+	e.stopImmediatePropagation();
 	var idx = $(":input:radio[name=selectAdmIpIdx]:checked").val(),
 		ip = $(":input:radio[name=selectAdmIpIdx]:checked").parent().parent().children().eq(2).text(),
 		msg = msgs.MN010 + msgs.TX175+msgs.TX010 +" : "+ msgs.TX175 +" = " +ip;
@@ -146,7 +130,7 @@ $(document).on('click', '#admIpDel', function(e) {
 		    
 		   	if(result == "success"){
 		   		alert(msgs.TX010+msgs.AL001);
-		   		window.location.reload();
+		   		search();
 		   	} else {
 		   		alert(msgs.TX010+msgs.AL002);
 		   	}
@@ -158,18 +142,13 @@ $(document).on('click', '#admIpDel', function(e) {
 
 function search() {
 	var form = document.getElementById("admIpForm");
-
 	form.submit();
-
 	return false;
 }
 
 function goPage(page) {
-	var form = document.getElementById("admIpForm");
-	
-	document.getElementById("page").value = page;
-	
-	form.submit();
+	$("#page").val(page);
+	search();
 }
 
 function doExcel() {
@@ -211,9 +190,6 @@ function modalRegistBtn(){
 	
 	var retObj = nullChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-		
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
 		
@@ -223,15 +199,12 @@ function modalRegistBtn(){
 	//유효성 검사
 	retObj = validChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-        
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
 		
 		return;
     }
-	
+	$('#admIpModal').modal('hide');
 	//등록
 	if(mode < 1) {
 		//관리자 IP 중복체크
@@ -286,7 +259,7 @@ function modalRegistBtn(){
 										    
 										   	if(result == "success"){
 										   		alert(msgs.TX008+ msgs.AL001);
-										   		window.location.reload();
+										   		search();
 										   	} else {
 										   		alert(msgs.TX008+ msgs.AL002);
 										   	}
@@ -313,7 +286,7 @@ function modalRegistBtn(){
 							    
 							   	if(result == "success"){
 							   		alert(msgs.TX008+ msgs.AL001);
-							   		window.location.reload();
+							   		search();
 							   	} else {
 							   		alert(msgs.TX008+ msgs.AL001);
 							   	}
@@ -334,7 +307,7 @@ function modalRegistBtn(){
 			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("admIpLvNumCnt err : "+e.responseText);
-				alert(msgs.TX009+ AL002);
+				alert(msgs.TX009+ msgs.AL002);
 			},
 			success: function(data){
 				if(data > 0) {
@@ -349,17 +322,17 @@ function modalRegistBtn(){
 						data: JSON.stringify(dataObj),
 						error: function(e){
 							console.log("modify err : "+e.responseText);
-							alert(msgs.TX009+ AL002);
+							alert(msgs.TX009+ msgs.AL002);
 						},
 						success: function(responseData) {
 							var myJObject = eval(responseData);
 						    var result = myJObject.result;
 						    
 						   	if(result == "success"){
-						   		alert(msgs.TX009+ AL001);
-						   		window.location.reload();
+						   		alert(msgs.TX009+ msgs.AL001);
+						   		search();
 						   	} else {
-						   		alert(msgs.TX009+ AL002);
+						   		alert(msgs.TX009+ msgs.AL002);
 						   	}
 						}
 					});

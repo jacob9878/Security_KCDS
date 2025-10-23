@@ -105,7 +105,7 @@
 														<c:set var="index" value="${1 + ((admIpListInfo.page - 1) * admIpListInfo.listCount)}"/>
 														<c:forEach var="admIpList" items="${admIpListInfo.admIpList}" varStatus="admIp" >
 															<tr onMouseOver="mouseOverListRow(this);" onMouseOut="mouseOutListRow(this);" onclick='clickListEvent(this, "selectAdmIpIdx")'>	
-																<td class="hiddenRadio"><input type=radio id="selectAdmIpIdx" class="hiddenRadio" name="selectAdmIpIdx" value="${admIpList.idx}"></td>
+																<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectAdmIpIdx" value="${admIpList.idx}"></td>
 																<td><c:out value="${admIp.count}" /></td>
 																<td><c:out value="${admIpList.ip}" /></td>
 																<c:choose>
@@ -192,7 +192,7 @@
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="modalRegistBtn()">${msgs.TX008}</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="modalRegistBtn()">${msgs.TX008}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -217,7 +217,7 @@
 			      </div>
 			      <div class="modal-footer2">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalDeleteBtn()">${msgs.DI002}</button>
+			        <button type="button" class="btn btn-default">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
