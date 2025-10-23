@@ -106,7 +106,7 @@ $(document).on('click', '#admIpDel', function(e) {
 	e.stopImmediatePropagation();
 	var idx = $(":input:radio[name=selectAdmIpIdx]:checked").val(),
 		ip = $(":input:radio[name=selectAdmIpIdx]:checked").parent().parent().children().eq(2).text(),
-		msg = msgs.MN010 + msgs.TX175+msgs.TX010 +" : "+ msgs.TX175 +" = " +ip;
+		msg = msgs.MN010 + msgs.TX175+msgs.TX010 +" [] "+ msgs.TX175 +" : " +ip+"]";
 	
 	var dataObj = {
 			idx: Number(idx),
@@ -170,7 +170,7 @@ function modalRegistBtn(){
 		note = $("#modalAdmIpNote").val(),
 		mode_text = (mode < 1) ? msgs.TX008 : msgs.TX009,
 		level_text = (level > 1) ? "Lv2" : "Lv1",
-		msg = msgs.MN010+ msgs.TX175+ " : " +mode_text+" : "+ msgs.TX175+" = "+ip+", "+msgs.TX082 + " = "+level_text+", "+msgs.TX024 +" = "+note;
+		msg = msgs.MN010+ msgs.TX175+ " " +mode_text+" ["+ msgs.TX175+" : "+ip+", "+msgs.TX082 + " : "+level_text+", "+msgs.TX024 +" : "+note+"]";
 	
 	var dataObj = {
 			idx: Number(idx),
@@ -345,8 +345,8 @@ function modalRegistBtn(){
 function modalClear(){
 	mode = 0;
 	
-	$(".modal-title").text("IP 등록");
-	$("#modalRegistBtn").text("등록");
+	$(".modal-title").text(msgs.TX175+" "+msgs.TX008);
+	$("#modalRegistBtn").text(msgs.TX008);
 	
 	$('#modalAdmIp').val("");
 	$('#modalAdmIpLevel').val("");

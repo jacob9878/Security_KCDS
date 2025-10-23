@@ -7,14 +7,7 @@ $(function() {
 	});
 	
 	$("#pageNumList").change(function(){
-		var page = $("#page").val(),
-			listCount = $("#pageNumList option:selected").val();
-		
-		var form = document.getElementById("admPolicyForm");
-		
-		document.getElementById("page").value = page;
-		
-		form.submit();
+		search();
 	});
 	
 	//수정 버튼
@@ -66,7 +59,7 @@ $(function() {
 					
 					$('#modalAdmPolicyPswdLen').val(data[0].pswd_len);
 				},
-				complete: function(response, textStatus) {
+				complete: function() {
 					$(".modalWarnText").hide();
 					$('#admPolicyModal').modal('show');
 				}
@@ -84,11 +77,8 @@ function search() {
 }
 
 function goPage(page) {
-	var form = document.getElementById("admPolicyForm");
-	
-	document.getElementById("page").value = page;
-	
-	form.submit();
+	$("#page").val(page);
+	search();
 }
 
 //수정 모달
@@ -98,7 +88,6 @@ function modalRegistBtn(){
 		filter = $('#valueFilter').val(),
 		use_yn = 1,//($("input:checkbox[name=modalAdmPolicyUse]").is(":checked") == true) ? 1 : 2,
 		note = $("#modalAdmPolicyNote").val(),
-		useyn_text = (use_yn == 2) ? msgs.TX100 : msgs.TX099;
 		value = "",
 		value_chk = 0;
 		
@@ -114,11 +103,11 @@ function modalRegistBtn(){
 	}
 
 	var value_msg = (pkey == "default_pswd" || pkey == "mail_pswd") ? "*****************" : value;
-	var	msg = "관리자 정책 관리 수정 : Key = "+pkey+", Key 설명 = "+pkey_note+", Value = "+value_msg+", 사용여부 = "+useyn_text+", 설명 = "+note;
+	var	msg = msgs.MN010+" "+msgs.MN011+" "+msgs.TX009+"[ "+msgs.TX195+" : "+pkey+" "+", "+msgs.TX122+" : "+value_msg+"]";
 		
 	var objArr = [
-		{ key : "TEXT_PATTERN", value : pkey_note, min:1, max:32, text:"Key 설명" },
-		{ key: filter, value : value, range:true, min:1, max:256, text:"Value" }
+		{ key : "TEXT_PATTERN", value : pkey_note, min:1, max:32, text:msgs.TX195+" "+msgs.TX196 },
+		{ key: filter, value : value, range:true, min:1, max:256, text:msgs.TX122 }
 	 ];
 	
 	if((pkey == "default_pswd" || pkey == "mail_pswd") && $("#modalAdmPolicyValue").val() == "*****************"){
@@ -136,9 +125,6 @@ function modalRegistBtn(){
 		
 		//Password 길이 체크
 		if(pswd.length < 9 || pswd.length > pswdLen) {
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".modalWarnText").show();
 			$(".modalWarnText > span").text("Password는 9~"+pswdLen+"자를 사용하세요.");
 			
@@ -149,9 +135,6 @@ function modalRegistBtn(){
 		//Password 형식 체크
 		var pattern = eval(key);
 		if (!pattern.test(pswd)){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".modalWarnText").show();
 			$(".modalWarnText > span").text(msgs.DI047);
 			
@@ -161,9 +144,6 @@ function modalRegistBtn(){
 		
 		//Password ID 포함여부 체크
 		if (pswd.search(id) > -1 ){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".modalWarnText").show();
 			$(".modalWarnText > span").text(msgs.DI044);
 			
@@ -173,9 +153,6 @@ function modalRegistBtn(){
 		
 		//Password 키보드 연속문자 포함여부 체크
 		if(!vaildKeyBoard(pswd)) {
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".modalWarnText").show();
 			$(".modalWarnText > span").text(msgs.DI045);
 			
@@ -184,9 +161,6 @@ function modalRegistBtn(){
 		}
 		
 		if(/(\w)\1\1\1/.test(pswd)){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 	        $(".modalWarnText").show();
 			$(".modalWarnText > span").text(msgs.DI048);
 			
@@ -204,9 +178,6 @@ function modalRegistBtn(){
 			
 		//Password 길이 체크
 		if(pswd.length < 6) {
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".modalWarnText").show();
 			$(".modalWarnText > span").text(msgs.DI049);
 			
@@ -218,9 +189,6 @@ function modalRegistBtn(){
         if(id != ""){
             //Password ID 포함여부 체크
             if (pswd.search(id) > -1 ){
-                event.stopPropagation();
-                event.preventDefault();
-                
                 $(".modalWarnText").show();
                 $(".modalWarnText > span").text(msgs.DI050);
                 
@@ -245,9 +213,6 @@ function modalRegistBtn(){
 	//필수 값 체크
 	var retObj = nullChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-		
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
 		
@@ -257,15 +222,12 @@ function modalRegistBtn(){
 	//유효성 검사
 	retObj = validChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-        
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
 		
 		return;
     }
-	
+	$("#admPolicyModal").modal("hide");
 	var dataObj = {
 			pkey: pkey,
 			pkey_note: pkey_note,
@@ -293,7 +255,7 @@ function modalRegistBtn(){
 		    
 		   	if(result == "success"){
 		   		alert(msgs.TX009+ msgs.AL001);
-		   		window.location.reload();
+		   		search();
 		   	} else {
 		   		alert(msgs.TX009+ msgs.AL002);
 		   	}

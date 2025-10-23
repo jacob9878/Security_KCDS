@@ -207,17 +207,18 @@
 							</label>
 			        	</li> -->
 			        	<li>
-			        		<span class="madalSub">비고</span>
-			        		<input class="form-control modalInput" type="text" id="modalAdmPolicyNote" name="modalAdmPolicyNote" />
+			        		<span class="madalSub">${msgs.TX196}</span>
+			        		<input class="form-control modalInput" type="text" id="modalAdmPolicyNote" name="modalAdmPolicyNote" disabled/>
 			        	</li>
-			        	
-			        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} : <span></span></p>
-			        	<input class="form-control modalInput" type="hidden" id="modalAdmPolicyPswdLen" name="modalAdmPolicyPswdLen" />
+			        	<li>
+				        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} : <span></span></p>
+				        	<input class="form-control modalInput" type="hidden" id="modalAdmPolicyPswdLen" name="modalAdmPolicyPswdLen" />
+			        	</li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="modalRegistBtn()">${msgs.TX009}</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="modalRegistBtn()">${msgs.TX009}</button>
 			      </div>
 			    </div>
 			  </div>

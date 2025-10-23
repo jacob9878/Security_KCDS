@@ -285,10 +285,10 @@
 							  	<option value="hanmail.net">hanmail.net</option>
 							</select>
 			        	</li>
-			        	
-			        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
-			        	
-			        	<input class="form-control modalInput" type="hidden" id="modalAdmIdx" name="modalAdmIdx" />
+			        	<li>
+				        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
+				        	<input class="form-control modalInput" type="hidden" id="modalAdmIdx" name="modalAdmIdx" />
+			        	</li>
 			        </ul>
 			        
 			        <ul class="modalAdmIpDiv" style="display: none;">
@@ -407,13 +407,16 @@
 			      </div>
 			      <div class="modal-body">
 			        <ul>
-			        	<p class="admPswdChkModalText">* ${msgs.DI036}</p>
+			        	<li>
+			        		<p class="admPswdChkModalText">* ${msgs.DI036}</p>
+			        	</li>
 			        	<li>
 			        		<span class="admPswdMadalSub">* ${msgs.TX002}</span>
 							<input class="form-control modalInput" type="password" id="admPswdChk" name="admPswdChk" onkeyup="enterKeyEvent('admPswd')" />
 						</li>
-			        	
-			        	<p class="admPswdChkModalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
+			        	<li>
+			        		<p class="admPswdChkModalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
+			        	</li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">

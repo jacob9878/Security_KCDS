@@ -66,7 +66,6 @@ $(function() {
 		
 		if(!selectChk){
 			$(".modalWarnSubMsg").text("* "+ msgs.DI038);
-			
 			$('#admWarnModal').modal('show');
 		} else {
 			if(level != msgs.TX231){
@@ -269,7 +268,8 @@ function modalRegistBtn(){
 	var mail = ($("#modalAdmMail01").val() != "") ? $("#modalAdmMail01").val() + "@" + mail_url : "";
 	var mode_text = (mode < 1) ? msgs.TX008 : msgs.TX009;
 	var useyn_text = (use_yn == 2) ? msgs.TX100 : msgs.TX099;
-	var msg = msgs.MN010 +" " +mode_text+" : "+ msgs.TX001 +" = " +id+", "+ msgs.TX018+ " = "+name+", "+ msgs.TX082+" = "+level+ ", "+ msgs.TX098 + " = "+useyn_text+", "+ msgs.TX175 + " = " +ip+", "+ msgs.TX186+" = "+dept;
+	var msg = msgs.MN010 +" " +mode_text+" [] "+ msgs.TX001 +" : " +id+", "+ msgs.TX018+ " : "+name+", "+ msgs.TX082+" : "+level+ ", "
+			+ msgs.TX098 + " : "+useyn_text+", "+ msgs.TX175 + " : " +ip+", "+ msgs.TX186+" : "+dept+"]";
 	
 	pswdLen = $("#modalPswdLen").val();
 	
@@ -646,7 +646,7 @@ function modalDeleteBtn(){
 	var admIdx = $(":input:radio[name=selectAdmIdx]:checked").val(),
 		id = $(":input:radio[name=selectAdmIdx]:checked").parent().parent().children().eq(2).text(),
 		ip = $(":input:radio[name=selectAdmIdx]:checked").parent().parent().children().eq(9).text(),
-		msg = "관리자 삭제 : ID = "+id;
+		msg = msgs.MN010+" "+msgs.TX010+" ["+msgs.TX001+":"+id+"]";
 	
 	var dataObj = {
 			idx: Number(admIdx),
