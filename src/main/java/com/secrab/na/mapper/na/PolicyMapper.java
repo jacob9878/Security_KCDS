@@ -17,11 +17,13 @@ public interface PolicyMapper {
 	public int selectUnionPolicyCnt(PolicyListVO vo) throws Exception;
 	
 	public void insPolicy(Map<String, Object> policy) throws Exception;
+	public void insCopyPolicy(PolicyVO policy) throws Exception;
 	public void insUpdPolicy(Map<String, Object> policy) throws Exception;
 	public List<PolicyVO> selectPolicyModifyView(Map<String, Object> policy) throws Exception;
+	public List<PolicyVO> selectPolicyCopyData(int idx) throws Exception;
 	public void uptPolicy(Map<String, Object> policy) throws Exception;
 	public void uptUsedPolicy() throws Exception;
-	public void delPolicy(Map<String, Object> policy) throws Exception;
+	public void delPolicy(int idx) throws Exception;
 	public void demandPolicy(Map<String, Object> policy) throws Exception;
 	public void syncPolicy() throws Exception;
 	public void syncPolicyConfig() throws Exception;

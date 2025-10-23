@@ -130,6 +130,7 @@
 	                            		<span id="policyRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX008}"></span>
 			                            <span id="policyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
 			                            <span id="policyDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
+			                            <span id="policyCopyBtn" class="iconBtn copyBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX229}"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
@@ -198,8 +199,9 @@
 													<c:otherwise>
 														<c:set var="index" value="${1 + ((policyListInfo.page - 1) * policyListInfo.listCount)}"/>
 														<c:forEach var="policyList" items="${policyListInfo.policyList}" varStatus="policy" >
-															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListEventHN(this, "selectcommonPolicyNo")'>	
-																<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectcommonPolicyNo" value="${policyList.policy_no}"></td>
+															<input type="hidden" id="is_copied" name="is_copied" value="${policyList.is_copied}"/>
+															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListCheckboxEventHN(this, "selectcommonPolicyNo")'class="<c:if test='${policyList.is_copied eq 1}'>copied-row</c:if>">
+																<td class="hiddenRadio"><input type="checkbox" class="hiddenRadio" name="selectcommonPolicyNo" value="${policyList.policy_no}"></td>
 																<td><c:out value="${index}" /></td>
 																<td><c:out value="${policyList.policy_no}" /></td>
 																<!-- 접속방향 -->
@@ -337,6 +339,7 @@
 	                            		<span id="naPolicyRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX008}"></span>
 			                            <span id="naPolicyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
 			                            <span id="naPolicyDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
+			                            <span id="naPolicyCopyBtn" class="iconBtn copyBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX229}"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
@@ -404,8 +407,9 @@
 													<c:otherwise>
 														<c:set var="index" value="${1 + ((policyListInfo.naPage - 1) * policyListInfo.naListCount)}"/>
 														<c:forEach var="naPolicyList" items="${policyListInfo.naPolicyList}" varStatus="policy" >
-															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListEventHN(this, "selectnaPolicyNo")'>	
-																<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectnaPolicyNo" value="${naPolicyList.policy_no}"></td>
+															<input type="hidden" id="is_copied" name="is_copied" value="${naPolicyList.is_copied}"/>
+															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListCheckboxEventHN(this, "selectnaPolicyNo")' class="<c:if test='${naPolicyList.is_copied eq 1}'>copied-row</c:if>">	
+																<td class="hiddenRadio"><input type=checkbox class="hiddenRadio" name="selectnaPolicyNo" value="${naPolicyList.policy_no}"></td>
 																<td><c:out value="${index}" /></td>
 																<td><c:out value="${naPolicyList.policy_no}" /></td>
 																<!-- 접속방향 -->
@@ -544,6 +548,7 @@
 	                            		<span id="cdsPolicyRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX008}"></span>
 			                            <span id="cdsPolicyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
 			                            <span id="cdsPolicyDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
+			                            <span id="cdsPolicyCopyBtn" class="iconBtn copyBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX229}"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
@@ -609,8 +614,9 @@
 													<c:otherwise>
 														<c:set var="index" value="${1 + ((policyListInfo.cdsPage - 1) * policyListInfo.cdsListCount)}"/>
 														<c:forEach var="cdsPolicyList" items="${policyListInfo.cdsPolicyList}" varStatus="policy" >
-															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListEventHN(this, "selectcdsPolicyNo")'>	
-																<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectcdsPolicyNo" value="${cdsPolicyList.idx}"></td>
+															<input type="hidden" id="is_copied" name="is_copied" value="${cdsPolicyList.is_copied}"/>
+															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListCheckboxEventHN(this, "selectcdsPolicyNo")' class="<c:if test='${cdsPolicyList.is_copied eq 1}'>copied-row</c:if>">	
+																<td class="hiddenRadio"><input type=checkbox class="hiddenRadio" name="selectcdsPolicyNo" value="${cdsPolicyList.idx}"></td>
 																<td><c:out value="${index}" /></td>
 																<td><c:out value="${cdsPolicyList.idx}" /></td>
 																<!-- 접속방향 -->

@@ -21,7 +21,8 @@
 			p.dst_ip, 
 			p.dst_port, 
 			p.dst_options, 
-			p.log_mask 
+			p.log_mask,
+			p.is_copied
 		FROM policy p
 		LEFT JOIN code src
 		ON p.src_protocol = src.key_code
@@ -41,7 +42,9 @@
 		<if test="selectPolicyDstPort != '' and selectPolicyDstPort != null">AND p.dst_port like CONCAT('%',#{selectPolicyDstPort},'%')</if>
 		<if test="selectSrcProtocol != '' and selectSrcProtocol != null">AND p.src_protocol = #{selectSrcProtocol}</if>
 		<if test="selectDstProtocol != '' and selectDstProtocol != null">AND p.dst_protocol = #{selectDstProtocol}</if>
-		ORDER BY p.idx
+		ORDER BY
+		CASE WHEN p.is_copied = 1 THEN 0 ELSE 1 END, 
+		p.idx
 		LIMIT #{cdsPageIndex}, #{cdsListCount}
 	</select>
 	
@@ -78,7 +81,8 @@
 			p.dst_ip, 
 			p.dst_port, 
 			p.dst_options, 
-			p.log_mask 
+			p.log_mask,
+			p.is_copied
 		FROM (
 			SELECT 
 				*
@@ -114,7 +118,9 @@
 		<if test="selectPolicyUse > 0">AND p.enabled = #{selectPolicyUse}</if>
 		<if test="selectSrcProtocol != '' and selectSrcProtocol != null">AND p.src_protocol = #{selectSrcProtocol}</if>
 		<if test="selectDstProtocol != '' and selectDstProtocol != null">AND p.dst_protocol = #{selectDstProtocol}</if>
-		ORDER BY p.idx
+		ORDER BY
+		CASE WHEN p.is_copied = 1 THEN 0 ELSE 1 END, 
+		p.idx
 	</select>
 	
 	<select id="selectCdsPolicyNo" resultType="int">
@@ -135,11 +141,18 @@
 		(#{idx}, #{connection_dir}, #{label}, #{enabled}, #{permission}, #{src_protocol}, #{src_ip}, #{src_options}, #{multicast_ip}, #{proxy_ip}, #{proxy_port}, #{dst_protocol}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask})
 	</select>
 	
+	<select id="insCopyPolicy" parameterType="PolicyVO" resultType="PolicyVO">
+		INSERT INTO policy
+		(idx,connection_dir, label, enabled, permission, src_protocol, src_ip, src_options, multicast_ip, proxy_ip, proxy_port, dst_protocol, dst_ip, dst_port, dst_options, log_mask, is_copied) 
+		VALUES 
+		(#{idx}, #{connection_dir}, #{label}, 0, #{permission}, #{src_protocol}, #{src_ip}, #{src_options}, #{multicast_ip}, #{proxy_ip}, #{proxy_port}, #{dst_protocol}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask}, #{is_copied})
+	</select>
+	
 	<select id="insUpdPolicy" parameterType="PolicyVO" resultType="PolicyVO">
 		INSERT INTO policy
-		(idx, connection_dir, label, enabled, permission, src_protocol, src_ip, src_options, multicast_ip, proxy_ip, proxy_port, dst_protocol, dst_ip, dst_port, dst_options, log_mask) 
+		(idx, connection_dir, label, enabled, permission, src_protocol, src_ip, src_options, multicast_ip, proxy_ip, proxy_port, dst_protocol, dst_ip, dst_port, dst_options, log_mask, is_copied) 
 		VALUES 
-		(#{idx}, #{connection_dir}, #{label}, #{enabled}, #{permission}, #{src_protocol}, #{src_ip}, #{src_options}, #{multicast_ip}, #{b_ip}, #{b_port}, #{dst_protocol}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask})
+		(#{idx}, #{connection_dir}, #{label}, #{enabled}, #{permission}, #{src_protocol}, #{src_ip}, #{src_options}, #{multicast_ip}, #{b_ip}, #{b_port}, #{dst_protocol}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask} ,0)
 		ON DUPLICATE KEY UPDATE
 		connection_dir = #{connection_dir}, 
 		label = #{label}, 
@@ -155,10 +168,17 @@
 		dst_ip = #{dst_ip}, 
 		dst_port = #{dst_port}, 
 		dst_options = #{dst_options}, 
-		log_mask = #{log_mask}
+		log_mask = #{log_mask},
+		is_copied = 0
 	</select>
 	
 	<select id="selectPolicyModifyView" resultType="PolicyVO" parameterType="PolicyVO">
+		SELECT * 
+		FROM policy
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="selectPolicyCopyData" resultType="PolicyVO" parameterType="int">
 		SELECT * 
 		FROM policy
 		WHERE idx = #{idx}
@@ -171,7 +191,7 @@
 		WHERE idx = #{idx}
 	</select>
 	
-	<select id="delPolicy" parameterType="PolicyVO">
+	<select id="delPolicy" parameterType="int">
 		DELETE FROM policy WHERE idx = #{idx}
 	</select>
 	

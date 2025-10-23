@@ -2553,7 +2553,7 @@ p.top_na {
 	position: relative;
     top: -8px;
 }
-.modalDelMsg, .modalWarnMsg, .modalDemandMsg, .modalSyncMsg, .modalInitMsg {
+.modalDelMsg, .modalWarnMsg, .modalDemandMsg, .modalSyncMsg, .modalInitMsg, .modalCopyMsg {
 	display: inline-block;
     font-size: 14px !important;
     line-height: 40px;
@@ -2561,12 +2561,12 @@ p.top_na {
     position: relative;
     top: -18px;
 }
-.modalDelSubMsgDiv, .modalWarnSubMsgDiv, .modalDemandSubMsgDiv, .modalSyncSubMsgDiv, .modalInitSubMsgDiv {
+.modalDelSubMsgDiv, .modalWarnSubMsgDiv, .modalDemandSubMsgDiv, .modalSyncSubMsgDiv, .modalInitSubMsgDiv, .modalCopySubMsgDiv {
 	position: relative;
     top: -30px;
     left: 77px;	
 }
-.modalDelSubMsg, .modalWarnSubMsg, .modalDemandSubMsg, .modalSyncSubMsg, .modalDelSubMsg, .dataMgmtPswdChkModalText {
+.modalDelSubMsg, .modalWarnSubMsg, .modalDemandSubMsg, .modalSyncSubMsg, .modalDelSubMsg, .modalCopySubMsg, .dataMgmtPswdChkModalText {
 	color: #e65454;
     line-height: 30px;
 }
@@ -3119,4 +3119,9 @@ input::-webkit-inner-spin-button {
 /* Firefox  */
 input[type='number'] {
   -moz-appearance: textfield;
+}
+
+/*copy policy */
+.copied-row {
+	background-color: #d9d9d9 !important;
 }

@@ -21,7 +21,9 @@
 		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p.d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
 		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND c.grp_name like CONCAT('%',#{selectL4Protocol},'%')</if>
 		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND c.key_code like CONCAT('%',#{selectL7Protocol},'%')</if>
-		ORDER BY policy_no
+		ORDER BY 
+		CASE WHEN is_copied = 1 THEN 0 ELSE 1 END,
+		policy_no 
 		LIMIT #{pageIndex}, #{listCount}
 	</select>
 	
@@ -82,7 +84,9 @@
 		<if test="selectPolicyUse > 0">AND p.use_yn = #{selectPolicyUse}</if>
 		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND c.grp_name like CONCAT('%',#{selectL4Protocol},'%')</if>
 		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND c.key_code like CONCAT('%',#{selectL7Protocol},'%')</if>
-		ORDER BY policy_no
+		ORDER BY 
+		CASE WHEN p.is_copied = 1 THEN 0 ELSE 1 END,
+		p.policy_no DESC
 		LIMIT #{pageIndex}, #{listCount}
 	</select>
 	
@@ -135,17 +139,26 @@
 		(policy_no, direct, demand, status, use_yn, name, process, protocol, flow_in, flow_out, multicast_ip, s_ip, b_ip, b_port, 
 		proxy_ip, proxy_port, src_options, d_ip, d_port, dst_options, log_mask, ins_date, upd_date) 
 		VALUES 
-		(#{idx}, #{connection_dir}, 0, 0, #{enabled}, #{label}, #{process}, #{protocol}, #{flow_in}, #{flow_out}, #{multicast_ip}, #{src_ip}, #{b_ip}, #{b_port},
+		(#{idx}, #{connection_dir}, 0, 0, #{enabled}, #{label}, #{process}, #{protocol}, #{flow_in}, #{flow_out}, #{multicast_ip}, #{s_ip}, #{b_ip}, #{b_port},
 		#{proxy_ip}, #{proxy_port}, #{src_options}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask}, now(), now())
+	</select>
+	
+	<select id="insCopyPolicy" parameterType="PolicyVO" resultType="PolicyVO">
+		INSERT INTO policy
+		(policy_no, direct, demand, status, use_yn, name, process, protocol, flow_in, flow_out, multicast_ip, s_ip, b_ip, b_port, 
+		proxy_ip, proxy_port, src_options, d_ip, d_port, dst_options, log_mask, is_copied, ins_date, upd_date) 
+		VALUES 
+		(#{idx}, #{direct}, 0, 0, 0, #{name}, #{process}, #{protocol}, #{flow_in}, #{flow_out}, #{multicast_ip}, #{s_ip}, #{b_ip}, #{b_port},
+		#{proxy_ip}, #{proxy_port}, #{src_options}, #{d_ip}, #{d_port}, #{dst_options}, #{log_mask}, 1, now(), now())
 	</select>
 	
 	<select id="insUpdPolicy" parameterType="PolicyVO" resultType="PolicyVO">
 		INSERT INTO policy
 		(policy_no, direct, demand, status, use_yn, name, process, protocol, flow_in, flow_out, multicast_ip, s_ip, b_ip, b_port, 
-		proxy_ip, proxy_port, src_options, d_ip, d_port, dst_options, log_mask, ins_date, upd_date) 
+		proxy_ip, proxy_port, src_options, d_ip, d_port, dst_options, log_mask, is_copied, ins_date, upd_date) 
 		VALUES 
 		(#{idx}, #{connection_dir}, 0, 0, #{enabled}, #{label}, #{process}, #{protocol}, #{flow_in}, #{flow_out}, #{multicast_ip}, #{src_ip}, #{b_ip}, #{b_port},
-		#{proxy_ip}, #{proxy_port}, #{src_options}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask}, now(), now())
+		#{proxy_ip}, #{proxy_port}, #{src_options}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask}, 0, now(), now())
 		ON DUPLICATE KEY UPDATE
 		direct = #{connection_dir},
 		use_yn = #{enabled}, 
@@ -165,6 +178,7 @@
 		d_port = #{dst_port}, 
 		dst_options = #{dst_options}, 
 		log_mask = #{log_mask},
+		is_copied = 0,
 		upd_date = now()
 	</select>
 	
@@ -187,6 +201,13 @@
 		ON p.protocol  = c.key_code
 		AND c.grp='protocol'
 		WHERE p.policy_no = #{idx}
+	</select>
+	
+	<select id="selectPolicyCopyData" resultType="PolicyVO" parameterType="int">
+		SELECT 
+			*
+		FROM policy 
+		WHERE policy_no = #{idx}
 	</select>
 	
 	<select id="uptPolicy" parameterType="PolicyVO">
