@@ -199,7 +199,6 @@
 													<c:otherwise>
 														<c:set var="index" value="${1 + ((policyListInfo.page - 1) * policyListInfo.listCount)}"/>
 														<c:forEach var="policyList" items="${policyListInfo.policyList}" varStatus="policy" >
-															<input type="hidden" id="is_copied" name="is_copied" value="${policyList.is_copied}"/>
 															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListCheckboxEventHN(this, "selectcommonPolicyNo")'class="<c:if test='${policyList.is_copied eq 1}'>copied-row</c:if>">
 																<td class="hiddenRadio"><input type="checkbox" class="hiddenRadio" name="selectcommonPolicyNo" value="${policyList.policy_no}"></td>
 																<td><c:out value="${index}" /></td>
@@ -239,6 +238,7 @@
 																	<td><c:out value="${policyList.d_port}" /></td>
 																</c:if>
 																<td><c:out value="${policyList.dst_options_text}" escapeXml="false"/></td>
+																<td><input type="hidden" id="common_is_copied" name="is_copied" value="${policyList.is_copied}"/></td>
 															</tr>
 															<c:set var="index" value="${index+1}"/>
 														</c:forEach>
@@ -407,7 +407,6 @@
 													<c:otherwise>
 														<c:set var="index" value="${1 + ((policyListInfo.naPage - 1) * policyListInfo.naListCount)}"/>
 														<c:forEach var="naPolicyList" items="${policyListInfo.naPolicyList}" varStatus="policy" >
-															<input type="hidden" id="is_copied" name="is_copied" value="${naPolicyList.is_copied}"/>
 															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListCheckboxEventHN(this, "selectnaPolicyNo")' class="<c:if test='${naPolicyList.is_copied eq 1}'>copied-row</c:if>">	
 																<td class="hiddenRadio"><input type=checkbox class="hiddenRadio" name="selectnaPolicyNo" value="${naPolicyList.policy_no}"></td>
 																<td><c:out value="${index}" /></td>
@@ -447,6 +446,7 @@
 																	<td><c:out value="${naPolicyList.d_port}" /></td>
 																</c:if>
 																<td><c:out value="${naPolicyList.dst_options_text}" escapeXml="false"/></td>
+																<td><input type="hidden" id="na_is_copied" name="is_copied" value="${naPolicyList.is_copied}"/></td>
 															</tr>
 															<c:set var="index" value="${index+1}"/>
 														</c:forEach>
@@ -614,7 +614,6 @@
 													<c:otherwise>
 														<c:set var="index" value="${1 + ((policyListInfo.cdsPage - 1) * policyListInfo.cdsListCount)}"/>
 														<c:forEach var="cdsPolicyList" items="${policyListInfo.cdsPolicyList}" varStatus="policy" >
-															<input type="hidden" id="is_copied" name="is_copied" value="${cdsPolicyList.is_copied}"/>
 															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListCheckboxEventHN(this, "selectcdsPolicyNo")' class="<c:if test='${cdsPolicyList.is_copied eq 1}'>copied-row</c:if>">	
 																<td class="hiddenRadio"><input type=checkbox class="hiddenRadio" name="selectcdsPolicyNo" value="${cdsPolicyList.idx}"></td>
 																<td><c:out value="${index}" /></td>
@@ -658,6 +657,7 @@
 																	<td><c:out value="${cdsPolicyList.dst_port}" /></td>
 																</c:if>
 																<td><c:out value="${cdsPolicyList.dst_options_text}" escapeXml="false"/></td>
+																<td><input type="hidden" id="cds_is_copied" name="is_copied" value="${cdsPolicyList.is_copied}"/></td>
 															</tr>
 															<c:set var="index" value="${index+1}"/>
 														</c:forEach>

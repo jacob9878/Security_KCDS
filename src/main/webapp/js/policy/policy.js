@@ -398,21 +398,36 @@ $(function() {
 		// 체크한 체크 박스 갯수
 		var checkedLength = $(":input:checkbox[name=select"+tabId+"No]:checked").length;
 		
-		if(!selectChk){
-			$(".modalWarnMsg").text("*" +msgs.TX170 + msgs.AL009);
-			$(".modalWarnSubMsg").text("*"+msgs.DI076);
-			$('#warnModal').modal('show');
-		}
-		else if(checkedLength === 1){
-			$('#copyModal .btn-default').removeAttr("onclick");
-			$(".modalCopySubMsg").text(msgs.DI078);
-			$('#copyModal .btn-default').attr("onclick", "modalCopyBtn()");
-			$('#copyModal').modal('show');
-		}else{
-			$(".modalCopySubMsg").text("*"+getMsg(msgs.DI079,[checkedLength]));
-			$('#copyModal .btn-default').attr("onclick", "modalCopyBtn()");
-			$('#copyModal').modal('show');
-		}
+		$(":input:checkbox[name=select"+tabId+"No]:checked").each(function() {
+			// 같은 행(tr) 안에서 name='is_copied' input을 찾아서 value 확인
+    		var isCopiedVal = $(this).closest("tr").find("input[name='is_copied']").val();
+    	
+    		console.log("isCopiedVal : "+ isCopiedVal);
+    
+    		if(!selectChk){
+				$(".modalWarnMsg").text("*" +msgs.TX170 + msgs.AL009);
+				$(".modalWarnSubMsg").text("*"+msgs.DI076);
+				$('#warnModal').modal('show');
+			}
+			else if(isCopiedVal === "1") {
+				$(".modalWarnMsg").text("*" +msgs.DI080);
+				$(".modalWarnSubMsg").text("*"+msgs.DI081);
+				$('#warnModal').modal('show');
+				return false;
+			}
+			else if(checkedLength === 1){
+				$('#copyModal .btn-default').removeAttr("onclick");
+				$(".modalCopySubMsg").text(msgs.DI078);
+				$('#copyModal .btn-default').attr("onclick", "modalCopyBtn()");
+				$('#copyModal').modal('show');
+			}else{
+				$(".modalCopySubMsg").text("*"+getMsg(msgs.DI079,[checkedLength]));
+				$('#copyModal .btn-default').attr("onclick", "modalCopyBtn()");
+				$('#copyModal').modal('show');
+			}
+    
+		});
+	
 	});
 	
 	//동기화 버튼
