@@ -44,6 +44,10 @@ $(document).ready(function (){
 		}
 	});
 	
+	$(".page_box, .tableDiv .form-control").change(function(){
+		search();
+	});
+	
 	var tabId = $("#tabId").val().replace("#","");
 	$("#tab"+tabId).click();
 });
