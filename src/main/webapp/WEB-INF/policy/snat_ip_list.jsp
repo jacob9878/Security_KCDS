@@ -252,7 +252,7 @@
 			                            	
 			                          		<div class="listBox">
 			                          			<div class="page_count">
-												  	<div class="total_box">${msgs.TX033} <c:out value="${naSnatIpListInfo.naCount}" /></div>
+												  	<div class="total_box">${msgs.TX033} <c:out value="${snatIpListInfo.naCount}" /></div>
 												  	
 												  	<select class="page_box" id="naPageNumList" name="naListCount">
 														<option value="10" <c:out value="${snatIpListInfo.naListCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
