@@ -44,8 +44,7 @@
 			IFNULL(pi.idx, 0) AS idx
 		FROM (SELECT 1 AS dummy) AS d
 		LEFT JOIN policy_ip AS pi 
-		<if test="location > 0">ON pi.direct = #{location}</if>
-		<if test="ip != '' and ip != null">AND pi.ip = #{ip}</if>
+		<if test="ip != '' and ip != null">ON pi.ip = #{ip}</if>
 		LEFT JOIN filter_src AS fs
 		ON fs.s_ip = pi.ip 
 		AND fs.direct = pi.direct
