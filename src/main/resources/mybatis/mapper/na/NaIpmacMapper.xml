@@ -32,6 +32,7 @@
 		ON fs.s_ip = pi.ip
 		AND fs.direct  = pi.direct
 		WHERE 1=1
+		<if test="idx > 0">AND pi.idx != #{idx}</if>
 		<if test="selectIpMacDomain > 0">AND pi.direct = #{selectIpMacDomain}</if>
 		<if test="selectIpMacEnabled > -1">AND pi.use_yn = #{selectIpMacEnabled}</if>
 		<if test="selectIpmacIp != '' and selectIpmacIp != null">AND pi.ip like CONCAT('%',#{selectIpmacIp},'%')</if>

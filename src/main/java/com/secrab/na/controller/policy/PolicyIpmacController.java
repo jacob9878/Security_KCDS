@@ -438,6 +438,31 @@ public class PolicyIpmacController {
 		return retMap;
 	}
 	
+	@RequestMapping(value={"/policyIpMacDuplicate"}, method=RequestMethod.POST)
+	public @ResponseBody Map<String, String> policyIpMacDuplicate (@RequestBody Map<String, Object> ipMac){
+		String strResult = "fail";
+		String tabId = (String) ipMac.get("tabId");
+		HashMap<String, String> retMap = new HashMap<>();
+		logger.info("policyIpMacDuplicate Check Start");
+		IpmacListVO vo = new IpmacListVO();
+		vo.setSelectIpmacIp(ipMac.get("ip").toString());
+		vo.setIdx(Integer.parseInt(ipMac.get("idx").toString()));
+		try {
+			if ( !tabId.equals("#cdsIpMac")) {
+				strResult = Integer.toString(naIpmacMapper.selectPolicyIpMacCnt(vo));
+			}
+			else {
+				strResult = Integer.toString(cdsIpmacMapper.selectIpmacCnt(vo));
+			}
+		}catch (Exception e) {
+			logger.error("policyIpMacDuplicate Check Err : "+e.getMessage());
+			retMap.put("msg", e.getMessage());
+		}
+		retMap.put("result", strResult);
+		logger.info("policyIpMacDuplicate Check End");
+		return retMap;
+	}
+	
 	/**
 	 * ip,domain list get
 	 * @param req

@@ -233,9 +233,11 @@ $(function() {
 			mode_text = (mode < 1) ? msgs.TX008 : msgs.TX009,
 			loc_text = $("#modalIpMacDomain option:selected").text(),
 			useyn_text = (enabled == 0) ? msgs.TX100 : msgs.TX099,
+			url =((mode < 1)? "/policyIpMacRegist" : "/policyIpMacModify") ,
 			msg = msgs.MN016+" /"+tabId+" ["+mode_text+" : "+msgs.TX038+" : "+loc_text+", "+msgs.TX098+" : "+useyn_text+", "
 				  +msgs.TX034+" : "+ip+", "+msgs.TX091+" : "+mac+", "+msgs.TX101+" : "+label+"]";
-		
+				  
+				  
 		var dataObj = {
 				idx: Number(idx),
 				location: Number(location),
@@ -270,59 +272,60 @@ $(function() {
 			$(".modalWarnText > span").text(retObj.msg);
 			return;
 	    }
-		
-		//등록
-		if(mode < 1) {
-			$.ajax({
-				contentType: "application/json; charset=utf-8",
-				url: "/policyIpMacRegist",
-				type: "POST",
-				cache: false,
-				dataType: "json",
-				data: JSON.stringify(dataObj),
-				error: function(e){
-					console.log("regist err : "+e.responseText);
-					alert(msgs.TX008+msgs.AL002);
-				},
-				success: function(responseData) {
-					var myJObject = eval(responseData);
-				    var result = myJObject.result;
-				    
-				   	if(result == "success"){
-				   		alert(msgs.TX008+msgs.AL001);
-				   		$("#syncTag").val("false");
-				   		search();
-				   	} else {
-				   		alert(msgs.TX008+msgs.AL002);
-				   	}
-				}
-			});
-		} else { //수정
-			$.ajax({
-				contentType: "application/json; charset=utf-8",
-				url: "/policyIpMacModify",
-				type: "POST",
-				cache: false,
-				dataType: "json",
-				data: JSON.stringify(dataObj),
-				error: function(e){
-					console.log("modify err : "+e.responseText);
-					alert(msgs.TX009+msgs.AL002);
-				},
-				success: function(responseData) {
-					var myJObject = eval(responseData);
-				    var result = myJObject.result;
-				    
-				   	if(result == "success"){
-				   		alert(msgs.TX009+msgs.AL001);
-				   		$("#syncTag").val("false");
-				   		search();
-				   	} else {
-				   		alert(msgs.TX009+msgs.AL002);
-				   	}
-				}
-			});
-		}
+	    
+	    //IP 중복 확인 로직 추가
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/policyIpMacDuplicate ",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("regist err : "+e.responseText);
+				alert(msgs.AL002);
+			},
+			success: function(responseData) {
+				var retObj = eval(responseData);
+			   	if(retObj.result != "fail"){
+				   if ( Number(retObj.result) >0){
+						$(".modalWarnText").show();
+						$(".modalWarnText > span").text("중복된 IP가 존재합니다.");
+						return;
+				   }
+				   else{
+					  $.ajax({
+							contentType: "application/json; charset=utf-8",
+							url: url,
+							type: "POST",
+							cache: false,
+							dataType: "json",
+							data: JSON.stringify(dataObj),
+							error: function(e){
+								console.log("regist err : "+e.responseText);
+								alert(mode_text+msgs.AL002);
+							},
+							success: function(responseData) {
+								var myJObject = eval(responseData);
+							    var result = myJObject.result;
+							    
+							   	if(result == "success"){
+							   		alert(mode_text+msgs.AL001);
+							   		$("#syncTag").val("false");
+							   		search();
+							   	} else {
+							   		alert(mode_text+msgs.AL002);
+							   	}
+							}
+						});
+				   }
+			   	} else {
+					$(".modalWarnText").show();
+					$(".modalWarnText > span").text("오류 : "+retObj.msg);
+					return;
+			   	}
+			}
+		});
 	});
 	
 	//동기화 버튼
