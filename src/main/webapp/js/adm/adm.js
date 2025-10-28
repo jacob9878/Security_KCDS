@@ -664,17 +664,17 @@ function modalDeleteBtn(){
 		data: JSON.stringify(dataObj),
 		error: function(e){
 			console.log("delete err : "+e.responseText);
-			alert(msgs.TX005 +msgs.AL002);
+			alert(msgs.TX010 +msgs.AL002);
 		},
 		success: function(responseData) {
 			var myJObject = eval(responseData);
 		    var result = myJObject.result;
 		    
 		   	if(result == "success"){
-		   		alert(msgs.TX005 +msgs.AL001);
+		   		alert(msgs.TX010 +msgs.AL001);
 		   		search();
 		   	} else {
-		   		alert(msgs.TX005 +msgs.AL002);
+		   		alert(msgs.TX010 +msgs.AL002);
 		   	}
 		}
 	});
