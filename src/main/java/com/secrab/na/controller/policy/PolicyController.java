@@ -924,8 +924,9 @@ public class PolicyController {
 					int cdsIdx = CommonUtil.getIntToIntDefault(cdsPolicyMapper.selectCdsNodePolicyNo(policy), 1);
 					int realIdx = (naIdx > cdsIdx ? ++naIdx : ++cdsIdx);
 					logger.debug("node : "+node+" naIdx:"+naIdx+" cdsIdx:"+cdsIdx);
+					logger.info("tabId :" + policy.get("tabId").toString());
 				//상세 정책 삭제
-				if ( !policy.get("tabId").toString().equals("#cdsPolicy") ) {
+				if ( !policy.get("tabId").toString().equals("cdsPolicy") ) {
 						List<PolicyVO> na = policyMapper.selectPolicyCopyData(idx);
 						PolicyVO policyCopy = na.get(0);
 						policyCopy.setIdx(realIdx);
@@ -934,7 +935,7 @@ public class PolicyController {
 						logger.info("policy : " + policyCopy.toString());
 						policyMapper.insCopyPolicy(policyCopy);
 				}
-				if ( !policy.get("tabId").toString().equals("#naPolicy") ) {
+				if ( !policy.get("tabId").toString().equals("naPolicy") ) {
 						List<PolicyVO> cds = cdsPolicyMapper.selectPolicyCopyData(idx);
 						PolicyVO cdsPolicyCopy = cds.get(0);
 						logger.info("cdsPolicy : " +cdsPolicyCopy.toString());

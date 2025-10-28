@@ -978,6 +978,7 @@ function modalDeleteBtn() {
 
 function modalCopyBtn(){
 	var tabId = $("#tabId").val().replace("#", "");
+	
 	// 체크 박스 선택된 것들
 	var checked = $(":input:checkbox[name=select" + tabId + "No]:checked"),
 		idxArr = [],
