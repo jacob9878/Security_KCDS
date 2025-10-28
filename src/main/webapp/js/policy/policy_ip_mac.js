@@ -234,7 +234,7 @@ $(function() {
 			loc_text = $("#modalIpMacDomain option:selected").text(),
 			useyn_text = (enabled == 0) ? msgs.TX100 : msgs.TX099,
 			msg = msgs.MN016+" /"+tabId+" ["+mode_text+" : "+msgs.TX038+" : "+loc_text+", "+msgs.TX098+" : "+useyn_text+", "
-				  +msgs.TX034+" : "+ip+", "+msgs.TX091+" : "+mac+", "+msgs.TX101+" : "+label;
+				  +msgs.TX034+" : "+ip+", "+msgs.TX091+" : "+mac+", "+msgs.TX101+" : "+label+"]";
 		
 		var dataObj = {
 				idx: Number(idx),
@@ -337,10 +337,10 @@ $(function() {
 $(document).on('click', '#delIpMacBtn', function(e) {
 	e.stopImmediatePropagation();
 	var idx = $(":input:radio[name="+getIdxId()+"]:checked").val(),
-		ip = $(":input:radio[name="+getIdxId()+"]:checked").parent().parent().children().eq(4).text(),
-		mac = $(":input:radio[name="+getIdxId()+"]:checked").parent().parent().children().eq(5).text(),
+		ip = $(":input:radio[name="+getIdxId()+"]:checked").parent().parent().children().eq(5).text(),
+		mac = $(":input:radio[name="+getIdxId()+"]:checked").parent().parent().children().eq(4).text(),
 		tabId = $("#tabId").val(),
-		msg = msgs.MN016+" /"+tabId+" ["+msgs.TX034+":"+ip+"]";
+		msg = msgs.MN016+" "+msgs.TX010+" ["+msgs.TX034+":"+ip+"]";
 	
 		var dataObj = {
 				idx: Number(idx),
@@ -348,7 +348,6 @@ $(document).on('click', '#delIpMacBtn', function(e) {
 				tabId : tabId,
 				msg: msg
 		}
-		
 		$.ajax({
 			contentType: "application/json; charset=utf-8",
 			url: "/policyIpMacDelete",
@@ -467,7 +466,7 @@ function getFormId(){
 }
 
 function getIdxId(){
-	var activeTab = $("#tabId").val(), retStr="selectCoomonIdx";
+	var activeTab = $("#tabId").val(), retStr="selectComonIdx";
 	if(activeTab=="#cdsIpMac"){
 		retStr = "selectCdsIdx";
 	} 

@@ -143,8 +143,8 @@
 													<c:otherwise>
 														<c:set var="index" value="${1 + ((ipMacListInfo.page - 1) * ipMacListInfo.listCount)}"/>
 														<c:forEach var="ipMacList" items="${ipMacListInfo.ipmacList}" varStatus="ipMac" >
-															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListEventHN(this, "selectCoomonIdx")'>	
-																<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectCoomonIdx" value="${ipMacList.idx}"></td>
+															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListEventHN(this, "selectComonIdx")'>	
+																<td class="hiddenRadio"><input type=radio class="hiddenRadio" name="selectComonIdx" value="${ipMacList.idx}"></td>
 																<td><c:out value="${index}" /></td>
 																<c:if test="${ipMacList.location eq '1'}">
 																	<td class="colorTdH">H</td>

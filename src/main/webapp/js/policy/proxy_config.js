@@ -44,6 +44,10 @@ $(document).ready(function (){
 		}
 	});
 	
+	$(".page_box, .tableDiv .form-control").change(function(){
+		search();
+	});
+	
 	var tabId = $("#tabId").val().replace("#","");
 	$("#tab"+tabId).click();
 });
@@ -143,7 +147,7 @@ $(function() {
 								}else{
 									$("input:checkbox[name=naUseYNPatternValue]").prop("checked", false);
 									$('#modalProxyConfigValue').hide();;
-									$('#modalProxyLogMask').hide();
+									$('#modalProxyConfigLogMask').hide();
 									$('#modalProxyConfigNtp').hide();
 									$('#naUseYNPattern').show();
 									$('#naUseYNPatternValue').val(data[0].value);
@@ -228,9 +232,7 @@ $(function() {
 		var pkey = $("#modalProxyConfigKey").val(),
 		value="",
 		filter = $("#valueFilter").val(),
-		note = $('#modalProxyConfigNote').val(),
 		location = $('#modalNaProxyLocation').val(),
-		msg = msgs.MN044+" "+msgs.TX009+"[ "+msgs.TX038+" : "+location+", "+msgs.TX195+" : "+pkey+", "+msgs.TX196+" : "+note,
 		tabId = $("#tabId").val(),
 		locationValue;
 		
@@ -248,7 +250,7 @@ $(function() {
 		    value = String(value);
 		}
 		else if ( filter.includes('YN_PATTERN')){
-			value = ($("input:checkbox[name=naUseYNPatternValue]").is(":checked") == true) ? 1 : 2;
+			value = ($("input:checkbox[name=naUseYNPatternValue]").is(":checked") == true) ? '1' : '0';
 		}
 		else if (filter == "SERVER_IP_PATTERN"){
 			$("#modalNtpTable > tbody > tr").each(function(index){
@@ -278,6 +280,7 @@ $(function() {
 		    }
 		}
 
+		var msg = msgs.MN044+" "+msgs.TX009+"[ "+msgs.TX038+" : "+location+", "+msgs.TX195+" : "+pkey+", "+msgs.TX122+" : "+value+"]";
 		var dataObj = {
 			location: Number(locationValue),
 			pkey: pkey,

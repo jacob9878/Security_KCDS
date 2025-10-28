@@ -502,7 +502,7 @@ public class Scheduler {
 			String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
 			String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
 			
-			inInfo = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_HW_STATUS, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
+			inInfo = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_H_PORT, ConstUtil.RPC_HW_STATUS, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
 			if(inInfo != "error") {
 				inResult = 1;
 			}
@@ -515,20 +515,20 @@ public class Scheduler {
 				
 				if (inResult == 1 && outResult == 1 ) {
 					logger.info("Process Status Check Result OK:  "+inResult+"/"+outResult);
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), "");
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), "");
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_H).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), "");
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_N).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), "");
 				} else {
 					logger.warn("Process Status Check Result Error:  "+inResult+"/"+outResult);
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), "");
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(2).type(ConstUtil.GENERAL).code(outResult).module(MODULE1).build(), "");
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(ConstUtil.LOC_H).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), "");
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(ConstUtil.LOC_N).type(ConstUtil.GENERAL).code(outResult).module(MODULE1).build(), "");
 				}
 			} else {
 				if (inResult == 1) {
 					logger.info("Process Status Check Result OK:  "+inResult);
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), "");
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_H).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), "");
 				} else {
 					logger.warn("Process Status Check Result Error:  "+inResult);
-					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), "");
+					elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(ConstUtil.LOC_H).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), "");
 				}
 			}
 		} catch (IOException e) {
@@ -546,23 +546,23 @@ public class Scheduler {
     	int inResult = 2, outResult = 2;
     	try {
 
-        	inInfo = SocketUtil.syncRequest(1022, "si hwstat\n", ip);
+        	inInfo = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, ConstUtil.Commead.get("hw"), ip);
         	if(inInfo != "error") {
         		inResult = 1;
         	}
-        	outInfo = SocketUtil.syncRequest(1023, "si hwstat\n", ip);
+        	outInfo = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.Commead.get("hw"), ip);
         	if(outInfo != "error") {
         		outResult = 1;
         	}
            
         	if (inResult == 1 && outResult == 1 ) {
         		logger.info("Process Status Check Result OK:  "+inResult+"/"+outResult);
-        		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(1).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), ip);
-        		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(2).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), ip);
+        		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_H).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), ip);
+        		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_N).type(ConstUtil.GENERAL).code(1).module(MODULE1).build(), ip);
         	} else {
         		logger.warn("Process Status Check Result Error:  "+inResult+"/"+outResult);
-        		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(1).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), ip);
-        		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(2).type(ConstUtil.GENERAL).code(outResult).module(MODULE1).build(), ip);
+        		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(ConstUtil.LOC_H).type(ConstUtil.GENERAL).code(inResult).module(MODULE1).build(), ip);
+        		elasticUtils.insertElsLogs(ElasticLogVO.builder().indexs(ConstUtil.ES_PROCESS).level(ConstUtil.WARNING).node(1).location(ConstUtil.LOC_N).type(ConstUtil.GENERAL).code(outResult).module(MODULE1).build(), ip);
         	}
     	} catch (IOException e) {
     		e.printStackTrace();

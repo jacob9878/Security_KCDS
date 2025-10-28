@@ -17,7 +17,6 @@ $(function() {
 	// 메뉴 클릭시 동기화 여부 확인 절차 추가
 	$('.sidebar-menu a').on('click', function (e) {
 		syncTag = $("#syncTag").val();
-		console.log("syncTag : " + syncTag);
 		if( syncTag != "true" ){
 			e.preventDefault(); // (선택) 링크 이동 막기
 			alert(msgs.DI026 + "\n" + msgs.DI027);

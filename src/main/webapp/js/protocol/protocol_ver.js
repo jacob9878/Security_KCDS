@@ -3,12 +3,14 @@ var mode = 0;
 var protocolChkValue = 0;
 
 $(function() {
-	var csrfToken = $("meta[name='_csrf']").attr("content");
-	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
-		if (options['type'].toLowerCase() === "post") {
-			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
+	// 메뉴 클릭시 동기화 여부 확인 절차 추가
+	$('.sidebar-menu a').on('click', function (e) {
+		var syncTag = $("#syncTag").val();
+		if( syncTag != "true" ){
+			e.preventDefault(); // (선택) 링크 이동 막기
+			alert(msgs.DI026 + "\n" + msgs.DI027);
 		}
-	});
+	});	
 
 	//변경시 즉시 조회
 	$("#pageNumList, #selectL7Protocol, #selectProtocolVer").change(function(){
@@ -257,6 +259,7 @@ $(function() {
 			    var result = myJObject.result;
 			   	if(result == "success"){
 			   		alert(mode_text+msgs.AL001);
+			   		$("#syncTag").val(false);
 			   		search();
 			   	} else {
 			   		alert(mode_text+msgs.AL002);
@@ -329,7 +332,7 @@ $(document).on('click', '#protocolVerSync', function(e) {
 	e.stopImmediatePropagation();
 	var	msg =  msgs.MN013+" "+msgs.TX011;
 	
-	$("#syncTag").val("true");
+	$("#syncTag").val(true);
 	$("#syncModal").modal("hide");
 	var dataObj = {
 			msg : msg,
@@ -362,16 +365,24 @@ $(document).on('click', '#protocolVerSync', function(e) {
 function search() {
 	var form = document.getElementById("protocolVerForm");
 	form.action = "/protocolVer";
-	document.getElementById("page").value = $("#page").val();
+	var syncTag = $("#syncTag").val();
+	if ($(form).find('input[name="syncTag"]').length === 0) {
+		const newInput = $('<input>', {
+			type: 'hidden',
+			name: 'syncTag',
+			value: syncTag
+		});
+		$(form).append(newInput);
+	}else{
+		$('input[name="syncTag"]').val(syncTag);
+	}
 	form.submit();
 	return false;
 }
 
 function goPage(page) {
-	var form = document.getElementById("protocolVerForm");
-	form.action = "/protocolVer";
-	document.getElementById("page").value = page;
-	form.submit();
+	$("#page").val(page);
+	search();
 }
 
 function doExcel() {

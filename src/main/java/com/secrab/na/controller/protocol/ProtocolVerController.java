@@ -174,6 +174,7 @@ public class ProtocolVerController {
 							vo.setPages(nTotalPages);
 							vo.setProtocol_version("0");
 							mav.addObject("protocolVerListInfo", vo);
+							req.getSession().setAttribute("syncTag", vo.getSyncTag() == null ? true : vo.getSyncTag());
 							
 							logger.info("protocolVerList End");
 						} else {

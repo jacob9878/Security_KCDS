@@ -81,11 +81,11 @@
 										  	<div class="total_box">${msgs.TX033} <c:out value="${admPolicyListInfo.count}" /></div>
 										  	
 										  	<select class="page_box" id="pageNumList" name="listCount">
-												<option value="10" <c:out value="${admPolicyListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
-												<option value="20" <c:out value="${admPolicyListInfo.listCount eq '20'?'selected':''}"/>>20개씩</option>
-												<option value="30" <c:out value="${admPolicyListInfo.listCount eq '30'?'selected':''}"/>>30개씩</option>
-												<option value="40" <c:out value="${admPolicyListInfo.listCount eq '40'?'selected':''}"/>>40개씩</option>
-												<option value="50" <c:out value="${admPolicyListInfo.listCount eq '50'?'selected':''}"/>>50개씩</option>												
+												<option value="10" <c:out value="${admPolicyListInfo.listCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+												<option value="20" <c:out value="${admPolicyListInfo.listCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
+												<option value="30" <c:out value="${admPolicyListInfo.listCount eq '30'?'selected':''}"/>>30${msgs.TX032}</option>
+												<option value="40" <c:out value="${admPolicyListInfo.listCount eq '40'?'selected':''}"/>>40${msgs.TX032}</option>
+												<option value="50" <c:out value="${admPolicyListInfo.listCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>												
 											</select>
 										</div>
 										
@@ -207,17 +207,18 @@
 							</label>
 			        	</li> -->
 			        	<li>
-			        		<span class="madalSub">비고</span>
-			        		<input class="form-control modalInput" type="text" id="modalAdmPolicyNote" name="modalAdmPolicyNote" />
+			        		<span class="madalSub">${msgs.TX196}</span>
+			        		<input class="form-control modalInput" type="text" id="modalAdmPolicyNote" name="modalAdmPolicyNote" disabled/>
 			        	</li>
-			        	
-			        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} : <span></span></p>
-			        	<input class="form-control modalInput" type="hidden" id="modalAdmPolicyPswdLen" name="modalAdmPolicyPswdLen" />
+			        	<li>
+				        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} : <span></span></p>
+				        	<input class="form-control modalInput" type="hidden" id="modalAdmPolicyPswdLen" name="modalAdmPolicyPswdLen" />
+			        	</li>
 			        </ul>
 			      </div>
 			      <div class="modal-footer">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
-			        <button type="button" class="btn btn-default" id="modalRegistBtn" data-dismiss="modal" onclick="modalRegistBtn()">${msgs.TX009}</button>
+			        <button type="button" class="btn btn-default" id="modalRegistBtn" onclick="modalRegistBtn()">${msgs.TX009}</button>
 			      </div>
 			    </div>
 			  </div>

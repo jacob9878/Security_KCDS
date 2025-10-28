@@ -16,14 +16,7 @@ $(function() {
 	});
 	
 	$("#pageNumList").change(function(){
-		var page = $("#page").val(),
-			listCount = $("#pageNumList option:selected").val();
-		
-		var form = document.getElementById("admForm");
-		
-		document.getElementById("page").value = page;
-		
-		form.submit();
+		search();
 	});
 	
 	$('[data-toggle="tooltip"]').tooltip();
@@ -31,7 +24,6 @@ $(function() {
 	//등록 버튼
 	$("#admRegistBtn").click(function(){
 		modalClear();
-		
 		$('#admModal').modal('show');
 	});
 
@@ -50,14 +42,8 @@ $(function() {
 	//수정 버튼
 	$("#admModifyBtn").click(function(){
 		modalClear();
-		
 		//필수 값 체크
 		var admIdx = $(":input:radio[name=selectAdmIdx]:checked").val();
-		
-		var dataObj = {
-				idx: Number(admIdx)
-		}
-		
 		if(!admIdx){
 			$(".modalWarnSubMsg").text("* "+ msgs.DI037);
 			
@@ -80,10 +66,9 @@ $(function() {
 		
 		if(!selectChk){
 			$(".modalWarnSubMsg").text("* "+ msgs.DI038);
-			
 			$('#admWarnModal').modal('show');
 		} else {
-			if(level != "Lv1"){
+			if(level != msgs.TX231){
 				$('#admDelModal').modal('show');
 			} else {
 				var dataObj = {
@@ -142,8 +127,7 @@ $(function() {
 						idChkValue = 0;
 					} else {
 						//사용 가능한 ID 입력 값 체크
-						var key = /^[a-zA-Z0-9_]+$/;	
-						var pattern = eval(key);
+						var pattern = eval(ID_PATTERN);
 						if ( !pattern.test(id) ){
 							$(".modalWarnText").show();
 							$(".modalWarnText > span").text(msgs.DI039);
@@ -245,27 +229,20 @@ $(function() {
 
 function search() {
 	var form = document.getElementById("admForm");
-                
+	form.action = "/adm";
 	form.submit();
-
 	return false;
 }
 
 function goPage(page) {
-	var form = document.getElementById("admForm");
-	
-	document.getElementById("page").value = page;
-	
-	form.submit();
+	$("#page").val(page);
+	search();
 }
 
 function doExcel() {
 	var form = document.getElementById("admForm");
-	
 	form.action = "/admExcel";
-	
 	form.submit();
-
 	return false;
 }
 
@@ -291,7 +268,8 @@ function modalRegistBtn(){
 	var mail = ($("#modalAdmMail01").val() != "") ? $("#modalAdmMail01").val() + "@" + mail_url : "";
 	var mode_text = (mode < 1) ? msgs.TX008 : msgs.TX009;
 	var useyn_text = (use_yn == 2) ? msgs.TX100 : msgs.TX099;
-	var msg = msgs.MN010 +" " +mode_text+" : "+ msgs.TX001 +" = " +id+", "+ msgs.TX018+ " = "+name+", "+ msgs.TX082+" = "+level+ ", "+ msgs.TX098 + " = "+useyn_text+", "+ msgs.TX175 + " = " +ip+", "+ msgs.TX186+" = "+dept;
+	var msg = msgs.MN010 +" " +mode_text+" [] "+ msgs.TX001 +" : " +id+", "+ msgs.TX018+ " : "+name+", "+ msgs.TX082+" : "+level+ ", "
+			+ msgs.TX098 + " : "+useyn_text+", "+ msgs.TX175 + " : " +ip+", "+ msgs.TX186+" : "+dept+"]";
 	
 	pswdLen = $("#modalPswdLen").val();
 	
@@ -398,7 +376,7 @@ function modalRegistBtn(){
 											    
 											   	if(result == "success"){
 											   		alert(msgs.TX008+ msgs.AL001);
-											   		window.location.reload();
+											   		search();
 											   	} else {
 											   		alert(msgs.TX008+ msgs.AL002);
 											   	}
@@ -427,7 +405,7 @@ function modalRegistBtn(){
 								    
 								   	if(result == "success"){
 								   		alert(msgs.TX008+ msgs.AL001);
-								   		window.location.reload();
+								   		search();
 								   	} else {
 								   		alert(msgs.TX008+ msgs.AL002);
 								   	}
@@ -499,10 +477,9 @@ function modalRegistBtn(){
 													var myJObject = eval(responseData);
 												    var result = myJObject.result;
 												    var msg = myJObject.msg;
-												    
 												   	if(result == "success"){
-												   		alert(TX009 +AL001);
-												   		window.location.reload();
+												   		alert(msgs.TX009 +msgs.AL001);
+												   		search();
 												   	}else if(result == "-2"){
 												   		alert(msgs.AL008);
 												   	} else {
@@ -534,7 +511,7 @@ function modalRegistBtn(){
 									    
 									   	if(result == "success"){
 									   		alert(msgs.TX009 +msgs.AL001);
-									   		window.location.reload();
+									   		search();
 									   	}else if(result == "-2"){
 									   		alert(msgs.AL008);
 									   	} else {
@@ -621,7 +598,7 @@ function modalRegistBtn(){
 											    
 											   	if(result == "success"){
 											   		alert(msgs.TX009 +msgs.AL001);
-											   		window.location.reload();
+											   		search();
 											   	} else {
 											   		alert(msgs.TX009 +msgs.AL002);
 											   	}
@@ -650,7 +627,7 @@ function modalRegistBtn(){
 								    
 								   	if(result == "success"){
 								   		alert(msgs.TX009 +msgs.AL001);
-								   		window.location.reload();
+								   		search();
 								   	} else {
 								   		alert(msgs.TX009 +msgs.AL002);
 								   	}
@@ -669,7 +646,7 @@ function modalDeleteBtn(){
 	var admIdx = $(":input:radio[name=selectAdmIdx]:checked").val(),
 		id = $(":input:radio[name=selectAdmIdx]:checked").parent().parent().children().eq(2).text(),
 		ip = $(":input:radio[name=selectAdmIdx]:checked").parent().parent().children().eq(9).text(),
-		msg = "관리자 삭제 : ID = "+id;
+		msg = msgs.MN010+" "+msgs.TX010+" ["+msgs.TX001+":"+id+"]";
 	
 	var dataObj = {
 			idx: Number(admIdx),
@@ -695,7 +672,7 @@ function modalDeleteBtn(){
 		    
 		   	if(result == "success"){
 		   		alert(msgs.TX005 +msgs.AL001);
-		   		window.location.reload();
+		   		search();
 		   	} else {
 		   		alert(msgs.TX005 +msgs.AL002);
 		   	}
@@ -706,9 +683,6 @@ function modalDeleteBtn(){
 function admVaild(objArr, id, pswd, pswd_chk, pswdLen){
 	var retObj = nullChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-		
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
 		
@@ -718,9 +692,6 @@ function admVaild(objArr, id, pswd, pswd_chk, pswdLen){
 	
 	//ID 중복 확인 체크
 	if(idChkValue < 1 && mode < 1) {
-		event.stopPropagation();
-        event.preventDefault();
-        
         $(".modalWarnText").show();
 		$(".modalWarnText > span").text(msgs.DI042);
 		
@@ -731,9 +702,6 @@ function admVaild(objArr, id, pswd, pswd_chk, pswdLen){
 	//유효성 검사
 	retObj = validChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-        event.preventDefault();
-        
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
 		
@@ -743,9 +711,6 @@ function admVaild(objArr, id, pswd, pswd_chk, pswdLen){
 	
 	//Password 일치 여부 체크
 	if(pswd != pswd_chk) {  
-		event.stopPropagation();
-        event.preventDefault();
-        
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(msgs.DI043);
 		
@@ -754,15 +719,8 @@ function admVaild(objArr, id, pswd, pswd_chk, pswdLen){
 	} else {
 		//Password 유효성 검사
 		$(".modalWarnText").hide();
-		event.stopPropagation();
-        event.preventDefault();
-		//var key = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^*+=-])(?=.*[0-9])/;
-		
 		//Password 길이 체크
 		if(pswd.length < 9 || pswd.length > pswdLen) {
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".modalWarnText").show();
 			$(".modalWarnText > span").text("Password는 9~"+pswdLen+"자를 사용하세요.");
 			
@@ -770,24 +728,8 @@ function admVaild(objArr, id, pswd, pswd_chk, pswdLen){
 			return;
 		}
 		
-		//Password 형식 체크
-//		var pattern = eval(key);
-//		if (!pattern.test(pswd)){
-//			event.stopPropagation();
-//	        event.preventDefault();
-//	        
-//			$(".modalWarnText").show();
-//			$(".modalWarnText > span").text("Password에 영문대/소문자,숫자,특수문자를 사용하세요.");
-//			
-//			vaildChk = 0;
-//			return;
-//        }
-		
 		//Password ID 포함여부 체크
-		if (pswd.search(id) > -1 ){
-			event.stopPropagation();
-	        event.preventDefault();
-	        
+		if (pswd.indexOf(id) > -1 ){
 			$(".modalWarnText").show();
 			$(".modalWarnText > span").text(msgs.DI044);
 			
@@ -797,29 +739,13 @@ function admVaild(objArr, id, pswd, pswd_chk, pswdLen){
 		
 		//Password 키보드 연속문자 포함여부 체크
 		if(!vaildKeyBoard(pswd)) {
-			event.stopPropagation();
-	        event.preventDefault();
-	        
 			$(".modalWarnText").show();
 			$(".modalWarnText > span").text(msgs.DI045);
 			
 			vaildChk = 0;
 			return ;
 		}
-		
-		//Password 동일문자 포함여부 체크
-//		if(samePswdChk(pswd)) {
-//			event.stopPropagation();
-//			event.preventDefault();
-//			
-//			$(".modalWarnText").show();
-//			$(".modalWarnText > span").text("Password에 반복되는 문자가 포함되어 있습니다.");
-//			
-//			vaildChk = 0;
-//			return ;
-//		}
 	}
-	
 	vaildChk = 1;
 }
 
@@ -852,7 +778,7 @@ function modalInitBtn(){
 		    
 		   	if(result == "success"){
 		   		alert(msgs.TX187+ msgs.AL001);
-		   		window.location.reload();
+		   		search();
 		   	} else {
 		   		alert(msgs.TX187+ msgs.AL002);
 		   	}
@@ -863,7 +789,6 @@ function modalInitBtn(){
 //모달 초기화
 function modalClear(){
 	mode = 0;
-	
 	$(".modal-title").text(msgs.MN010+msgs.TX008);
 	$("#modalRegistBtn").text(msgs.TX008);
 	
@@ -922,15 +847,12 @@ function admPswdChkModalBtn(){
 	
 	var retObj = nullChk(objArr);
 	if (!retObj.ret){
-		event.stopPropagation();
-	    event.preventDefault();
-		
 		$(".admPswdChkModalWarnText").show();
 		$(".admPswdChkModalWarnText > span").text(retObj.msg);
 		
 		return;
 	}
-	
+	$("#admPswdChkModal").modal("hide");
 	$.ajax({
 		contentType: "application/json; charset=utf-8",
 		url: "/admPswdChk",
@@ -1001,10 +923,9 @@ function admPswdChkModalBtn(){
 							$('#modalAdmMail01').val(mailArr[0]);
 							$('#modalAdmMail02').val(mailArr[1]);
 						}
-						
 						$('#modalAdmIdx').val(data[0].idx);
 					},
-					complete: function(response, textStatus) {
+					complete: function() {
 						$(".modalWarnText").hide();
 						$('#admModal').modal('show');
 					}
@@ -1062,7 +983,7 @@ function admIpList() {
 					$(".modalAdmIpTable > tbody").append("<tr><td><input type=radio id='selectAdmIp' name='selectAdmIp' value='"+ipListData[i].ip+"'/></td><td>"+ipListData[i].ip+"</td></tr>");
 				});
 			},
-			complete: function(response, textStatus) {
+			complete: function() {
 				$(".modal-adm-dialog").css({"width": "720px"});
 				$(".modalAdmIpDiv").show();
 				
