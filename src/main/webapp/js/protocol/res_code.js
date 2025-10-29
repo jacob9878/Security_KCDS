@@ -1,6 +1,8 @@
 //0: 등록, 1: 수정
 var mode = 0;
 $(function() {
+	//리스트 색상 초기화
+	$(".colorTdGray").parent().css("background-color", "#e8e8e8");
 	
 	//전체 체크
 	$("#codeAllOptions").change(function(){

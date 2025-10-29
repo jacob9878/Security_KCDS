@@ -18,6 +18,7 @@
 	<select id="selectIpmacCnt" resultType="int">
 		SELECT count(*) FROM ipmac
 		WHERE 1=1
+		<if test="idx > 0">AND idx != #{idx}</if>
 		<if test="selectIpmacAllow > 0">AND location = #{selectIpmacAllow}</if>
 		<if test="selectCdsIpMacDomain > 0">AND location = #{selectCdsIpMacDomain}</if>
 		<if test="selectCdsIpMacEnabled > -1">AND enabled = #{selectCdsIpMacEnabled}</if>

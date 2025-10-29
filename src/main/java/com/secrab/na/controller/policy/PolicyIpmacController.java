@@ -247,13 +247,11 @@ public class PolicyIpmacController {
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) ipMac.get("msg");
 		String tabId = (String) ipMac.get("tabId");
-		int location = (int) ipMac.get("location");
 		String strResult = "fail";
 		HashMap<String, String> retMap = new HashMap<>();
 
 		try {
 			logger.info("policyIpMacRegist Insert Start");
-			ipMac.replace("location", "");
 			int updIdx = naIpmacMapper.selectNaPolicyIpMACOne(ipMac);
 			if ( updIdx > 0 ) {
 				ipMac.replace("idx",updIdx);
@@ -267,7 +265,6 @@ public class PolicyIpmacController {
 			logger.error("policyIpMacRegist Insert Err 1 : " + e);
 			retMap.put("msg", e.getMessage());
 		}
-		ipMac.replace("location", location);
 		
 		//mac 정보가 있는지 확인
 		if ( ipMac.get("mac") != null && !ipMac.get("mac").toString().equals("")) {
@@ -435,6 +432,31 @@ public class PolicyIpmacController {
 		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
 		logger.info("policyIpMacDelete Update End");
 		
+		return retMap;
+	}
+	
+	@RequestMapping(value={"/policyIpMacDuplicate"}, method=RequestMethod.POST)
+	public @ResponseBody Map<String, String> policyIpMacDuplicate (@RequestBody Map<String, Object> ipMac){
+		String strResult = "fail";
+		String tabId = (String) ipMac.get("tabId");
+		HashMap<String, String> retMap = new HashMap<>();
+		logger.info("policyIpMacDuplicate Check Start");
+		IpmacListVO vo = new IpmacListVO();
+		vo.setSelectIpmacIp(ipMac.get("ip").toString());
+		vo.setIdx(Integer.parseInt(ipMac.get("idx").toString()));
+		try {
+			if ( !tabId.equals("#cdsIpMac")) {
+				strResult = Integer.toString(naIpmacMapper.selectPolicyIpMacCnt(vo));
+			}
+			else {
+				strResult = Integer.toString(cdsIpmacMapper.selectIpmacCnt(vo));
+			}
+		}catch (Exception e) {
+			logger.error("policyIpMacDuplicate Check Err : "+e.getMessage());
+			retMap.put("msg", e.getMessage());
+		}
+		retMap.put("result", strResult);
+		logger.info("policyIpMacDuplicate Check End");
 		return retMap;
 	}
 	

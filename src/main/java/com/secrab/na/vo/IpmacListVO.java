@@ -38,7 +38,7 @@ public class IpmacListVO {
 	private String selectCdsIpMacIp;
 	private String selectCdsIpMacMAC;
 	
-
+	private int idx;
 	private String ipmacTab = "";
 	private String ipMacTabId = "";
 	private Boolean syncTag;
