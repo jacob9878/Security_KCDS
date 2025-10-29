@@ -14,6 +14,7 @@ public class PolicyVO {
 	private int policy_no; //na
 	private int idx; //cds
 	private int node=0; //cds
+	private int is_copied;//복사 여부
 	
 	private int direct; //na
 	private int connection_dir; //cds

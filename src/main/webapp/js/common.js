@@ -206,6 +206,31 @@ function clickListEventHN(obj, name){
 	} 
 }
 
+function clickListCheckboxEventHN(obj, name) {
+    var objValue = obj.firstChild.nextSibling.firstChild.value;
+    var $checkbox = $("input:checkbox[name=" + name + "][value='" + objValue + "']");
+
+    // 다른 행 색상 초기화
+    for (var i = 0; i < obj.parentNode.children.length; i++) {
+        var child = obj.parentNode.children[i];
+        if (child.getElementsByClassName("colorTdH").length > 0) {
+            child.style.backgroundColor = '#f1f0e8';
+        } else {
+            child.style.backgroundColor = '#e9eff1';
+        }
+    }
+
+    // 체크박스 체크
+    $checkbox.prop('checked', true).trigger('change');
+
+    // 클릭된 행 색상 변경
+    if (obj.getElementsByClassName("colorTdH").length > 0) {
+        obj.style.backgroundColor = '#ede7d7';
+    } else {
+        obj.style.backgroundColor = '#e0e8ea';
+    }
+}
+
 function clickListEvent(obj, name){
 	var objValue = obj.firstChild.nextSibling.firstChild.value;
 	if ( objValue == undefined ){

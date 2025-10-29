@@ -96,3 +96,28 @@
 	    </div>
   	</div>
 </div>
+
+<!-- 복사 Modal -->
+<div class="modal fade" id="copyModal" role="dialog" data-keyboard="false" data-backdrop="static">
+	<div class="modal-dialog2">
+		<div class="modal-content">
+	      <div class="modal-header">
+	        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
+	        <h4 class="modal-title3">${msgs.DI001}</h4>
+	        <hr class="modal-hr"/>
+	      </div>
+	      <div class="modal-body">
+	      	<img class="modalImg" src="/img/img-notice_help.png" />
+	      	<p class="modalCopyMsg">${msgs.DI077}</p>
+	      	<ul class="modalCopySubMsgDiv">
+	      		<li class="modalCopySubMsg">* ${msgs.DI078}</li>
+	      	</ul>
+	      	<hr class="modal-hr2"/>
+	      </div>
+	      <div class="modal-footer2">
+	        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+	        <button type="button" class="btn btn-default">${msgs.DI002}</button>
+	      </div>
+	    </div>
+  	</div>
+</div>

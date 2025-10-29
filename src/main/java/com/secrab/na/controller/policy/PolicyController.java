@@ -325,6 +325,7 @@ public class PolicyController {
 										cdsVO.put("idx", pVO.getPolicy_no());
 										try {
 											List<PolicyVO> cdsPolicy =  cdsPolicyMapper.selectPolicyModifyView(cdsVO);
+											logger.info("cdsPolicy : "+ cdsPolicy.toString());
 											if ( cdsPolicy.size() > 0) {
 												//접속 방향에 따라 넣어야할 데이터가 달라짐
 												if ( pVO.getDirect() == ConstUtil.CONN_HN) {
@@ -360,6 +361,7 @@ public class PolicyController {
 								//출발지 , 목적지 Option 텍스트 생성
 								cdsPolicyList.get(i).setSrc_options_text(getEndPointOptionText(cdsPolicyList.get(i).getSrc_options(), "SRC_OPTIONS"));
 								cdsPolicyList.get(i).setDst_options_text(getEndPointOptionText(cdsPolicyList.get(i).getDst_options(), "DST_OPTIONS"));
+								//logger.info("cdsPolicyList : " + cdsPolicyList.get(i).);
 							}
 							
 							vo.setPolicyList(commonPolicyList);
@@ -762,7 +764,7 @@ public class PolicyController {
 				logger.error("insert na policy err : "+e.getMessage());
 				e.printStackTrace();
 				try {
-					cdsPolicyMapper.delPolicy(cdsMap);
+					cdsPolicyMapper.delPolicy((Integer)cdsMap.get("idx"));
 				} catch (Exception e1) {
 					e1.printStackTrace();
 				}
@@ -875,30 +877,99 @@ public class PolicyController {
 	 * @throws Exception
 	 */
 	@RequestMapping(value={"/policyDelete"}, method=RequestMethod.POST)
-	public @ResponseBody Map<String, String> policyDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> policy, HttpSession httpSession) {
+	public @ResponseBody Map<String, String> policyDeleteProcess (HttpServletRequest req, HttpServletResponse res,  @RequestBody Map<String, Object> policy, HttpSession httpSession) {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String msg = (String) policy.get("msg");
 		String strResult = "fail";
 		HashMap<String, String> retMap = new HashMap<>();
+		ArrayList<Integer> idxList = (ArrayList<Integer>) policy.get("idx");
 		
 		try {
 			logger.info("Policy Delete Start");
-			//상세 정책 삭제
-
-			if ( !policy.get("tabId").toString().equals("#cdsPolicy") ) {
-				policyMapper.delPolicy(policy);
+			
+			String msg = policy.get("msg").toString();
+			for (int idx : idxList) {
+				
+				//상세 정책 삭제
+				if ( !policy.get("tabId").toString().equals("#cdsPolicy") ) {
+					policyMapper.delPolicy(idx);
+				}
+				if ( !policy.get("tabId").toString().equals("#naPolicy") ) {
+					cdsPolicyMapper.delPolicy(idx);
+				}
+			
 			}
-			if ( !policy.get("tabId").toString().equals("#naPolicy") ) {
-				cdsPolicyMapper.delPolicy(policy);
-			}
+			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
+			
 			strResult = "success";
 		} catch (Exception e) {
 			logger.error("Policy Delete Err " + e);
 			retMap.put("msg", e.getMessage());
 		}
 		logger.info("Policy Delete End");
+		retMap.put("result", strResult);
+		return retMap;
+	}
+	
+	/**
+	 * 정책 복사
+	 * @param req
+	 * @param res
+	 * @param policy
+	 * @param httpSession
+	 * @return
+	 * @throws Exception
+	 */
+	@RequestMapping(value={"/policyCopy"}, method=RequestMethod.POST)
+	public @ResponseBody Map<String, String> policyCopyProcess(HttpServletRequest req, HttpServletResponse res,  @RequestBody Map<String, Object> policy, HttpSession httpSession) {
+		String sourceIP = CommonUtil.getIp(req);
+		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+		String strResult = "fail";
+		HashMap<String, String> retMap = new HashMap<>();
+		ArrayList<Integer> idxList = (ArrayList<Integer>) policy.get("idx");
+		try {
+			logger.info("Policy Copy Start");
+			
+			String msg = policy.get("msg").toString();
+			for (int idx : idxList) {
+					int node = CommonUtil.getStringtoIntDefault(proxyConfigMapper.selectProxyConfigValue("node"), 1) ;
+					policy.put("node", node);
+					int naIdx = CommonUtil.getIntToIntDefault(policyMapper.selectPolicyNo(policy), 1);
+					int cdsIdx = CommonUtil.getIntToIntDefault(cdsPolicyMapper.selectCdsNodePolicyNo(policy), 1);
+					int realIdx = (naIdx > cdsIdx ? ++naIdx : ++cdsIdx);
+					logger.debug("node : "+node+" naIdx:"+naIdx+" cdsIdx:"+cdsIdx);
+					logger.info("tabId :" + policy.get("tabId").toString());
+				//상세 정책 삭제
+				if ( !policy.get("tabId").toString().equals("cdsPolicy") ) {
+						List<PolicyVO> na = policyMapper.selectPolicyCopyData(idx);
+						PolicyVO policyCopy = na.get(0);
+						policyCopy.setIdx(realIdx);
+						policyCopy.setIs_copied(1);
+						policyCopy.setName(na.get(0).getName() + "_copied");
+						logger.info("policy : " + policyCopy.toString());
+						policyMapper.insCopyPolicy(policyCopy);
+				}
+				if ( !policy.get("tabId").toString().equals("naPolicy") ) {
+						List<PolicyVO> cds = cdsPolicyMapper.selectPolicyCopyData(idx);
+						PolicyVO cdsPolicyCopy = cds.get(0);
+						logger.info("cdsPolicy : " +cdsPolicyCopy.toString());
+						cdsPolicyCopy.setIdx(realIdx);
+						cdsPolicyCopy.setIs_copied(1);
+						cdsPolicyCopy.setLabel(cds.get(0).getLabel()+"_copied");
+						cdsPolicyMapper.insCopyPolicy(cdsPolicyCopy);
+			
+				}
+			}
+			
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
+			
+			strResult = "success";
+		} catch (Exception e) {
+			logger.error("Policy Copy Err " + e);
+			retMap.put("msg", e.getMessage());
+		}
+		logger.info("Policy Copy End");
 		retMap.put("result", strResult);
 		return retMap;
 	}
