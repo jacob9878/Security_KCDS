@@ -131,6 +131,7 @@
 			                            <span id="policyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
 			                            <span id="policyDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
 			                            <span id="policyCopyBtn" class="iconBtn copyBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX229}"></span>
+			                            <span id="policyUseYNBtn" class="iconBtn useYNBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX098}"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">

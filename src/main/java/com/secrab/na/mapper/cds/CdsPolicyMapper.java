@@ -20,9 +20,11 @@ public interface CdsPolicyMapper {
 	public void insUpdPolicy(Map<String, Object> policy) throws Exception;
 	public List<PolicyVO> selectPolicyModifyView(Map<String, Object> policy) throws Exception;
 	public List<PolicyVO> selectPolicyCopyData(int idx) throws Exception;
+	public List<PolicyVO> selectPolicyData(int idx) throws Exception;
 	public void uptPolicy(Map<String, Object> policy) throws Exception;
 	public void delPolicy(int idx) throws Exception;
 	public void demandPolicy(Map<String, Object> policy) throws Exception;
+	public void policyUseYnModify(PolicyVO VO) throws Exception;
 	public void syncPolicy() throws Exception;
 	public void syncPolicyConfig() throws Exception;
 	public void syncFilterIp() throws Exception;
