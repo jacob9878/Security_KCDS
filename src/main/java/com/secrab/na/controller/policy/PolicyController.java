@@ -947,13 +947,11 @@ public class PolicyController {
 						policyCopy.setIdx(realIdx);
 						policyCopy.setIs_copied(1);
 						policyCopy.setName(na.get(0).getName() + "_copied");
-						logger.info("policy : " + policyCopy.toString());
 						policyMapper.insCopyPolicy(policyCopy);
 				}
 				if ( !policy.get("tabId").toString().equals("naPolicy") ) {
 						List<PolicyVO> cds = cdsPolicyMapper.selectPolicyCopyData(idx);
 						PolicyVO cdsPolicyCopy = cds.get(0);
-						logger.info("cdsPolicy : " +cdsPolicyCopy.toString());
 						cdsPolicyCopy.setIdx(realIdx);
 						cdsPolicyCopy.setIs_copied(1);
 						cdsPolicyCopy.setLabel(cds.get(0).getLabel()+"_copied");
@@ -1030,7 +1028,6 @@ public class PolicyController {
 					}else {
 						cdsPolicyUseYn.setEnabled(0);
 					}
-					
 					
 					cdsPolicyMapper.policyUseYnModify(cdsPolicyUseYn);
 			

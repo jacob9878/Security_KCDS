@@ -341,6 +341,7 @@
 			                            <span id="naPolicyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
 			                            <span id="naPolicyDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
 			                            <span id="naPolicyCopyBtn" class="iconBtn copyBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX229}"></span>
+			                            <span id="naPolicyUseYNBtn" class="iconBtn useYNBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX098}"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
@@ -550,6 +551,7 @@
 			                            <span id="cdsPolicyModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX009}"></span>
 			                            <span id="cdsPolicyDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
 			                            <span id="cdsPolicyCopyBtn" class="iconBtn copyBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX229}"></span>
+			                            <span id="cdsPolicyUseYNBtn" class="iconBtn useYNBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX098}"></span>
 	                            	</div>
 	                            	
 	                          		<div class="listBox">
