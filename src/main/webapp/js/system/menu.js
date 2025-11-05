@@ -46,8 +46,8 @@ $(function() {
 			success: function(data){
 				mode = 1;
 				
-				$(".modal-title").text("메뉴 수정");
-				$("#modalRegistBtn").text("수정");
+				$(".modal-title").text(msgs.TX237+" "+msgs.TX009);
+				$("#modalRegistBtn").text(msgs.TX009);
 				
 				$('#modalMenuDiv').val(data[0].menu_div).prop("selected", true);
 				$('#modalMenuTop').val(data[0].menu_top); // 상위 메뉴 추가 
@@ -102,10 +102,10 @@ $(function() {
 		
 		if(!menu_div){ 				// '상위메뉴' : '1', '메뉴' : '2'
 			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("메뉴 구분을 선택하세요.");
+			$(".modalWarnText > span").text(msgs.DI089);
 		} else if(menu_div == "1"){	// '상위메뉴(1)'인 경우, 하단에 위치한 '상위 메뉴' 영역 hide				
 			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("메뉴 구분 영역에서 '메뉴'를 선택하세요.");
+			$(".modalWarnText > span").text(msgs.DI090);
 		} else if(menu_div == "2"){	// '하위메뉴(2)'인 경우, 우측에 '메시지 코드' 목록 영역 show 
 			//메시지 코드 리스트
 			$.ajax({
@@ -151,7 +151,7 @@ $(function() {
 		
 		if(!menu_div){ 				// '상위메뉴' 선택 시에는 '1', '메뉴' 선택 시에는 '2'
 			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("메뉴 구분을 선택하세요.");
+			$(".modalWarnText > span").text(msgs.DI089);
 		} 
 		else{
 			var dataObj = {			
@@ -199,7 +199,7 @@ $(function() {
 		
 		if(!menu_div){ 				// 메뉴구분 값이 선택이 안 된 경우, 
 			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("메뉴 구분을 선택하세요.");
+			$(".modalWarnText > span").text(msgs.DI089);
 			
 			$(".liMenuTop").hide();
 			$(".modalMenuTopDiv").hide();
@@ -282,17 +282,17 @@ function modalRegistBtn(){
 			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("regist err : "+e.responseText);
-				alert("등록에 실패하였습니다.");
+				alert(msgs.TX008+msgs.AL002);
 			},
 			success: function(responseData) {
 				var myJObject = eval(responseData);
 			    var result = myJObject.result;
 			    
 			   	if(result == "success"){
-			   		alert("등록에 성공하였습니다.");
+			   		alert(msgs.TX008+msgs.AL001);
 			   		window.location.reload();
 			   	} else {
-			   		alert("등록에 실패하였습니다.");
+			   		alert(msgs.TX008+msgs.AL002);
 			   	}
 			}
 		});
@@ -306,17 +306,17 @@ function modalRegistBtn(){
 			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("modify err : "+e.responseText);
-				alert("수정에 실패하였습니다.");
+				alert(msgs.TX009+msgs.AL002);
 			},
 			success: function(responseData) {
 				var myJObject = eval(responseData);
 			    var result = myJObject.result;
 			    
 			   	if(result == "success"){
-			   		alert("수정에 성공하였습니다.");
+			   		alert(msgs.TX009+msgs.AL001);
 			   		window.location.reload();
 			   	} else {
-			   		alert("수정에 실패하였습니다.");
+			   		alert(msgs.TX009+msgs.AL002);
 			   	}
 			}
 		});
@@ -340,17 +340,17 @@ function modalDeleteBtn(){
 		data: JSON.stringify(dataObj),
 		error: function(e){
 			console.log("delete err : "+e.responseText);
-			alert("삭제에 실패하였습니다.");
+			alert(msgs.TX010+msgs.AL002);
 		},
 		success: function(responseData) {
 			var myJObject = eval(responseData);
 		    var result = myJObject.result;
 		    
 		   	if(result == "success"){
-		   		alert("삭제에 성공하였습니다.");
+		   		alert(msgs.TX010+msgs.AL001);
 		   		window.location.reload();
 		   	} else {
-		   		alert("삭제에 실패하였습니다.");
+		   		alert(msgs.TX010+msgs.AL002);
 		   	}
 		}
 	});
@@ -452,7 +452,7 @@ function messageCodeList(){
 		
 		if(!msg_code){ 				
 			$(".modalWarnText").show();
-			$(".modalWarnText > span").text("메시지 코드를 입력해주세요.");
+			$(".modalWarnText > span").text(msgs.DI091);
 		} else {
 			var dataObj = {
 				menu_div: menu_div,			

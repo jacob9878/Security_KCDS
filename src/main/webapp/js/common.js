@@ -209,6 +209,19 @@ function clickListEventHN(obj, name){
 function clickListCheckboxEventHN(obj, name) {
     var objValue = obj.firstChild.nextSibling.firstChild.value;
     var $checkbox = $("input:checkbox[name=" + name + "][value='" + objValue + "']");
+    var isChecked = $checkbox.prop('checked');
+
+	// 체크박스를 직접 클릭한 경우는 무시 (중복처리 방지)
+    if (event && $(event.target).is("input[type='checkbox']")) {
+        return;
+    }
+
+    // 이미 체크되어 있다면 해제
+    if (isChecked) {
+        $checkbox.prop('checked', false).trigger('change');
+        obj.style.backgroundColor = ''; // 기본 배경색으로 되돌림
+        return; // 더 이상 아래 로직 실행 안 함
+    }
 
     // 다른 행 색상 초기화
     for (var i = 0; i < obj.parentNode.children.length; i++) {

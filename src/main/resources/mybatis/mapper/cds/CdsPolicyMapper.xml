@@ -184,6 +184,10 @@
 		WHERE idx = #{idx}
 	</select>
 	
+	<select id="selectPolicyData" resultType="PolicyVO" parameterType="int">
+		SELECT enabled FROM policy WHERE idx = #{idx} 
+	</select>
+	
 	<select id="uptPolicy" parameterType="PolicyVO">
 		UPDATE policy SET
 		connection_dir = #{connection_dir}, label = #{label}, enabled = #{enabled}, permission = #{permission}, src_protocol = #{src_protocol}, src_ip = #{src_ip}, src_options = #{src_options},
@@ -193,6 +197,10 @@
 	
 	<select id="delPolicy" parameterType="int">
 		DELETE FROM policy WHERE idx = #{idx}
+	</select>
+	
+	<select id="policyUseYnModify" parameterType="PolicyVO">
+		UPDATE policy SET enabled = #{enabled} WHERE idx = #{idx}
 	</select>
 	
 	<select id="selectPolicyExcel" resultType="PolicyVO">

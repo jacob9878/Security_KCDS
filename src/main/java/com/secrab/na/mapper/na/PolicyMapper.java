@@ -20,6 +20,7 @@ public interface PolicyMapper {
 	public void insUpdPolicy(Map<String, Object> policy) throws Exception;
 	public List<PolicyVO> selectPolicyModifyView(Map<String, Object> policy) throws Exception;
 	public List<PolicyVO> selectPolicyCopyData(int idx) throws Exception;
+	public List<PolicyVO> selectPolicyData(int idx) throws Exception;
 	public void uptPolicy(Map<String, Object> policy) throws Exception;
 	public void uptUsedPolicy() throws Exception;
 	public void delPolicy(int idx) throws Exception;
@@ -27,6 +28,7 @@ public interface PolicyMapper {
 	public void syncPolicy() throws Exception;
 	public void syncPolicyConfig() throws Exception;
 	public void syncFilterNat() throws Exception;
+	public void policyUseYnModify(PolicyVO VO) throws Exception;
 	public List<PolicyVO> selectPolicyExcel(PolicyListVO vo) throws Exception;
 	
 	public int selectPolicyNo( Map<String, Object> node ) throws Exception;

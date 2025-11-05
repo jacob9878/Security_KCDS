@@ -19,15 +19,10 @@
 		<if test="selectPolicySrcIp != '' and selectPolicySrcIp != null">AND p.s_ip like CONCAT('%',#{selectPolicySrcIp},'%')</if>
 		<if test="selectPolicySrcPort != '' and selectPolicySrcPort != null">AND p.b_port like CONCAT('%',#{selectPolicySrcPort},'%')</if>
 		<if test="selectPolicyDstIp != '' and selectPolicyDstIp != null">AND p.d_ip like CONCAT('%',#{selectPolicyDstIp},'%')</if>
-		<if test="selectL4Protocol != '' and selectL4Protocol != null">AND c.grp_name like CONCAT('%',#{selectL4Protocol},'%')</if>
-		<if test="selectL7Protocol != '' and selectL7Protocol != null">AND c.key_code like CONCAT('%',#{selectL7Protocol},'%')</if>
+		<if test="selectL4Protocol != '' and selectL4Protocol != null and selectL7Protocol != '' and selectL7Protocol != null">AND c.key_code like CONCAT('%',#{selectL7Protocol},'%')</if>
 		ORDER BY 
 		CASE WHEN is_copied = 1 THEN 0 ELSE 1 END,
-		policy_no 
-		<if test="selectL4Protocol != '' and selectL4Protocol != null and selectL7Protocol != '' and selectL7Protocol != null">
-			AND c.key_code like CONCAT('%',#{selectL7Protocol},'%')
-		</if>
-		ORDER BY policy_no
+		policy_no
 		LIMIT #{pageIndex}, #{listCount}
 	</select>
 	
@@ -211,6 +206,10 @@
 		WHERE policy_no = #{idx}
 	</select>
 	
+	<select id="selectPolicyData" resultType="PolicyVO" parameterType="int">
+		SELECT policy_no, use_yn FROM policy WHERE policy_no = #{idx} 
+	</select>
+	
 	<select id="uptPolicy" parameterType="PolicyVO">
 		UPDATE policy SET
 		direct = #{direct}, 
@@ -293,6 +292,10 @@
 		status = 1,
 		upd_date = now()
 	</insert>
+	
+	<select id="policyUseYnModify" parameterType="PolicyVO">
+		UPDATE policy SET use_yn = #{use_yn} WHERE policy_no = #{policy_no}
+	</select>
 	
 	<select id="selectPolicyConfigProtocol" resultType="PolicyVO" parameterType="PolicyVO">
 		SELECT process

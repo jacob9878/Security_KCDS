@@ -50,8 +50,8 @@ $(function() {
 			success: function(data){
 				mode = 1;
 				
-				$(".modal-title").text("코드 수정");
-				$("#modalRegistBtn").text("수정");
+				$(".modal-title").text(msgs.TX234+ msgs.TX009);
+				$("#modalRegistBtn").text(msgs.TX009);
 				
 				$('#modalCodeGrp').val(data[0].grp);
 				$('#modalCodeGrpName').val(data[0].grp_name);
@@ -129,17 +129,17 @@ function modalRegistBtn(){
 			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("regist err : "+e.responseText);
-				alert("등록에 실패하였습니다.");
+				alert(msgs.TX008 + msgs.AL001);
 			},
 			success: function(responseData) {
 				var myJObject = eval(responseData);
 			    var result = myJObject.result;
 			    
 			   	if(result == "success"){
-			   		alert("등록에 성공하였습니다.");
+			   		alert(msgs.TX008 + msgs.AL001);
 			   		window.location.reload();
 			   	} else {
-			   		alert("등록에 실패하였습니다.");
+			   		alert(msgs.TX008 +msgs.AL002);
 			   	}
 			}
 		});
@@ -153,17 +153,17 @@ function modalRegistBtn(){
 			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("modify err : "+e.responseText);
-				alert("수정에 실패하였습니다.");
+				alert(msgs.TX009 +AL002);
 			},
 			success: function(responseData) {
 				var myJObject = eval(responseData);
 			    var result = myJObject.result;
 			    
 			   	if(result == "success"){
-			   		alert("수정에 성공하였습니다.");
+			   		alert(msgs.TX009 +AL001);
 			   		window.location.reload();
 			   	} else {
-			   		alert("수정에 실패하였습니다.");
+			   		alert(msgs.TX009 +AL002);
 			   	}
 			}
 		});
@@ -187,17 +187,17 @@ function modalDeleteBtn(){
 		data: JSON.stringify(dataObj),
 		error: function(e){
 			console.log("delete err : "+e.responseText);
-			alert("삭제에 실패하였습니다.");
+			alert(msgs.TX010 +AL002);
 		},
 		success: function(responseData) {
 			var myJObject = eval(responseData);
 		    var result = myJObject.result;
 		    
 		   	if(result == "success"){
-		   		alert("삭제에 성공하였습니다.");
+		   		alert(msgs.TX010 +AL001);
 		   		window.location.reload();
 		   	} else {
-		   		alert("삭제에 실패하였습니다.");
+		   		alert(msgs.TX010 +AL002);
 		   	}
 		}
 	});
@@ -207,8 +207,8 @@ function modalDeleteBtn(){
 function modalClear(){
 	mode = 0;
 	
-	$(".modal-title").text("코드 등록");
-	$("#modalRegistBtn").text("등록");
+	$(".modal-title").text(msgs.TX234+ msgs.TX008);
+	$("#modalRegistBtn").text(msgs.TX008);
 	
 	$('#modalCodeGrp').val("");
 	$('#modalCodeGrpName').val("");
