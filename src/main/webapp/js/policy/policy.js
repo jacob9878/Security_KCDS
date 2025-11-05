@@ -973,19 +973,19 @@ function modalDeleteBtn() {
 	// 체크 박스 선택된 것들
 	var checked = $(":input:checkbox[name=select" + tabId + "No]:checked"),
 		idxArr = [],
-		nameArr =[];
+		msgArr =[];
 
 	checked.each(function(index) {
 		let idx = Number($(this).val());
 		let name = $(this).closest("tr").children().eq(5).text().trim();	
 		let msgVal = idx + ":"+ name;
 		
-		nameArr.push(msgVal);
+		msgArr.push(msgVal);
 		
 		idxArr.push(idx);
 	});
 
-	let msg = msgs.TX170 + msgs.TX010 + " : " + "[" + nameArr +"]";
+	let msg = msgs.TX170 + msgs.TX010 + " : " + "[" + msgArr +"]";
 
 	let dataObj = {
 		tabId: tabId,
@@ -1027,18 +1027,19 @@ function modalCopyBtn(){
 	// 체크 박스 선택된 것들
 	var checked = $(":input:checkbox[name=select" + tabId + "No]:checked"),
 		idxArr = [],
-		nameArr =[];
-	checked.each(function(index) {
-		let idx = Number($(this).val());
-		let name = $(this).closest("tr").children().eq(5).text().trim();	
-		let msgVal = idx + ":"+ name;
+		msgArr =[];
 		
-		nameArr.push(msgVal);
+	checked.each(function(index) {
+		let idx = Number($(this).val()), 
+		name = $(this).closest("tr").children().eq(5).text().trim(),
+		msgVal = idx + ":"+ name;
+		
+		msgArr.push(msgVal);
 		
 		idxArr.push(idx);
 	});
 	
-	let msg = msgs.TX170 + msgs.TX229 + " : " + "[" + nameArr +"]";
+	let msg = msgs.TX170 + msgs.TX229 + " : " + "[" + msgArr +"]";
 
 	let dataObj = {
 		tabId: tabId,
@@ -1080,18 +1081,18 @@ function modalUseYNCnBtn(){
 	// 체크 박스 선택된 것들
 	var checked = $(":input:checkbox[name=select" + tabId + "No]:checked"),
 		idxArr = [],
-		nameArr =[];
+		msgArr =[];
 	checked.each(function(index) {
 		let idx = Number($(this).val());
 		let name = $(this).closest("tr").children().eq(5).text().trim();	
 		let msgVal = idx + ":"+ name;
 		
-		nameArr.push(msgVal);
+		msgArr.push(msgVal);
 		
 		idxArr.push(idx);
 	});
 	
-	let msg = msgs.TX170 + msgs.TX098 + msgs.TX230 + " : " + "[" + nameArr +"]";
+	let msg = msgs.TX170 + msgs.TX098 + msgs.TX230 + " : " + "[" + msgArr +"]";
 
 	let dataObj = {
 		tabId: tabId,

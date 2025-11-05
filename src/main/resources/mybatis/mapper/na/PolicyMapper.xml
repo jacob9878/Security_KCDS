@@ -200,10 +200,7 @@
 	</select>
 	
 	<select id="selectPolicyCopyData" resultType="PolicyVO" parameterType="int">
-		SELECT 
-			*
-		FROM policy 
-		WHERE policy_no = #{idx}
+		SELECT * FROM policy WHERE policy_no = #{idx}
 	</select>
 	
 	<select id="selectPolicyData" resultType="PolicyVO" parameterType="int">
