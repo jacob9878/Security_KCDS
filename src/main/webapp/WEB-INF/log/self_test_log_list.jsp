@@ -20,8 +20,7 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="selfTestLogForm" commandName="selfTestLogInfo" action="selfTestLog" method="POST" onsubmit="return false">
-				<form:checkbox path="/SelfTestLog"/>
+				<form id="selfTestLogForm" action="selfTestLog" method="POST" onsubmit="return false">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${selfTestLogListInfo.page}"/>
 					<input type="hidden" id="errCode" name="errCode" value="${selfTestLogListInfo.errCode}"/>
@@ -92,6 +91,7 @@
 		                       		<div class="searchHideBtn">
 										<span class="searchHideText" data-toggle="tooltip" data-placement="left" title="${msgs.TX031}${msgs.TX121}">⇲</span>
 									</div>
+									<div class="search_text">* ${msgs.DI092}</div>
 		                       		<div class="search_btn">
 										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>

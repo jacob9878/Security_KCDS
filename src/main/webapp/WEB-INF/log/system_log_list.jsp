@@ -1,7 +1,4 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
-<%@ taglib prefix="navi" uri="/tld/navi.tld"%>
 <html>
    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
    <head>
@@ -147,7 +144,8 @@
                            </table>
                            <div class="searchHideBtn">
 								<span class="searchHideText" data-toggle="tooltip" data-placement="left" title="${msgs.TX031}${msgs.TX121}">⇲</span>
-							</div>     
+							</div>
+							<div class="search_text">* ${msgs.DI092}</div>
                            <div class="search_btn">
                               <button class="btn" onclick="search()">${msgs.TX031}</button>
                            </div>
@@ -155,16 +153,18 @@
                                 <!-- 검색 영역 end -->
                                 
                                <div class="mt-10">
+									<div class="btnDiv">
+									</div>
                                    <div class="listBox">
                                       <div class="page_count">
                                    <div class="total_box">${msgs.TX033} <c:out value="${systemLogListInfo.count}" /></div>
                                    
                                    <select class="page_box" id="pageNumList" name="listCount">
-                                      <option value="10" <c:out value="${systemLogListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
-                                      <option value="50" <c:out value="${systemLogListInfo.listCount eq '50'?'selected':''}"/>>50개씩</option>
-                                    <option value="100" <c:out value="${systemLogListInfo.listCount eq '100'?'selected':''}"/>>100개씩</option>
-                                    <option value="150" <c:out value="${systemLogListInfo.listCount eq '150'?'selected':''}"/>>150개씩</option>
-                                    <option value="200" <c:out value="${systemLogListInfo.listCount eq '200'?'selected':''}"/>>200개씩</option>                           
+                                      <option value="10" <c:out value="${systemLogListInfo.listCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+                                      <option value="50" <c:out value="${systemLogListInfo.listCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>
+                                    <option value="100" <c:out value="${systemLogListInfo.listCount eq '100'?'selected':''}"/>>100${msgs.TX032}</option>
+                                    <option value="150" <c:out value="${systemLogListInfo.listCount eq '150'?'selected':''}"/>>150${msgs.TX032}</option>
+                                    <option value="200" <c:out value="${systemLogListInfo.listCount eq '200'?'selected':''}"/>>200${msgs.TX032}</option>                           
                                  </select>
                               </div>
                               

@@ -1,37 +1,22 @@
 $(function() {
-	var csrfToken = $("meta[name='_csrf']").attr("content");
-	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
-		if (options['type'].toLowerCase() === "post") {
-			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
-		}
-	});
-	
 	//검색조건 보이는것 초기화
 	if ( $("#selectHideBtn").val() > 0 ){
 		$(".searchHideText").trigger("click");
 	}
 	
 	var errCode = $("#errCode").val();
-	if(errCode == 500){
+	if(errCode == 400){
+		$(".modalWarnMsg").text(msgs.DI092);
+		$(".modalWarnSubMsg").text(msgs.DI093);
+		$('#selfTestLogWarnModal').modal('show');
+	}
+	else if(errCode == 500){
 		$(".modalWarnMsg").text(msgs.LO023);
 		$(".modalWarnSubMsg").text(msgs.LO024);
-		
 		$('#selfTestLogWarnModal').modal('show');
 	} 
-	
-	$(".colorTdH").parent().css("background-color", "#f1f0e8");
-	$(".colorTdN").parent().css("background-color", "#e9eff1");
-	
 	$("#pageNumList").change(function(){
-		var page = $("#page").val(),
-			listCount = $("#pageNumList option:selected").val();
-		
-		var form = document.getElementById("selfTestLogForm");
-		
-		document.getElementById("page").value = page;
-		$("#selfTestLogForm").attr("onsubmit", "return true");
-		
-		form.submit();
+		search();
 	});
 	
 	$("#processChkBtn").click(function(){
@@ -44,27 +29,19 @@ function search() {
 	form.action = "/selfTestLog";
 	$("#selfTestLogForm").attr("onsubmit", "return true");
 	form.submit();
-
 	return false;
 }
 
 function goPage(page) {
-	var form = document.getElementById("selfTestLogForm");
-	form.action = "/selfTestLog";
-	$("#selfTestLogForm").attr("onsubmit", "return true");
-	document.getElementById("page").value = page;
-	
-	form.submit();
+	$("#page").val(page);
+	search();
 }
 
 function doExcel() {
 	var form = document.getElementById("selfTestLogForm");
 	var act = form.action;
-	
 	form.action = "/selfTestLogExcel";
-	
 	form.submit();
-	
 	form.action = act;
 }
 

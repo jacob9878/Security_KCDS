@@ -4,6 +4,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.text.ParseException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -133,22 +135,27 @@ public class DpiLogController {
 							logger.info("dpiLogList Start");
 							
 							mav.setViewName("log/dpi_log_list");
-							
-							String logDate = (vo.getSelectDate() == null) ? "" : vo.getSelectDate();
-							
-							if(logDate != null && logDate != "") {
-								String systemLogDateArr[] = logDate.split("-");
-								String startDate = systemLogDateArr[0].trim();
-								String endDate = systemLogDateArr[1].trim();
-								
-								String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T"+startDate.substring(9,17)+".000KST";
-								String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T"+endDate.substring(9,17)+".999KST";
-								
-								vo.setFilterStartDate(startfullDate);
-								vo.setFilterEndDate(endfullDate);
+							boolean firstSearch = (vo.getSelectDate() == null || vo.getSelectDate().equals("") ? true: false);
+							LocalDate today = LocalDate.now();
+							DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+							String nowDate = today.format(formatter)+" 00:00:00"+" - "+today.format(formatter)+" 23:59:59";
+							if ( !firstSearch ) {
+								firstSearch = vo.getSelectDate().equals(nowDate);
 							}
-							vo.setSelectDate(logDate);
+							String logDate = ( firstSearch ? nowDate : vo.getSelectDate());
+							String systemLogDateArr[] = logDate.split("-");
+							String startDate = systemLogDateArr[0].trim();
+							String endDate = systemLogDateArr[1].trim();
 							
+							String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T"+startDate.substring(9,17)+".000KST";
+							String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T"+endDate.substring(9,17)+".999KST";
+							
+							vo.setFilterStartDate(startfullDate);
+							vo.setFilterEndDate(endfullDate);
+							vo.setSelectDate(logDate);
+
+							int nTotalCount = 0;
+							int nTotalPages = 0;
 							// 현재 페이지 시작점
 							if( vo.getExportTag() ) {
 								vo.setPageIndex(0);
@@ -157,26 +164,37 @@ public class DpiLogController {
 							else {
 								vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 							}
-							Map<String, Object> map = elasticService.dpiLogSearch(vo.getPageIndex(), vo.getListCount(), vo);
-							int nTotalCount = (int) map.get("total");
-							int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-							if( !vo.getExportTag() ) {
-								if ( nTotalPages > 0 && nTotalPages < vo.getPage() ) {
-									vo.setPage(1);
-									map = elasticService.dpiLogSearch(0, vo.getListCount(), vo);
-								}
+							if ( vo.getPageIndex() >= ConstUtil.ES_MAX_COUNT ) {
+								vo.setErrCode(400);
+								vo.setPage(1);
 							}
-							if(nTotalCount > -1) {
-								vo.setDpiLogList((List<DpiLogVO>) map.get("logList"));
-								vo.setErrCode(200);
-							} else {
-								if(nTotalCount == -2) { //no such index
-									vo.setErrCode(404);	
-								} else { //Timeout connecting
-									vo.setErrCode(500);
+							else {
+								Map<String, Object> map = elasticService.dpiLogSearch(vo.getPageIndex(), vo.getListCount(), vo);
+								nTotalCount = (int) map.get("total");
+								nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
+								if( !vo.getExportTag() ) {
+									if ( nTotalCount <= ConstUtil.ES_MAX_COUNT || firstSearch) {
+										if ( nTotalPages > 0 && nTotalPages < vo.getPage() ) {
+											vo.setPage(1);
+											map = elasticService.dpiLogSearch(0, vo.getListCount(), vo);
+										}
+									}else {
+										vo.setErrCode(400);
+										nTotalCount = 0;
+									}
 								}
-								
-								nTotalCount = 0;
+								if(nTotalCount > -1) {
+									vo.setDpiLogList((List<DpiLogVO>) map.get("logList"));
+									vo.setErrCode(200);
+								} else {
+									if(nTotalCount == -2) { //no such index
+										vo.setErrCode(404);	
+									} else { //Timeout connecting
+										vo.setErrCode(500);
+									}
+									
+									nTotalCount = 0;
+								}
 							}
 							vo.setCount(nTotalCount);
 							vo.setPages(nTotalPages);

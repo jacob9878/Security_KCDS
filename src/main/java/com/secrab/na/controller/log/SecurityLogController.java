@@ -3,6 +3,8 @@ package com.secrab.na.controller.log;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -91,9 +93,8 @@ public class SecurityLogController {
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
 	
-	@SuppressWarnings("unchecked")
 	@RequestMapping(value={"/securityLog"}, method= {RequestMethod.GET})
-	public @ResponseBody ModelAndView securityLogView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("securityLogListInfo") SecurityLogListVO vo, HttpSession httpSession) throws Exception {
+	public @ResponseBody ModelAndView securityLogView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("securityLogListInfo") SecurityLogListVO vo, HttpSession httpSession){
 		int menuLevel = 0;
 		MenuVO menuVO = new MenuVO();
 		ModelAndView mav = new ModelAndView();
@@ -103,49 +104,53 @@ public class SecurityLogController {
 		//referer Check
 		String refererURL = req.getHeader("referer");
 		String urlStr[] = refererURL.split("\\?");
-		
 		AdmUserVO userVO2 = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String sessonIp = (userVO2.getIp());
+		boolean isValidSessionID = false;
 		
-		if(req.getHeader("referer") != "") {
-			logger.info("securityLogList Session ID Check Start");
-			
-			List<AdmSessionVO> sessionList = userMapper.selAdmSessionIp(sessonIp);
-			String sessionId = sessionList.get(0).getAdm_session_id();
-			
-			boolean isValidSessionID = false;
-			try {
-				isValidSessionID = Pbkdf2PasswordEncoderUtil.matches(sessionId, urlStr[1]);
-			} catch (Exception e) {
-				try {
-					elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
-							ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
-							.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
-							.module("kcds_web").build());
-				} catch (IOException ioe) {
-					logger.error(ioe.getMessage());
-				}
-			}
-			
-			if(isValidSessionID == false) {
-				mav.setViewName("error/405");
-			} else {
-				logger.info("securityLogList Session ID Check End");
+		try {
+			if(req.getHeader("referer") != "") {
+				logger.info("securityLogList Session ID Check Start");
 				
-				if(sessionChk.equals("OK")) {
-					AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
+				List<AdmSessionVO> sessionList = userMapper.selAdmSessionIp(sessonIp);
+				String sessionId = sessionList.get(0).getAdm_session_id();
+				try {
+					isValidSessionID = Pbkdf2PasswordEncoderUtil.matches(sessionId, urlStr[1]);
+				} catch (Exception e) {
+					try {
+						elasticService.insertElsLogs(ConstUtil.ES_SYSTEM, ConstUtil.NA, 
+								ElasticLogVO.builder().level(ConstUtil.ERROR).node(1).location(ConstUtil.LOC_H)
+								.type(ConstUtil.GENERAL).message("Pbkdf2PasswordEncoder Could not create hash")
+								.module("kcds_web").build());
+					} catch (IOException ioe) {
+						logger.error(ioe.getMessage());
+					}
+				}
+				
+				if(isValidSessionID == false) {
+					mav.setViewName("error/405");
+				} else {
+					logger.info("securityLogList Session ID Check End");
 					
-					menuVO.setUrl("/securityLog");
-					menuLevel = menuMapper.chkUserAuth(menuVO);
-					
-					if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
-						logger.info("securityLogList Start");
+					if(sessionChk.equals("OK")) {
+						AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 						
-						mav.setViewName("log/security_log_list");
-						String securityLogDate = (vo.getSelectSecurityLogDate() == null) ? "" : vo.getSelectSecurityLogDate();
-						String securityLogSrcIp = (vo.getSelectSecurityLogSrcIp() == null) ? "" : vo.getSelectSecurityLogSrcIp();
+						menuVO.setUrl("/securityLog");
+						menuLevel = menuMapper.chkUserAuth(menuVO);
 						
-						if(securityLogDate != null && securityLogDate != "") {
+						if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
+							logger.info("securityLogList Start");
+							
+							mav.setViewName("log/security_log_list");
+							boolean firstSearch = (vo.getSelectSecurityLogDate() == null || vo.getSelectSecurityLogDate().equals("") ? true: false);
+							LocalDate today = LocalDate.now();
+							DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+							String nowDate = today.format(formatter)+" 00:00:00"+" - "+today.format(formatter)+" 23:59:59";
+							if ( !firstSearch ) {
+								firstSearch = vo.getSelectSecurityLogDate().equals(nowDate);
+							}
+							String securityLogDate = ( firstSearch ? nowDate : vo.getSelectSecurityLogDate());
+							String securityLogSrcIp = (vo.getSelectSecurityLogSrcIp() == null) ? "" : vo.getSelectSecurityLogSrcIp();
 							String securityLogDateArr[] = securityLogDate.split("-");
 							String startDate = securityLogDateArr[0].trim();
 							String endDate = securityLogDateArr[1].trim();
@@ -155,85 +160,99 @@ public class SecurityLogController {
 							
 							vo.setFilterStartDate(startfullDate);
 							vo.setFilterEndDate(endfullDate);
-						}
-						
-						vo.setSelectSecurityLogSrcIp(securityLogSrcIp);
-						vo.setSelectSecurityLogDate(securityLogDate);
-						
-						// 현재 페이지 시작점
-						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
-						
-						int securityLogServer = vo.getSelectSecurityLogServer();
-						
-						Map<String, Object> map = elasticService.securityLogSearch(ConstUtil.ES_CONNECTION, vo.getPageIndex(), vo.getListCount(), vo, securityLogServer);
-						
-						int nTotalCount = (int) map.get("total");
-						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-						
-						if ( nTotalPages < vo.getPage() ) {
-							vo.setPage(1);
-							map = elasticService.securityLogSearch(ConstUtil.ES_CONNECTION, 0, vo.getListCount(), vo, securityLogServer);
-						}
-						
-						if(nTotalCount > -1) {
-							List<CodeVO> srcProtocolList = new ArrayList<>();
-							List<CodeVO> dstProtocolList= new ArrayList<>();
-							if ( securityLogServer == ConstUtil.CDS ) {
-								srcProtocolList= cdsCodeMapper.selectLogProtocolCodeList("SRC_PROTOCOL");
-								dstProtocolList = cdsCodeMapper.selectLogProtocolCodeList("DST_PROTOCOL");
+							vo.setSelectSecurityLogSrcIp(securityLogSrcIp);
+							vo.setSelectSecurityLogDate(securityLogDate);
+							
+							// 현재 페이지 시작점
+							vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
+							int nTotalCount = 0;
+							int nTotalPages = 0;
+
+							if ( vo.getPageIndex() >= ConstUtil.ES_MAX_COUNT ) {
+								vo.setErrCode(400);
+								vo.setPage(1);
 							}
 							else {
-								srcProtocolList= naCodeMapper.selectLogProtocolCodeList("SRC_PROTOCOL");
-								dstProtocolList = naCodeMapper.selectLogProtocolCodeList("DST_PROTOCOL");
+								int securityLogServer = vo.getSelectSecurityLogServer();
+								
+								Map<String, Object> map = elasticService.securityLogSearch(ConstUtil.ES_CONNECTION, vo.getPageIndex(), vo.getListCount(), vo, securityLogServer);
+								nTotalCount = (int) map.get("total");
+								nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
+								
+								if ( nTotalPages < vo.getPage() ) {
+									vo.setPage(1);
+									map = elasticService.securityLogSearch(ConstUtil.ES_CONNECTION, 0, vo.getListCount(), vo, securityLogServer);
+								}
+								
+								if ( nTotalCount <= ConstUtil.ES_MAX_COUNT || firstSearch) {
+									if(nTotalCount > -1) {
+										List<CodeVO> srcProtocolList = new ArrayList<>();
+										List<CodeVO> dstProtocolList= new ArrayList<>();
+										if ( securityLogServer == ConstUtil.CDS ) {
+											srcProtocolList= cdsCodeMapper.selectLogProtocolCodeList("SRC_PROTOCOL");
+											dstProtocolList = cdsCodeMapper.selectLogProtocolCodeList("DST_PROTOCOL");
+										}
+										else {
+											srcProtocolList= naCodeMapper.selectLogProtocolCodeList("SRC_PROTOCOL");
+											dstProtocolList = naCodeMapper.selectLogProtocolCodeList("DST_PROTOCOL");
+										}
+										
+										vo.setSecurityLogList((List<SecurityLogVO>) map.get("logList"));
+										vo.setSrcProtocolList(srcProtocolList);
+										vo.setDstProtocolList(dstProtocolList);
+										Map<String, Object> codeMap = new HashMap<>();
+										codeMap.put("grp", "log");
+										codeMap.put("grp_name", "sec_code_options");
+										vo.setCodeList(naCodeMapper.selectCodeLists(codeMap));
+										vo.setErrCode(200);
+									} else {
+										if(nTotalCount == -2) { //no such index
+											vo.setErrCode(404);	
+										} else { //Timeout connecting
+											vo.setErrCode(500);
+										}
+										nTotalCount = 0;
+									}
+								}else {
+									vo.setErrCode(400);
+									nTotalCount = 0;
+									vo.setPage(1);
+								}
 							}
+							vo.setCount(nTotalCount);
+							vo.setPages(nTotalPages);
 							
-							vo.setSecurityLogList((List<SecurityLogVO>) map.get("logList"));
-							vo.setSrcProtocolList(srcProtocolList);
-							vo.setDstProtocolList(dstProtocolList);
-							Map<String, Object> codeMap = new HashMap<>();
-							codeMap.put("grp", "log");
-							codeMap.put("grp_name", "sec_code_options");
-							vo.setCodeList(naCodeMapper.selectCodeLists(codeMap));
-							vo.setErrCode(200);
+							mav.addObject("securityLogListInfo", vo);
+							
+							logger.info("securityLogList End");
 						} else {
-							if(nTotalCount == -2) { //no such index
-								vo.setErrCode(404);	
-							} else { //Timeout connecting
-								vo.setErrCode(500);
-							}
-							nTotalCount = 0;
+							mav.setViewName("error/405");
 						}
-						
-						vo.setCount(nTotalCount);
-						vo.setPages(nTotalPages);
-						
-						mav.addObject("securityLogListInfo", vo);
-						
-						logger.info("securityLogList End");
 					} else {
-						mav.setViewName("error/405");
-					}
-				} else {
-					if(sessionChk.equals("duplicate")) {
-						//사용자 세션 삭제
-				    	userMapper.delAdmSession(userVO2.getId());
-				    	
-				    	ReturnVO retVO = new ReturnVO();
-						SessionConfig.removeSession(req.getSession().getId());
-		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
-		    			req.getSession().setAttribute("ret", retVO);
-		    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO2.getId(), userVO2.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
-						req.getSession().removeAttribute("user");
-						mav.setViewName("login/duplicate");
-					} else {
-						mav.setViewName(sessionChk);
+						if(sessionChk.equals("duplicate")) {
+							//사용자 세션 삭제
+					    	userMapper.delAdmSession(userVO2.getId());
+					    	
+					    	ReturnVO retVO = new ReturnVO();
+							SessionConfig.removeSession(req.getSession().getId());
+			    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
+			    			req.getSession().setAttribute("ret", retVO);
+			    			logMapper.insAdmActionLog(new AdmActionLogVO(userVO2.getId(), userVO2.getIp(), "Logout", MsgUtil.getCodeMsg("LO021")));
+							req.getSession().removeAttribute("user");
+							mav.setViewName("login/duplicate");
+						} else {
+							mav.setViewName(sessionChk);
+						}
 					}
 				}
+			} else {
+				mav.setViewName("error/405");
 			}
-		} else {
+		}catch(Exception e) {
+			e.getStackTrace();
+			logger.error(e.getMessage());
 			mav.setViewName("error/405");
 		}
-
 		return mav;
 	}
 	

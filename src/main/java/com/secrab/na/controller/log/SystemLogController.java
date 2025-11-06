@@ -4,13 +4,10 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.text.ParseException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
-
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
@@ -58,6 +55,10 @@ import com.secrab.na.vo.ReturnVO;
 import com.secrab.na.vo.SystemLogListVO;
 import com.secrab.na.vo.SystemLogVO;
 
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 
 
@@ -85,6 +86,7 @@ public class SystemLogController {
 	@Resource(name="com.secrab.na.mapper.na.CodeMapper")
 	CodeMapper codeMapper;
 	
+	@SuppressWarnings("unchecked")
 	@RequestMapping(value={"/systemLog"}, method= {RequestMethod.GET})
 	public @ResponseBody ModelAndView admLogView (HttpServletRequest req, HttpServletResponse res, @ModelAttribute("systemLogListInfo") SystemLogListVO vo, HttpSession httpSession) throws Exception {
 		int menuLevel = 0;
@@ -133,53 +135,64 @@ public class SystemLogController {
 					
 					if((999 > menuLevel && menuLevel >= userVO.getLevel()) || userVO.getLevel() == 999) {
 						logger.info("systemLogList Start");
-						
 						mav.setViewName("log/system_log_list");
-						
-						String systemLogDate = (vo.getSelectSystemLogDate() == null) ? "" : vo.getSelectSystemLogDate();
-						
-						if(systemLogDate != null && systemLogDate != "") {
-							String systemLogDateArr[] = systemLogDate.split("-");
-							String startDate = systemLogDateArr[0].trim();
-							String endDate = systemLogDateArr[1].trim();
-							
-							String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T"+startDate.substring(9,17)+".000KST";
-							String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T"+endDate.substring(9,17)+".999KST";
-							
-							vo.setFilterStartDate(startfullDate);
-							vo.setFilterEndDate(endfullDate);
+						boolean firstSearch = (vo.getSelectSystemLogDate() == null || vo.getSelectSystemLogDate().equals("") ? true: false);
+						LocalDate today = LocalDate.now();
+						DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+						String nowDate = today.minusDays(7).format(formatter)+" 00:00:00"+" - "+today.format(formatter)+" 23:59:59";
+						if ( !firstSearch ) {
+							firstSearch = vo.getSelectSystemLogDate().equals(nowDate);
 						}
+						String logDate = ( firstSearch ? nowDate : vo.getSelectSystemLogDate());
+						String systemLogDateArr[] = logDate.split("-");
+						String startDate = systemLogDateArr[0].trim();
+						String endDate = systemLogDateArr[1].trim();
 						
-						vo.setSelectSystemLogDate(systemLogDate);
+						String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T"+startDate.substring(9,17)+".000KST";
+						String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T"+endDate.substring(9,17)+".999KST";
+						
+						vo.setFilterStartDate(startfullDate);
+						vo.setFilterEndDate(endfullDate);
+						vo.setSelectSystemLogDate(logDate);
 						
 						// 현재 페이지 시작점
 						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
-						
-						int systemLogServer = vo.getSelectSystemLogServer();
-						
-						Map<String, Object> map = elasticService.systemLogSearch(ConstUtil.ES_SYSTEM, vo.getPageIndex(), vo.getListCount(), vo, systemLogServer);
-						
-						int nTotalCount = (int) map.get("total");
-						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-						
-						if ( nTotalPages < vo.getPage() ) {
+						int nTotalCount = 0;
+						int nTotalPages = 0;
+						if ( vo.getPageIndex() >= ConstUtil.ES_MAX_COUNT ) {
+							vo.setErrCode(400);
 							vo.setPage(1);
-							map = elasticService.systemLogSearch(ConstUtil.ES_SYSTEM, 0, vo.getListCount(), vo, systemLogServer);
 						}
-						
-						if(nTotalCount > -1) {
-							vo.setSystemLogList((List<SystemLogVO>) map.get("logList"));
-							vo.setErrCode(200);
-						} else {
-							if(nTotalCount == -2) { //no such index
-								vo.setErrCode(404);	
-							} else { //Timeout connecting
-								vo.setErrCode(500);
-							}
+						else {
+							int systemLogServer = vo.getSelectSystemLogServer();
+							Map<String, Object> map = elasticService.systemLogSearch(ConstUtil.ES_SYSTEM, vo.getPageIndex(), vo.getListCount(), vo, systemLogServer);
 							
-							nTotalCount = 0;
+							nTotalCount = (int) map.get("total");
+							nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
+							
+							if ( nTotalCount <= ConstUtil.ES_MAX_COUNT || firstSearch ) {
+								if ( nTotalPages < vo.getPage() ) {
+									vo.setPage(1);
+									map = elasticService.systemLogSearch(ConstUtil.ES_SYSTEM, 0, vo.getListCount(), vo, systemLogServer);
+								}
+								
+								if(nTotalCount > -1) {
+									vo.setSystemLogList((List<SystemLogVO>) map.get("logList"));
+									vo.setErrCode(200);
+								} else {
+									if(nTotalCount == -2) { //no such index
+										vo.setErrCode(404);	
+									} else { //Timeout connecting
+										vo.setErrCode(500);
+									}
+									nTotalCount = 0;
+								}
+							}else {
+								vo.setErrCode(400);
+								vo.setPage(1);
+								nTotalCount = 0;
+							}
 						}
-						
 						vo.setCount(nTotalCount);
 						vo.setPages(nTotalPages);
 						vo.setLevelList(codeMapper.selectLogProtocolCodeList("LEVEL"));
@@ -238,6 +251,7 @@ public class SystemLogController {
 		return "redirect:/systemLog?"+encdeSessionID;
 	}
 	
+	@SuppressWarnings("unchecked")
 	@RequestMapping(value = "/systemLogExcel", method = RequestMethod.POST)
 	public ModelAndView admLogExcelProcess(HttpServletRequest request, HttpServletResponse response, SystemLogListVO vo) throws Exception {
 		ModelAndView mav = new ModelAndView("log/system_log_list");
