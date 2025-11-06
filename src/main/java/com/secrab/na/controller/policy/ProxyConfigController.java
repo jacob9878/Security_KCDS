@@ -345,27 +345,35 @@ public class ProxyConfigController {
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String msg = (String) proxy.get("msg");
 		String strResult = "fail";
-		String tabId = (String) proxy.get("tabId");
+		String tabId = (proxy.get("tabId").toString().equals("") ? "#commonproxy" : proxy.get("tabId").toString());
 		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
+			if ( !tabId.equals("#cdsproxy")) {
+				proxyConfigMapper.uptProxyConfig(proxy);
+			}
 			
 			if ( !tabId.equals("#naproxy")) {
 				proxy.put("name", proxy.get("pkey").toString());
-				if ( (tabId.equals("") || tabId.equals("#commonproxy")) && proxy.get("name").equals("ntp_server")) {
-					if ( userVO.getNa_pairmode() == ConstUtil.SINGLE_MODE && Integer.parseInt(proxy.get("location").toString())  == ConstUtil.LOC_N) {
+				switch (proxy.get("name").toString()) {
+				case "ntp_server":
+					if ( tabId.equals("#cdsproxy")|| (tabId.equals("#commonproxy") && userVO.getNa_pairmode() == ConstUtil.SINGLE_MODE
+													   && Integer.parseInt(proxy.get("location").toString())  == ConstUtil.LOC_N)){
 						proxyMapper.uptProxy(proxy);
 					}
 					else {
 						proxyMapper.uptProxyConfigNtp(proxy);
 					}
-				}
-				else {
+					break;
+				case "inet_udp_lifetime": 
+					if ( !tabId.equals("#cdsproxy") ) {
+						proxy.replace("value", Integer.toString(Integer.parseInt(proxy.get("value").toString())*1000));
+					}
+					proxyMapper.uptProxy(proxy);
+					break;
+				default:
 					proxyMapper.uptProxy(proxy);
 				}
-			}
-			if ( !tabId.equals("#cdsproxy")) {
-				proxyConfigMapper.uptProxyConfig(proxy);
 			}
 			strResult = "success";
 			
