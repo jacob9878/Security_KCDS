@@ -937,22 +937,16 @@ public class PolicyController {
 					int cdsIdx = CommonUtil.getIntToIntDefault(cdsPolicyMapper.selectCdsNodePolicyNo(policy), 1);
 					int realIdx = (naIdx > cdsIdx ? ++naIdx : ++cdsIdx);
 					logger.debug("naIdx:"+naIdx+" cdsIdx:"+cdsIdx);
-					logger.info("tabId :" + policy.get("tabId").toString());
 				//상세 정책 복사
 				if ( !policy.get("tabId").toString().equals("cdsPolicy") ) {
-						List<PolicyVO> na = policyMapper.selectPolicyCopyData(idx);
-						PolicyVO policyCopy = na.get(0);
-						policyCopy.setIdx(realIdx);
-						policyCopy.setIs_copied(1);
-						policyCopy.setName(na.get(0).getName() + "_copied");
+						PolicyVO policyCopy = new PolicyVO(); 
+						policyCopy.setIdx(idx);
+						policyCopy.setPolicy_no(realIdx);
 						policyMapper.insCopyPolicy(policyCopy);
 				}
 				if ( !policy.get("tabId").toString().equals("naPolicy") ) {
-						List<PolicyVO> cds = cdsPolicyMapper.selectPolicyCopyData(idx);
-						PolicyVO cdsPolicyCopy = cds.get(0);
-						cdsPolicyCopy.setIdx(realIdx);
-						cdsPolicyCopy.setIs_copied(1);
-						cdsPolicyCopy.setLabel(cds.get(0).getLabel()+"_copied");
+						PolicyVO cdsPolicyCopy = new PolicyVO(); 
+						cdsPolicyCopy.setIdx(idx);
 						cdsPolicyMapper.insCopyPolicy(cdsPolicyCopy);
 			
 				}

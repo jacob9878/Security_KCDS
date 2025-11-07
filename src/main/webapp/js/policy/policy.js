@@ -1,6 +1,7 @@
 //0: 등록, 1: 수정
 var mode = 0;
 var demandMode = 0; //0: 정지, 1: 기동
+var originalPolicyData = null;  // 수정 전 데이터 저장용
 
 $(document).ready(function (){
 	$('.tooltip-col').each(function() {
@@ -217,6 +218,9 @@ $(function() {
 					var policyData = data.policyList;
 					var protocolData = data.protocolVerList;
 					var l7Data = data.l7List;
+					
+					// 수정 원본 데이터 저장
+					originalPolicyData = JSON.parse(JSON.stringify(policyData));
 					mode = 1;
 					$(".modal-title").text(msgs.TX170+msgs.TX009);
 					$("#modalRegistBtn").text(msgs.TX009);
@@ -906,7 +910,7 @@ function modalRegistBtn(){
 	//필수 값 체크
 	var objArr = [
 		{ key : "NUM", value : direct, min:1, max:32, text:msgs.TX071 },
-		{ key : "TEXT02_PATTERN", value : label, min:1, max:32, text:msgs.TX213 },
+		{ key : "TEXT02_PATTERN", value : label, min:1, max:25, text:msgs.TX213 },
 		{ key : "IPTEXT_PATTERN", value : src_ip, min:1, max:511, text:msgs.TX077 },
 		{ key : "IPTEXT_PATTERN", value : b_ip, min:1, max:256, required:false, text:msgs.TX216},
 		{ key : "PROXYPORT_PATTERN", value : b_port, min:1, max:32, text:msgs.TX217 },
@@ -936,6 +940,47 @@ function modalRegistBtn(){
 		$(".modalWarnText").show();
 		$(".modalWarnText > span").text(retObj.msg);
 		return;
+    }
+    
+    // 변경 여부 체크
+    if (mode === 1 && originalPolicyData) {
+	
+		// 수정 프로세스 직전 칸에 적혀있는거 체크
+	    var currentData = {
+	        idx: Number($("#modalPolicyIdx").val()),
+	        connection_dir: Number($("#modalPolicyDirect").val()),
+	        enabled: Number($("input[name=modalPolicyEnabled]").is(":checked") ? 1 : 0),
+	        label: $("#modalPolicyLabel").val(),
+	        protocol: $("#modalL7Protocol").val(),
+	        flow_in: Number($("#modalPolicyFlowIn").val()),
+	        flow_out: Number($("#modalPolicyFlowOut").val()),
+	        // 출발지 ip
+	        src_ip: $("#modalPolicySrcIp").val(),
+	        // 목적지 ip
+	        dst_ip: $("#modalPolicyDstIp").val(),
+	        // 중계 ip
+	        b_ip: $("#modalPolicyBindIp").val(),
+	        b_port: $("#modalPolicyBindPort").val(),
+	        
+	        // 내부 중계 포트와 동일 여부 체크
+	        proxy_port: ($("#proxyPortCheckbox").prop("checked") ? '0' : $("#modalPolicyProxyPort").val()),
+	        dst_port: ($("#dstPortCheckbox").prop("checked") ? '0' : $("#modalPolicyDstport").val())
+    	};
+		
+        let changed = false;
+        for (let key in currentData) {
+            if (String(currentData[key]) !== String(originalPolicyData[key] ?? "")) {
+                changed = true;
+                break;
+            }
+        }
+
+        if (!changed) {
+        	$(".modalWarnText").show();
+			$(".modalWarnText > span").text(msgs.DI094);
+            return; // 수정 요청 중단
+        }
+        
     }
     
 	$.ajax({

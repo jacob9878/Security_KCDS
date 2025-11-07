@@ -142,11 +142,44 @@
 	</select>
 	
 	<select id="insCopyPolicy" parameterType="PolicyVO" resultType="PolicyVO">
-		INSERT INTO policy
-		(idx,connection_dir, label, enabled, permission, src_protocol, src_ip, src_options, multicast_ip, proxy_ip, proxy_port, dst_protocol, dst_ip, dst_port, dst_options, log_mask, is_copied) 
-		VALUES 
-		(#{idx}, #{connection_dir}, #{label}, 0, #{permission}, #{src_protocol}, #{src_ip}, #{src_options}, #{multicast_ip}, #{proxy_ip}, #{proxy_port}, #{dst_protocol}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask}, #{is_copied})
-	</select>
+		INSERT INTO policy (
+	        connection_dir,
+	        enabled,
+	        permission,
+	        label,
+	        src_protocol,
+	        src_ip,
+	        src_options,
+	        multicast_ip,
+	        proxy_ip,
+	        proxy_port,
+	        dst_protocol,
+	        dst_ip,
+	        dst_port,
+	        dst_options,
+	        log_mask,
+	        is_copied
+   	 	)
+	    SELECT
+	        connection_dir,
+	        0,
+	        permission,
+	        CONCAT(label, '_copied'),
+	        src_protocol,
+	        src_ip,
+	        src_options,
+	        multicast_ip,
+	        proxy_ip,
+	        proxy_port,
+	        dst_protocol,
+	        dst_ip,
+	        dst_port,
+	        dst_options,
+	        log_mask,
+	        1
+	    FROM policy
+	    WHERE idx = #{idx}
+  	</select>
 	
 	<select id="insUpdPolicy" parameterType="PolicyVO" resultType="PolicyVO">
 		INSERT INTO policy
