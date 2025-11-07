@@ -121,6 +121,19 @@
 		<if test="node > 0">WHERE policy_no BETWEEN ((#{node}-1)*10000) AND (#{node}*10000)</if>
 	</select>
 	
+	<select id="checkPolicyInfo" parameterType="PolicyVO" resultType="int">
+		SELECT EXISTS (
+  			SELECT 1
+			FROM policy
+			WHERE 
+				direct = #{connection_dir}
+			    AND s_ip = #{src_ip}
+			    AND b_ip = #{b_ip}
+			    AND b_port = #{b_port}
+			    AND policy_no != #{idx}
+		) AS isExist;
+	</select>
+	
 	<select id="insUpdPolicy" parameterType="PolicyVO" resultType="PolicyVO">
 		INSERT INTO policy
 		(policy_no, direct, demand, status, use_yn, name, process, protocol, flow_in, flow_out, multicast_ip, s_ip, b_ip, b_port, 

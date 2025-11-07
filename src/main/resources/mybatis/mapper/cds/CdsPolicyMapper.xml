@@ -211,12 +211,6 @@
 		WHERE idx = #{idx}
 	</select>
 	
-	<select id="selectPolicyCopyData" resultType="PolicyVO" parameterType="int">
-		SELECT * 
-		FROM policy
-		WHERE idx = #{idx}
-	</select>
-	
 	<select id="selectPolicyData" resultType="PolicyVO" parameterType="int">
 		SELECT enabled FROM policy WHERE idx = #{idx} 
 	</select>
