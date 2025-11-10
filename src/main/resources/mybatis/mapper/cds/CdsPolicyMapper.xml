@@ -141,6 +141,19 @@
 		(#{idx}, #{connection_dir}, #{label}, #{enabled}, #{permission}, #{src_protocol}, #{src_ip}, #{src_options}, #{multicast_ip}, #{proxy_ip}, #{proxy_port}, #{dst_protocol}, #{dst_ip}, #{dst_port}, #{dst_options}, #{log_mask})
 	</select>
 	
+	<select id="checkPolicyInfo" parameterType="PolicyVO" resultType="int">
+		SELECT EXISTS (
+  			SELECT 1
+			FROM policy
+			WHERE 
+				connection_dir = #{connection_dir}
+			    AND src_ip = #{src_ip}
+			    AND proxy_ip = #{b_ip}
+			    AND proxy_port = #{b_port}
+			    AND policy_no != #{idx}
+		) AS isExist
+	</select>
+	
 	<select id="insCopyPolicy" parameterType="PolicyVO" resultType="PolicyVO">
 		INSERT INTO policy (
 	        connection_dir,

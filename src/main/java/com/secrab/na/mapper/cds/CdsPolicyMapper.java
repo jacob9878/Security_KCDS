@@ -19,8 +19,8 @@ public interface CdsPolicyMapper {
 	public void insCopyPolicy(PolicyVO policy) throws Exception;
 	public void insUpdPolicy(Map<String, Object> policy) throws Exception;
 	public List<PolicyVO> selectPolicyModifyView(Map<String, Object> policy) throws Exception;
-	public List<PolicyVO> selectPolicyCopyData(int idx) throws Exception;
 	public List<PolicyVO> selectPolicyData(int idx) throws Exception;
+	public int checkPolicyInfo(Map<String, Object> policy) throws Exception;
 	public void uptPolicy(Map<String, Object> policy) throws Exception;
 	public void delPolicy(int idx) throws Exception;
 	public void demandPolicy(Map<String, Object> policy) throws Exception;

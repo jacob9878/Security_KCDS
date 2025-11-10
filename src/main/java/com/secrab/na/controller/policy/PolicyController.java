@@ -922,11 +922,22 @@ public class PolicyController {
 	@RequestMapping(value={"/checkPolicyInfo"}, method=RequestMethod.POST)
 	public @ResponseBody Map<String, String> checkPolicyInfoProcess(HttpServletRequest req, HttpServletResponse res,  @RequestBody Map<String, Object> policy, HttpSession httpSession) {
 		HashMap<String, String> retMap = new HashMap<>();
-		String strResult = "fail";
-		
+		logger.info("Policy checkPolicyInfo Start");
 		try {
-			int exist = policyMapper.checkPolicyInfo(policy);
-	        if (exist == 1) {
+			
+			int policy_exist = 0;
+			
+			logger.info("Policy info : " + policy.get("b_ip").toString() + ", policy b_port : " + policy.get("b_port").toString() + ", policy direct : " + policy.get("connection_dir").toString()+", policy src_ip : " + policy.get("src_ip").toString());
+			
+			//상세 정책 삭제
+			if ( !policy.get("tabId").toString().equals("#cdsPolicy") ) {
+				policy_exist = policyMapper.checkPolicyInfo(policy);
+				logger.info("policy_exist : "+ policy_exist);
+			
+			} else if( !policy.get("tabId").toString().equals("#naPolicy") ) {
+				policy_exist = cdsPolicyMapper.checkPolicyInfo(policy);
+			}
+	        if (policy_exist == 1) {
 	            retMap.put("result", "fail");
 	        } else {
 	            retMap.put("result", "not_exist");
@@ -934,7 +945,7 @@ public class PolicyController {
 		} catch(Exception e) {
 			e.printStackTrace();
 		}
-		retMap.put("result", strResult);
+		logger.info("Policy checkPolicyInfo End");
 		return retMap;
 	}
 	

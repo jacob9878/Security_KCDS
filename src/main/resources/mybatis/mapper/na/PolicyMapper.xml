@@ -131,7 +131,7 @@
 			    AND b_ip = #{b_ip}
 			    AND b_port = #{b_port}
 			    AND policy_no != #{idx}
-		) AS isExist;
+		) AS isExist
 	</select>
 	
 	<select id="insUpdPolicy" parameterType="PolicyVO" resultType="PolicyVO">
