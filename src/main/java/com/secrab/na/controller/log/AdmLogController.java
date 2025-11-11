@@ -3,6 +3,8 @@ package com.secrab.na.controller.log;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -140,7 +142,11 @@ public class AdmLogController {
 						mav.setViewName("log/adm_log_list");
 						
 						String admLogDate = vo.getSelectAdmLogDate();
-						
+						if ( admLogDate == null ) {
+							LocalDate today = LocalDate.now();
+							DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+							admLogDate = today.minusDays(7).format(formatter)+" 00:00:00"+" - "+today.format(formatter)+" 23:59:59";
+						}
 						if(admLogDate != null && admLogDate != "") {
 							String admLogDateArr[] = admLogDate.split("-");
 							String startDate = admLogDateArr[0].trim();
@@ -152,19 +158,17 @@ public class AdmLogController {
 							vo.setFilterStartDate(startfullDate);
 							vo.setFilterEndDate(endfullDate);
 						}
+						vo.setSelectAdmLogDate(admLogDate);
 						
 						int nTotalCount = admActionLogMapper.selectAdmLogCnt(vo);
 						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-						
 						if ( nTotalPages < vo.getPage() ) {
 							vo.setPage(1);
 						}
 						
 						// 현재 페이지 시작점
 						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
-						
 						List<AdmActionLogVO> admLogList =  admActionLogMapper.selectAdmLog(vo);
-						
 						vo.setAdmLogList(admLogList);
 						vo.setCount(nTotalCount);
 						vo.setPages(nTotalPages);
@@ -223,7 +227,6 @@ public class AdmLogController {
 				logger.error(ioe.getMessage());
 			}
 		}
-		
 		logger.info("admLogList Redirect End");
 		
 		return "redirect:/admLog?"+encdeSessionID;

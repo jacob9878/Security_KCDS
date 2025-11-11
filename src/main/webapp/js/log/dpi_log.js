@@ -1,25 +1,20 @@
 $(function() {
-   var csrfToken = $("meta[name='_csrf']").attr("content");
-   $.ajaxPrefilter(function(options, originalOptions, jqXHR){
-      if (options['type'].toLowerCase() === "post") {
-         jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
-      }
-   });
-   
     //검색조건 보이는것 초기화
 	if ( $("#selectHideBtn").val() > 0 ){
 		$(".searchHideText").trigger("click");
 	}
 	
    var errCode = $("#errCode").val();
-   if(errCode == 500){
+   if(errCode == 400){
+		$(".modalWarnMsg").text(msgs.DI092);
+		$(".modalWarnSubMsg").text(msgs.DI093);
+		$('#selfTestLogWarnModal').modal('show');
+	}
+	else if(errCode == 500){
       $("#warnModal2 .modalWarnMsg").text(msgs.LO023);
       $("#warnModal2 .modalWarnSubMsg").text(msgs.LO024);
       $('#warnModal2').modal('show');
    }
-   
-   $(".colorTdH").parent().css("background-color", "#f1f0e8");
-   $(".colorTdN").parent().css("background-color", "#e9eff1");
    
    $("#pageNumList").change(function(){
       search();

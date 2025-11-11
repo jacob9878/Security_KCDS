@@ -3,6 +3,8 @@ package com.secrab.na.controller.log;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
 
@@ -131,55 +133,69 @@ public class SelfTestLogController {
 						
 						mav.setViewName("log/self_test_log_list");
 						
-						String selfTestLogDate = (vo.getSelectSelfTestLogDate() == null) ? "" : vo.getSelectSelfTestLogDate();
-						
-						if(selfTestLogDate != null && selfTestLogDate != "") {
-							String systemLogDateArr[] = selfTestLogDate.split("-");
-							String startDate = systemLogDateArr[0].trim();
-							String endDate = systemLogDateArr[1].trim();
-							
-							String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T"+startDate.substring(9,17)+".000KST";
-							String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T"+endDate.substring(9,17)+".999KST";
-							
-							vo.setFilterStartDate(startfullDate);
-							vo.setFilterEndDate(endfullDate);
+						boolean firstSearch = (vo.getSelectSelfTestLogDate() == null || vo.getSelectSelfTestLogDate().equals("") ? true: false);
+						LocalDate today = LocalDate.now();
+						DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+						String nowDate = today.minusDays(7).format(formatter)+" 00:00:00"+" - "+today.format(formatter)+" 23:59:59";
+						if ( !firstSearch ) {
+							firstSearch = vo.getSelectSelfTestLogDate().equals(nowDate);
 						}
+						String selfTestLogDate = ( firstSearch ? nowDate : vo.getSelectSelfTestLogDate());
+						String systemLogDateArr[] = selfTestLogDate.split("-");
+						String startDate = systemLogDateArr[0].trim();
+						String endDate = systemLogDateArr[1].trim();
 						
+						String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T"+startDate.substring(9,17)+".000KST";
+						String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T"+endDate.substring(9,17)+".999KST";
+						
+						vo.setFilterStartDate(startfullDate);
+						vo.setFilterEndDate(endfullDate);
 						vo.setSelectSelfTestLogDate(selfTestLogDate);
 						
 						// 현재 페이지 시작점
 						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
+						int nTotalCount = 0;
+						int nTotalPages = 0;
 						
-						int selfTestLogServer = vo.getSelectSelfTestLogServer();
-						
-						Map<String, Object> map = elasticService.selfTestLogSearch(ConstUtil.ES_PROCESS, vo.getPageIndex(), vo.getListCount(), vo, selfTestLogServer);
-						
-						int nTotalCount = (int) map.get("total");
-						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-						
-						if ( nTotalPages < vo.getPage() ) {
+						if ( vo.getPageIndex() >= ConstUtil.ES_MAX_COUNT ) {
+							vo.setErrCode(400);
 							vo.setPage(1);
-							map = elasticService.selfTestLogSearch(ConstUtil.ES_PROCESS, 0, vo.getListCount(), vo, selfTestLogServer);
 						}
-						
-						if(nTotalCount > -1) {
-							vo.setSelfTestLogList((List<SelfTestLogVO>) map.get("logList"));
-							vo.setErrCode(200);
-						} else {
-							if(nTotalCount == -2) { //no such index
-								vo.setErrCode(404);	
-							} else { //Timeout connecting
-								vo.setErrCode(500);
-							}
+						else {
+							int selfTestLogServer = vo.getSelectSelfTestLogServer();
 							
-							nTotalCount = 0;
+							Map<String, Object> map = elasticService.selfTestLogSearch(ConstUtil.ES_PROCESS, vo.getPageIndex(), vo.getListCount(), vo, selfTestLogServer);
+							
+							nTotalCount = (int) map.get("total");
+							nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
+							if ( nTotalCount <= ConstUtil.ES_MAX_COUNT || firstSearch) {
+								if ( nTotalPages < vo.getPage() ) {
+									vo.setPage(1);
+									map = elasticService.selfTestLogSearch(ConstUtil.ES_PROCESS, 0, vo.getListCount(), vo, selfTestLogServer);
+								}
+								
+								if(nTotalCount > -1) {
+									vo.setSelfTestLogList((List<SelfTestLogVO>) map.get("logList"));
+									vo.setErrCode(200);
+								} else {
+									if(nTotalCount == -2) { //no such index
+										vo.setErrCode(404);	
+									} else { //Timeout connecting
+										vo.setErrCode(500);
+									}
+									
+									nTotalCount = 0;
+								}
+							}else {
+								vo.setErrCode(400);
+								nTotalCount = 0;
+								vo.setPage(1);
+							}
 						}
-						
 						vo.setCount(nTotalCount);
 						vo.setPages(nTotalPages);
 						
 						mav.addObject("selfTestLogListInfo", vo);
-						
 						logger.info("selfTestLogList End");
 					} else {
 						mav.setViewName("error/405");

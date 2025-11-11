@@ -20,7 +20,7 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="securityLogForm" commandName="securityLogInfo" action="securityLog" method="POST" onsubmit="return false">
+				<form id="securityLogForm" action="securityLog" method="POST" onsubmit="return false">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${securityLogListInfo.page}"/>
 					<input type="hidden" id="selectSecurityLogType" name="selectSecurityLogType" value="${securityLogListInfo.selectSecurityLogType}"/>
@@ -193,6 +193,7 @@
 										        			</label>
 										        		</div>
 									        		</div>
+									        		<input type="text" style="display: none;" id="selectDateFilter" name="selectDateFilter" value="${securityLogListInfo.selectDateFilter}" >
 											    </td>
 											</tr>
 										</tbody>
@@ -200,6 +201,7 @@
 		                       		<div class="searchHideBtn">
 										<span class="searchHideText" data-toggle="tooltip" data-placement="left" title="${msgs.TX031}${msgs.TX121}">⇲</span>
 									</div>
+									<div class="search_text">* ${msgs.DI092}</div>
 		                       		<div class="search_btn">
 										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
@@ -266,7 +268,17 @@
 											            <th width="4%">${msgs.TX087}</th>
 											            <th width="4%">${msgs.TX088}</th>
 											            <th width="12%">${msgs.TX066}</th>
-											            <th width="10%">${msgs.TX020}</th>
+											            <th width="10%">${msgs.TX020} 
+											            	<button class="filter_sort" value="${securityLogListInfo.selectDateFilter}"
+											            		<c:if test="${empty securityLogListInfo.selectSecurityLogSessionId}">style="display: none;"</c:if> 
+											            	>
+											            		<c:choose>
+																	<c:when test="${securityLogListInfo.selectDateFilter eq 1}">⥘</c:when>
+																	<c:when test="${securityLogListInfo.selectDateFilter eq 2}">⥙</c:when>
+																	<c:otherwise>⍊</c:otherwise>
+																</c:choose>
+															</button>
+														</th>
 											          </tr>
 											      </thead>
 											      <tbody>

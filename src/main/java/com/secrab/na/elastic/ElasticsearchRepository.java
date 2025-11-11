@@ -7,7 +7,6 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 
@@ -40,7 +39,6 @@ import co.elastic.clients.elasticsearch._types.query_dsl.BoolQuery.Builder;
 import co.elastic.clients.elasticsearch._types.query_dsl.MatchQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.Query;
 import co.elastic.clients.elasticsearch._types.query_dsl.RangeQuery;
-import co.elastic.clients.elasticsearch._types.query_dsl.SimpleQueryStringQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.TermsQuery;
 import co.elastic.clients.elasticsearch._types.query_dsl.TermsQueryField;
 import co.elastic.clients.elasticsearch._types.query_dsl.WildcardQuery;
@@ -691,14 +689,39 @@ public class ElasticsearchRepository {
         			.sort(st -> st.field( FieldSort.of(f -> f.field("session_id").order(SortOrder.Desc)))));
         }
         else if (vo.getSelectSecurityLogSessionId()!= null && !vo.getSelectSecurityLogSessionId().equals("")) {
-        	req = SearchRequest.of(sr -> sr 
-        			.trackTotalHits(h ->h.enabled(Boolean.TRUE)) 
-        			.size(listCount) 
-        			.from(pageStart) 
-        			.index(index)
-        			.query(totals._toQuery())
-        			.sort(st -> st.field( FieldSort.of(f -> f.field("type").order(SortOrder.Desc))))
-        			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc)))));
+        	if ( vo.getSelectDateFilter() == 1 ) {
+	        	req = SearchRequest.of(sr -> sr 
+	        			.trackTotalHits(h ->h.enabled(Boolean.TRUE)) 
+	        			.size(listCount) 
+	        			.from(pageStart) 
+	        			.index(index)
+	        			.query(totals._toQuery())
+	        			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc))))
+	        			.sort(st -> st.field( FieldSort.of(f -> f.field("type").order(SortOrder.Desc))))
+	        			);
+        	}
+        	else if ( vo.getSelectDateFilter() == 2) {
+        		req = SearchRequest.of(sr -> sr 
+	        			.trackTotalHits(h ->h.enabled(Boolean.TRUE)) 
+	        			.size(listCount) 
+	        			.from(pageStart) 
+	        			.index(index)
+	        			.query(totals._toQuery())
+	        			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Asc))))
+	        			.sort(st -> st.field( FieldSort.of(f -> f.field("type").order(SortOrder.Desc))))
+	        			);
+        	}
+        	else {
+        		req = SearchRequest.of(sr -> sr 
+	        			.trackTotalHits(h ->h.enabled(Boolean.TRUE)) 
+	        			.size(listCount) 
+	        			.from(pageStart) 
+	        			.index(index)
+	        			.query(totals._toQuery())
+	        			.sort(st -> st.field( FieldSort.of(f -> f.field("type").order(SortOrder.Desc))))
+	        			.sort(st -> st.field( FieldSort.of(f -> f.field("timestamp").order(SortOrder.Desc))))
+	        			);
+        	}
      	}
         else {
         	req = SearchRequest.of(sr -> sr 

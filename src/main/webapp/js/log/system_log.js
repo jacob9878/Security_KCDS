@@ -12,7 +12,12 @@ $(function() {
 	}
 	
    var errCode = $("#errCode").val();
-   if(errCode == 500){
+   if(errCode == 400){
+      $(".modalWarnMsg").text(msgs.DI092);
+      $(".modalWarnSubMsg").text(msgs.DI093);
+      $('#systemLogWarnModal').modal('show');
+   }
+   else if(errCode == 500){
       $(".modalWarnMsg").text(msgs.LO023);
       $(".modalWarnSubMsg").text(msgs.LO024);
       $('#systemLogWarnModal').modal('show');
