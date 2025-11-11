@@ -425,7 +425,7 @@
 																	<c:if test="${naPolicyList.use_yn eq '0'}">${msgs.TX100}</c:if>
 																	<c:if test="${naPolicyList.use_yn eq '1'}">${msgs.TX099}</c:if>
 																</td>
-																<!-- 사용여부 -->
+																<!-- 이름 -->
 																<td><c:out value="${naPolicyList.name}" /></td>
 																<td>
 																	<c:if test="${naPolicyList.flow_out != '2' and naPolicyList.flow_in eq '2'}">${msgs.TX095}</c:if>

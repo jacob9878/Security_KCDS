@@ -325,7 +325,6 @@ public class PolicyController {
 										cdsVO.put("idx", pVO.getPolicy_no());
 										try {
 											List<PolicyVO> cdsPolicy =  cdsPolicyMapper.selectPolicyModifyView(cdsVO);
-											logger.info("cdsPolicy : "+ cdsPolicy.toString());
 											if ( cdsPolicy.size() > 0) {
 												//접속 방향에 따라 넣어야할 데이터가 달라짐
 												if ( pVO.getDirect() == ConstUtil.CONN_HN) {
@@ -911,6 +910,33 @@ public class PolicyController {
 		retMap.put("result", strResult);
 		return retMap;
 	}
+	/**
+	 * 출발지 ip, 중계 port, 방향, 중계 ip가 완전히 동일한게 있는지 체크
+	 * @param req
+	 * @param res
+	 * @param policy
+	 * @param httpSession
+	 * @return
+	 * @throws Exception
+	 */
+	@RequestMapping(value={"/checkPolicyInfo"}, method=RequestMethod.POST)
+	public @ResponseBody Map<String, String> checkPolicyInfoProcess(HttpServletRequest req, HttpServletResponse res,  @RequestBody Map<String, Object> policy, HttpSession httpSession) {
+		HashMap<String, String> retMap = new HashMap<>();
+		String strResult = "fail";
+		
+		try {
+			int exist = policyMapper.checkPolicyInfo(policy);
+	        if (exist == 1) {
+	            retMap.put("result", "fail");
+	        } else {
+	            retMap.put("result", "not_exist");
+	        }
+		} catch(Exception e) {
+			e.printStackTrace();
+		}
+		retMap.put("result", strResult);
+		return retMap;
+	}
 	
 	/**
 	 * 정책 복사
@@ -933,28 +959,20 @@ public class PolicyController {
 			
 			String msg = policy.get("msg").toString();
 			for (int idx : idxList) {
-					int node = CommonUtil.getStringtoIntDefault(proxyConfigMapper.selectProxyConfigValue("node"), 1) ;
-					policy.put("node", node);
 					int naIdx = CommonUtil.getIntToIntDefault(policyMapper.selectPolicyNo(policy), 1);
 					int cdsIdx = CommonUtil.getIntToIntDefault(cdsPolicyMapper.selectCdsNodePolicyNo(policy), 1);
 					int realIdx = (naIdx > cdsIdx ? ++naIdx : ++cdsIdx);
-					logger.debug("node : "+node+" naIdx:"+naIdx+" cdsIdx:"+cdsIdx);
-					logger.info("tabId :" + policy.get("tabId").toString());
+					logger.debug("naIdx:"+naIdx+" cdsIdx:"+cdsIdx);
 				//상세 정책 복사
 				if ( !policy.get("tabId").toString().equals("cdsPolicy") ) {
-						List<PolicyVO> na = policyMapper.selectPolicyCopyData(idx);
-						PolicyVO policyCopy = na.get(0);
-						policyCopy.setIdx(realIdx);
-						policyCopy.setIs_copied(1);
-						policyCopy.setName(na.get(0).getName() + "_copied");
+						PolicyVO policyCopy = new PolicyVO(); 
+						policyCopy.setIdx(idx);
+						policyCopy.setPolicy_no(realIdx);
 						policyMapper.insCopyPolicy(policyCopy);
 				}
 				if ( !policy.get("tabId").toString().equals("naPolicy") ) {
-						List<PolicyVO> cds = cdsPolicyMapper.selectPolicyCopyData(idx);
-						PolicyVO cdsPolicyCopy = cds.get(0);
-						cdsPolicyCopy.setIdx(realIdx);
-						cdsPolicyCopy.setIs_copied(1);
-						cdsPolicyCopy.setLabel(cds.get(0).getLabel()+"_copied");
+						PolicyVO cdsPolicyCopy = new PolicyVO(); 
+						cdsPolicyCopy.setIdx(idx);
 						cdsPolicyMapper.insCopyPolicy(cdsPolicyCopy);
 			
 				}
@@ -1034,7 +1052,7 @@ public class PolicyController {
 				}
 			}
 			
-			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "UseYnModify", msg));
+			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
 			
 			strResult = "success";
 		} catch (Exception e) {

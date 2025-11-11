@@ -21,6 +21,7 @@ public interface PolicyMapper {
 	public List<PolicyVO> selectPolicyModifyView(Map<String, Object> policy) throws Exception;
 	public List<PolicyVO> selectPolicyCopyData(int idx) throws Exception;
 	public List<PolicyVO> selectPolicyData(int idx) throws Exception;
+	public int checkPolicyInfo(Map<String, Object> policy) throws Exception;
 	public void uptPolicy(Map<String, Object> policy) throws Exception;
 	public void uptUsedPolicy() throws Exception;
 	public void delPolicy(int idx) throws Exception;

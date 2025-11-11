@@ -267,8 +267,8 @@
 			        		<select class="form-control modalInput" id="modalMenuLevel" name="modalMenuLevel">
 								<option value="">${msgs.TX041}</option>
 							  	<option value="999">${msgs.TX191}</option>
-							  	<option value="1">${msgs.TX239}</option>
-							  	<option value="2">${msgs.TX240}</option>
+							  	<option value="1">${msgs.TX231}</option>
+							  	<option value="2">${msgs.TX242}</option>
 							</select>
 			        	</li>
 			        	<li>

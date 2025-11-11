@@ -1,6 +1,7 @@
 //0: 등록, 1: 수정
 var mode = 0;
 var demandMode = 0; //0: 정지, 1: 기동
+var originalPolicyData = null;  // 수정 전 데이터 저장용
 
 $(document).ready(function (){
 	$('.tooltip-col').each(function() {
@@ -217,6 +218,9 @@ $(function() {
 					var policyData = data.policyList;
 					var protocolData = data.protocolVerList;
 					var l7Data = data.l7List;
+					
+					// 수정 원본 데이터 저장
+					originalPolicyData = JSON.parse(JSON.stringify(policyData));
 					mode = 1;
 					$(".modal-title").text(msgs.TX170+msgs.TX009);
 					$("#modalRegistBtn").text(msgs.TX009);
@@ -906,7 +910,7 @@ function modalRegistBtn(){
 	//필수 값 체크
 	var objArr = [
 		{ key : "NUM", value : direct, min:1, max:32, text:msgs.TX071 },
-		{ key : "TEXT02_PATTERN", value : label, min:1, max:32, text:msgs.TX213 },
+		{ key : "TEXT02_PATTERN", value : label, min:1, max:25, text:msgs.TX213 },
 		{ key : "IPTEXT_PATTERN", value : src_ip, min:1, max:511, text:msgs.TX077 },
 		{ key : "IPTEXT_PATTERN", value : b_ip, min:1, max:256, required:false, text:msgs.TX216},
 		{ key : "PROXYPORT_PATTERN", value : b_port, min:1, max:32, text:msgs.TX217 },
@@ -938,32 +942,97 @@ function modalRegistBtn(){
 		return;
     }
     
-	$.ajax({
+    // 변경 여부 체크
+    if (mode === 1 && originalPolicyData) {
+	
+		// 수정 프로세스 직전 칸에 적혀있는거 체크
+	    var currentData = {
+	        idx: Number($("#modalPolicyIdx").val()),
+	        connection_dir: Number($("#modalPolicyDirect").val()),
+	        enabled: Number($("input[name=modalPolicyEnabled]").is(":checked") ? 1 : 0),
+	        label: $("#modalPolicyLabel").val(),
+	        protocol: $("#modalL7Protocol").val(),
+	        flow_in: Number($("#modalPolicyFlowIn").val()),
+	        flow_out: Number($("#modalPolicyFlowOut").val()),
+	        // 출발지 ip
+	        src_ip: $("#modalPolicySrcIp").val(),
+	        // 목적지 ip
+	        dst_ip: $("#modalPolicyDstIp").val(),
+	        // 중계 ip
+	        b_ip: $("#modalPolicyBindIp").val(),
+	        b_port: $("#modalPolicyBindPort").val(),
+	        
+	        // 내부 중계 포트와 동일 여부 체크
+	        proxy_port: ($("#proxyPortCheckbox").prop("checked") ? '0' : $("#modalPolicyProxyPort").val()),
+	        dst_port: ($("#dstPortCheckbox").prop("checked") ? '0' : $("#modalPolicyDstport").val())
+    	};
+		
+        let changed = false;
+        for (let key in currentData) {
+            if (String(currentData[key]) !== String(originalPolicyData[key] ?? "")) {
+                changed = true;
+                break;
+            }
+        }
+
+        if (!changed) {
+        	$(".modalWarnText").show();
+			$(".modalWarnText > span").text(msgs.DI094);
+            return; // 수정 요청 중단
+        }
+        
+    }
+    
+    
+    // 출발지 ip, 중계port, 방향, 중계ip 완전 동일 여부 체크 
+    $.ajax({
 		contentType: "application/json; charset=utf-8",
-		url: "/policyRegist",
+		url: "/checkPolicyInfo",
 		type: "POST",
 		cache: false,
 		dataType: "json",
 		data: JSON.stringify(dataObj),
 		error: function(e){
-			console.log("regist err : "+e.responseText);
-			alert(mode_text+msgs.AL002)
-		},
-		success: function(responseData) {
+			console.log("checkPolicyInfo err : "+e.responseText);
+			alert(msgs.TX240+msgs.AL002)
+		},success: function(responseData) {
 			var myJObject = eval(responseData);
 		    var result = myJObject.result;
-		    
-		   	if(result == "success"){
-		   		alert(mode_text+msgs.AL001);
-		   		$("#policyModal").modal('hide');
-		   		$("#syncTag").val(false);
-		   		search();
-		   		
-		   	} else {
-		   		alert(mode_text+msgs.AL002);
-		   	}
+			if (result === "fail") {
+				$(".modalWarnText").show();
+				$(".modalWarnText > span").text(msgs.DI095);
+            	return; // 요청 중단
+            }else{
+				$.ajax({
+					contentType: "application/json; charset=utf-8",
+					url: "/policyRegist",
+					type: "POST",
+					cache: false,
+					dataType: "json",
+					data: JSON.stringify(dataObj),
+					error: function(e){
+						console.log("regist err : "+e.responseText);
+						alert(mode_text+msgs.AL002)
+					},
+					success: function(responseData) {
+						var myJObject = eval(responseData);
+					    var result = myJObject.result;
+					    
+					   	if(result == "success"){
+					   		alert(mode_text+msgs.AL001);
+					   		$("#policyModal").modal('hide');
+					   		$("#syncTag").val(false);
+					   		search();
+					   		
+					   	} else {
+					   		alert(mode_text+msgs.AL002);
+					   	}
+					}
+				});
+			}
 		}
 	});
+    
 }
 
 //삭제 모달
@@ -973,19 +1042,19 @@ function modalDeleteBtn() {
 	// 체크 박스 선택된 것들
 	var checked = $(":input:checkbox[name=select" + tabId + "No]:checked"),
 		idxArr = [],
-		nameArr =[];
+		msgArr =[];
 
 	checked.each(function(index) {
 		let idx = Number($(this).val());
 		let name = $(this).closest("tr").children().eq(5).text().trim();	
 		let msgVal = idx + ":"+ name;
 		
-		nameArr.push(msgVal);
+		msgArr.push(msgVal);
 		
 		idxArr.push(idx);
 	});
 
-	let msg = msgs.TX170 + msgs.TX010 + " : " + "[" + nameArr +"]";
+	let msg = msgs.TX170 + msgs.TX010 + " : " + "[" + msgArr +"]";
 
 	let dataObj = {
 		tabId: tabId,
@@ -1027,18 +1096,19 @@ function modalCopyBtn(){
 	// 체크 박스 선택된 것들
 	var checked = $(":input:checkbox[name=select" + tabId + "No]:checked"),
 		idxArr = [],
-		nameArr =[];
-	checked.each(function(index) {
-		let idx = Number($(this).val());
-		let name = $(this).closest("tr").children().eq(5).text().trim();	
-		let msgVal = idx + ":"+ name;
+		msgArr =[];
 		
-		nameArr.push(msgVal);
+	checked.each(function(index) {
+		let idx = Number($(this).val()), 
+		name = $(this).closest("tr").children().eq(5).text().trim(),
+		msgVal = idx + ":"+ name;
+		
+		msgArr.push(msgVal);
 		
 		idxArr.push(idx);
 	});
 	
-	let msg = msgs.TX170 + msgs.TX229 + " : " + "[" + nameArr +"]";
+	let msg = msgs.TX170 + msgs.TX229 + " : " + "[" + msgArr +"]";
 
 	let dataObj = {
 		tabId: tabId,
@@ -1080,18 +1150,18 @@ function modalUseYNCnBtn(){
 	// 체크 박스 선택된 것들
 	var checked = $(":input:checkbox[name=select" + tabId + "No]:checked"),
 		idxArr = [],
-		nameArr =[];
+		msgArr =[];
 	checked.each(function(index) {
 		let idx = Number($(this).val());
 		let name = $(this).closest("tr").children().eq(5).text().trim();	
 		let msgVal = idx + ":"+ name;
 		
-		nameArr.push(msgVal);
+		msgArr.push(msgVal);
 		
 		idxArr.push(idx);
 	});
 	
-	let msg = msgs.TX170 + msgs.TX098 + msgs.TX230 + " : " + "[" + nameArr +"]";
+	let msg = msgs.TX170 + msgs.TX098 + msgs.TX230 + " : " + "[" + msgArr +"]";
 
 	let dataObj = {
 		tabId: tabId,
