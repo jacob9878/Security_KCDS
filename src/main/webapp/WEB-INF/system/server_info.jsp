@@ -37,8 +37,8 @@
 						<div class="box-header">
 							<h3 class="box-title">${msgs.MN042}</h3>
 							<div class="excelDiv">
-								<span id="serverSaveBtn" class="iconBtn saveBtn" data-toggle="tooltip" data-placement="bottom" title="저장"></span>
-								<span id="serverSyncBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="동기화"></span>
+								<span id="serverSaveBtn" class="iconBtn saveBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX158}"></span>
+								<span id="serverSyncBtn" class="iconBtn syncBtn" data-toggle="tooltip" data-placement="bottom" title="${msgs.TX011}"></span>
 								<input type="hidden" id="syncTag" name="syncTag" value="${syncTag}"/>
 								<!-- <span id="httpExportBtn" class="iconBtn exportBtn" data-toggle="tooltip" data-placement="bottom" title="엑셀 다운로드"></span> -->
 	                			<!-- <span id="cvipImportBtn" class="importBtn"></span> -->
@@ -51,11 +51,11 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
-											    <th>모드</th>
+											    <th>${msgs.TX044}</th>
 											    <td>
 													<select id="selectServerMode" name="selectServerMode" class="form-control">
-														<option value="0" <c:if test="${mode eq 0}">selected</c:if>>Single(싱글)</option>
-														<option value="1" <c:if test="${mode eq 1}">selected</c:if>>Pair(페어)</option>
+														<option value="0" <c:if test="${mode eq 0}">selected</c:if>>${msgs.TX257}</option>
+														<option value="1" <c:if test="${mode eq 1}">selected</c:if>>${msgs.TX258}</option>
 													</select>
 											    </td>
 											</tr>
@@ -66,13 +66,13 @@
 	                          	 <div id="naH" class="mt-10 div_divisions_3">
 	                          		<div class="div_left_bottom"> <!-- leftListBox -->
 		                            	<div class="btnDiv">
-		                            		<span id="naHRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
-				                            <span id="naHDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
-		                          			<p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+		                            		<span id="naHRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX008}"></span>
+				                            <span id="naHDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
+		                          			<p class="modalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
 		                            	</div>
 		                          		<div class="rightToplistBox">
 		                          			<div class="page_count2">
-											  	<div class="total_box3">Total <c:out value="${naHInfoList.count}" /></div>
+											  	<div class="total_box3">${msgs.TX033} <c:out value="${naHInfoList.count}" /></div>
 											  	<input type="hidden" id="naHCnt" value="<c:out value="${naHInfoList.count}"/>">
 											</div>
 											
@@ -94,16 +94,16 @@
 												        </tr>
 												        <tr class="subTitle">
 												          	<th width="4%">&nbsp;</th>
-												          	<th width="16%">NO</th>
-												          	<th width="40%">이름</th>
-												          	<th width="40%">IP</th>
+												          	<th width="16%">${msgs.TX042}</th>
+												          	<th width="40%">${msgs.TX101}</th>
+												          	<th width="40%">${msgs.TX175}</th>
 												        </tr>
 												      </thead>
 												      <tbody>
 														 <c:choose>
 															<c:when test="${naHInfoList.count eq 0 }">
 																<tr>
-																	<td colspan="4" class="nosearch_row">검색 결과가 없습니다.</td>
+																	<td colspan="4" class="nosearch_row">${msgs.TX022}</td>
 																</tr>
 															</c:when>
 															<c:otherwise>
@@ -131,14 +131,14 @@
 	                          	<div id="cdsH" class="mt-10 div_divisions_3">
 	                          		<div class="div_right_top div_cvip_right_top" style="height: 15%;">
 		                            	<div class="btnDiv">
-		                            		<span id="cdsHRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
-				                            <span id="cdsHDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
-				                            <p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+		                            		<span id="cdsHRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX008}"></span>
+				                            <span id="cdsHDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
+				                            <p class="modalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
 		                            	</div>
 		                            	
 		                          		<div class="rightToplistBox">
 		                          			<div class="page_count2">
-											  	<div class="total_box3">Total <c:out value="${cdsHInfoList.count}" /></div>
+											  	<div class="total_box3">${msgs.TX033} <c:out value="${cdsHInfoList.count}" /></div>
 											  	<input type="hidden" id="cdsHCnt" value="<c:out value="${cdsHInfoList.count}" />">
 											</div>
 											
@@ -160,16 +160,16 @@
 												        </tr>
 												        <tr class="subTitle">
 												          	<th width="4%">&nbsp;</th>
-												          	<th width="16%">NO</th>
-												          	<th width="40%">이름</th>
-												          	<th width="40%">IP</th>
+												          	<th width="16%">${msgs.TX042}</th>
+												          	<th width="40%">${msgs.TX101}</th>
+												          	<th width="40%">${msgs.TX175}</th>
 												        </tr>
 												      </thead>
 												      <tbody>
 														<c:choose>
 															<c:when test="${cdsHInfoList.count eq 0 }">
 																<tr>
-																	<td colspan="4" class="nosearch_row">검색 결과가 없습니다.</td>
+																	<td colspan="4" class="nosearch_row">${msgs.TX022}</td>
 																</tr>
 															</c:when>
 															<c:otherwise>
@@ -197,14 +197,14 @@
 	                          	<div id="cdsN" class="mt-10 div_divisions_3">
 	                          		<div class="div_right_top div_cvip_right_top" style="height: 15%;">
 		                            	<div class="btnDiv">
-		                            		<span id="cdsNRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
-				                            <span id="cdsNDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
-				                            <p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+		                            		<span id="cdsNRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX008}"></span>
+				                            <span id="cdsNDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
+				                            <p class="modalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
 		                            	</div>
 		                            	
 		                          		<div class="rightToplistBox">
 		                          			<div class="page_count2">
-											  	<div class="total_box3">Total <c:out value="${cdsNInfoList.count}" /></div>
+											  	<div class="total_box3">${msgs.TX033} <c:out value="${cdsNInfoList.count}" /></div>
 											  	<input type="hidden" id="cdsNCnt" value="<c:out value='${cdsNInfoList.count}' />">
 											</div>
 											
@@ -226,16 +226,16 @@
 												        </tr>
 												        <tr class="subTitle">
 												          	<th width="4%">&nbsp;</th>
-												          	<th width="16%">NO</th>
-												          	<th width="40%">이름</th>
-												          	<th width="40%">IP</th>
+												          	<th width="16%">${msgs.TX042}</th>
+												          	<th width="40%">${msgs.TX101}</th>
+												          	<th width="40%">${msgs.TX175}</th>
 												        </tr>
 												      </thead>
 												      <tbody>
 														<c:choose>
 															<c:when test="${cdsNInfoList.count eq 0 }">
 																<tr>
-																	<td colspan="4" class="nosearch_row">검색 결과가 없습니다.</td>
+																	<td colspan="4" class="nosearch_row">${msgs.TX022}</td>
 																</tr>
 															</c:when>
 															<c:otherwise>
@@ -260,14 +260,14 @@
 	                          	<div id="naN" class="mt-10 div_divisions_4" style="display: none;">
 	                          		<div class="div_right_top div_cvip_right_top" style="height: 15%;">
 		                            	<div class="btnDiv">
-		                            		<span id="naNRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="등록"></span>
-				                            <span id="naNDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="삭제"></span>
-				                            <p class="modalWarnText" style="display: none;">* 오류메세지 : <span></span></p>
+		                            		<span id="naNRegistBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX008}"></span>
+				                            <span id="naNDeleteBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="top" title="${msgs.TX010}"></span>
+				                            <p class="modalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
 		                            	</div>
 		                            	
 		                          		<div class="rightToplistBox">
 		                          			<div class="page_count2">
-											  	<div class="total_box3">Total <c:out value="${naNInfoList.count}" /></div>
+											  	<div class="total_box3">${msgs.TX033} <c:out value="${naNInfoList.count}" /></div>
 											  	<input type="hidden" id="naNCnt" value="<c:out value='${naNInfoList.count}' />">
 											</div>
 											
@@ -289,16 +289,16 @@
 												        </tr>
 												        <tr class="subTitle">
 												          	<th width="4%">&nbsp;</th>
-												          	<th width="16%">NO</th>
-												          	<th width="40%">이름</th>
-												          	<th width="40%">IP</th>
+												          	<th width="16%">${msgs.TX042}</th>
+												          	<th width="40%">${msgs.TX101}</th>
+												          	<th width="40%">${msgs.TX175}</th>
 												        </tr>
 												      </thead>
 												      <tbody>
 														<c:choose>
 																<c:when test="${naNInfoList.count eq 0 }">
 																	<tr>
-																		<td colspan="4" class="nosearch_row">검색 결과가 없습니다.</td>
+																		<td colspan="4" class="nosearch_row">${msgs.TX022}</td>
 																	</tr>
 																</c:when>
 																<c:otherwise>
@@ -331,20 +331,20 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice.png" />
-			      	<p class="modalDelMsg">모드를 변경하시겠습니까?</p>
+			      	<p class="modalDelMsg">${msgs.DI103}</p>
 			      	<ul class="modalDelSubMsgDiv">
-			      		<li class="modalDelSubMsg"> * 변경 시 기존 데이터가 모두 삭제되며 복원이 불가 합니다.</li>
+			      		<li class="modalDelSubMsg"> * ${msgs.DI104}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal">확인</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI002}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal">${msgs.DI003}</button>
 			      </div>
 			    </div>
 			  </div>
@@ -356,68 +356,45 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice.png" />
-			      	<p class="modalDelMsg">저장하시겠습니까?</p>
+			      	<p class="modalDelMsg">${msgs.DI105}</p>
 			      	<ul class="modalDelSubMsgDiv">
-			      		<li class="modalDelSubMsg"> * 저장한 이후에는 복원이 불가 합니다. <br>동기화버튼 클릭후 저장 데이터가 서버에 반영됩니다.</li>
+			      		<li class="modalDelSubMsg"> * ${msgs.DI106}</li>
 			      	</ul>
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal">확인</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>
 			</div>
 			
-			<!-- 동기화 Modal -->
-			<div class="modal fade" id="serverSyncModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="modal-dialog2">
-			    <div class="modal-content">
-			      <div class="modal-header">
-			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="modal-title3">알림</h4>
-			        <hr class="modal-hr"/>
-			      </div>
-			      <div class="modal-body">
-			      	<img class="modalImg" src="/img/img-notice_help.png" />
-			      	<p class="modalSyncMsg">동기화하시겠습니까?</p>
-			      	<ul class="modalSyncSubMsgDiv">
-			      		<li class="modalSyncSubMsg">* 동기화 전에는 서버 구성 정책(이/가) 반영 되지 않습니다.</li>
-			      	</ul>
-			      	<hr class="modal-hr2"/>
-			      </div>
-			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">취소</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal">확인</button>
-			      </div>
-			    </div>
-			  </div>
-			</div>
 			<!-- 대기 알림창 -->
 			<div class="modal fade" id="spinerModal" role="dialog" data-keyboard="false" data-backdrop="static">
 			  <div class="modal-loading-dialog">
 			    <div class="modal-content">
 			      <div class="modal-header">
-			        <h4 class="modal-title3">알림</h4>
+			        <h4 class="modal-title3">${msgs.DI001}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice_ok.png" />
-			      	<p class="modalSyncMsg">동기화 중입니다. </p>
+			      	<p class="modalSyncMsg">${msgs.DI107} </p>
 			      	<ul class="modalSyncSubMsgDiv">
-			      		<li class="modalSyncSubMsg">잠시만 기다려 주세요.</li>
+			      		<li class="modalSyncSubMsg">${msgs.DI108}</li>
 			      	</ul>
 			      	<img class="modalImg" src="/img/loading.gif" />
 			      </div>
 			    </div>
 			  </div>
 			</div>
+			<%@include file="/WEB-INF/includes/modal.jsp"%>
 			<%@include file="/WEB-INF/includes/footer.jsp"%>
 		</div>
 	</body>
