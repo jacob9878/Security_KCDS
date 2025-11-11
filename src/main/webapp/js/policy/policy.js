@@ -783,7 +783,7 @@ function modalRegistBtn(){
 	// SNI 설정시 TLS 필수임.
 	if ( sni && (!dst_tls || !src_tls)){
 		$(".modalWarnText").show();
-		$(".modalWarnText > span").text("SNI 옵션은 TLS 연결시에만 사용이 가능합니다. (D)TLS 옵션을 활성화 합니다.");
+		$(".modalWarnText > span").text(msgs.DI102);
 		$("input[name='srcOptions'][value='16']").prop('checked', true);
 		$("input[name='dstOptions'][value='16']").prop('checked', true);
 		return;
