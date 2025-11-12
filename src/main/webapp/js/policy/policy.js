@@ -824,9 +824,9 @@ function modalRegistBtn(){
 	var objArr = [
 		{ key : "NUM", value : direct, min:1, max:32, text:msgs.TX071 },
 		{ key : "TEXT02_PATTERN", value : label, min:1, max:32, text:msgs.TX213 },
-		{ key : "IPTEXT_PATTERN", value : src_ip, min:1, max:511, text:msgs.TX077 },
+		{ key : "IPV46_RANGE_PATTERN", value : src_ip, min:1, max:511, text:msgs.TX077 },
 		{ key : "IPTEXT_PATTERN", value : b_ip, min:1, max:256, required:false, text:msgs.TX216},
-		{ key : "PROXYPORT_PATTERN", value : b_port, min:1, max:32, text:msgs.TX217 },
+		{ key : "PROXYPORT_PATTERN", value : b_port, min:1, max:32, text:msgs.TX078 },
 		//{ key : "BINDIPSP_PATTERN", value : proxy_ip, min:1, max:32, required:false, text:"Proxy IP" },
 		{ key : "NUM_0_65535", value : proxy_port, min:1, max:32, required:false, text:msgs.TX183+msgs.TX217},
 		{ key : "NUM_0_65535", value : dst_port, min:1, max:32, text:msgs.TX080 },
