@@ -1,24 +1,21 @@
 $(function() {
-	var csrfToken = $("meta[name='_csrf']").attr("content");
-	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
-		if (options['type'].toLowerCase() === "post") {
-			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
-		}
-	});
 	//검색조건 보이는것 초기화
 	if ( $("#selectHideBtn").val() > 0 ){
 		$(".searchHideText").trigger("click");
 	}
 	
 	var errCode = $("#errCode").val();
-	if(errCode == 500){
+	console.log(errCode);
+	if(errCode == 400){
+		$(".modalWarnMsg").text(msgs.DI092);
+		$(".modalWarnSubMsg").text(msgs.DI093);
+		$('#securityLogWarnModal').modal('show');
+	}
+	else if(errCode == 500){
 		$(".modalWarnMsg").text(msgs.LO023);
 		$(".modalWarnSubMsg").text(msgs.LO024);
 		$('#securityLogWarnModal').modal('show');
 	}
-	
-	$(".colorTdH").parent().css("background-color", "#f1f0e8");
-	$(".colorTdN").parent().css("background-color", "#e9eff1");
 	
 	$("#pageNumList").change(function(){
 		search();
@@ -77,6 +74,25 @@ $(function() {
 				}
 			break;
 		}
+	});
+	
+	//세션 ID가 있을 경우 등록일시 필터 추가
+	$(".filter_sort").click(function(){
+		var value = Number($(this).val());
+		switch(value){
+			case 0 : 
+				$(this).text("⥘");
+				break;
+			case 1 : 
+				$(this).text("⥙");
+				break;
+			default : 
+				$(this).text("⍊");
+				break;
+		}
+		$(this).val((value == 2 ? 0 : value+1));
+		$("#selectDateFilter").val(Number($(this).val()));
+		search();
 	});
 });
 

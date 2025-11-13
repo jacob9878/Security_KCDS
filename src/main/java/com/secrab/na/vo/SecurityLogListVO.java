@@ -30,6 +30,7 @@ public class SecurityLogListVO {
 	private String selectSecurityLogCodeLte = "";
 	private String selectSecurityLogCodeGte = "";
 	private String securityLogLevel="1,8,16";
+	private int selectDateFilter=0;
 	
 	//24.10.04
 	private String selectSecurityLogSessionId;

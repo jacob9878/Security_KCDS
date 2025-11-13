@@ -42,7 +42,8 @@ public class ConstUtil {
 	public static final String ES_DBBACKUP =  "secrab-dbbackup";
 	public static final String ES_RESTFUL =  "secrab-restful";
 	public static final String ES_DPI =  "secrab-dpi";
-	//자체시험로그 템플릿 추가
+	
+	public static final int ES_MAX_COUNT =  10000;
 	
 	// 페어모드 구분
 	public static final int SINGLE_MODE = 0;

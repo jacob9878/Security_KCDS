@@ -294,6 +294,13 @@ $(function() {
 						for (var i = 0; i < dstOptions.length; i++) {
 							if ( $(this).val() == dstOptions[i]){
 								$(this).prop('checked', true);
+								if ($(this).val() == "1024"){
+									$("#modalPolicyDstIp").val("");
+									$("#modalPolicyDstIp").prop('disabled', true);
+								}
+								else{
+									$("#modalPolicyDstIp").prop('disabled', false);
+								}
 							}
 					    }
 				    });
@@ -736,6 +743,17 @@ $(function() {
 		form.submit();
 		return false;
 	});
+	
+	//SNI 설정 시 목적지 정보 입력 불가 상태로 변경
+	$("input[name='dstOptions'][value=1024]").change(function(){
+		if ( $(this).prop('checked') ){
+			$("#modalPolicyDstIp").val("");
+			$("#modalPolicyDstIp").prop('disabled', true);
+		}
+		else{
+			$("#modalPolicyDstIp").prop('disabled', false);
+		}
+	});
 });
 
 
@@ -775,7 +793,6 @@ $(document).on('click', '#modalSyncOkBtn', function(e) {
 			}
 		}
 	});
-
 });
 
 
@@ -868,16 +885,26 @@ function modalRegistBtn(){
 	var sNat = $("input[name='dstOptions'][value='256']").prop('checked');
 	var keepSrc = $("input[name='dstOptions'][value='512']").prop('checked');
 	var sni = $("input[name='dstOptions'][value='1024']").prop('checked');
+	var src_tls = $("input[name='srcOptions'][value='16']").prop('checked');
+	var dst_tls = $("input[name='dstOptions'][value='16']").prop('checked');
+	// SNAT, 출발지 포트 유지, SNI 설정시 KCDS 옵션 필수임
 	if ( (sNat || keepSrc || sni) && !kcds.prop('checked')){
 		$(".modalProxyWarnText").show();
 		$(".modalProxyWarnText > span").text(msgs.DI065);
 		kcds.prop('checked', true);
 		return;
 	}
+	// SNI 설정시 TLS 필수임.
+	if ( sni && (!dst_tls || !src_tls)){
+		$(".modalWarnText").show();
+		$(".modalWarnText > span").text(msgs.DI102);
+		$("input[name='srcOptions'][value='16']").prop('checked', true);
+		$("input[name='dstOptions'][value='16']").prop('checked', true);
+		return;
+	}
 	
 	var msg = msgs.MN011+mode_text+" : " + msgs.TX071 + "=" +direct_text+", "+ msgs.TX098 + " = "+enabled_text
 			  +", " +msgs.TX213+ " = "+label+", "+ msgs.TX214 +" = "+flow_in+", "+ msgs.TX215+ " = "+flow_out+", "+ msgs.TX077+ " = "+src_ip+", " + msgs.TX216 + "= "+b_ip+", "+msgs.TX217 +" = "+b_port
-			  //+", Proxy IP = "+proxy_ip
 			  +", " + msgs.TX218 + " = "+proxy_port+", "+ msgs.TX079 +" = "+dst_ip+", "+msgs.TX080+" = "+dst_port;
 	var dataObj = {
 			tabId : tabId,
@@ -916,7 +943,6 @@ function modalRegistBtn(){
 		{ key : "PROXYPORT_PATTERN", value : b_port, min:1, max:32, text:msgs.TX217 },
 		//{ key : "BINDIPSP_PATTERN", value : proxy_ip, min:1, max:32, required:false, text:"Proxy IP" },
 		{ key : "NUM_0_65535", value : proxy_port, min:1, max:32, required:false, text:msgs.TX183+msgs.TX217},
-		{ key : "IPV46DOMAINDST_PATTERN", value : dst_ip, min:1, max:32, text:msgs.TX079 },
 		{ key : "NUM_0_65535", value : dst_port, min:1, max:32, text:msgs.TX080 },
 	 ];
 
@@ -928,6 +954,10 @@ function modalRegistBtn(){
 	else{
 		objArr.push({ key : "TEXT02_PATTERN", value : src_protocol, min:1, max:32, text:msgs.TX084 });
 		objArr.push({ key : "TEXT02_PATTERN", value : dst_protocol, min:1, max:32, text:msgs.TX086 });
+	}
+	
+	if ( !sni ){
+		objArr.push({ key : "IPV46DOMAINDST_PATTERN", value : dst_ip, min:1, max:32, text:msgs.TX079 });
 	}
 	var retObj = nullChk(objArr);
 	if (!retObj.ret){
@@ -1243,6 +1273,7 @@ function modalClear(){
 	$("input[name='srcOptions']").prop("checked", false); 
 	$('#modalPolicyProxyPort').val("");
 	$('#modalPolicyDstIp').val("");
+	$("#modalPolicyDstIp").prop('disabled', false);
 	$('#modalPolicyDstport').val("");
 	$("input[name='dstOptions']").prop("checked", false);
 	$("#proxyPortCheckbox").prop("checked", true);

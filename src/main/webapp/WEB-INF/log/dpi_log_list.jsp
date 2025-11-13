@@ -199,6 +199,7 @@
 		                       		<div class="searchHideBtn">
 										<span class="searchHideText" data-toggle="tooltip" data-placement="left" title="${msgs.TX031}${msgs.TX121}">⇲</span>
 									</div>
+									<div class="search_text">* ${msgs.DI092}</div>
 		                       		<div class="search_btn">
 										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>

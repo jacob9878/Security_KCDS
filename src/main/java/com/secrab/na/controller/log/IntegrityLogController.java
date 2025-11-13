@@ -3,7 +3,9 @@ package com.secrab.na.controller.log;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.PrintWriter;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -144,56 +146,64 @@ public class IntegrityLogController {
 						logger.info("integrityLogList Start");
 						
 						mav.setViewName("log/integrity_log_list");
-						
-						String integrityLogDate = (vo.getSelectIntegrityLogDate() == null) ? "" : vo.getSelectIntegrityLogDate();
-						
-						if(integrityLogDate != null && integrityLogDate != "") {
-							String integrityLogDateArr[] = integrityLogDate.split("-");
-							String startDate = integrityLogDateArr[0].trim();
-							String endDate = integrityLogDateArr[1].trim();
-							
-							String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T"+startDate.substring(9,17)+".000KST";
-							String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T"+endDate.substring(9,17)+".999KST";
-							
-							vo.setFilterStartDate(startfullDate);
-							vo.setFilterEndDate(endfullDate);
+						boolean firstSearch = (vo.getSelectIntegrityLogDate() == null || vo.getSelectIntegrityLogDate().equals("") ? true: false);
+						LocalDate today = LocalDate.now();
+						DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+						String nowDate = today.minusDays(7).format(formatter)+" 00:00:00"+" - "+today.format(formatter)+" 23:59:59";
+						if ( !firstSearch ) {
+							firstSearch = vo.getSelectIntegrityLogDate().equals(nowDate);
 						}
+						String integrityLogDate = ( firstSearch ? nowDate : vo.getSelectIntegrityLogDate());
+						String integrityLogDateArr[] = integrityLogDate.split("-");
+						String startDate = integrityLogDateArr[0].trim();
+						String endDate = integrityLogDateArr[1].trim();
+						String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+"T"+startDate.substring(9,17)+".000KST";
+						String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+"T"+endDate.substring(9,17)+".999KST";
+						vo.setFilterStartDate(startfullDate);
+						vo.setFilterEndDate(endfullDate);
 						
 						vo.setSelectIntegrityLogDate(integrityLogDate);
 						
 						// 현재 페이지 시작점
 						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
-						
-						int integrityLogServer = vo.getSelectIntegrityLogServer();
-						
-						Map<String, Object> map = elasticService.integrityLogSearch(ConstUtil.ES_INTEGRITY, vo.getPageIndex(), vo.getListCount(), vo, integrityLogServer);
-						
-						int nTotalCount = (int) map.get("total");
-						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
-						
-						if ( nTotalPages < vo.getPage() ) {
+						int nTotalCount = 0;
+						int nTotalPages = 0;
+						if ( vo.getPageIndex() >= ConstUtil.ES_MAX_COUNT ) {
+							vo.setErrCode(400);
 							vo.setPage(1);
-							map = elasticService.integrityLogSearch(ConstUtil.ES_INTEGRITY, 0, vo.getListCount(), vo, integrityLogServer);
 						}
-						
-						if(nTotalCount > -1) {
-							vo.setIntegrityLogList((List<IntegrityLogVO>) map.get("logList"));
-							vo.setErrCode(200);
-						} else {
-							if(nTotalCount == -2) { //no such index
-								vo.setErrCode(404);	
-							} else { //Timeout connecting
-								vo.setErrCode(500);
+						else {
+							int integrityLogServer = vo.getSelectIntegrityLogServer();
+							Map<String, Object> map = elasticService.integrityLogSearch(ConstUtil.ES_INTEGRITY, vo.getPageIndex(), vo.getListCount(), vo, integrityLogServer);
+							nTotalCount = (int) map.get("total");
+							nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
+							if ( nTotalCount <= ConstUtil.ES_MAX_COUNT || firstSearch) {
+								if ( nTotalPages < vo.getPage() ) {
+									vo.setPage(1);
+									map = elasticService.integrityLogSearch(ConstUtil.ES_INTEGRITY, 0, vo.getListCount(), vo, integrityLogServer);
+								}
+								
+								if(nTotalCount > -1) {
+									vo.setIntegrityLogList((List<IntegrityLogVO>) map.get("logList"));
+									vo.setErrCode(200);
+								} else {
+									if(nTotalCount == -2) { //no such index
+										vo.setErrCode(404);	
+									} else { //Timeout connecting
+										vo.setErrCode(500);
+									}
+									nTotalCount = 0;
+								}
 							}
-							
-							nTotalCount = 0;
+							else {
+								vo.setErrCode(400);
+								vo.setPage(1);
+								nTotalCount = 0;
+							}
 						}
-						
 						vo.setCount(nTotalCount);
 						vo.setPages(nTotalPages);
-						
 						mav.addObject("integrityLogListInfo", vo);
-						
 						logger.info("integrityLogList End");
 					} else {
 						mav.setViewName("error/405");
@@ -304,23 +314,21 @@ public class IntegrityLogController {
 	}
 	
 	@RequestMapping(value={"/checkSum"}, method=RequestMethod.POST)
-	public ModelAndView checkSumProcess (HttpServletRequest req, HttpServletResponse res, HttpSession httpSession, @RequestBody Map<String, Object> param) throws Exception {
+	public @ResponseBody Map<String, String> checkSumProcess (HttpServletRequest req, HttpServletResponse res, HttpSession httpSession, @RequestBody Map<String, Object> param) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
-		String msg = "무결성 수동검사 요청";
+		String msg = MsgUtil.getCodeMsg("TX069")+MsgUtil.getCodeMsg("TX054");
 		String strResult = "fail";
 		String outResult = "fail";
 		int server = (int) param.get("server");
-		String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
+		String cdsIp = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
+		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
 			logger.info("checkSum Start");
-			
-			JSONObject jsonObj = new JSONObject();
-			
-			if(server < 2) { //cds
-				String in = SocketUtil.syncRequest(1022, "integrity check\n", 60, ip);
-				String out = SocketUtil.syncRequest(1023, "integrity check\n", 60, ip);
+			if(server == ConstUtil.CDS) { //cds
+				String in = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, ConstUtil.Commead.get("integrity"), 60, cdsIp);
+				String out = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.Commead.get("integrity"), 60, cdsIp);
 				
 				JSONParser jsonParser = new JSONParser();
 				JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
@@ -343,19 +351,19 @@ public class IntegrityLogController {
 				}
 				
 				logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg)); // 관리자 로그
-				
-				jsonObj.put("result", strResult);
-				jsonObj.put("outResult", outResult);
-				
 			} else {
-				String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
-				String in = SocketUtil.nasyncRequest(1022, ConstUtil.RPC_INTEGRITY, na_ip, ConstUtil.CONNECT_FAIL_CNT0);
+				String naIp = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
+				String in = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_H_PORT, ConstUtil.RPC_INTEGRITY, naIp, ConstUtil.CONNECT_FAIL_CNT0);
+				String out ="{'result': 'ok'}";
+				if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE ) {
+					out = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.RPC_INTEGRITY, cdsIp, ConstUtil.CONNECT_FAIL_CNT0);
+				}
 				JSONParser jsonParser = new JSONParser();
-				JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
-				strResult = inJsonObject.get("result").toString();
-				
-				logger.info("result toString : " + strResult);
-				
+				JSONObject jsonObject = (JSONObject) jsonParser.parse(in);
+				strResult = jsonObject.get("result").toString();
+				jsonObject = (JSONObject) jsonParser.parse(out);
+				outResult= jsonObject.get("result").toString();
+				logger.info("result toString : " + strResult+"/ out : "+outResult);
 				if(strResult.equals("fail")) {
 					elasticService.insertElsLogs(ConstUtil.ES_INTEGRITY, ConstUtil.NA, 
 							ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_H)
@@ -363,28 +371,28 @@ public class IntegrityLogController {
 							.module("kcds_web").build());
 				}else if(strResult.equals("error")) {
 					elasticService.insertElsLogs(ConstUtil.ES_INTEGRITY, ConstUtil.NA, 
+							ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_H)
+							.type(ConstUtil.START).code(ConstUtil.ELS_CODE_FAIL).message(msg)
+							.module("kcds_web").build());
+				}
+				
+				if(outResult.equals("fail")) {
+					elasticService.insertElsLogs(ConstUtil.ES_INTEGRITY, ConstUtil.NA, 
+							ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_N)
+							.type(ConstUtil.START).code(ConstUtil.ELS_CODE_FAIL).message(msg)
+							.module("kcds_web").build());
+				}else if(outResult.equals("error")) {
+					elasticService.insertElsLogs(ConstUtil.ES_INTEGRITY, ConstUtil.NA, 
 							ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_N)
 							.type(ConstUtil.START).code(ConstUtil.ELS_CODE_FAIL).message(msg)
 							.module("kcds_web").build());
 				}
 				
 				logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg)); // 관리자 로그
-				
-				jsonObj.put("result", strResult);
 			}
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
-			
 		} catch (Exception e) {
 			logger.error("checkSum Err " + e);
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			jsonObj.put("outResult", outResult);
-			
-			if(server < 2) {
+			if(server == ConstUtil.CDS) {
 				elasticService.insertElsLogs(ConstUtil.ES_INTEGRITY, ConstUtil.CDS, 
 						ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_H)
 						.type(ConstUtil.START).code(ConstUtil.ELS_CODE_FAIL).message(msg)
@@ -398,17 +406,19 @@ public class IntegrityLogController {
 						ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_H)
 						.type(ConstUtil.START).code(ConstUtil.ELS_CODE_FAIL).message(msg)
 						.module("kcds_web").build());
+				if ( userVO.getNa_pairmode() == ConstUtil.PAIR_MODE ) {
+					elasticService.insertElsLogs(ConstUtil.ES_INTEGRITY, ConstUtil.NA, 
+							ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_N)
+							.type(ConstUtil.START).code(ConstUtil.ELS_CODE_FAIL).message(msg)
+							.module("kcds_web").build());
+				}
 			}
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		}
-		
+
+		retMap.put("result", strResult);
+		retMap.put("outResult", outResult);
 		logger.info("checkSum End");
-		
-		return new ModelAndView("log/integrity_log_list");
+		return retMap;
 	}
 	
 	private void SaveExcel(List<IntegrityLogVO> listVO, String filePath, int server) {

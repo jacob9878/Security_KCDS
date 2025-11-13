@@ -261,6 +261,24 @@ $(function() {
 				}
 			});
 		}
+		else if (pkey == "inet_udp_lifetime" && tabId == "#cdsproxy"){
+			value = $("#modalProxyConfigValue").val();
+			var objArr = [
+				{ key : filter, value : (value/1000), range:true, min:1, max:32, text:pkey }
+		 	];
+		 	var retObj = nullChk(objArr);
+			if (!retObj.ret){
+				$(".modalWarnText").show();
+				$(".modalWarnText > span").text(retObj.msg);
+				return;
+			}
+			retObj = validChk(objArr);
+			if (!retObj.ret){
+				$(".modalWarnText").show();
+				$(".modalWarnText > span").text(retObj.msg);
+				return;
+		    }
+		}
 		else{
 			value = $("#modalProxyConfigValue").val();
 			var objArr = [

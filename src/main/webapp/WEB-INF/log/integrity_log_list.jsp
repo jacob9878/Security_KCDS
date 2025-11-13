@@ -1,7 +1,4 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
-<%@ taglib prefix="navi" uri="/tld/navi.tld"%>
 <html>
 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
 	<head>
@@ -20,7 +17,7 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="integrityLogForm" commandName="integrityLogInfo" action="integrityLog" method="POST" onsubmit="return false">
+				<form id="integrityLogForm" action="integrityLog" method="POST" onsubmit="return false">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${integrityLogListInfo.page}"/>
 					<input type="hidden" id="errCode" name="errCode" value="${integrityLogListInfo.errCode}"/>
@@ -91,6 +88,7 @@
 		                       		<div class="searchHideBtn">
 										<span class="searchHideText" data-toggle="tooltip" data-placement="left" title="${msgs.TX031}${msgs.TX121}">⇲</span>
 									</div>
+									<div class="search_text">* ${msgs.DI092}</div>
 		                       		<div class="search_btn">
 										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
@@ -107,11 +105,11 @@
 										  	<div class="total_box">${msgs.TX033} <c:out value="${integrityLogListInfo.count}" /></div>
 										  	
 										  	<select class="page_box" id="pageNumList" name="listCount">
-												<option value="10" <c:out value="${integrityLogListInfo.listCount eq '10'?'selected':''}"/>>10개씩</option>
-												<option value="50" <c:out value="${integrityLogListInfo.listCount eq '50'?'selected':''}"/>>50개씩</option>
-												<option value="100" <c:out value="${integrityLogListInfo.listCount eq '100'?'selected':''}"/>>100개씩</option>
-												<option value="150" <c:out value="${integrityLogListInfo.listCount eq '150'?'selected':''}"/>>150개씩</option>
-												<option value="200" <c:out value="${integrityLogListInfo.listCount eq '200'?'selected':''}"/>>200개씩</option>												
+												<option value="10" <c:out value="${integrityLogListInfo.listCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
+												<option value="50" <c:out value="${integrityLogListInfo.listCount eq '50'?'selected':''}"/>>50${msgs.TX032}</option>
+												<option value="100" <c:out value="${integrityLogListInfo.listCount eq '100'?'selected':''}"/>>100${msgs.TX032}</option>
+												<option value="150" <c:out value="${integrityLogListInfo.listCount eq '150'?'selected':''}"/>>150${msgs.TX032}</option>
+												<option value="200" <c:out value="${integrityLogListInfo.listCount eq '200'?'selected':''}"/>>200${msgs.TX032}</option>												
 											</select>
 										</div>
 										
@@ -232,7 +230,6 @@
 					</section>
 				</form>
 			</div>
-			
 			<!-- 경고 Modal -->
 			<div class="modal fade" id="integrityLogWarnModal" role="dialog" data-keyboard="false" data-backdrop="static">
 			  <div class="modal-dialog2">
@@ -256,9 +253,8 @@
 			    </div>
 			  </div>
 			</div>
-			
 			<!-- 수동검사 Modal -->
-			<div class="modal fade" id="dashboardProcessChkModal" role="dialog" data-keyboard="false" data-backdrop="static">
+			<div class="modal fade" id="integrityChkModal" role="dialog" data-keyboard="false" data-backdrop="static">
 			  <div class="modal-dialog2">
 			    <div class="modal-content">
 			      <div class="modal-header">
