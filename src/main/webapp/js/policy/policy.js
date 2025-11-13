@@ -1115,6 +1115,9 @@ function modalCopyBtn(){
 		idx: idxArr,
 		msg: msg
 	};
+	
+	$('#copyModal').modal('hide');
+	
 	$.ajax({
 		contentType: "application/json; charset=utf-8",
 		url: "/policyCopy",

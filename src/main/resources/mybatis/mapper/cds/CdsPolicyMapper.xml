@@ -240,7 +240,11 @@
 	</select>
 	
 	<select id="policyUseYnModify" parameterType="PolicyVO">
-		UPDATE policy SET enabled = #{enabled} WHERE idx = #{idx}
+		UPDATE policy SET enabled = 1 - enabled
+		WHERE idx IN 
+		 <foreach collection="idx" item="idx" open="(" separator="," close=")">
+	        #{idx}
+	    </foreach>
 	</select>
 	
 	<select id="selectPolicyExcel" resultType="PolicyVO">

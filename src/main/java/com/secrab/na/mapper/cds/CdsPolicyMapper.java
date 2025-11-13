@@ -24,7 +24,7 @@ public interface CdsPolicyMapper {
 	public void uptPolicy(Map<String, Object> policy) throws Exception;
 	public void delPolicy(int idx) throws Exception;
 	public void demandPolicy(Map<String, Object> policy) throws Exception;
-	public void policyUseYnModify(PolicyVO VO) throws Exception;
+	public void policyUseYnModify(Map<String, Object> policy) throws Exception;
 	public void syncPolicy() throws Exception;
 	public void syncPolicyConfig() throws Exception;
 	public void syncFilterIp() throws Exception;
