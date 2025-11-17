@@ -14,6 +14,50 @@ $(document).ready(function (){
 	changeMode(mode, false);
 });
 
+//동기화 확인 클릭
+$(document).on('click', '#modalSyncOkBtn', function(e) {
+	var data = checkList();
+		data.msg = msgs.MN042+" "+msgs.TX011 +" "+msgs.TX054;
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/syncKcdsIp",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(data),
+			beforeSend: function () {
+				$('#spinerModal').modal("show");
+			},
+			error: function(e){
+				console.log("delete err : "+e.responseText);
+				alert(msgs.TX011+msgs.AL002);
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+			    var result = myJObject.result;
+			    var message = myJObject.msg;
+			   	if(result == "success"){
+			   		alert(msgs.TX011+msgs.AL002+msgs.AL013);
+			   		//로그아웃
+					var form = $('<form></form>');
+				    form.attr('action', "/login/logout");
+				    form.attr('method', 'post');
+				    form.appendTo('body');
+				    var idx = $("<input type='hidden' value='restart' name='key'>");
+				    var csrf = $("<input type='hidden' name='${_csrf.parameterName}' value='${_csrf.token}'>");
+				    form.append(idx);
+				    form.append(csrf);
+				    form.submit();
+			   	} else {
+			   		alert(msgs.TX011+msgs.AL002+ " \n"+message);
+			   	}
+			},
+			complete: function () {
+		    	$('#spinerModal').modal("hide");
+			}
+		});
+});	
+
 $(function() {
 	
 	var syncTag = $("#syncTag").val();
@@ -32,12 +76,12 @@ $(function() {
 		
 		if( syncTag == "false" ){
 			e.preventDefault(); // (선택) 링크 이동 막기
-			alert("정책 변경 후 동기화가 이루어지지 않았습니다.\n동기화 요청 후 이동해주시기 바랍니다.");
+			alert(msgs.AL010);
 		}
 		if ( dataObj.naHData.cnt == 0 || dataObj.cdsHData.cnt == 0 || dataObj.cdsNData.cnt == 0 
 			|| (mode == M_PAIR ? dataObj.naNData.cnt == 0 : false)){
 			e.preventDefault(); // (선택) 링크 이동 막기
-			alert("서버 구성관리가 등록되지 않았습니다.\n등록 후 이동해주시기 바랍니다.");
+			alert(msgs.AL012);
 		}
 	});	
 	
@@ -77,17 +121,17 @@ $(function() {
 			data: JSON.stringify(dataObj),
 			error: function(e){
 				console.log("delete err : "+e.responseText);
-				alert("모드 변경에 실패하였습니다.");
+				alert(msgs.TX259+msgs.AL002);
 			},
 			success: function(responseData) {
 				var myJObject = eval(responseData);
 			    var result = myJObject.result;
 			    var message = myJObject.message;
 			   	if(result == "success"){
-			   		alert("모드변경에 성공하였습니다. mode : "+chMode);
+			   		alert(msgs.TX259+msgs.AL001+" mode : "+chMode);
 			   		changeMode(chMode, true);
 			   	} else {
-			   		alert("모드 변경에 실패하였습니다. \n cause : "+message);
+			   		alert(msgs.TX259+msgs.AL002 +" \n cause : "+message);
 			   	}
 			}
 		});
@@ -135,7 +179,7 @@ $(function() {
 				$("#"+id+"Table > tbody:last").append(html);
 			}
 			else{
-				alert("서버는 최대 6대까지만 등록이 가능합니다.");
+				alert(msgs.AL014);
 			}
 		}
 	});
@@ -153,7 +197,7 @@ $(function() {
 		if (selectedRadio.length > 0) {
             selectedRadio.closest('tr').remove();
         } else {
-            alert('삭제할 항목을 선택해 주세요.');
+            alert(msgs.TX010+msgs.DI008);
         }
 	});
 	
@@ -170,7 +214,7 @@ $(function() {
 			alert(data.msg);
 		}
 		else{
-			data.msg = "서버구성관리 IP 셋팅 저장";
+			data.msg = msgs.TX256;
 			$.ajax({
 				contentType: "application/json; charset=utf-8",
 				url: "/insertKcdsIp",
@@ -180,76 +224,33 @@ $(function() {
 				data: JSON.stringify(data),
 				error: function(e){
 					console.log("delete err : "+e.responseText);
-					alert("저장에 실패하였습니다.");
+					alert(msgs.TX158 + msgs.AL002);
 				},
 				success: function(responseData) {
 					var myJObject = eval(responseData);
 				    var result = myJObject.result;
 				    var message = myJObject.msg;
 				   	if(result == "success"){
-				   		alert("저장에 성공하였습니다.");
+				   		alert(msgs.TX158 + msgs.AL001);
 		   				$("#syncTag").val(false);
 				   	} else {
-				   		alert("저장에 실패하였습니다. \n cause : "+message);
+				   		alert(msgs.TX158 + msgs.AL002 + "\n cause : "+message);
 				   	}
 				}
 			});
 		}
 	});
 	
-	//동기화 버튼 클릭 시
-	$("#serverSyncBtn").click(function(){
+	//동기화 버튼
+	$(".syncBtn").click(function(){
 		var data = checkList();
 		if (data.msg != "" ){
 			alert(data.msg);
 		}
 		else{
-			$("#serverSyncModal").modal("show");
+			$("#syncModal").modal("show");
+			$("#syncModal .btn-default").attr("id","modalSyncOkBtn");
 		}
-	});
-	
-	//동기화 알림 확인 버튼 클릭 시
-	$("#serverSyncModal .btn-default").click(function(){
-		var data = checkList();
-		data.msg = "서버구성관리 동기화 요청";
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/syncKcdsIp",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(data),
-			beforeSend: function () {
-				$('#spinerModal').modal("show");
-			},
-			error: function(e){
-				console.log("delete err : "+e.responseText);
-				alert("동기화에 실패하였습니다.");
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			    var message = myJObject.msg;
-			   	if(result == "success"){
-			   		alert("동기화에 성공하였습니다. 서비스를 재기동 합니다.");
-			   		//로그아웃
-					var form = $('<form></form>');
-				    form.attr('action', "/login/logout");
-				    form.attr('method', 'post');
-				    form.appendTo('body');
-				    var idx = $("<input type='hidden' value='restart' name='key'>");
-				    var csrf = $("<input type='hidden' name='${_csrf.parameterName}' value='${_csrf.token}'>");
-				    form.append(idx);
-				    form.append(csrf);
-				    form.submit();
-			   	} else {
-			   		alert("동기화에 실패하였습니다. \n"+message);
-			   	}
-			},
-			complete: function () {
-		    	$('#spinerModal').modal("hide");
-			}
-		});
 	});
 	
 	//IP 형식체크
@@ -265,7 +266,7 @@ $(function() {
 	        else{
 	        	$(this).css('background', ERR_COLOR);
 	        	parentP.css("display", "inline-block");
-	        	parentP.children('span').text(obj.msg.replace("[0]", "IP"));
+	        	parentP.children('span').text(obj.msg.replace("[0]", msgs.TX175));
 			}
 		}
     });
@@ -343,6 +344,10 @@ function checkList(){
 		dataObj.msg = "표시된 부분의 데이터 형식이 맞지 않습니다.\n수정 후 재요청 부탁드립니다.";
 	}
 	return dataObj;
+}
+
+function modalSyncOkBtn(){
+	
 }
 
 /** Table 내 데이터 불러오기 */

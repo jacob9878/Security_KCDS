@@ -27,8 +27,8 @@
 					<section class="content-header">
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
-						    <li><a href="#"><span>/ 시스템 설정</span></a></li>
-						    <li><a href="#"><span>/ 서비스 데이터 관리</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN001}</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN036}</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -36,7 +36,7 @@
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">서비스 데이터 관리</h3>
+							<h3 class="box-title">${msgs.MN036}</h3>
 						</div>
 						
 						<div class="box-body">
@@ -45,20 +45,20 @@
 	                       			<table class="table">
 										<tbody>
 											<tr>
-											    <th>구분</th>
+											    <th>${msgs.DI009}</th>
 											    <td>
 													<select id="selectServiceDataMgmtType" name="selectServiceDataMgmtType" class="form-control">
-														<option value="0">전체</option>
-														<option value="1" <c:if test="${serviceDataMgmtListInfo.selectServiceDataMgmtType eq 1}">selected</c:if>>범용보안통제서버</option>
-														<option value="2" <c:if test="${serviceDataMgmtListInfo.selectServiceDataMgmtType eq 2}">selected</c:if>>체계연동통제서버</option>
+														<option value="0">${msgs.TX036}</option>
+														<option value="1" <c:if test="${serviceDataMgmtListInfo.selectServiceDataMgmtType eq 1}">selected</c:if>>${msgs.MN034}</option>
+														<option value="2" <c:if test="${serviceDataMgmtListInfo.selectServiceDataMgmtType eq 2}">selected</c:if>>${msgs.MN035}</option>
 													</select>
 											    </td>
 											    <th>도메인</th>
 											    <td>
 													<select id="selectServiceDataMgmtDomain" name="selectServiceDataMgmtDomain" class="form-control">
-														<option value="0">전체</option>
-														<option value="1" <c:if test="${serviceDataMgmtListInfo.selectServiceDataMgmtDomain eq 1}">selected</c:if>>H</option>
-														<option value="2" <c:if test="${serviceDataMgmtListInfo.selectServiceDataMgmtDomain eq 2}">selected</c:if>>N</option>
+														<option value="0">${msgs.TX036}</option>
+														<option value="1" <c:if test="${serviceDataMgmtListInfo.selectServiceDataMgmtDomain eq 1}">selected</c:if>>${msgs.TX225}</option>
+														<option value="2" <c:if test="${serviceDataMgmtListInfo.selectServiceDataMgmtDomain eq 2}">selected</c:if>>${msgs.TX226}</option>
 													</select>
 											    </td>
 											</tr>
@@ -66,14 +66,14 @@
 									</table>
 		                       	
 		                       		<div class="search_btn">
-										<button class="btn" onclick="search()">검색</button>
+										<button class="btn" onclick="search()">${msgs.TX031}</button>
 									</div>
 	                       		</div>
 	                       	
 	                            <div class="mt-10">
 	                          		<div class="listBox">
 	                          			<div class="page_count">
-										  	<div class="total_box serviceDataMgmt_total">Total <c:out value="${serviceDataMgmtListInfo.count}" /></div>
+										  	<div class="total_box serviceDataMgmt_total">${msgs.TX033} <c:out value="${serviceDataMgmtListInfo.count}" /></div>
 										</div>
 										
 										<div class="tableSubDiv">
@@ -87,18 +87,18 @@
 												</colgroup>
 												<thead>
 											          <tr class="title">
-											            <th width="4%">No</th>
-											            <th width="15%">구분</th>
-											            <th width="15%">도메인</th>
-											            <th width="30%">서비스 명</th>
-											            <th>서비스 정보</th>
+											            <th width="4%">${msgs.TX042}</th>
+											            <th width="15%">${msgs.DI009}</th>
+											            <th width="15%">${msgs.TX038}</th>
+											            <th width="30%">${msgs.TX254}</th>
+											            <th>${msgs.TX255}</th>
 											          </tr>
 											      </thead>
 											      <tbody>
 												<c:choose>
 													<c:when test="${serviceDataMgmtListInfo.count eq 0 }">
 														<tr>
-															<td colspan="5" class="nosearch_row">검색 결과가 없습니다.</td>
+															<td colspan="5" class="nosearch_row">${msgs.TX022}</td>
 														</tr>
 													</c:when>
 													<c:otherwise>

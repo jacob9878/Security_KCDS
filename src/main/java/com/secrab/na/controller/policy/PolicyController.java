@@ -922,11 +922,22 @@ public class PolicyController {
 	@RequestMapping(value={"/checkPolicyInfo"}, method=RequestMethod.POST)
 	public @ResponseBody Map<String, String> checkPolicyInfoProcess(HttpServletRequest req, HttpServletResponse res,  @RequestBody Map<String, Object> policy, HttpSession httpSession) {
 		HashMap<String, String> retMap = new HashMap<>();
-		String strResult = "fail";
-		
+		logger.info("Policy checkPolicyInfo Start");
 		try {
-			int exist = policyMapper.checkPolicyInfo(policy);
-	        if (exist == 1) {
+			
+			int policy_exist = 0;
+			
+			logger.info("Policy info : " + policy.get("b_ip").toString() + ", policy b_port : " + policy.get("b_port").toString() + ", policy direct : " + policy.get("connection_dir").toString()+", policy src_ip : " + policy.get("src_ip").toString());
+			
+			//상세 정책 삭제
+			if ( !policy.get("tabId").toString().equals("#cdsPolicy") ) {
+				policy_exist = policyMapper.checkPolicyInfo(policy);
+				logger.info("policy_exist : "+ policy_exist);
+			
+			} else if( !policy.get("tabId").toString().equals("#naPolicy") ) {
+				policy_exist = cdsPolicyMapper.checkPolicyInfo(policy);
+			}
+	        if (policy_exist == 1) {
 	            retMap.put("result", "fail");
 	        } else {
 	            retMap.put("result", "not_exist");
@@ -934,7 +945,7 @@ public class PolicyController {
 		} catch(Exception e) {
 			e.printStackTrace();
 		}
-		retMap.put("result", strResult);
+		logger.info("Policy checkPolicyInfo End");
 		return retMap;
 	}
 	
@@ -1005,52 +1016,22 @@ public class PolicyController {
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String strResult = "fail";
 		HashMap<String, String> retMap = new HashMap<>();
-		ArrayList<Integer> idxList = (ArrayList<Integer>) policy.get("idx");
 		try {
 			logger.info("Policy UseYn Modify Start");
 			
 			String msg = policy.get("msg").toString();
-			for (int idx : idxList) {
 				//상세 정책 사용여부 변경
 				if ( !policy.get("tabId").toString().equals("cdsPolicy") ) {
-					// 1. policy_no로 해당 정책의 사용여부를 확인
-					List<PolicyVO> na_useyn_list = policyMapper.selectPolicyData(idx);
 					
-					// 2. 사용 정책은 미사용으로 미사용 정책은 사용으로 변경
-					PolicyVO policyUseYn = na_useyn_list.get(0);
-					
-					policyUseYn.setPolicy_no(idx);
-					
-					if(policyUseYn.getUse_yn() == 0) {
-						policyUseYn.setUse_yn(1);
-					}else {
-						policyUseYn.setUse_yn(0);
-					}
-					
-					
-					policyMapper.policyUseYnModify(policyUseYn);
+					policyMapper.policyUseYnModify(policy);
 					
 				}
 				// cds
 				if ( !policy.get("tabId").toString().equals("naPolicy") ) {
-					// 1. policy_no로 해당 정책의 사용여부를 확인
-					List<PolicyVO> cds_useyn_list = cdsPolicyMapper.selectPolicyData(idx);
 					
-					// 2. 사용 정책은 미사용으로 미사용 정책은 사용으로 변경	
-					PolicyVO cdsPolicyUseYn = cds_useyn_list.get(0);
-					
-					cdsPolicyUseYn.setIdx(idx);
-					
-					if(cdsPolicyUseYn.getEnabled() == 0) {
-						cdsPolicyUseYn.setEnabled(1);
-					}else {
-						cdsPolicyUseYn.setEnabled(0);
-					}
-					
-					cdsPolicyMapper.policyUseYnModify(cdsPolicyUseYn);
+					cdsPolicyMapper.policyUseYnModify(policy);
 			
 				}
-			}
 			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Upd", msg));
 			
