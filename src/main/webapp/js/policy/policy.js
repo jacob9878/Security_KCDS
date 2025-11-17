@@ -280,13 +280,13 @@ $(function() {
 						for (var i = 0; i < dstOptions.length; i++) {
 							if ( $(this).val() == dstOptions[i]){
 								$(this).prop('checked', true);
-								if ($(this).val() == "1024"){
+								/*if ($(this).val() == "1024"){
 									$("#modalPolicyDstIp").val("");
 									$("#modalPolicyDstIp").prop('disabled', true);
 								}
 								else{
 									$("#modalPolicyDstIp").prop('disabled', false);
-								}
+								}*/
 							}
 					    }
 				    });
@@ -630,8 +630,8 @@ $(function() {
 		return false;
 	});
 	
-	//SNI 설정 시 목적지 정보 입력 불가 상태로 변경
-	$("input[name='dstOptions'][value=1024]").change(function(){
+	//SNI 설정 시 목적지 정보 입력 불가 상태로 변경 // NA 버그로 임시 주석처리
+	/*$("input[name='dstOptions'][value=1024]").change(function(){
 		if ( $(this).prop('checked') ){
 			$("#modalPolicyDstIp").val("");
 			$("#modalPolicyDstIp").prop('disabled', true);
@@ -639,7 +639,7 @@ $(function() {
 		else{
 			$("#modalPolicyDstIp").prop('disabled', false);
 		}
-	});
+	});*/
 });
 
 
