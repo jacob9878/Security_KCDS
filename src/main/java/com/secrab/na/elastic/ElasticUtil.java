@@ -263,8 +263,9 @@ public class ElasticUtil {
 			}
 		}
 		finally {
-	    	  client._transport().close();
-	      }
+			client.indices().forcemerge(f->f.index(index).maxNumSegments((long) 1).flush(true).waitForCompletion(true));
+			client._transport().close();
+		}
 		return ret;
 	}
 	
