@@ -427,7 +427,7 @@ public class ServerInfoController {
 				//Na H
 				logger.info("NA H Sync Req");
 				RpcUtil rpcUtil = new RpcUtil();
-				HashMap<String, String> rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONN_IN_H_PORT, "kcds_ip");
+				HashMap<String, String> rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, na_ip, ConstUtil.CONN_IN_H_PORT);
 				if(!rpcResult.get("result").equals("ok")) {
 					msg = "Kcds Ip Sync Fail Result : NA (H)";
 				}else {
@@ -454,7 +454,7 @@ public class ServerInfoController {
 										logger.error("NA N Config Modify Failed!");
 										strResult = "fail";
 									}
-									rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONN_IN_N_PORT, "kcds_ip");
+									rpcResult = rpcUtil.getRpcResult(ConstUtil.RPC_POLICY, cds_ip, ConstUtil.CONN_IN_N_PORT);
 									if(!rpcResult.get("result").equals("ok")) {
 										strResult = "ReloadPolicy config : fail (N)";
 									}else {
