@@ -93,11 +93,14 @@ $(function() {
 			if($('input[id="selectCheckCdsH"]').is(":checked")) {
 				chkValue = $('input:checkbox[id="selectCheckCdsH"]').val();
 			}
-			if($('input[id="selectCheckCdsN"]').is(":checked")) {
+			else if($('input[id="selectCheckCdsN"]').is(":checked")) {
 				chkValue = $('input:checkbox[id="selectCheckCdsN"]').val();
 			}
+			else{
+				server = "1";
+			}
 		
-			//console.log("server : "+ chkValue);
+			console.log("server : "+ chkValue);
 			var dataObj = {
 				server: chkValue,
 				command: "generate",
@@ -132,6 +135,7 @@ $(function() {
 			});
 		} else {
 			var dataObj = {
+				server: "1",
 				command: "generate",
 				msg: msgs.TX201
 			}
@@ -183,8 +187,11 @@ $(function() {
 			if($('input[id="selectCheckCdsH"]').is(":checked")) {
 				chkValue = $('input:checkbox[id="selectCheckCdsH"]').val();
 			}
-			if($('input[id="selectCheckCdsN"]').is(":checked")) {
+			else if($('input[id="selectCheckCdsN"]').is(":checked")) {
 				chkValue = $('input:checkbox[id="selectCheckCdsN"]').val();
+			}
+			else{
+				chkValue =1;
 			}
 			
 			var pswd = $("#admPswdChk").val(),
@@ -301,6 +308,7 @@ $(function() {
 			var encPswd = rsa.encrypt(pswd);
 			
 			var dataObj = {
+				server : "1",
 				pswd: encPswd,
 				command: command,
 				index: Number(index),

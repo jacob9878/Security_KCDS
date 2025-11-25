@@ -1,7 +1,6 @@
 package com.secrab.na.controller.adm;
 
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.security.KeyFactory;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -9,6 +8,7 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.SecureRandom;
 import java.security.spec.RSAPublicKeySpec;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -60,7 +60,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AdmKeyController {
 	private static Logger logger = LoggerFactory.getLogger(AdmKeyController.class);
-	private static String os = System.getProperty("os.name").toLowerCase();
+	//private static String os = System.getProperty("os.name").toLowerCase();
 	private final ElasticService elasticService;
 	
 	@Autowired
@@ -196,7 +196,6 @@ public class AdmKeyController {
 					if(sessionChk.equals("duplicate")) {
 						//사용자 세션 삭제
 				    	userMapper.delAdmSession(userVO2.getId());
-				    	
 				    	ReturnVO retVO = new ReturnVO();
 						SessionConfig.removeSession(req.getSession().getId());
 		    			retVO.setError(MsgUtil.getCodeMsg("LO021"));
@@ -248,36 +247,36 @@ public class AdmKeyController {
 	}
 	
 	@RequestMapping(value={"/admKeyConn"}, method=RequestMethod.POST)
-	public ModelAndView checkSumProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> admKey, HttpSession httpSession) throws Exception {
+	public @ResponseBody Map<String, String> checkSumProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> admKey, HttpSession httpSession) throws Exception {
 		String sourceIP = CommonUtil.getIp(req);
 		AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 		String command = (String) admKey.get("command");
 		String server = (String) admKey.get("server");
 		String msg = (String) admKey.get("msg");
 		String strResult = "fail";
+		HashMap<String, String> retMap = new HashMap<>();
 		
 		try {
 			logger.info("admKeyConn Start");
 			
-			if (os.contains("win")) { 
-				strResult = "conn_fail";
-			} else {
-				String in = "";
+//			if (os.contains("win")) { 
+//				strResult = "conn_fail";
+//			} else {
+				String result = "";
 				String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
-				
 				
 				if (command.equals("generate")) {
 					// cds H를 선택한 경우
 					if(server.equals("1")) {
-						in = SocketUtil.syncRequest(1022, "sk "+command+"\n", ip);
+						result = SocketUtil.syncRequest(1022, "sk "+command+"\n", ip);
 					}
 					// cds N를 선택한 경우
 					else if(server.equals("2")) {
-						in = SocketUtil.syncRequest(1023, "sk "+command+"\n", ip);
+						result = SocketUtil.syncRequest(1023, "sk "+command+"\n", ip);
 					}
 					// Single 모드인 경우
 					else {
-						in = SocketUtil.syncRequest(1022, "sk "+command+"\n", ip);
+						result = SocketUtil.syncRequest(1022, "sk "+command+"\n", ip);
 					}
 				} else {
 					String pswd = (String) admKey.get("pswd");
@@ -289,46 +288,44 @@ public class AdmKeyController {
 					if (command.equals("issue")) {
 						// cds H를 선택한 경우
 						if(server.equals("1")) {
-							in = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+" aria "+index+"\n", 2, ip);
+							result = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+" aria "+index+"\n", 2, ip);
 							//na-sud.conf 값 저장
 							ConfigUtil.setSudConfigData(index, pswd);
 						}
 						// cds N를 선택한 경우
 						else if(server.equals("2")) {
-							in = SocketUtil.syncRequest(1023, "sk "+command+" "+pswd+" aria "+index+"\n", 2, ip);
+							result = SocketUtil.syncRequest(1023, "sk "+command+" "+pswd+" aria "+index+"\n", 2, ip);
 							//na-sud.conf 값 저장
 							ConfigUtil.setSudConfigData(index, pswd);
 						}
 						
 						else {
-							in = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+" aria "+index+"\n", 2, ip);
+							result = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+" aria "+index+"\n", 2, ip);
 							//na-sud.conf 값 저장
 							ConfigUtil.setSudConfigData(index, pswd);
 						}
 					} else {
 						// cds H를 선택한 경우
 						if(server.equals("1")) {
-							in = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+"\n", 62, ip);
+							result = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+"\n", 62, ip);
 						}// cds N를 선택한 경우
 						else if(server.equals("2")) {
-							in = SocketUtil.syncRequest(1023, "sk "+command+" "+pswd+"\n", 62, ip);
+							result = SocketUtil.syncRequest(1023, "sk "+command+" "+pswd+"\n", 62, ip);
 						}// Single 모드인 경우
 						else {
-							in = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+"\n", 62, ip);
+							result = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+"\n", 62, ip);
 						}
 					}		
-				}
-				
-				JSONParser jsonParser = new JSONParser();
-				JSONObject inJsonObject = (JSONObject) jsonParser.parse(in);
-				
-				if(inJsonObject.get("result").toString().equals("ok")) {
-					strResult = inJsonObject.get("result").toString();
-				} else {
-					strResult = inJsonObject.get("result").toString()+" "+inJsonObject.get("cause").toString();
-				}
+//				}
 			}
-			
+
+			JSONParser jsonParser = new JSONParser();
+			JSONObject inJsonObject = (JSONObject) jsonParser.parse(result);
+			if(inJsonObject.get("result").toString().equals("ok")) {
+				strResult = inJsonObject.get("result").toString();
+			} else {
+				strResult = inJsonObject.get("result").toString()+" "+inJsonObject.get("cause").toString();
+			}
 			msg += " : "+strResult;
 		} catch (Exception e) {
 			msg += " : "+strResult;
@@ -336,17 +333,8 @@ public class AdmKeyController {
 		}
 		
 		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Key", msg));
-		
-		JSONObject jsonObj = new JSONObject();
-		jsonObj.put("result", strResult);
-		
-		PrintWriter out = res.getWriter(); 
-		out.print(jsonObj.toJSONString());
-		out.flush();
-		out.close();
-		
+		retMap.put("result", strResult);
 		logger.info("admKeyConn End");
-		
-		return new ModelAndView("adm/adm_key_list");
+		return retMap;
 	}
 }
