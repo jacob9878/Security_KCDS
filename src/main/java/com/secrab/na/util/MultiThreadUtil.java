@@ -30,9 +30,9 @@ import na_proxy2.Proxy2Comm;
 
 public class MultiThreadUtil {
 	
-	public static AtomicReference<Object> atomicCdsHData = new AtomicReference<>();
+	public static AtomicReference<HashMap<String, Object>> atomicCdsHData = new AtomicReference<>();
 	public static AtomicReference<HashMap<String, Object>> atomicNaHData = new AtomicReference<>();
-	public static AtomicReference<Object> atomicCdsNData = new AtomicReference<>();
+	public static AtomicReference<HashMap<String, Object>> atomicCdsNData = new AtomicReference<>();
 	public static AtomicReference<HashMap<String, Object>> atomicNaNData = new AtomicReference<>();
 	public static Thread cdsHThread;
 	public static Thread naHThread;
@@ -74,83 +74,81 @@ public class MultiThreadUtil {
 			//int connTimeout = 2000;
 			int failCnt=0; // 재접속 요청 시간 통제 최대 10초 대기
 			StringBuilder sb = new StringBuilder();
-			String [] msgs = {"si hwstat\n"};
-			
-					SSLSocket sslSocket = null;
-					while(true) {
-						try {
-							if(sslSocket == null || sslSocket.isClosed()) {
-								failCnt++;
-								if ( failCnt > 1 ) {
-									logger.info("Server Connect Fail then Start (mode : "+loc+") >>>>>>>>>>>>>"+(failCnt-1));
-		                            failCnt = ( failCnt > 10 ? 10 : failCnt);
-		                            try {
-										Thread.sleep(1000 * failCnt);
-									} catch (InterruptedException e) {
-										e.printStackTrace();
-									}
-		                         }
-								SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext(null).getSocketFactory();
-								sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
-								sslSocket.setSoTimeout(connTimeout);
-								SSLParameters sslParams = sslSocket.getSSLParameters();
-					            SNIHostName serverName = new SNIHostName("localhost6");
-					            List<SNIServerName> sniHostNames = Collections.singletonList(serverName);
-					            sslParams.setServerNames(sniHostNames);
+			String [] msgs = {"si hwstat\n", "si time\n"};
+            HashMap<String, Object> hashMap = new HashMap<String, Object>();
+			SSLSocket sslSocket = null;
+			while(true) {
+				try {
+					if(sslSocket == null || sslSocket.isClosed()) {
+						failCnt++;
+						if ( failCnt > 1 ) {
+							logger.info("Server Connect Fail then Start (mode : "+loc+") >>>>>>>>>>>>>"+(failCnt-1));
+                            failCnt = ( failCnt > 10 ? 10 : failCnt);
+                            try {
+								Thread.sleep(1000 * failCnt);
+							} catch (InterruptedException e) {
+								e.printStackTrace();
+							}
+                         }
+						SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext(null).getSocketFactory();
+						sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
+						sslSocket.setSoTimeout(connTimeout);
+						SSLParameters sslParams = sslSocket.getSSLParameters();
+			            SNIHostName serverName = new SNIHostName("localhost6");
+			            List<SNIServerName> sniHostNames = Collections.singletonList(serverName);
+			            sslParams.setServerNames(sniHostNames);
 
-					            // SSLSocket에 설정 적용
-					            sslSocket.setSSLParameters(sslParams);
-								sslSocket.startHandshake();
-							}else {
-								failCnt = 1;
-								while (sslSocket.isConnected()) {
-									for (String msg : msgs) {
-										OutputStream os = sslSocket.getOutputStream();
-										os.write(msg.getBytes());
-										
-										BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
-										int line;
-										
-										while ((line = br.read()) > 0) {
-											sb.append((char)line);
-										}
-										switch (loc) {
-										case 1: //cds H 
-											atomicCdsHData.getAndSet(sb.toString().trim()); //data update
-											break;
-										case 2: //cds N 
-											atomicCdsNData.getAndSet(sb.toString().trim()); //data update
-											break;
-//										case 4: //na N 
-//											atomicNaNData.getAndSet(sb.toString().trim()); //data update
-//											break;
-										}
-										sb.setLength(0); //sb init
-										sleep(1, sslSocket);
-									}
-								} 
-							}
-						} catch (IOException e) {
-							if ( sslSocket!= null) {
-								try {
-									sslSocket.close();
-								} catch (IOException e1) {
-									e1.printStackTrace();
+			            // SSLSocket에 설정 적용
+			            sslSocket.setSSLParameters(sslParams);
+						sslSocket.startHandshake();
+					}else {
+						failCnt = 1;
+						while (sslSocket.isConnected()) {
+							for (String msg : msgs) {
+								OutputStream os = sslSocket.getOutputStream();
+								os.write(msg.getBytes());
+								
+								BufferedReader br = new BufferedReader(new InputStreamReader(sslSocket.getInputStream()));
+								int line;
+								
+								while ((line = br.read()) > 0) {
+									sb.append((char)line);
 								}
+								hashMap.put(msg.replace("si ", "").replace("\n", ""), sb.toString());
+								sb.setLength(0); //sb init
+								sleep(1, sslSocket);
 							}
-							logger.debug("Error IOException.(mode : "+loc+")"+e.getMessage());
-						}
-						catch (Exception e) {
-							if ( sslSocket!= null) {
-								try {
-									sslSocket.close();
-								} catch (IOException e1) {
-									e1.printStackTrace();
-								}
-							}
-							logger.info("Error Socket is disconnected. (mode : "+loc+")"+e.getMessage());
+						} 
+					}
+				} catch (IOException e) {
+					if ( sslSocket!= null) {
+						try {
+							sslSocket.close();
+						} catch (IOException e1) {
+							e1.printStackTrace();
 						}
 					}
+					logger.debug("Error IOException.(mode : "+loc+")"+e.getMessage());
+				}
+				catch (Exception e) {
+					if ( sslSocket!= null) {
+						try {
+							sslSocket.close();
+						} catch (IOException e1) {
+							e1.printStackTrace();
+						}
+					}
+					logger.info("Error Socket is disconnected. (mode : "+loc+")"+e.getMessage());
+				}
+				switch (loc) {
+				case 1: //cds H 
+					atomicCdsHData.getAndSet(hashMap); //data update
+					break;
+				case 2: //cds N 
+					atomicCdsNData.getAndSet(hashMap); //data update
+					break;
+				}
+			}
 		}).start();
 	}
 	
@@ -202,6 +200,8 @@ public class MultiThreadUtil {
                          
                          result = prox2Comm.SysinfoHwstat();
                          hashMap.put("sysinfo", jsonParser.parse(result.trim()));
+                         result = prox2Comm.NtpCommand();
+                         hashMap.put("time", jsonParser.parse(result.trim()));
                          Thread.sleep(1000);
                       }
                    } catch (TException x) {

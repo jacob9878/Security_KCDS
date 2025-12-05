@@ -35,11 +35,11 @@ public class SocketUtil {
 	public static String handleRequest (int port, String addr) throws UnknownHostException{
 		addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
 		String sockResult = "fail";
-		
+		SSLSocket sslSocket=null;
 		try {
 			logger.debug("INFO :: Connect IP : "+addr+"/ Port : "+port);
 			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext(null).getSocketFactory();
-			SSLSocket sslSocket = (SSLSocket ) sslSocketFactory.createSocket(addr, port);
+			sslSocket = (SSLSocket ) sslSocketFactory.createSocket(addr, port);
 			SSLParameters sslParams = sslSocket.getSSLParameters();
             SNIHostName serverName = new SNIHostName("localhost6");
             List<SNIServerName> sniHostNames = Collections.singletonList(serverName);
@@ -50,8 +50,6 @@ public class SocketUtil {
 			sslSocket.startHandshake();
 			
 			sockResult = "success";
-			//logger.info("Socket Result :: "+sockResult);
-			sslSocket.close();
 		} catch (IOException e) {
 			logger.error("socketTest Err : "+e);
 			sockResult = "error";
@@ -59,14 +57,19 @@ public class SocketUtil {
 			logger.error("socketTest Err : "+e);
 			sockResult = "error";
 		}
-		
+		finally {
+			try {
+				if ( sslSocket != null ) sslSocket.close();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
 		logger.info("socketTest End");
 		
 		return sockResult;
 	}
 	
 	public static String nahandleRequest (int port, String addr) throws UnknownHostException{
-		//addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
 		String rpcResult = "fail";
 		
 		TTransport transport = null;
@@ -103,7 +106,6 @@ public class SocketUtil {
             }
         }
 		logger.info("socketTest End");
-		
 		return rpcResult;
 	}
 	
@@ -128,11 +130,11 @@ public class SocketUtil {
 		addr = (addr.equals("")) ? CommonUtil.getHostAddr("localhost") : addr;
 		String sockResult = "fail";
 		connTimeout = connTimeout*1000;
+		SSLSocket sslSocket = null;
 		try {
 			logger.info("INFO :: Connect IP : "+addr+"/ Port : "+port);
-
 			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext(null).getSocketFactory();
-			SSLSocket sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
+			sslSocket = (SSLSocket) sslSocketFactory.createSocket(addr, port);
 			sslSocket.setSoTimeout(connTimeout);
 			SSLParameters sslParams = sslSocket.getSSLParameters();
             SNIHostName serverName = new SNIHostName("localhost6");
@@ -154,7 +156,7 @@ public class SocketUtil {
 				sb.append((char)line);
 			}
 			sockResult = sb.toString().trim();
-			sslSocket.close();
+			//sslSocket.close();
 		}catch (SocketTimeoutException e) {
             System.err.println("socketTest Err : Connect timed out after " + connTimeout + "ms");
             sockResult = "error";
@@ -164,6 +166,15 @@ public class SocketUtil {
 		}catch (Exception e) {
 			logger.error("socketTest Err : "+e);
 			sockResult = "error";
+		}
+		finally {
+			if ( sslSocket != null ) {
+				try {
+					sslSocket.close();
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
+			}
 		}
 		
 		//logger.info("socketTest End");

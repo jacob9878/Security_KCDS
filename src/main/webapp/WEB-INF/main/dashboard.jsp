@@ -82,25 +82,18 @@
 							</ul>
 							
 							<div class="dashboardSectionDiv dashboardSectionDiv2">
-								<!-- 상태 -->
-								<!-- <ul class="dashboardStatusUl">
-									<li><p class=top_green></p>성공</li>
-									<li><p class="top_yellow"></p>연결오류</li>
-									<li><p class="top_red"></p>실패</li>
-								</ul> -->
-								
 								<ul class="dashboardStatusDiv">
 									<li>
 										<div class="dashboardStatus">
 											<ul>
 												<li>${msgs.DS015}<span id="dashboardRestart" class="iconBtn restartBtn" onclick="serviceRestartBtn('0')"></span></li>
-												<li class="cdsInResult"><div class="states"></div></li>
-												<li class="naInResult"><div class="states"></div></li>
+												<li class="cdsInResult"><div class="states"></div><div class="dashboard_time dashboard_time_cds cdsHTime"></div></li>
+												<li class="naInResult"><div class="states"></div><div class="dashboard_time dashboard_time_na naHTime"></div></li>
 											</ul>
 										</div>
 									</li>
 									<li>
-										<div class="dashboardStatus">
+										<div class="dashboardStatus2">
 											<ul>
 												<li>${msgs.DS016}</li>
 												<li class="cdsInIntegrityStatus"><div class="states"></div></li>
@@ -219,31 +212,23 @@
 						<div>
 							<p class="dashboard_subTitle2">${msgs.DS014}</p>
 							<ul id="chartUl">
-								<li><p class=top_cds></p>범용보안통제서버</li>
-								<li><p class="top_na"></p>체계연동통제서버</li>
+								<li><p class=top_cds></p>${msgs.MN034}</li>
+								<li><p class="top_na"></p>${msgs.MN035}</li>
 							</ul>
-						
-						
 							<div class="dashboardSectionDiv dashboardSectionDiv2">
 								<!-- 상태 -->
-								<!-- <ul class="dashboardStatusUl">
-									<li><p class=top_green></p>성공</li>
-									<li><p class="top_yellow"></p>연결오류</li>
-									<li><p class="top_red"></p>실패</li>
-								</ul> -->
-								
 								<ul class="dashboardStatusDiv">
 									<li>
 										<div class="dashboardStatus">
 											<ul>
 												<li>${msgs.DS015}<span id="dashboardRestart" class="iconBtn restartBtn2" onclick="serviceRestartBtn('3')"></span></li>
-												<li class="cdsOutResult"><div class="states"></div></li>
-												<li class="naOutResult"><div class="states"></div></li>
+												<li class="cdsOutResult"><div class="states"></div><div class="dashboard_time dashboard_time_cds cdsNTime"></div></li>
+												<li class="naOutResult"><div class="states"></div><div class="dashboard_time dashboard_time_na naNTime"></div></li>
 											</ul>
 										</div>
 									</li>
 									<li>
-										<div class="dashboardStatus">
+										<div class="dashboardStatus2">
 											<ul>
 												<li>${msgs.DS016}</li>
 												<li class="cdsOutIntegrityStatus"><div class="states"></div></li>

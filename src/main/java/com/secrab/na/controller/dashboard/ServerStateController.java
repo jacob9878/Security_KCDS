@@ -51,6 +51,9 @@ public class ServerStateController {
 	private static String naNCpu = "0/0.0";
 	private static String naNDisk = "0/0";
 	private static String naNMemory = "0/0";
+
+	private static String naHTime = "";
+	private static String naNTime = "";
 	
 	private static String cdsHResult = "fail";
 	private static String cdsHCpu = "0/0.0";
@@ -60,6 +63,8 @@ public class ServerStateController {
 	private static String cdsNCpu = "0/0.0";
 	private static String cdsNDisk = "0/0";
 	private static String cdsNMemory = "0/0";
+	private static String cdsHTime = "";
+	private static String cdsNTime = "";
 	
 	private static String inTcp = "0";
 	private static String inUdp = "0";
@@ -88,7 +93,7 @@ public class ServerStateController {
 		int logPercent = admPolicyMapper.selectLogDiskPercent("log_disk_percent");
 		int logMaxPercent = admPolicyMapper.selectLogDiskPercent("log_disk_max_percent");
 		
-		dataParsing(MultiThreadUtil.atomicCdsHData.toString(), MultiThreadUtil.atomicNaHData.get(), MultiThreadUtil.atomicCdsNData.toString(), MultiThreadUtil.atomicNaNData.get());
+		dataParsing(MultiThreadUtil.atomicCdsHData.get(), MultiThreadUtil.atomicNaHData.get(), MultiThreadUtil.atomicCdsNData.get(), MultiThreadUtil.atomicNaNData.get());
 		
 		map.put("inTcp", inTcp);
 		map.put("inUdp", inUdp);
@@ -116,6 +121,11 @@ public class ServerStateController {
 		
 		map.put("logPercent", logPercent);
 		map.put("logMaxPercent", logMaxPercent);
+
+		map.put("naHTime", naHTime);
+		map.put("naNTime", naNTime);
+		map.put("cdsHTime", cdsHTime);
+		map.put("cdsNTime", cdsNTime);
 		
 		return map;
 	}
@@ -160,7 +170,10 @@ public class ServerStateController {
 		map.put("cdsInResult", cdsHResult);
 		map.put("outResult", cdsNResult);
 		map.put("naOutResult", naNResult);
-		
+		map.put("naHTime", naHTime);
+		map.put("naNTime", naNTime);
+		map.put("cdsHTime", cdsHTime);
+		map.put("cdsNTime", cdsNTime);
 		return map;
 	}
 	
@@ -317,24 +330,26 @@ public class ServerStateController {
 	 * @param naNInfo
 	 * @throws UnknownHostException
 	 */
-	public static void dataParsing(String cdsHInfo, HashMap<String, Object> naHInfo, String cdsNInfo, HashMap<String, Object> naNInfo) throws UnknownHostException {
+	public static void dataParsing(HashMap<String, Object> cdsHInfo, HashMap<String, Object> naHInfo, HashMap<String, Object> cdsNInfo, HashMap<String, Object> naNInfo) throws UnknownHostException {
 			
 		JSONParser jsonParser = new JSONParser();
 		//cds H
-		if(!cdsHInfo.equals("null")) {
+		if(cdsHInfo != null) {
 			try {
-			JSONObject cdsJsonObject = (JSONObject) jsonParser.parse(cdsHInfo);
-			JSONObject cdsCpuObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("cpu").toString());
-			JSONObject cdsMemObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("memory").toString());
-			JSONObject cdsDiskObject = (JSONObject) jsonParser.parse(cdsJsonObject.get("storage").toString());
-			
-			double cdsDiskTotal = Double.parseDouble(cdsDiskObject.get("total").toString());
-			double cdsDiskUsage = Double.parseDouble(cdsDiskObject.get("usage").toString());
-			
-			cdsHResult = "ok";
-			cdsHCpu = cdsCpuObject.get("usage").toString()+"/"+cdsCpuObject.get("temperature").toString();
-			cdsHDisk = cdsDiskTotal/1024+"/"+String.format("%.1f", cdsDiskUsage/1024);
-			cdsHMemory = cdsMemObject.get("total")+"/"+cdsMemObject.get("usage");
+				JSONObject cdsHwObject = (JSONObject) jsonParser.parse(cdsHInfo.get("hwstat").toString());
+				JSONObject cdsCpuObject = (JSONObject) jsonParser.parse(cdsHwObject.get("cpu").toString());
+				JSONObject cdsMemObject = (JSONObject) jsonParser.parse(cdsHwObject.get("memory").toString());
+				JSONObject cdsDiskObject = (JSONObject) jsonParser.parse(cdsHwObject.get("storage").toString());
+				double cdsDiskTotal = Double.parseDouble(cdsDiskObject.get("total").toString());
+				double cdsDiskUsage = Double.parseDouble(cdsDiskObject.get("usage").toString());
+				
+				JSONObject cdsTimeObject = (JSONObject) jsonParser.parse(cdsHInfo.get("time").toString());
+				String time = cdsTimeObject.get("localtime").toString();
+				cdsHTime = time.substring(0, time.length() - 4);
+				cdsHResult = "ok";
+				cdsHCpu = cdsCpuObject.get("usage").toString()+"/"+cdsCpuObject.get("temperature").toString();
+				cdsHDisk = cdsDiskTotal/1024+"/"+String.format("%.1f", cdsDiskUsage/1024);
+				cdsHMemory = cdsMemObject.get("total")+"/"+cdsMemObject.get("usage");
 			}catch(Exception e) {
 				cdsHResult = "fail";
 				logger.debug("cdsHInfo Err : " + e.getMessage());
@@ -368,6 +383,12 @@ public class ServerStateController {
 					outUdp = (String) naConObj.get("opposite_udp_svc");
 					naHResult = "ok";
 				}
+				
+				if ( naHInfo.get("time") != null) {
+					JSONObject timeObj = (JSONObject) naHInfo.get("time");
+					String time = timeObj.get("localtime").toString();
+					naHTime = time.substring(0, time.length() - 4);
+				}
 			}catch(Exception e) {
 				naHResult = "fail";
 				logger.error("naHInfo Err : " + e.getMessage()+"/"+naHInfo);
@@ -375,12 +396,16 @@ public class ServerStateController {
 		}
 		
 		//cds N
-		if( cdsNInfo!= null && !cdsNInfo.equals("null")) {
+		if( cdsNInfo!= null ) {
 			try {
-				JSONObject cdsNJsonObject = (JSONObject) jsonParser.parse(cdsNInfo);
-				JSONObject cdsNCpuObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("cpu").toString());
-				JSONObject cdsNMemObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("memory").toString());
-				JSONObject cdsNDiskObject = (JSONObject) jsonParser.parse(cdsNJsonObject.get("storage").toString());
+				JSONObject cdsHwObject = (JSONObject) jsonParser.parse(cdsNInfo.get("hwstat").toString());
+				JSONObject cdsNCpuObject = (JSONObject) jsonParser.parse(cdsHwObject.get("cpu").toString());
+				JSONObject cdsNMemObject = (JSONObject) jsonParser.parse(cdsHwObject.get("memory").toString());
+				JSONObject cdsNDiskObject = (JSONObject) jsonParser.parse(cdsHwObject.get("storage").toString());
+
+				JSONObject cdsTimeObject = (JSONObject) jsonParser.parse(cdsNInfo.get("time").toString());
+				String time = cdsTimeObject.get("localtime").toString();
+				cdsNTime = time.substring(0, time.length() - 4);
 				
 				double cdsNDiskTotal = Double.parseDouble(cdsNDiskObject.get("total").toString());
 				double cdsNDiskUsage = Double.parseDouble(cdsNDiskObject.get("usage").toString());
@@ -415,6 +440,11 @@ public class ServerStateController {
 					naNMemory = naMemObject.get("total")+"/"+naMemObject.get("usage");
 					naNResult = "ok";
 				}
+				if ( naNInfo.get("time") != null) {
+					JSONObject timeObj = (JSONObject) naNInfo.get("time");
+					String time = timeObj.get("localtime").toString();
+					naNTime = time.substring(0, time.length() - 4);
+				}
 			}catch(Exception e) {
 				naNResult = "fail";
 				logger.error("naNResult Err : " + e.getMessage()+"/"+naHInfo);
@@ -434,22 +464,27 @@ public class ServerStateController {
 	public static Map<String, Object> getCdsHwData(int loc) {
 		Map<String, Object> map = new HashMap<>();
 		JSONParser jsonParser = new JSONParser();
-		String data = (loc == ConstUtil.LOC_H ?  MultiThreadUtil.atomicCdsHData.toString():MultiThreadUtil.atomicCdsNData.toString());
-		if(data != null && !data.equals("") && !data.equals("null")) {
+		HashMap<String, Object> data = (loc == ConstUtil.LOC_H ?  MultiThreadUtil.atomicCdsHData.get():MultiThreadUtil.atomicCdsNData.get());
+		if(data != null ) {
 			try {
 				logger.debug("data : " + data);
-				JSONObject inJsonObject = (JSONObject) jsonParser.parse(data);
+				JSONObject inJsonObject = (JSONObject) jsonParser.parse(data.get("hwstat").toString());
 				JSONObject cpuObject = (JSONObject) jsonParser.parse(inJsonObject.get("cpu").toString());
 				JSONObject memObject = (JSONObject) jsonParser.parse(inJsonObject.get("memory").toString());
 				JSONObject diskObject = (JSONObject) jsonParser.parse(inJsonObject.get("storage").toString());
 				JSONObject sudObject = (JSONObject) jsonParser.parse(inJsonObject.get("sud").toString());
 
 				double diskTotal = Double.parseDouble(diskObject.get("total").toString());
+				
+				JSONObject cdsTimeObject = (JSONObject) jsonParser.parse(data.get("time").toString());
+				String time = cdsTimeObject.get("localtime").toString();
+				
 				map.put("model", cpuObject.get("model").toString());
 				map.put("temperature", cpuObject.get("temperature").toString());
 				map.put("memory", memObject.get("total"));
 				map.put("disk", String.format("%.1f", diskTotal/1024));
 				map.put("sud", sudObject.get("mounted").toString());
+				map.put("time", time.substring(0, time.length() - 4));
 			}catch(Exception e) {
 				logger.debug("getCdsHwData["+loc+"] Err : " + e.getMessage());
 			}

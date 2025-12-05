@@ -2107,7 +2107,7 @@ p.top_na {
 	padding: 0;
 }
 .chartDiv > ul:nth-child(2) {
-	transform: translateY(38px);
+	transform: translateY(14px);
 }
 .chartDiv > ul > li {
 	display: inline-block;
@@ -2132,7 +2132,7 @@ p.top_na {
 }
 #diskChart2, #logChart2, #outDiskChart2 {
 	position: absolute;
-	transform: translateY(-128%);
+	transform: translateY(-136%);
 	margin-left: 27px;
 }
 .dashboardDiskTextDiv {
@@ -2190,27 +2190,27 @@ p.top_na {
 .dashboardStatusUl > li:nth-child(2) {
 	margin: 0 6px;
 }
-.dashboardStatus {
+.dashboardStatus, .dashboardStatus2 {
 	background-color: #e6e0d0;
 	border-radius: 4px;
 }
-.right-content .dashboardStatus {
+.right-content .dashboardStatus,.right-content .dashboardStatus2 {
 	background-color: #d7e2e5;
 }
-.dashboardStatus ul {
+.dashboardStatus ul, .dashboardStatus2 ul{
 	margin: 0;
 	padding: 0;
 } 
-.dashboardStatus li {
+.dashboardStatus li, .dashboardStatus2 li {
 	font-size: 15px !important;
     font-weight: 500;
 }
-.dashboardStatus li:nth-child(1) {
+.dashboardStatus li:nth-child(1), .dashboardStatus2 li:nth-child(1){
 	border-right: 1px solid #c5c5c5;
     width: 40%;
     text-align: center;
     vertical-align: text-bottom;
-    line-height: 2.8;
+    line-height: 4.8;
 }
 .dashboardStatusUl {
 	display: block;
@@ -2223,6 +2223,11 @@ p.top_na {
 .dashboardStatus li:nth-child(2), .dashboardStatus li:nth-child(3) {
 	width: 28%;
 	transform: translateY(-4px);
+}
+
+.dashboardStatus2 li:nth-child(2), .dashboardStatus2 li:nth-child(3) {
+	width: 28%;
+	transform: translateY(-14px);
 }
 .dashboardStatusDiv {
 	padding: 0;
@@ -2289,13 +2294,13 @@ p.top_na {
 }
 .dashboardChartTitle {
 	position: absolute;
-    font-size: 24px !important;
+    font-size: 18px !important;
     font-weight: 800;
     text-align: center;
     line-height: 1;
-    width: 82px;
-    transform: translate(34px, 63px);
-	color: #d1c8b0;
+    width: 60px;
+    transform: translate(34px, 55px);
+    color: #d1c8b0;
 }
 .dashboardChartTitle2 {
 	position: absolute;
@@ -3146,4 +3151,17 @@ input[type='number'] {
 .filter_sort:hover{
 	border: 0px;
 	background-color: #d9d9d9;
+}
+
+.dashboard_time {
+    font-size: 10px !important;
+    font-weight: 600;
+}
+
+.dashboard_time_cds {
+    color: #f08436;
+}
+
+.dashboard_time_na {
+    color: #7f4d28;
 }

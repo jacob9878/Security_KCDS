@@ -180,7 +180,7 @@ function realTimeLineChart() {
 function realTimeLineChart2() {
 	var margin = {top: 10, right: 20, bottom: 20, left: 40},
 		width = 500,
-		height = 150,
+		height = 130,
 		color = ["#f08435", "#7f4d28"];
 
 		function cpuChart(selection) {
@@ -323,7 +323,7 @@ function realTimeLineChart2() {
 function realTimeLineChart3() {
 	var margin = {top: 10, right: 20, bottom: 20, left: 40},
 		width = 500,
-		height = 150,
+		height = 130,
 		color = ["#f08435", "#7f4d28"];
 
 		function memChart(selection) {
@@ -467,10 +467,10 @@ function realTimePieChart() {
 	var color = ["#f08435", "#baae9e"];
 	var color2 = ["#7f4d28", "#baae9e"];
 	const svgDimensions = {
-	        width: 120,
-	        height: 120,
-	        width2: 94,
-	        height2: 94
+	        width: 100,
+	        height: 100,
+	        width2: 74,
+	        height2: 74
 	};
 	const radius = Math.min(svgDimensions.width, svgDimensions.height) / 2;
 	const radius2 = Math.min(svgDimensions.width2, svgDimensions.height2) / 2;
@@ -500,7 +500,7 @@ function realTimePieChart() {
 	        const g = svg.append("g")
 		        .attr("transform",`translate(${svgDimensions.width / 2}, ${svgDimensions.height / 2})`);
 			const pie = d3.pie().sort(null);
-			const arc = d3.arc().innerRadius(52).outerRadius(radius);
+			const arc = d3.arc().innerRadius(42).outerRadius(radius);
 			const arcs = g.selectAll("arc")
 				.data(pie(data))
 				.enter()
@@ -518,7 +518,7 @@ function realTimePieChart() {
 			const g2 = svg2.append("g")
 				.attr("transform",`translate(${svgDimensions.width2 / 2}, ${svgDimensions.height2 / 2})`);
 			const pie2 = d3.pie().sort(null);
-			const arc2 = d3.arc().innerRadius(39).outerRadius(radius2);
+			const arc2 = d3.arc().innerRadius(29).outerRadius(radius2);
 			const arcs2 = g2.selectAll("arc")
 				.data(pie2(data2))
 				.enter()
@@ -540,10 +540,10 @@ function realTimePieChart2() {
 	var color = ["#f08435", "#baae9e"];
 	var color2 = ["#7f4d28", "#baae9e"];
 	const svgDimensions = {
-	        width: 120,
-	        height: 120,
-	        width2: 94,
-	        height2: 94
+	        width: 100,
+	        height: 100,
+	        width2: 74,
+	        height2: 74
 	};
 	const radius = Math.min(svgDimensions.width, svgDimensions.height) / 2;
 	const radius2 = Math.min(svgDimensions.width2, svgDimensions.height2) / 2;
@@ -573,7 +573,7 @@ function realTimePieChart2() {
 	        const g = svg.append("g")
 		        .attr("transform",`translate(${svgDimensions.width / 2}, ${svgDimensions.height / 2})`);
 			const pie = d3.pie().sort(null);
-			const arc = d3.arc().innerRadius(52).outerRadius(radius);
+			const arc = d3.arc().innerRadius(42).outerRadius(radius);
 			const arcs = g.selectAll("arc")
 				.data(pie(data))
 				.enter()
@@ -591,7 +591,7 @@ function realTimePieChart2() {
 			const g2 = svg2.append("g")
 				.attr("transform",`translate(${svgDimensions.width2 / 2}, ${svgDimensions.height2 / 2})`);
 			const pie2 = d3.pie().sort(null);
-			const arc2 = d3.arc().innerRadius(39).outerRadius(radius2);
+			const arc2 = d3.arc().innerRadius(29).outerRadius(radius2);
 			const arcs2 = g2.selectAll("arc")
 				.data(pie2(data2))
 				.enter()
@@ -1249,8 +1249,12 @@ function dashboard(){
 				outConnProtocol = addComma(responseData.outConnProtocol),
 				outConnSocket = addComma(responseData.outConnSocket),
 				outConnEtc = addComma(responseData.outConnEtc);
-			
-			/* cds */			
+				
+			$(".naHTime").text(responseData.naHTime);
+			$(".naNTime").text(responseData.naNTime);
+			$(".cdsHTime").text(responseData.cdsHTime);
+			$(".cdsNTime").text(responseData.cdsNTime);
+			/* cds */
 			if(inResult != "fail"){ //정상
 				$(".cdsInResult > .states").append("<p class='state_cds'></p><p class='state_back'><span class='state_success'></span></p>");
 			} else { //오류
