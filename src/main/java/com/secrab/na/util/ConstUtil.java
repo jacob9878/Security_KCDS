@@ -118,9 +118,9 @@ public class ConstUtil {
          put("key", "sk [0]");
          put("hw", "si hwstat\n");
          put("restart", "restart\n");
-         put("integrity", "integrity check\n");
-         put("integrity", "si netneigh\n");
-         put("integrity", "config modify [0] [1] [2] [3]\n");
+         put("integrity", "integrity check 0\n");
+         put("netneigh", "si netneigh\n");
+         put("config", "config modify [0] [1] [2] [3]\n");
      }};
 	
 	

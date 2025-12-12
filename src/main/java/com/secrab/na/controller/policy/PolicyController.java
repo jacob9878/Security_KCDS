@@ -3,6 +3,9 @@ package com.secrab.na.controller.policy;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.math.BigInteger;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -387,6 +390,7 @@ public class PolicyController {
 						}
 						catch( Exception e) {
 							logger.error("policyListInfo ERROR");
+							e.getStackTrace();
 							mav.setViewName("error/405");
 						}
 						mav.addObject("policyListInfo", vo);
@@ -599,6 +603,7 @@ public class PolicyController {
 		HashMap<String, String> retMap = new HashMap<>();
 		policy.replace("msg", "");
 		Map<String, Object> naMap = new HashMap<>(policy);
+		Map<String, Object> duplicateMap = new HashMap<>(policy);
 		Map<String, Object> cdsMap = new HashMap<>(policy);
 		try {
 			logger.info("Policy Insert Start");
@@ -611,9 +616,12 @@ public class PolicyController {
 				logger.debug("node : "+node+" naIdx:"+naIdx+" cdsIdx:"+cdsIdx);
 				naMap.replace("idx", idx);
 				cdsMap.replace("idx", idx);
+				duplicateMap.replace("idx", idx);
 			}
 
 			logger.info("Policy Insert Start ("+naMap.get("idx")+")");
+			duplicateMap.put("src_ip", parseList(policy.get("src_ip").toString()));
+			duplicateMap.put("b_port", parseList(policy.get("b_port").toString(),2));
 			//cds protocol 설정
 			if ( !policy.get("tabId").toString().equals("#cdsPolicy") ) {
 				cdsMap.put("src_protocol", policy.get("cds_protocol"));
@@ -757,6 +765,8 @@ public class PolicyController {
 				if ( !policy.get("tabId").toString().equals("#cdsPolicy")) {
 					logger.info("Insert Na policy");
 					policyMapper.insUpdPolicy(naMap);
+					policyMapper.delDuplicatePolicy(Integer.parseInt(duplicateMap.get("idx").toString()));
+					policyMapper.insDuplicatePolicy(duplicateMap);
 					strResult = "success";
 				}
 			} catch (Exception e) {
@@ -892,11 +902,11 @@ public class PolicyController {
 				//상세 정책 삭제
 				if ( !policy.get("tabId").toString().equals("#cdsPolicy") ) {
 					policyMapper.delPolicy(idx);
+					policyMapper.delDuplicatePolicy(idx);
 				}
 				if ( !policy.get("tabId").toString().equals("#naPolicy") ) {
 					cdsPolicyMapper.delPolicy(idx);
 				}
-			
 			}
 			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Del", msg));
@@ -926,15 +936,13 @@ public class PolicyController {
 		try {
 			
 			int policy_exist = 0;
-			
-			logger.info("Policy info : " + policy.get("b_ip").toString() + ", policy b_port : " + policy.get("b_port").toString() + ", policy direct : " + policy.get("connection_dir").toString()+", policy src_ip : " + policy.get("src_ip").toString());
-			
-			//상세 정책 삭제
-			if ( !policy.get("tabId").toString().equals("#cdsPolicy") ) {
+			policy.replace("b_port", parseList(policy.get("b_port").toString()));
+			policy.replace("src_ip", parseList(policy.get("src_ip").toString()));
+			//정책 중복여부 체크
+			if ( !policy.get("tabId").toString().equals("cdsPolicy") ) {
 				policy_exist = policyMapper.checkPolicyInfo(policy);
-				logger.info("policy_exist : "+ policy_exist);
-			
-			} else if( !policy.get("tabId").toString().equals("#naPolicy") ) {
+			}
+			else {
 				policy_exist = cdsPolicyMapper.checkPolicyInfo(policy);
 			}
 	        if (policy_exist == 1) {
@@ -1268,4 +1276,105 @@ public class PolicyController {
 			ex.printStackTrace();
 		}
 	}
+	
+	public static List<String> parseList(String input) {
+		return parseList(input, 1);
+	}
+	/**
+	 * 
+	 * @param input
+	 * @param type 1: ip, 2: port
+	 * @return
+	 */
+	public static List<String> parseList(String input, int type) {
+        List<String> list = new ArrayList<>();
+
+        String[] parts = input.split(",");
+        for (String part : parts) {
+            part = part.trim();
+            if (part.contains("-")) {  // 범위
+                String[] range = part.split("-");
+                list.addAll(type== 1 ? expandIpRange(range[0].trim(), range[1].trim()) : expandRange(range[0].trim(), range[1].trim()));
+            } else { // 단일
+                list.add(part);
+            }
+        }
+        return list;
+    }
+
+    /**
+     * 
+     * @param start
+     * @param end
+     * @param type 1: IP, 2: PORT
+     * @return
+     */
+    private static List<String> expandIpRange(String start, String end) {
+        List<String> ips = new ArrayList<>();
+
+        BigInteger startNum = ipToBigInt(start);
+        BigInteger endNum   = ipToBigInt(end);
+
+        if (startNum.compareTo(endNum) > 0) {
+            throw new IllegalArgumentException("IP range invalid: start > end");
+        }
+
+        for (BigInteger i = startNum; i.compareTo(endNum) <= 0; i = i.add(BigInteger.ONE)) {
+            ips.add(bigIntToIp(i, isIPv6(start)));
+        }
+        return ips;
+    }
+    
+    private static List<String> expandRange(String start, String end) {
+        List<String> ips = new ArrayList<>();
+        int startNum = Integer.parseInt(start);
+        int endNum = Integer.parseInt(end);
+
+        if ( startNum > endNum ) {
+            throw new IllegalArgumentException("IP range invalid: start > end");
+        }
+
+        for (int i = startNum; i <= endNum; i++) {
+            ips.add(Integer.toString(i));
+        }
+        return ips;
+    }
+
+    /** 문자열 IP → BigInteger */
+    private static BigInteger ipToBigInt(String ip) {
+        try {
+            InetAddress inet = InetAddress.getByName(ip);
+            byte[] bytes = inet.getAddress();
+            return new BigInteger(1, bytes);
+        } catch (UnknownHostException e) {
+            throw new IllegalArgumentException("Invalid IP: " + ip);
+        }
+    }
+
+    /** BigInteger → IP 문자열 */
+    private static String bigIntToIp(BigInteger value, boolean ipv6) {
+        try {
+            byte[] bytes = ipv6 ? toBytes(value, 16) : toBytes(value, 4);
+            return InetAddress.getByAddress(bytes).getHostAddress();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    /** IP 버전 판별 */
+    private static boolean isIPv6(String ip) {
+        return ip.contains(":");
+    }
+
+    /** BigInteger → 고정 길이 byte 배열 */
+    private static byte[] toBytes(BigInteger value, int size) {
+        byte[] bytes = value.toByteArray();
+        byte[] result = new byte[size];
+
+        int srcPos = Math.max(0, bytes.length - size);
+        int length = Math.min(bytes.length, size);
+
+        System.arraycopy(bytes, srcPos, result, size - length, length);
+        return result;
+    }
 }

@@ -239,7 +239,7 @@
 																	<td><c:out value="${policyList.d_port}" /></td>
 																</c:if>
 																<td><c:out value="${policyList.dst_options_text}" escapeXml="false"/></td>
-																<td><input type="hidden" id="common_is_copied" name="is_copied" value="${policyList.is_copied}"/></td>
+																<td><input type="hidden" name="is_copied" value="${policyList.is_copied}"/></td>
 															</tr>
 															<c:set var="index" value="${index+1}"/>
 														</c:forEach>
@@ -448,7 +448,7 @@
 																	<td><c:out value="${naPolicyList.d_port}" /></td>
 																</c:if>
 																<td><c:out value="${naPolicyList.dst_options_text}" escapeXml="false"/></td>
-																<td><input type="hidden" id="na_is_copied" name="is_copied" value="${naPolicyList.is_copied}"/></td>
+																<td><input type="hidden" name="is_copied" value="${naPolicyList.is_copied}"/></td>
 															</tr>
 															<c:set var="index" value="${index+1}"/>
 														</c:forEach>
@@ -660,7 +660,7 @@
 																	<td><c:out value="${cdsPolicyList.dst_port}" /></td>
 																</c:if>
 																<td><c:out value="${cdsPolicyList.dst_options_text}" escapeXml="false"/></td>
-																<td><input type="hidden" id="cds_is_copied" name="is_copied" value="${cdsPolicyList.is_copied}"/></td>
+																<td><input type="hidden" name="is_copied" value="${cdsPolicyList.is_copied}"/></td>
 															</tr>
 															<c:set var="index" value="${index+1}"/>
 														</c:forEach>

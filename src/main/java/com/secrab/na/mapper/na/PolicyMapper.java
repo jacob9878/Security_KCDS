@@ -35,4 +35,6 @@ public interface PolicyMapper {
 	
 	public List<PolicyVO> selectPolicyConfigProtocol(Map<String, Object> policy) throws Exception;
 	public void insTableSync(Map<String, Object> syncVO);
+	public void insDuplicatePolicy(Map<String, Object> duplicateMap);
+	public void delDuplicatePolicy(int idx);
 }

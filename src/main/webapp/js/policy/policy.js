@@ -977,29 +977,27 @@ function modalRegistBtn(){
     
     // 변경 여부 체크
     if (mode === 1 && originalPolicyData) {
-	
 		// 수정 프로세스 직전 칸에 적혀있는거 체크
 	    var currentData = {
-	        idx: Number($("#modalPolicyIdx").val()),
-	        connection_dir: Number($("#modalPolicyDirect").val()),
-	        enabled: Number($("input[name=modalPolicyEnabled]").is(":checked") ? 1 : 0),
-	        label: $("#modalPolicyLabel").val(),
-	        protocol: $("#modalL7Protocol").val(),
-	        flow_in: Number($("#modalPolicyFlowIn").val()),
-	        flow_out: Number($("#modalPolicyFlowOut").val()),
-	        // 출발지 ip
-	        src_ip: $("#modalPolicySrcIp").val(),
-	        // 목적지 ip
-	        dst_ip: $("#modalPolicyDstIp").val(),
-	        // 중계 ip
-	        b_ip: $("#modalPolicyBindIp").val(),
-	        b_port: $("#modalPolicyBindPort").val(),
-	        
-	        // 내부 중계 포트와 동일 여부 체크
-	        proxy_port: ($("#proxyPortCheckbox").prop("checked") ? '0' : $("#modalPolicyProxyPort").val()),
-	        dst_port: ($("#dstPortCheckbox").prop("checked") ? '0' : $("#modalPolicyDstport").val())
+	        idx: Number(idx),
+	        connection_dir: Number(direct),
+	        enabled: Number(enabled),
+	        label: label,
+	        protocol: protocol,
+			flow_in: Number(flow_in),
+			flow_out: Number(flow_out),
+			multicast_ip : multicast_ip,
+			src_ip: src_ip,
+			b_ip: b_ip,
+			proxy_ip:proxy_ip,
+			proxy_port:proxy_port,
+			dst_ip: dst_ip,
+			dst_port: Number(dst_port),
+	        src_options : Number(src_options),
+			dst_options : Number(dst_options),
+			proxy_options : Number(proxy_options),
+			log_mask: Number(log_mask)
     	};
-		
         let changed = false;
         for (let key in currentData) {
             if (String(currentData[key]) !== String(originalPolicyData[key] ?? "")) {
@@ -1007,13 +1005,11 @@ function modalRegistBtn(){
                 break;
             }
         }
-
         if (!changed) {
         	$(".modalWarnText").show();
 			$(".modalWarnText > span").text(msgs.DI094);
             return; // 수정 요청 중단
         }
-        
     }
     
     

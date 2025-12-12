@@ -37,10 +37,10 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
     	String clientIpAddress = CommonUtil.getIp(request);
     	String requestURI = request.getRequestURI();
     	
-    	if(requestURI.startsWith("/health_check")) {
-    		response.sendRedirect("/health_check");
-    		return true;
-    	}
+//    	if(requestURI.startsWith("/health_check")) {
+//    		response.sendRedirect("/health_check");
+//    		return true;
+//    	}
     	
     	if(!ipAddressMatcherManager.isAccessible(clientIpAddress)) { //웹페이지 접근 IP 제어.
     		requestURI = request.getRequestURI();

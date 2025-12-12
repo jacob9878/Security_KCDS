@@ -122,16 +122,25 @@
 	</select>
 	
 	<select id="checkPolicyInfo" parameterType="PolicyVO" resultType="int">
-		SELECT EXISTS (
-  			SELECT 1
-			FROM policy
-			WHERE 
-				direct = #{connection_dir}
-			    AND s_ip = #{src_ip}
-			    AND b_ip = #{b_ip}
-			    AND b_port = #{b_port}
-			    AND policy_no != #{idx}
-		) AS isExist
+		SELECT COUNT(*)
+		FROM policy p 
+		JOIN policy_duplicate pd_ip 
+		ON p.policy_no = pd_ip.policy_idx 
+		AND pd_ip.type=1 
+		JOIN policy_duplicate pd_port
+		ON p.policy_no = pd_port.policy_idx 
+		AND pd_port.type=2 
+		WHERE p.direct = #{connection_dir}
+		AND pd_ip.value in
+		<foreach collection="src_ip" item="sip" open="(" separator="," close=")">
+	        #{sip}
+	    </foreach>
+	   AND pd_port.value in
+	   <foreach collection="b_port" item="port" open="(" separator="," close=")">
+	         #{port}
+	    </foreach>
+	   <if test="b_ip != null and b_ip != ''">and p.proxy_ip=#{b_ip}</if>
+	   AND p.policy_no!= #{idx}
 	</select>
 	
 	<select id="insUpdPolicy" parameterType="PolicyVO" resultType="PolicyVO">
@@ -316,6 +325,23 @@
 		status = 1,
 		upd_date = now()
 	</insert>
+	
+	<insert id="insDuplicatePolicy">
+		INSERT INTO policy_duplicate
+		(policy_idx, type, value) 
+		VALUES 
+		<foreach collection="src_ip" item="ip">
+	        (#{idx}, 1, #{ip}),
+	    </foreach>
+	    <foreach collection="b_port" item="port">
+	        (#{idx}, 2, #{port}),
+	    </foreach>
+	    (#{idx}, 0, '0')
+	</insert>
+	
+	<select id="delDuplicatePolicy">
+		DELETE FROM policy_duplicate WHERE policy_idx = #{idx}
+	</select>
 	
 	<update id="policyUseYnModify" parameterType="map">
 	    UPDATE policy
