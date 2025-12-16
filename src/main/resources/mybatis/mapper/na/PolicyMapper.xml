@@ -122,7 +122,8 @@
 	</select>
 	
 	<select id="checkPolicyInfo" parameterType="PolicyVO" resultType="int">
-		SELECT COUNT(*)
+		SELECT 
+			COUNT(*)
 		FROM policy p 
 		JOIN policy_duplicate pd_ip 
 		ON p.policy_no = pd_ip.policy_idx 
@@ -140,6 +141,8 @@
 	         #{port}
 	    </foreach>
 	   <if test="b_ip != null and b_ip != ''">and p.proxy_ip=#{b_ip}</if>
+	   <if test="protocol != null and protocol != 'udp'">and p.protocol != 'udp'</if>
+	   <if test="protocol != null and protocol == 'udp'">and p.protocol = 'udp'</if>
 	   AND p.policy_no!= #{idx}
 	</select>
 	

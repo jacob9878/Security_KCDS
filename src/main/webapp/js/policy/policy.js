@@ -998,6 +998,7 @@ function modalRegistBtn(){
 			proxy_options : Number(proxy_options),
 			log_mask: Number(log_mask)
     	};
+    	
         let changed = false;
         for (let key in currentData) {
             if (String(currentData[key]) !== String(originalPolicyData[key] ?? "")) {
@@ -1061,7 +1062,6 @@ function modalRegistBtn(){
 			}
 		}
 	});
-    
 }
 
 //삭제 모달
