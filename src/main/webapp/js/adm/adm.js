@@ -7,19 +7,17 @@ var vaildChk = 1;
 //패스워드 최대 길이
 var pswdLen = 0;
 
+//tr 선택
+$(document).on("click", "#selectTable tbody tr", function(e) {
+    const radio = $(this).find("input[type='radio']");
+    if (radio.length) {
+        radio.prop("checked", true);
+    }
+});
 $(function() {
-	var csrfToken = $("meta[name='_csrf']").attr("content");
-	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
-		if (options['type'].toLowerCase() === "post") {
-			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
-		}
-	});
-	
 	$("#pageNumList").change(function(){
 		search();
 	});
-	
-	$('[data-toggle="tooltip"]').tooltip();
 	
 	//등록 버튼
 	$("#admRegistBtn").click(function(){

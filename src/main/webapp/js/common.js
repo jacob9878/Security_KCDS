@@ -18,6 +18,7 @@ $(function(){
 		 $(".menuIcon").css({"vertical-align":"middle"});
 	 }
 	
+	$('[data-toggle="tooltip"]').tooltip();
 	
 	// 🚀 모달이 열린 후 드래그 가능하게 적용
    	$(".modal-dialog").draggable();
