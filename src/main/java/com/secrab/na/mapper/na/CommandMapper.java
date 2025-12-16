@@ -15,4 +15,5 @@ public interface CommandMapper {
 	public void insCommand(Map<String, Object> command);
 	public void updCommand(Map<String, Object> command);
 	public void delCommand(Map<String, Object> command);
+	public void delFilterCommand(Map<String, Object> command);
 }

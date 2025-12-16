@@ -283,6 +283,7 @@ public class CommandController {
 		try {
 			logger.info("command Delete Start");
 			commandMapper.delCommand(command);
+			commandMapper.delFilterCommand(command);
 			strResult = "success";
 		} catch (Exception e) {
 			logger.error("command Delete Err " + e);

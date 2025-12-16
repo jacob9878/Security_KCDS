@@ -40,4 +40,9 @@
 		DELETE FROM command_list
 		WHERE idx = #{idx}
 	</select>
+	
+	<select id="delFilterCommand" parameterType="CommandVO">
+		DELETE FROM filter_command
+		WHERE command_idx = #{idx}
+	</select>
 </mapper>
