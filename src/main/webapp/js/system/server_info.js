@@ -16,6 +16,7 @@ $(document).ready(function (){
 
 //동기화 확인 클릭
 $(document).on('click', '#modalSyncOkBtn', function(e) {
+	$("#syncModal").modal("hide");
 	var data = checkList();
 		data.msg = msgs.MN042+" "+msgs.TX011 +" "+msgs.TX054;
 		$.ajax({
@@ -37,7 +38,7 @@ $(document).on('click', '#modalSyncOkBtn', function(e) {
 			    var result = myJObject.result;
 			    var message = myJObject.msg;
 			   	if(result == "success"){
-			   		alert(msgs.TX011+msgs.AL002+msgs.AL013);
+			   		alert(msgs.TX011+msgs.AL001+msgs.AL013);
 			   		//로그아웃
 					var form = $('<form></form>');
 				    form.attr('action', "/login/logout");
@@ -59,7 +60,6 @@ $(document).on('click', '#modalSyncOkBtn', function(e) {
 });	
 
 $(function() {
-	
 	var syncTag = $("#syncTag").val();
 	// 메뉴 클릭시 동기화 여부 확인 절차 추가
 	$('.sidebar-menu a').on('click', function (e) {
@@ -344,10 +344,6 @@ function checkList(){
 		dataObj.msg = "표시된 부분의 데이터 형식이 맞지 않습니다.\n수정 후 재요청 부탁드립니다.";
 	}
 	return dataObj;
-}
-
-function modalSyncOkBtn(){
-	
 }
 
 /** Table 내 데이터 불러오기 */
