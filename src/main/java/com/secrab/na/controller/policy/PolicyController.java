@@ -978,25 +978,23 @@ public class PolicyController {
 			
 			String msg = policy.get("msg").toString();
 			for (int idx : idxList) {
-					int naIdx = CommonUtil.getIntToIntDefault(policyMapper.selectPolicyNo(policy), 1);
-					int cdsIdx = CommonUtil.getIntToIntDefault(cdsPolicyMapper.selectCdsNodePolicyNo(policy), 1);
-					int realIdx = (naIdx > cdsIdx ? ++naIdx : ++cdsIdx);
-					logger.debug("naIdx:"+naIdx+" cdsIdx:"+cdsIdx);
+				int node = CommonUtil.getStringtoIntDefault(proxyConfigMapper.selectProxyConfigValue("node"), 1) ;
+				policy.put("node", node);
+				int naIdx = CommonUtil.getIntToIntDefault(policyMapper.selectPolicyNo(policy), 1);
+				int cdsIdx = CommonUtil.getIntToIntDefault(cdsPolicyMapper.selectCdsNodePolicyNo(policy), 1);
+				int copyIdx = (naIdx > cdsIdx ? ++naIdx : ++cdsIdx);
+				logger.debug("copyIdx:"+copyIdx);
+				PolicyVO policyCopy = new PolicyVO(); 
+				policyCopy.setIdx(idx);
+				policyCopy.setCopy_idx(copyIdx);
 				//상세 정책 복사
 				if ( !policy.get("tabId").toString().equals("cdsPolicy") ) {
-						PolicyVO policyCopy = new PolicyVO(); 
-						policyCopy.setIdx(idx);
-						policyCopy.setPolicy_no(realIdx);
-						policyMapper.insCopyPolicy(policyCopy);
+					policyMapper.insCopyPolicy(policyCopy);
 				}
 				if ( !policy.get("tabId").toString().equals("naPolicy") ) {
-						PolicyVO cdsPolicyCopy = new PolicyVO(); 
-						cdsPolicyCopy.setIdx(idx);
-						cdsPolicyMapper.insCopyPolicy(cdsPolicyCopy);
-			
+					cdsPolicyMapper.insCopyPolicy(policyCopy);
 				}
 			}
-			
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Copy", msg));
 			
 			strResult = "success";

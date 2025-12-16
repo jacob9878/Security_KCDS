@@ -51,13 +51,6 @@ $(document).ready(function (){
 		$("input[name='tabId']").val(tabId);
 	});
 	
-	var csrfToken = $("meta[name='_csrf']").attr("content");
-	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
-		if (options['type'].toLowerCase() === "post") {
-			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
-		}
-	});
-	
 	var tabId = $("#tabId").val().replace("#","");
 	$("#tab"+tabId).click();
 });
@@ -80,21 +73,28 @@ $(function() {
 			e.preventDefault(); // (선택) 링크 이동 막기
 			alert(msgs.AL010);
 		}
-	});	
+	});
+	//전체 체크
+	$("input[name=checkAll]").click(function(){
+		var id = $(this).attr("id");
+		if( $(this).is(":checked") ){
+			$("input[name="+id+"]:checkbox").prop("checked", true);
+		}
+		else{
+			$("input[name="+id+"]:checkbox").prop("checked", false);
+		}
+	});
+	// 전체 체크 여부 확인
+	$("input:checkbox").change(function(){
+		let name = $(this).attr("name");
+		let checked = $("input[name="+name+"]:checked").length;
+		let total = $("input[name="+name+"]").length;
+		$("#"+name).prop("checked", checked == total);
+	});
 	
 	//변경 시 즉시 조회
 	$(".page_box, .tableDiv .form-control").change(function(){
 		search();
-	});
-	
-	//checkbox 전체 선택
-	$("#checkAll").click(function(){ 
-		if($(this).is(":checked") == true){
-			$("input[name=checkIpMacIdx]:checkbox").prop("checked", true);
-		}
-		else{
-			$("input[name=checkIpMacIdx]:checkbox").prop("checked", false);
-		}
 	});
 	
 	//중계 PORT가 단일인 경우에만 내부 중계 PORT 설정 가능
@@ -130,7 +130,7 @@ $(function() {
 				},
 				success: function(result){
 					//select box 초기화
-					$("#"+l7Protocol).find("option").remove().end().append("<option value=''>선택</option>");
+					$("#"+l7Protocol).find("option").remove().end().append("<option value=''>"+msgs.TX041+"</option>");
 					var protocolData = result.codeList;
 					$.each(protocolData, function(i){
 						if ( l7Check != null && l7Check != undefined && l7Check == protocolData[i].key_code){

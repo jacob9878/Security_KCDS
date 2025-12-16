@@ -156,6 +156,7 @@
 	
 	<select id="insCopyPolicy" parameterType="PolicyVO" resultType="PolicyVO">
 		INSERT INTO policy (
+			idx,
 	        connection_dir,
 	        enabled,
 	        permission,
@@ -174,10 +175,11 @@
 	        is_copied
    	 	)
 	    SELECT
+	        ${copy_idx},
 	        connection_dir,
 	        0,
 	        permission,
-	        CONCAT(label, '_copied'),
+	        CONCAT(IF ( CHAR_LENGTH(label) >= 32, RIGHT(label,7), label ), '_copied'),
 	        src_protocol,
 	        src_ip,
 	        src_options,
@@ -185,7 +187,7 @@
 	        proxy_ip,
 	        proxy_port,
 	        dst_protocol,
-	        dst_ip,
+	        '',
 	        dst_port,
 	        dst_options,
 	        log_mask,

@@ -171,7 +171,7 @@
 												</colgroup>
 												<thead>
 											          <tr class="title">
-											          	<th width="1%">&nbsp;</th>
+											          	<th width="1%"><input type="checkbox" class="hiddenRadio" name="checkAll" id="selectcommonPolicyNo"></th>
 											            <th width="2%">${msgs.TX042}</th>
 											            <th width="4%">${msgs.TX170}<br/>${msgs.TX042}</th>
 											            <th width="4%">${msgs.TX071}</th>
@@ -380,7 +380,7 @@
 												</colgroup>
 												<thead>
 											          <tr class="title">
-											          	<th width="1%">&nbsp;</th>
+											          	<th width="1%"><input type="checkbox" class="hiddenRadio" name="checkAll" id="selectnaPolicyNo"></th>
 											            <th width="2%">${msgs.TX042}</th>
 											            <th width="4%">${msgs.TX170}<br/>${msgs.TX042}</th>
 											            <th width="4%">${msgs.TX071}</th>
@@ -557,7 +557,6 @@
 	                          		<div class="listBox">
 	                          			<div class="page_count">
 										  	<div class="total_box">Total <c:out value="${policyListInfo.cdsCount}" /></div>
-										  	
 										  	<select class="page_box" id="cdsListCount" name="cdsListCount">
 												<option value="10" <c:out value="${policyListInfo.cdsListCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
 												<option value="20" <c:out value="${policyListInfo.cdsListCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
@@ -589,7 +588,7 @@
 												</colgroup>
 												<thead>
 											          <tr class="title">
-											          	<th width="1%">&nbsp;</th>
+											          	<th width="1%"><input type="checkbox" class="hiddenRadio" name="checkAll" id="selectcdsPolicyNo"></th>
 											            <th width="2%">${msgs.TX042}</th>
 											            <th width="4%">${msgs.TX170}<br/>${msgs.TX042}</th>
 											            <th width="4%">${msgs.TX071}</th>

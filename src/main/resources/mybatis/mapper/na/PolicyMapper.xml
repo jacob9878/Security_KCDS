@@ -178,14 +178,15 @@
 	
 	<insert id="insCopyPolicy" parameterType="PolicyVO">
 	    INSERT INTO policy (
-	        direct, demand, status, use_yn, name, process, protocol,
+	        policy_no, direct, demand, status, use_yn, name, process, protocol,
 	        flow_in, flow_out, multicast_ip, s_ip, b_ip, b_port, proxy_ip, proxy_port,
 	        src_options, d_ip, d_port, dst_options, log_mask, is_copied, ins_date, upd_date
 	    )
 	    SELECT
+	        #{copy_idx},
 	        direct,
 	        0, 0, 0,
-	        CONCAT(name, '_copied'),
+	        CONCAT(IF ( CHAR_LENGTH(name) >= 32, RIGHT(name,7), name ), '_copied'),
 	        process,
 	        protocol,
 	        flow_in,
@@ -197,7 +198,7 @@
 	        proxy_ip,
 	        proxy_port,
 	        src_options,
-	        d_ip,
+	        '',
 	        d_port,
 	        dst_options,
 	        log_mask,
