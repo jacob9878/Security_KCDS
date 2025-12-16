@@ -146,7 +146,7 @@
 						</div>
 						<div class="mt-30">
 							<div class="tableSubDiv30">
-								<table class="table-bordered tableList" style="height: 78%;">
+								<table class="table-bordered tableList">
 									<thead>
 										<tr id="tableTopTitle" class="title">
 								          	<th>${msgs.TX147} ${msgs.TX148}</th>

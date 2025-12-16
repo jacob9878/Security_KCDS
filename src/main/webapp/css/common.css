@@ -2483,8 +2483,12 @@ p.top_na {
 }
 .tabJsonSchemaTextarea{		/* [프로토콜 설정 > JSON 관리] 화면의 'Json 관리' 탭에서 오른쪽 'Json Schema' 영역, 'Json 테스트' 탭에서 왼쪽 'Json Data' 영역 */
 	vertical-align: middle;
-	height: 100% !important; 
+	min-height: 100% !important;
+	height : auto;
+	resize : none;
 	width:100%;
+	box-sizing: border-box;
+	overflow: hidden;
 } 
 
 .tabJsonDataTextarea {		/* [프로토콜 설정 > JSON 관리] 화면의 'Json 관리' 탭에서 오른쪽 'Json Schema' 영역, 'Json 테스트' 탭에서 왼쪽 'Json Data' 영역 */

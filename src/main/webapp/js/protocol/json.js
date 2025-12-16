@@ -8,7 +8,7 @@ $(function() {
 			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
 		}
 	});
-
+	
 	//uri 리스트 선택시 json schema 조회
 	$("input[name=selectUriIdx]").change(function(){
 		search_json();
@@ -18,6 +18,8 @@ $(function() {
 	$("input[name=selectSchemaIdx]").change(function(){
 		var schema = $(this).closest('tr').find('td').eq(6).text();
 		$("#jsonSchemaTextArea").val(schema);
+	    // scrollHeight (스크롤바를 포함한 실제 콘텐츠 높이)를 textarea의 높이로 설정
+	    $("#jsonSchemaTextArea").css('height', ($("#jsonSchemaTextArea")[0].scrollHeight+10) + 'px');
 	}); 
 	
 	//uri selectbox 변경 시
