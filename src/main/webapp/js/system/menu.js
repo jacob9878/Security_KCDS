@@ -146,7 +146,6 @@ $(function() {
 	
 	// 상위메뉴 검색 버튼
 	$("#modalMenuTopSearchBtn").click(function(){
-		//debugger;
 		var menu_div = $("#modalMenuDiv option:selected").val();
 		
 		if(!menu_div){ 				// '상위메뉴' 선택 시에는 '1', '메뉴' 선택 시에는 '2'
@@ -223,7 +222,6 @@ $(function() {
 });
 
 function search() {
-	debugger;
 	var form = document.getElementById("menuForm"),
 	menuDiv = $("#selectMenuDiv option:selected").val(),
 	menuCode = $("#selectMenuCode").val(),
@@ -399,7 +397,6 @@ function modalMenuTopSelectBtn(){
 
 // enterKeyEvent 수행 시 실행되는 콜백 함수 
 function menuTopList(){
-	debugger;
 	var menu_div = $("#modalMenuDiv option:selected").val(),
 		search = $("#menuTopModalSvrKeySearch").val();
 		
