@@ -149,6 +149,16 @@ public class CommonUtil {
 	}
 	
 	/**
+	 * 데이터가 빈값 혹은 NULL인 경우 default값으로 변경하여 전달.
+	 * @param value 데이터
+	 * @param defaults
+	 * @return
+	 */
+	public static String getStringDefault(Object value, String defaults) {
+		return isNotNULL(value) ? value.toString() : defaults;
+	}
+	
+	/**
 	 * NULL여부 체크 ( NULL인 경우 True )
 	 * @param value
 	 * @return

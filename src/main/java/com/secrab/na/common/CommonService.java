@@ -152,30 +152,30 @@ public class CommonService {
 			if(type > ConstUtil.CDS) {
 				verInfo = SocketUtil.nasyncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.RPC_VERSION, ip, ConstUtil.CONNECT_FAIL_CNT4);
 			}else {
-				verInfo = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, "ver\n", ip);
+				verInfo = SocketUtil.syncRequest(ConstUtil.CONN_IN_N_PORT, ConstUtil.getCommand("ver"), ip);
 			}
 				
 			if(verInfo.equals("error")) {
 				verInfo = failStr;
 			}
-			
 			try {
 				JSONParser jsonParser = new JSONParser();
-				JSONObject jsonObject = (JSONObject) jsonParser.parse(verInfo);
-				if(jsonObject.get("result").toString().equals("error")) {
-					jsonObject = (JSONObject) jsonParser.parse(failStr);
-				}
-				
-				JSONObject proxyObject = (JSONObject) jsonParser.parse(jsonObject.get("proxy").toString());
-				JSONObject vaccineObject = (JSONObject) jsonParser.parse(jsonObject.get("vaccine").toString());
-				
-				vo.setProxy_n_ver(proxyObject.get("version").toString());
-				vo.setVaccine(vaccineObject.get("product").toString()+" "+vaccineObject.get("version").toString());
-				vo.setVaccine_db(vaccineObject.get("database").toString());
-				
-				if(type < 2) {
-					JSONObject scmObject = (JSONObject) jsonParser.parse(jsonObject.get("scm").toString());
-					vo.setScm_n_ver(scmObject.get("version").toString());
+				if ( verInfo != null ) {
+					JSONObject jsonObject = (JSONObject) jsonParser.parse(verInfo);
+					if(jsonObject.get("result").toString().equals("error")) {
+						jsonObject = (JSONObject) jsonParser.parse(failStr);
+					}
+					
+					JSONObject proxyObject = (JSONObject) jsonParser.parse(jsonObject.get("proxy").toString());
+					JSONObject vaccineObject = (JSONObject) jsonParser.parse(jsonObject.get("vaccine").toString());
+					vo.setProxy_n_ver(proxyObject.get("version").toString());
+					vo.setVaccine(vaccineObject.get("product").toString()+" "+vaccineObject.get("version").toString());
+					vo.setVaccine_db(vaccineObject.get("database").toString());
+					
+					if(type < 2) {
+						JSONObject scmObject = (JSONObject) jsonParser.parse(jsonObject.get("scm").toString());
+						vo.setScm_n_ver(scmObject.get("version").toString());
+					}
 				}
 			} catch (ParseException e) {
 				e.printStackTrace();

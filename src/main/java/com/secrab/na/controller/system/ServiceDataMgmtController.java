@@ -145,19 +145,19 @@ public class ServiceDataMgmtController {
 							String inInfoStrArr[] = {info.getVaccine(), 
 													 info.getVaccine_db(), 
 													 info.getScm_h_ver(), 
-													 inSysMap.get("model").toString(), 
-													 inSysMap.get("temperature").toString()+"℃", 
-													 inSysMap.get("memory").toString()+"MB", 
-													 inSysMap.get("disk").toString()+"GB", 
-													 inSysMap.get("sud").toString()};
+													 CommonUtil.getStringDefault(inSysMap.get("model"), "Unkown"), 
+													 CommonUtil.getStringDefault(inSysMap.get("temperature"), "0")+"℃", 
+													 CommonUtil.getStringDefault(inSysMap.get("memory"), "0")+"MB", 
+													 CommonUtil.getStringDefault(inSysMap.get("disk"), "0")+"GB", 
+													 CommonUtil.getStringDefault(inSysMap.get("disk"), "Unkown")};
 							String outInfoStrArr[] = {outInfo.getVaccine(), 
-													  outInfo.getVaccine_db(), 
-													  outInfo.getScm_n_ver(), 
-													  outSysMap.get("model").toString(), 
-													  outSysMap.get("temperature").toString()+"℃", 
-													  outSysMap.get("memory").toString()+"MB", 
-													  outSysMap.get("disk").toString()+"GB", 
-													  outSysMap.get("sud").toString()};
+													  outInfo.getVaccine_db(),
+													  outInfo.getScm_n_ver(),
+													  CommonUtil.getStringDefault(outSysMap.get("model"), "Unkown"), 
+													  CommonUtil.getStringDefault(outSysMap.get("temperature"), "0")+"℃", 
+													  CommonUtil.getStringDefault(outSysMap.get("memory"), "0")+"MB", 
+													  CommonUtil.getStringDefault(outSysMap.get("disk"), "0")+"GB", 
+													  CommonUtil.getStringDefault(outSysMap.get("disk"), "Unkown")};
 							
 							if(serverDomain == 0 | serverDomain == 1) {
 								for(int i = 0; i < cdsNameStrArr.length; i++) {
