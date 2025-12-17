@@ -131,6 +131,11 @@ $(function(){
 	//리스트 색상 초기화
 	$(".colorTdH").parent().css("background-color", "#f1f0e8");
 	$(".colorTdN").parent().css("background-color", "#e9eff1");
+	
+	//검색조건 검색
+	$("#pageNumList, .tableDiv .form-control").change(function(){
+		search();
+	});
 });
 
 /**

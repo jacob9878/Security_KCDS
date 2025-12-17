@@ -15,10 +15,6 @@ $(document).on("click", "#selectTable tbody tr", function(e) {
     }
 });
 $(function() {
-	$("#pageNumList").change(function(){
-		search();
-	});
-	
 	//등록 버튼
 	$("#admRegistBtn").click(function(){
 		modalClear();

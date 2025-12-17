@@ -21,7 +21,7 @@
 			
 			<section class="content-wrapper">
 				<div>
-				<form id="admForm" commandName="admInfo" action="adm" method="POST">
+				<form id="admForm" action="adm" method="POST">
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${admListInfo.page}"/>
 			
