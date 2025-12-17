@@ -4,16 +4,21 @@
 <mapper namespace="com.secrab.na.mapper.na.AdmKeyMapper">
 	<select id="selectAdmKey" parameterType="AdmActionLogVO" resultType="AdmActionLogVO">
 		SELECT * FROM adm_action_log
-		WHERE code = 'key'
-		<if test="selectAdmKeyMsg > 0">AND msg LIKE CONCAT('%',#{selectAdmKeyMsg2},'%')</if>
+		WHERE 1=1
+		AND code like CONCAT('key',
+						 <if test="selectAdmKeyMsg > 0">'_', #{selectAdmKeyMsg}</if>
+						 <if test="selectAdmKeyMsg eq 0">'%'</if>)
 		ORDER BY ins_date DESC
 		LIMIT #{pageIndex}, #{listCount}
 	</select>
 	
 	<select id="selectAdmKeyCnt" parameterType="AdmActionLogVO" resultType="int">
 		SELECT count(*) FROM adm_action_log
-		WHERE code = 'key'
-		<if test="selectAdmKeyMsg > 0">AND msg LIKE CONCAT('%',#{selectAdmKeyMsg2},'%')</if>
+		WHERE 1=1
+		AND code like CONCAT('key',
+						 <if test="selectAdmKeyMsg > 0">'_', #{selectAdmKeyMsg}</if>
+						 <if test="selectAdmKeyMsg eq 0">'%'</if>)
+
 	</select>
 	
 	<select id="selectPairmodeUseYN" resultType="String">

@@ -24,7 +24,7 @@
 			
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			<div class="content-wrapper">
-				<form id="admKeyForm" commandName="admKeyInfo" action="admKey" method="POST">	
+				<form id="admKeyForm" action="admKey" method="POST">	
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${admKeyListInfo.page}"/>
 					<input type="hidden" id="pairUseYn" value="${use_yn}"/>

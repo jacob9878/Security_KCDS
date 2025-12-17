@@ -2,29 +2,11 @@
 var mode = 0;
 
 $(function() {
-	var csrfToken = $("meta[name='_csrf']").attr("content");
-	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
-		if (options['type'].toLowerCase() === "post") {
-			jqXHR.setRequestHeader('X-CSRF-TOKEN', csrfToken);
-		}
-	});
-	 
 	 // 이벤트 리스너 추가
     $('.selectRestoreDiv input[type="checkbox"]').change(function() {
         // 현재 선택된 체크박스를 제외한 다른 모든 체크박스의 체크를 해제
         $('input[type="checkbox"]').not(this).prop('checked', false);
     });
-	 
-	$("#pageNumList").change(function(){
-		var page = $("#page").val(),
-			listCount = $("#pageNumList option:selected").val();
-		
-		var form = document.getElementById("admKeyForm");
-		
-		document.getElementById("page").value = page;
-		
-		form.submit();
-	});
 	
 	//전체 키내보내기 버튼
 	$("#admKeyExportBtn").unbind("click").bind("click",function(){
@@ -41,7 +23,6 @@ $(function() {
 		$('#modalAdmKeyCommand').val("export");
 		$('#modalAdmKeyMsg').val(msgs.TX033 + msgs.TX199);
 		$('.admPswdChkModalText').text(msgs.DI055);
-		
 		$('#admKeyPswdModal').modal('show');
 	});
 	
@@ -58,7 +39,7 @@ $(function() {
 		
 		$('#modalAdmKeyCommand').val("import");
 		$('#modalAdmKeyMsg').val(msgs.TX033 + msgs.TX198);
-		$('.admPswdChkModalText').text("전체 키가져오기를 위해 Password를 입력해주세요.");
+		$('.admPswdChkModalText').text(msgs.DI109);
 		
 		$('#admKeyPswdModal').modal('show');
 	});
@@ -80,93 +61,55 @@ $(function() {
 		
 		$('#modalAdmKeyCommand').val("issue");
 		$('#modalAdmKeyMsg').val(msgs.TX200);
-		$('.admPswdChkModalText').text("보안저장매체 키수령을 위해 Password를 입력해주세요.");
+		$('.admPswdChkModalText').text(msgs.DI110);
 		
 		$('#admKeyPswdModal').modal('show');
 	});
 	
 	//키 생성 확인 버튼 클릭
 	$("#admKeyWanOk").click(function(){
-		
-		if($('input:checkbox[name=selectCds]:checked').length > 0){
-			var chkValue = null;
-			if($('input[id="selectCheckCdsH"]').is(":checked")) {
-				chkValue = $('input:checkbox[id="selectCheckCdsH"]').val();
-			}
-			else if($('input[id="selectCheckCdsN"]').is(":checked")) {
-				chkValue = $('input:checkbox[id="selectCheckCdsN"]').val();
-			}
-			else{
-				server = "1";
-			}
-		
-			console.log("server : "+ chkValue);
-			var dataObj = {
-				server: chkValue,
-				command: "generate",
-				msg: msgs.TX201
-			}
-			
-			$.ajax({
-				url: "/admKeyConn",
-				contentType: "application/json",
-				type: "POST",
-				dataType: "json",
-				data: JSON.stringify(dataObj),
-				async : false,
-				error: function(e){
-					if (e.responseText !="") {
-						alert("admKeyConn Error : "+e.responseText);
-					}
-				},
-				success: function(responseData) {
-					var myJObject = eval(responseData);
-					var result = myJObject.result,
-						outResult = myJObject.outResult;
-					
-					if ( result == "ok" ){
-						alert(msgs.TX201+ msgs.TX004);
-						window.location.reload();
-					} else {
-						alert("키 생성 실패.\n ※ 로그를 확인해주세요."+"Reason > H : "+result);
-						window.location.reload();
-					}
-				}
-			});
-		} else {
-			var dataObj = {
-				server: "1",
-				command: "generate",
-				msg: msgs.TX201
-			}
-			
-			$.ajax({
-				url: "/admKeyConn",
-				contentType: "application/json",
-				type: "POST",
-				dataType: "json",
-				data: JSON.stringify(dataObj),
-				async : false,
-				error: function(e){
-					if (e.responseText !="") {
-						alert("admKeyConn Error : "+e.responseText);
-					}
-				},
-				success: function(responseData) {
-					var myJObject = eval(responseData);
-					var result = myJObject.result,
-						outResult = myJObject.outResult;
-					
-					if ( result == "ok" ){
-						alert(msgs.TX201+ msgs.TX004);
-						window.location.reload();
-					} else {
-						alert("키 생성 실패.\n ※ 로그를 확인해주세요."+"Reason > H : "+result);
-						window.location.reload();
-					}
-				}
-			});
+		var chkValue = null;
+		if($('input[id="selectCheckCdsH"]').is(":checked")) {
+			chkValue = $('input:checkbox[id="selectCheckCdsH"]').val();
 		}
+		else if($('input[id="selectCheckCdsN"]').is(":checked")) {
+			chkValue = $('input:checkbox[id="selectCheckCdsN"]').val();
+		}
+		else{
+			chkValue = "1";
+		}
+	
+		var dataObj = {
+			server: chkValue,
+			command: "generate",
+			msg: msgs.TX201
+		}
+		
+		$.ajax({
+			url: "/admKeyConn",
+			contentType: "application/json",
+			type: "POST",
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			async : false,
+			error: function(e){
+				if (e.responseText !="") {
+					alert("admKeyConn Error : "+e.responseText);
+				}
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+				var result = myJObject.result,
+					outResult = myJObject.outResult;
+				if ( result == "ok" ){
+					alert(msgs.TX201+msgs.TX004);
+					search();
+				} else {
+					alert(msgs.TX201+" "+msgs.TX005+"\n"+msgs.DI015+" "+msgs.DI111+"H : "+result+(chkValue==1? "" : "/N : "+outResult));
+					search();
+				}
+			}
+		});
 	}),
 	
 	//키생성
@@ -181,6 +124,7 @@ $(function() {
 		$("#admKeyWarnModal").modal("show");
 	}),
 	
+	// 전체 키 내보내기 / 가져오기 / 수령
 	$("#admKeyPswdModalBtn").click(function(){
 		if($('input:checkbox[name=selectCds]:checked').length > 0){
 			var chkValue = null;
@@ -197,7 +141,7 @@ $(function() {
 			var pswd = $("#admPswdChk").val(),
 				command = $("#modalAdmKeyCommand").val(),
 				index = $("#modalAdmKeyIndex").val(),
-				msg = $("#modalAdmKeyMsg").val();
+				msg = $("#modalAdmKeyMsg").text();
 			
 			//패스워드 최대 길이
 			var pswdLen = $("#modalPswdLen").val();
@@ -282,7 +226,7 @@ $(function() {
 						if ( result == "ok" ){
 							alert(msg+msgs.TX004);
 						} else {
-							alert(msg+" 실패.\n ※ 로그를 확인해주세요."+"Reason > H : "+result);
+							alert(msg+msgs.TX005+"\n"+msgs.DI015+" "+msgs.DI111+"H : "+result);
 						}
 						$("#admKeyPswdModal").modal("hide");
 						search();
@@ -370,7 +314,7 @@ $(function() {
 					async : false,
 					error: function(e){
 						alert("admKeyConn err : "+e.responseText);
-						window.location.reload();
+						search();
 					},
 					success: function(responseData) {
 						$(".keyProgressDiv").hide();
@@ -393,37 +337,22 @@ $(function() {
 });
 function search() {
 	var form = document.getElementById("admKeyForm");
-
+	form.action = "/admKey";
 	form.submit();
-
 	return false;
 }
 
 function goPage(page) {
-	var form = document.getElementById("admKeyForm");
-	
-	document.getElementById("page").value = page;
-	
-	form.submit();
+	$("#page").val(page);
+	search();
 }
 
 function doExcel() {
 	var form = document.getElementById("admKeyForm");
-	
 	form.action = "/admKeyExcel";
-	
 	form.submit();
-
 	return false;
 }
-
-/*function enterKeyEvent(key) {
-	if (window.event.keyCode == 13) {
-		if (key == "pswd") {
-			admPswdChkModalBtn();
-		}
-	}
-}*/
 
 //모달 초기화
 function modalClear(){

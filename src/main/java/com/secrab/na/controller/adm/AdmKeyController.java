@@ -135,19 +135,6 @@ public class AdmKeyController {
 						
 						mav.setViewName("adm/adm_key_list");
 						
-						switch (vo.getSelectAdmKeyMsg()) {
-						case 1: vo.setSelectAdmKeyMsg2("키 생성");
-							break;
-						case 2: vo.setSelectAdmKeyMsg2("전체 키가져오기");
-							break;
-						case 3: vo.setSelectAdmKeyMsg2("전체 키내보내기");
-							break;
-						case 4: vo.setSelectAdmKeyMsg2("보안저장매체 키수령");
-							break;
-						default: vo.setSelectAdmKeyMsg2(" ");
-							break;
-						}
-						
 						int nTotalCount = admKeyMapper.selectAdmKeyCnt(vo);
 						int nTotalPages = (nTotalCount%vo.getListCount()) > 0 ? (nTotalCount/vo.getListCount()) + 1 : (nTotalCount/vo.getListCount());
 						
@@ -158,7 +145,6 @@ public class AdmKeyController {
 						// 현재 페이지 시작점
 						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 						List<AdmActionLogVO> admKeyList = admKeyMapper.selectAdmKey(vo);
-						vo.setSelectAdmKeyMsg2("보안저장매체 키 정보 변경");
 						vo.setAdmKeyList(admKeyList);
 						vo.setCount(nTotalCount);
 						vo.setPages(nTotalPages);
@@ -180,8 +166,6 @@ public class AdmKeyController {
 						
 						//2025.1.21 추가 PAIR 모드 여부 체크
 						int pair_useyn = userVO.getNa_pairmode();
-						
-						
 						req.setAttribute("RSAModulus", publicKeyModulus); 
 						req.setAttribute("RSAExponent", publicKeyExponent);
 						req.setAttribute("use_yn", pair_useyn);
@@ -255,68 +239,61 @@ public class AdmKeyController {
 		String msg = (String) admKey.get("msg");
 		String strResult = "fail";
 		HashMap<String, String> retMap = new HashMap<>();
+		String type = "";
 		
 		try {
 			logger.info("admKeyConn Start");
+			String result = "";
+			String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
 			
-//			if (os.contains("win")) { 
-//				strResult = "conn_fail";
-//			} else {
-				String result = "";
-				String ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
+			if (command.equals("generate")) {
+				// cds N를 선택한 경우
+				if(server.equals("2")) {
+					result = SocketUtil.syncRequest(1023, "sk "+command+"\n", ip);
+				}
+				else { // single 모드거나 cds H를 선택한 경우
+					result = SocketUtil.syncRequest(1022, "sk "+command+"\n", ip);
+				}
+				type = "1";
+			} else {
+				String pswd = (String) admKey.get("pswd");
+				int index = (int) admKey.get("index");
 				
-				if (command.equals("generate")) {
+				PrivateKey privateKey = (PrivateKey) httpSession.getAttribute("_RSA_WEB_Key_"); //세션에 저장된 개인키를 가져온다.
+				pswd = CommonUtil.decryptRsa(privateKey, pswd);
+				
+				if (command.equals("issue")) {
+					type = "4";
 					// cds H를 선택한 경우
 					if(server.equals("1")) {
-						result = SocketUtil.syncRequest(1022, "sk "+command+"\n", ip);
+						result = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+" aria "+index+"\n", 2, ip);
+						//na-sud.conf 값 저장
+						ConfigUtil.setSudConfigData(index, pswd);
 					}
 					// cds N를 선택한 경우
 					else if(server.equals("2")) {
-						result = SocketUtil.syncRequest(1023, "sk "+command+"\n", ip);
+						result = SocketUtil.syncRequest(1023, "sk "+command+" "+pswd+" aria "+index+"\n", 2, ip);
+						//na-sud.conf 값 저장
+						ConfigUtil.setSudConfigData(index, pswd);
 					}
-					// Single 모드인 경우
 					else {
-						result = SocketUtil.syncRequest(1022, "sk "+command+"\n", ip);
+						result = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+" aria "+index+"\n", 2, ip);
+						//na-sud.conf 값 저장
+						ConfigUtil.setSudConfigData(index, pswd);
 					}
 				} else {
-					String pswd = (String) admKey.get("pswd");
-					int index = (int) admKey.get("index");
-					
-					PrivateKey privateKey = (PrivateKey) httpSession.getAttribute("_RSA_WEB_Key_"); //세션에 저장된 개인키를 가져온다.
-					pswd = CommonUtil.decryptRsa(privateKey, pswd);
-					
-					if (command.equals("issue")) {
-						// cds H를 선택한 경우
-						if(server.equals("1")) {
-							result = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+" aria "+index+"\n", 2, ip);
-							//na-sud.conf 값 저장
-							ConfigUtil.setSudConfigData(index, pswd);
-						}
-						// cds N를 선택한 경우
-						else if(server.equals("2")) {
-							result = SocketUtil.syncRequest(1023, "sk "+command+" "+pswd+" aria "+index+"\n", 2, ip);
-							//na-sud.conf 값 저장
-							ConfigUtil.setSudConfigData(index, pswd);
-						}
-						
-						else {
-							result = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+" aria "+index+"\n", 2, ip);
-							//na-sud.conf 값 저장
-							ConfigUtil.setSudConfigData(index, pswd);
-						}
-					} else {
-						// cds H를 선택한 경우
-						if(server.equals("1")) {
-							result = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+"\n", 62, ip);
-						}// cds N를 선택한 경우
-						else if(server.equals("2")) {
-							result = SocketUtil.syncRequest(1023, "sk "+command+" "+pswd+"\n", 62, ip);
-						}// Single 모드인 경우
-						else {
-							result = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+"\n", 62, ip);
-						}
-					}		
-//				}
+					type = (command.equals("export") ? "3" : "2");
+					// cds H를 선택한 경우
+					if(server.equals("1")) {
+						result = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+"\n", 62, ip);
+					}// cds N를 선택한 경우
+					else if(server.equals("2")) {
+						result = SocketUtil.syncRequest(1023, "sk "+command+" "+pswd+"\n", 62, ip);
+					}// Single 모드인 경우
+					else {
+						result = SocketUtil.syncRequest(1022, "sk "+command+" "+pswd+"\n", 62, ip);
+					}
+				}		
 			}
 
 			JSONParser jsonParser = new JSONParser();
@@ -332,7 +309,7 @@ public class AdmKeyController {
 			logger.error("admKeyConn Err " + e);
 		}
 		
-		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Key", msg));
+		logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Key_"+type, msg));
 		retMap.put("result", strResult);
 		logger.info("admKeyConn End");
 		return retMap;
