@@ -74,7 +74,7 @@ public class MultiThreadUtil {
 			//int connTimeout = 2000;
 			int failCnt=0; // 재접속 요청 시간 통제 최대 10초 대기
 			StringBuilder sb = new StringBuilder();
-			String [] msgs = {"si hwstat\n", "si time\n"};
+			String [] msgs = {ConstUtil.getCommand("hw"), ConstUtil.getCommand("time"), ConstUtil.getCommand("ver")};
             HashMap<String, Object> hashMap = new HashMap<String, Object>();
 			SSLSocket sslSocket = null;
 			while(true) {

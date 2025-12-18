@@ -121,6 +121,7 @@ public class ConstUtil {
          put("integrity", "integrity check 0\n");
          put("netneigh", "si netneigh\n");
          put("config", "config modify [0] [1] [2] [3]\n");
+         put("time", "si time\n");
      }};
 	
 	
@@ -164,6 +165,9 @@ public class ConstUtil {
 	public static final String ADM_KEY="Key";
 	public static final String ADM_DATA="Data";
 	
+	public static String getCommand(String key) {
+		return getCommand(key, "");
+	}
 	public static String getCommand(String key, String ...strings) {
 		String ret = Commead.get(key);
 		for (int i = 0; i < strings.length; i++) {

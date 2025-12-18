@@ -478,6 +478,9 @@ public class ServerStateController {
 				
 				JSONObject cdsTimeObject = (JSONObject) jsonParser.parse(data.get("time").toString());
 				String time = cdsTimeObject.get("localtime").toString();
+				JSONObject inVerObject = (JSONObject) jsonParser.parse(data.get("ver").toString());
+				JSONObject vaccineObject = (JSONObject) jsonParser.parse(inVerObject.get("vaccine").toString());
+				JSONObject scmObject = (JSONObject) jsonParser.parse(inVerObject.get("scm").toString());
 				
 				map.put("model", cpuObject.get("model").toString());
 				map.put("temperature", cpuObject.get("temperature").toString());
@@ -485,6 +488,9 @@ public class ServerStateController {
 				map.put("disk", String.format("%.1f", diskTotal/1024));
 				map.put("sud", sudObject.get("mounted").toString());
 				map.put("time", time.substring(0, time.length() - 4));
+				map.put("vaccine", vaccineObject.get("product").toString()+" "+vaccineObject.get("version").toString());
+				map.put("vaccine_db", vaccineObject.get("license").toString());
+				map.put("scm_ver", scmObject.get("version").toString());
 			}catch(Exception e) {
 				logger.debug("getCdsHwData["+loc+"] Err : " + e.getMessage());
 			}
@@ -495,6 +501,10 @@ public class ServerStateController {
 			map.put("memory", "0");
 			map.put("disk", "0");
 			map.put("sud", "false");
+			map.put("time", "Unknown");
+			map.put("vaccine", "Unknown");
+			map.put("vaccine_db", "Unknown");
+			map.put("scm_ver", "Unknown");
 		}
 		return map;
 	}
