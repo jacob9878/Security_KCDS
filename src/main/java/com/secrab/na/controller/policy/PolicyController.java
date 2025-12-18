@@ -934,24 +934,47 @@ public class PolicyController {
 		HashMap<String, String> retMap = new HashMap<>();
 		logger.info("Policy checkPolicyInfo Start");
 		try {
-			
 			int policy_exist = 0;
+			if ( policy.get("proxy_port").toString().equals("0")) {
+				policy.replace("proxy_port", parseList(policy.get("b_port").toString()));
+			}
+			else {
+				policy.replace("proxy_port", parseList(policy.get("proxy_port").toString()));
+			}
 			policy.replace("b_port", parseList(policy.get("b_port").toString()));
 			policy.replace("src_ip", parseList(policy.get("src_ip").toString()));
+			logger.info(policy.get("proxy_port").toString());
+			
+			logger.info(policy.get("proxy_port").toString());
 			//정책 중복여부 체크
 			if ( !policy.get("tabId").toString().equals("cdsPolicy") ) {
 				policy_exist = policyMapper.checkPolicyInfo(policy);
 			}
 			else {
 				policy_exist = cdsPolicyMapper.checkPolicyInfo(policy);
+//				if ( policy_exist > 0 ) {
+//					policy_exist = policyMapper.checkPolicyProxyport(policy);
+//				}
 			}
-	        if (policy_exist == 1) {
+	        if (policy_exist > 0) {
 	            retMap.put("result", "fail");
+        		retMap.put("msg", "sip");
 	        } else {
-	            retMap.put("result", "not_exist");
+	        	logger.info("policy_exist>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"+policy);
+	        	policy_exist = policyMapper.checkPolicyProxyport(policy);
+	        	logger.info("policy_exist>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"+policy_exist);
+	        	if ( policy_exist > 0 ) {
+	        		retMap.put("result", "fail");
+	        		retMap.put("msg", "proxy_port");
+	        	}
+	        	else{
+	        		retMap.put("result", "ok");
+	        	}
 	        }
 		} catch(Exception e) {
 			e.printStackTrace();
+    		retMap.put("result", "fail");
+    		retMap.put("msg", e.getMessage());
 		}
 		logger.info("Policy checkPolicyInfo End");
 		return retMap;

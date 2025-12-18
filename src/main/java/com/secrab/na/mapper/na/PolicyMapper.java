@@ -37,4 +37,5 @@ public interface PolicyMapper {
 	public void insTableSync(Map<String, Object> syncVO);
 	public void insDuplicatePolicy(Map<String, Object> duplicateMap);
 	public void delDuplicatePolicy(int idx);
+	public int checkPolicyProxyport(Map<String, Object> policy);
 }

@@ -362,4 +362,20 @@
 		FROM policy
 		WHERE policy_no = #{policy_no}
 	</select>
+	
+	<select id="checkPolicyProxyport" resultType="int">
+		SELECT count(*)
+		FROM policy p
+		JOIN policy_duplicate pd_port
+		ON p.policy_no = pd_port.policy_idx 
+		AND pd_port.type=2 
+		WHERE p.policy_no != #{idx}
+		AND p.direct = #{connection_dir}
+	   <if test="protocol != null and protocol != 'udp'">and p.protocol != 'udp'</if>
+	   <if test="protocol != null and protocol == 'udp'">and p.protocol = 'udp'</if>
+		AND IF( p.proxy_port =0 , pd_port.value, p.proxy_port) IN
+	    <foreach collection="proxy_port" item="port" open="(" separator="," close=")">
+	       CAST( #{port} as UNSIGNED )
+	    </foreach>
+	</select>
 </mapper>

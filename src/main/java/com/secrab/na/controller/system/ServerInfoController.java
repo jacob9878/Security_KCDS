@@ -105,9 +105,9 @@ public class ServerInfoController {
 	 * @throws Exception
 	 */
 	@RequestMapping(value = "/serverInfo", method= {RequestMethod.GET})
-	public @ResponseBody ModelAndView serverInfo(HttpServletRequest req, HttpServletResponse res, 
-												@ModelAttribute("naHInfoList") KcdsIpListVO naHVo, 
-												@ModelAttribute("cdsHInfoList")KcdsIpListVO cdsHVo, 
+	public @ResponseBody ModelAndView serverInfo(HttpServletRequest req, HttpServletResponse res,
+												@ModelAttribute("naHInfoList") KcdsIpListVO naHVo,
+												@ModelAttribute("cdsHInfoList")KcdsIpListVO cdsHVo,
 												@ModelAttribute("cdsNInfoList")KcdsIpListVO cdsNVo,
 												@ModelAttribute("naNInfoList") KcdsIpListVO naNVo, 
 												HttpSession httpSession) throws Exception {

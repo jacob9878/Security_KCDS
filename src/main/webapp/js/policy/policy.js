@@ -989,6 +989,7 @@ function modalRegistBtn(){
 			multicast_ip : multicast_ip,
 			src_ip: src_ip,
 			b_ip: b_ip,
+			b_port: b_port,
 			proxy_ip:proxy_ip,
 			proxy_port:proxy_port,
 			dst_ip: dst_ip,
@@ -1028,11 +1029,23 @@ function modalRegistBtn(){
 		},success: function(responseData) {
 			var myJObject = eval(responseData);
 		    var result = myJObject.result;
+		    var msg = myJObject.msg;
+		    console.log(result);
 			if (result === "fail") {
-				$(".modalWarnText").show();
-				$(".modalWarnText > span").text(msgs.DI095);
+				if (msg === "proxy_port"){
+					$("#modalDetailShowBtn").trigger('click');
+					$("#proxyPortCheckbox").trigger('click');
+					$(".modalWarnText").show();
+					$(".modalWarnText > span").text(getMsg(msgs.LO009, [msgs.TX171+" "+msgs.TX174])+"\n"
+					                                +getMsg(msgs.LO007, [msgs.TX183+" "+msgs.TX171+" "+msgs.TX174]));
+				}
+				else{
+					$(".modalWarnText").show();
+					$(".modalWarnText > span").text(msgs.DI095);
+            	}
             	return; // 요청 중단
-            }else{
+            }
+            else{
 				$.ajax({
 					contentType: "application/json; charset=utf-8",
 					url: "/policyRegist",
