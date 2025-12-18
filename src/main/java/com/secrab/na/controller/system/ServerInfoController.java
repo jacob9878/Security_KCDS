@@ -339,7 +339,8 @@ public class ServerInfoController {
 			logger.info("Mode Chanage Delete Start");
 			serverInfoMapper.delModeChangeServerInfo(modeVal);
 			policyMapper.uptUsedPolicy();
-		
+			
+			int node = CommonUtil.getStringtoIntDefault(proxyConfigMapper.selectProxyConfigValue("node"), 1) ;
 			Connection connection = null;
 			 //DB Conn Test 동기화 전 cds db에 존재하는 정보를 삭제한다.
 			try {
@@ -347,7 +348,7 @@ public class ServerInfoController {
 				connection =  new CdsDBConfig().cdsDatasource(modeVal.get("cds_ip").toString()).getConnection();
 		    	logger.info("Kcds ip Insert NA-H");
 		    	Statement statement = connection.createStatement();
-	            statement.addBatch("UPDATE policy SET enabled = 0");
+	            statement.addBatch("UPDATE policy SET enabled = 0 WHERE idx BETWEEN "+(node-1)*10000+" AND "+node*10000);
 	            statement.addBatch("DELETE FROM kcds_ip WHERE mode = "+modeVal.get("mode").toString());
 	            statement.executeBatch();
 	            statement.clearBatch();
