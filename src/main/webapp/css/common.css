@@ -2194,6 +2194,9 @@ p.top_na {
 	background-color: #e6e0d0;
 	border-radius: 4px;
 }
+.dashboardStatus2{
+	padding-top: 8px;
+}
 .right-content .dashboardStatus,.right-content .dashboardStatus2 {
 	background-color: #d7e2e5;
 }
@@ -2227,7 +2230,7 @@ p.top_na {
 
 .dashboardStatus2 li:nth-child(2), .dashboardStatus2 li:nth-child(3) {
 	width: 28%;
-	transform: translateY(-14px);
+	transform: translateY(-18px);
 }
 .dashboardStatusDiv {
 	padding: 0;
@@ -2292,7 +2295,7 @@ p.top_na {
 .dashboardConnDiv li:nth-child(7) > p {
 	color: #3a5cbf;
 }
-.dashboardChartTitle {
+.dashboardChartTitle, .dashboardChartTitle2 {
 	position: absolute;
     font-size: 18px !important;
     font-weight: 800;
@@ -2303,13 +2306,6 @@ p.top_na {
     color: #d1c8b0;
 }
 .dashboardChartTitle2 {
-	position: absolute;
-    font-size: 24px !important;
-    font-weight: 800;
-    text-align: center;
-    line-height: 1;
-    width: 82px;
-    transform: translate(34px, 63px);
     color: #b1c6cb;
 }
 

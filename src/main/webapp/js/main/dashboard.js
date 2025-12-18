@@ -788,7 +788,7 @@ function realTimeLineOutChart() {
 function realTimeLineOutChart2(naPairmode) {
 	var margin = {top: 10, right: 20, bottom: 20, left: 40},
 		width = 500,
-		height = 150,
+		height = 130,
 		color = ["#f08435", "#7f4d28"];
 
 		function outCpuChart(selection) {
@@ -938,7 +938,7 @@ function realTimeLineOutChart2(naPairmode) {
 function realTimeLineOutChart3(naPairmode) {
 	var margin = {top: 10, right: 20, bottom: 20, left: 40},
 		width = 500,
-		height = 150,
+		height = 130,
 		color = ["#f08435", "#7f4d28"];
 
 		function outMemChart(selection) {
@@ -1089,10 +1089,10 @@ function realTimePieOutChart(naPairmode) {
 	var color = ["#f08435", "#baae9e"];
 	var color2 = ["#7f4d28", "#baae9e"];
 	const svgDimensions = {
-	        width: 120,
-	        height: 120,
-	        width2: 94,
-	        height2: 94
+	        width: 100,
+	        height: 100,
+	        width2: 74,
+	        height2: 74
 	};
 	const radius = Math.min(svgDimensions.width, svgDimensions.height) / 2;
 	const radius2 = Math.min(svgDimensions.width2, svgDimensions.height2) / 2;
@@ -1124,7 +1124,7 @@ function realTimePieOutChart(naPairmode) {
 		        const g = svg.append("g")
 			        .attr("transform",`translate(${svgDimensions.width / 2}, ${svgDimensions.height / 2})`);
 				const pie = d3.pie().sort(null);
-				const arc = d3.arc().innerRadius(52).outerRadius(radius);
+				const arc = d3.arc().innerRadius(42).outerRadius(radius);
 				const arcs = g.selectAll("arc")
 					.data(pie(data))
 					.enter()
@@ -1142,7 +1142,7 @@ function realTimePieOutChart(naPairmode) {
 				const g2 = svg2.append("g")
 					.attr("transform",`translate(${svgDimensions.width2 / 2}, ${svgDimensions.height2 / 2})`);
 				const pie2 = d3.pie().sort(null);
-				const arc2 = d3.arc().innerRadius(39).outerRadius(radius2);
+				const arc2 = d3.arc().innerRadius(29).outerRadius(radius2);
 				const arcs2 = g2.selectAll("arc")
 					.data(pie2(data2))
 					.enter()
