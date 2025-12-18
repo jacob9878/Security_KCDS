@@ -343,8 +343,8 @@
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI002}</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>

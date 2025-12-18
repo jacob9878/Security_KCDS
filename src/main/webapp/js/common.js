@@ -134,7 +134,9 @@ $(function(){
 	
 	//검색조건 검색
 	$("#pageNumList, .tableDiv .form-control").change(function(){
-		search();
+		if (typeof search === 'function') {
+		    search();
+		}
 	});
 });
 
