@@ -349,7 +349,7 @@
 	
 	<update id="policyUseYnModify" parameterType="map">
 	    UPDATE policy
-	    SET use_yn = 1 - use_yn
+	    SET use_yn = #{enabled}
 	    WHERE policy_no IN
 	    <foreach collection="idx" item="policy_no" open="(" separator="," close=")">
 	        #{policy_no}

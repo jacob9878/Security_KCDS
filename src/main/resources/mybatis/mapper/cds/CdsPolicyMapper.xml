@@ -242,7 +242,7 @@
 	</select>
 	
 	<select id="policyUseYnModify" parameterType="PolicyVO">
-		UPDATE policy SET enabled = 1 - enabled
+		UPDATE policy SET enabled = #{enabled}
 		WHERE idx IN 
 		 <foreach collection="idx" item="idx" open="(" separator="," close=")">
 	        #{idx}

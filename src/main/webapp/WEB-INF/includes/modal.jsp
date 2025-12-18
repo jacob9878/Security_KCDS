@@ -136,12 +136,19 @@
 	      	<p class="modalUseYnMsg">${msgs.DI084}</p>
 	      	<ul class="modalUseYnSubMsgDiv">
 	      		<li class="modalUseYnSubMsg">* ${msgs.DI085}</li>
+		      	<li>
+	        		<label class="switch modalInput modalInput10">
+						<input class="switch-input" type="checkbox" id="modalChangeEnabled" name="modalChangeEnabled" checked="checked"/>
+						<span class="switch-label"></span> 
+						<span class="switch-handle"></span> 
+					</label>
+	        	</li>
 	      	</ul>
 	      	<hr class="modal-hr2"/>
 	      </div>
 	      <div class="modal-footer2">
 	        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
-	        <button type="button" class="btn btn-default">${msgs.DI002}</button>
+	        <button type="button" class="btn btn-default" id="modalChangeEnableBtn">${msgs.DI002}</button>
 	      </div>
 	    </div>
   	</div>

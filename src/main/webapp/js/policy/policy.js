@@ -467,20 +467,68 @@ $(function() {
 				$('#warnModal').modal('show');
 				return false;
 			}
-			else if(checkedLength === 1){
-				$('#useYNModal .btn-default').removeAttr("onclick");
-				$(".modalUseYnSubMsg").text(msgs.DI085);
-				$('#useYNModal .btn-default').attr("onclick", "modalUseYNCnBtn()");
-				$('#useYNModal').modal('show');
-			}else if(checkedLength > 1){
+			else if(checkedLength > 0){
 				$(".modalUseYnSubMsg").text("*"+getMsg(msgs.DI086,[checkedLength]));
-				$('#useYNModal .btn-default').attr("onclick", "modalUseYNCnBtn()");
+				$('#modalChangeEnabled').prop("checked", true);
+				//$('#useYNModal .btn-default').attr("onclick", "modalUseYNCnBtn()");
 				$('#useYNModal').modal('show');
 			}else{
 				$(".modalWarnMsg").text("*" +msgs.DI088);
 				$(".modalWarnSubMsg").text("*"+msgs.DI087);
 				$('#warnModal').modal('show');
 				return false;
+			}
+		});
+	});
+	// 사용여부 변경 버튼
+	$("#modalChangeEnableBtn").click(function(){
+		var tabId = $("#tabId").val().replace("#", "");
+		
+		// 체크 박스 선택된 것들
+		var checked = $(":input:checkbox[name=select" + tabId + "No]:checked"),
+			enabled = $("#modalChangeEnabled").is(":checked");
+			idxArr = [],
+			msgArr =[];
+		checked.each(function() {
+			let idx = Number($(this).val());
+			let name = $(this).closest("tr").children().eq(5).text().trim();	
+			let msgVal = idx + ":"+ name;
+			msgArr.push(msgVal);
+			idxArr.push(idx);
+		});
+		
+		let msg = msgs.TX170 + msgs.TX098 + msgs.TX230 + " : " + "[" + msgArr +"]";
+	
+		let dataObj = {
+			tabId: tabId,
+			idx: idxArr,
+			enabled : Number(enabled),
+			msg: msg
+		};
+		$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/policyUseYnModify",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e) {
+				console.log("UseYn Modify err: " + e.responseText);
+			},
+			complete: function(jqXHR) {
+				var responseJSON = jqXHR.responseJSON;
+				if (!responseJSON) {
+					// 수동 파싱(result값을 complete에서 불러오기위함.)
+					responseJSON = JSON.parse(jqXHR.responseText);
+				}
+				var result = responseJSON.result;
+				if (result === "success") {
+					alert(msgs.TX098 + msgs.AL001);
+					$("#syncTag").val("false");
+					search();
+				} else {
+					alert(msgs.TX098 + msgs.AL002);
+				}
 			}
 		});
 	});
@@ -1184,59 +1232,6 @@ function modalCopyBtn(){
 				search();
 			} else {
 				alert(msgs.TX229 + msgs.AL002);
-			}
-		}
-	});
-}
-
-function modalUseYNCnBtn(){
-	var tabId = $("#tabId").val().replace("#", "");
-	
-	// 체크 박스 선택된 것들
-	var checked = $(":input:checkbox[name=select" + tabId + "No]:checked"),
-		idxArr = [],
-		msgArr =[];
-	checked.each(function(index) {
-		let idx = Number($(this).val());
-		let name = $(this).closest("tr").children().eq(5).text().trim();	
-		let msgVal = idx + ":"+ name;
-		
-		msgArr.push(msgVal);
-		
-		idxArr.push(idx);
-	});
-	
-	let msg = msgs.TX170 + msgs.TX098 + msgs.TX230 + " : " + "[" + msgArr +"]";
-
-	let dataObj = {
-		tabId: tabId,
-		idx: idxArr,
-		msg: msg
-	};
-	$.ajax({
-		contentType: "application/json; charset=utf-8",
-		url: "/policyUseYnModify",
-		type: "POST",
-		cache: false,
-		dataType: "json",
-		data: JSON.stringify(dataObj),
-		error: function(e) {
-			console.log("UseYn Modify err: " + e.responseText);
-		},
-		complete: function(jqXHR, textStatus) {
-			var responseJSON = jqXHR.responseJSON;
-			if (!responseJSON) {
-				// 수동 파싱(result값을 complete에서 불러오기위함.)
-				responseJSON = JSON.parse(jqXHR.responseText);
-			}
-	
-			var result = responseJSON.result;
-			if (result === "success") {
-				alert(msgs.TX098 + msgs.AL001);
-				$("#syncTag").val("false");
-				search();
-			} else {
-				alert(msgs.TX098 + msgs.AL002);
 			}
 		}
 	});
