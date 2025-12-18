@@ -23,15 +23,17 @@ $(function() {
 	//등록 버튼
 	$("#codeRegistBtn").click(function(){
 		modalClear();
-		
 		$('#codeModal').modal('show');
 	});
 
 	//수정 버튼
 	$("#codeModifyBtn").click(function(){
-		var codeKey = $(":input:radio[name=selectCodeKey]:checked").val();
-		
-
+		if ( $(":input:radio[name=radioCodeKey]:checked").length == 0 ){
+			$(".modalWarnSubMsg").text("* "+ msgs.TX009+msgs.DI008);
+			$('#warnModal').modal('show');
+			return;
+		}
+		var codeKey = $(":input:radio[name=radioCodeKey]:checked").val();
 		var parts = codeKey.split("_", 2); // 최대 2개로만 split
 		
 		var dataObj = {
@@ -84,18 +86,13 @@ $(function() {
 
 function search() {
 	var form = document.getElementById("codeForm");
-
 	form.submit();
-
 	return false;
 }
 
 function goPage(page) {
-	var form = document.getElementById("codeForm");
-	
-	document.getElementById("page").value = page;
-	
-	form.submit();
+	$("#page").val(page);
+	search();
 }
 
 //등록/수정 모달
@@ -161,7 +158,7 @@ function modalRegistBtn(){
 			    
 			   	if(result == "success"){
 			   		alert(msgs.TX009 +AL001);
-			   		window.location.reload();
+			   		search();
 			   	} else {
 			   		alert(msgs.TX009 +AL002);
 			   	}
@@ -172,8 +169,7 @@ function modalRegistBtn(){
 
 //삭제 모달
 function modalDeleteBtn(){
-	var codeKey = $(":input:radio[name=selectCodeKey]:checked").val();
-	
+	var codeKey = $(":input:radio[name=radioCodeKey]:checked").val();
 	var dataObj = {
 			key_code: codeKey
 	}
@@ -195,7 +191,7 @@ function modalDeleteBtn(){
 		    
 		   	if(result == "success"){
 		   		alert(msgs.TX010 +AL001);
-		   		window.location.reload();
+		   		search();
 		   	} else {
 		   		alert(msgs.TX010 +AL002);
 		   	}
@@ -206,7 +202,6 @@ function modalDeleteBtn(){
 //모달 초기화
 function modalClear(){
 	mode = 0;
-	
 	$(".modal-title").text(msgs.TX234+ msgs.TX008);
 	$("#modalRegistBtn").text(msgs.TX008);
 	
