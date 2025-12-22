@@ -127,13 +127,23 @@ public class ServiceDataMgmtController {
 						List<ServiceDataMgmtVO> serviceDataMgmtList = new ArrayList<ServiceDataMgmtVO>();
 						int serverType = vo.getSelectServiceDataMgmtType();
 						int serverDomain = vo.getSelectServiceDataMgmtDomain();
-						
-						String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
-						String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
-						String svrStrArr[] = {"범용보안통제서버", "체계연동통제서버"};
-						String domainStrArr[] = {"H", "N"};
-						String cdsNameStrArr[] = {"백신 버전 정보", "백신 업데이트 정보", "SCM 버전 정보", "CPU 모델 정보", "CPU 온도 정보", "Memory Total 정보", "Disk Total 정보", "SUD Mount 정보"};
-						String naNameStrArr[] = {"백신 버전 정보", "백신 업데이트 정보", "CPU 모델 정보", "CPU 온도 정보", "Memory Total 정보", "Disk Total 정보", "SUD Mount 정보"};
+						String svrStrArr[] = {MsgUtil.getCodeMsg("MN034"), MsgUtil.getCodeMsg("MN035")};
+						String domainStrArr[] = {MsgUtil.getCodeMsg("TX225"), MsgUtil.getCodeMsg("TX226")};
+						String cdsNameStrArr[] = { MsgUtil.getCodeMsg("TX260")+" "+MsgUtil.getCodeMsg("TX045"), 
+												  MsgUtil.getCodeMsg("TX260")+" "+MsgUtil.getCodeMsg("TX261"), 
+												  MsgUtil.getCodeMsg("TX165")+" "+MsgUtil.getCodeMsg("TX045"), 
+												  MsgUtil.getCodeMsg("DS005")+" "+MsgUtil.getCodeMsg("TX262"), 
+												  MsgUtil.getCodeMsg("DS005")+" "+MsgUtil.getCodeMsg("TX263"), 
+												  MsgUtil.getCodeMsg("DS006")+" "+MsgUtil.getCodeMsg("TX264"), 
+												  MsgUtil.getCodeMsg("DS007")+" "+MsgUtil.getCodeMsg("TX264"), 
+												  MsgUtil.getCodeMsg("TX265")+" "+MsgUtil.getCodeMsg("TX266")};
+						String naNameStrArr[] = { MsgUtil.getCodeMsg("TX260")+" "+MsgUtil.getCodeMsg("TX045"), 
+												  MsgUtil.getCodeMsg("TX260")+" "+MsgUtil.getCodeMsg("TX261"), 
+												  MsgUtil.getCodeMsg("DS005")+" "+MsgUtil.getCodeMsg("TX262"), 
+												  MsgUtil.getCodeMsg("DS005")+" "+MsgUtil.getCodeMsg("TX263"), 
+												  MsgUtil.getCodeMsg("DS006")+" "+MsgUtil.getCodeMsg("TX264"), 
+												  MsgUtil.getCodeMsg("DS007")+" "+MsgUtil.getCodeMsg("TX264"), 
+												  MsgUtil.getCodeMsg("TX265")+" "+MsgUtil.getCodeMsg("TX266")};
 						
 						//cds정보
 						if(serverType == 0 | serverType == 1) {
@@ -147,7 +157,8 @@ public class ServiceDataMgmtController {
 													 CommonUtil.getStringDefault(inSysMap.get("temperature"), "0")+"℃", 
 													 CommonUtil.getStringDefault(inSysMap.get("memory"), "0")+"MB", 
 													 CommonUtil.getStringDefault(inSysMap.get("disk"), "0")+"GB", 
-													 CommonUtil.getStringDefault(inSysMap.get("disk"), "Unkown")};
+													 CommonUtil.getStringDefault(inSysMap.get("sud"), "Unkown")};
+							
 							String outInfoStrArr[] = {CommonUtil.getStringDefault(outSysMap.get("vaccine"), "Unkown"), 
 													  CommonUtil.getStringDefault(outSysMap.get("vaccine_db"), "Unkown"), 
 													  CommonUtil.getStringDefault(outSysMap.get("scm_ver"), "Unkown"), 
@@ -155,7 +166,7 @@ public class ServiceDataMgmtController {
 													  CommonUtil.getStringDefault(outSysMap.get("temperature"), "0")+"℃", 
 													  CommonUtil.getStringDefault(outSysMap.get("memory"), "0")+"MB", 
 													  CommonUtil.getStringDefault(outSysMap.get("disk"), "0")+"GB", 
-													  CommonUtil.getStringDefault(outSysMap.get("disk"), "Unkown")};
+													  CommonUtil.getStringDefault(outSysMap.get("sud"), "Unkown")};
 							
 							if(serverDomain == 0 | serverDomain == 1) {
 								for(int i = 0; i < cdsNameStrArr.length; i++) {
@@ -181,10 +192,16 @@ public class ServiceDataMgmtController {
 						}
 						
 						if(serverType == 0 | serverType > 1) {//na
-							AdmUserVO naInfo = CommonService.getInProxyVersion(na_ip, ConstUtil.NA);
+							//AdmUserVO naInfo = CommonService.getInProxyVersion(na_ip, ConstUtil.NA);
 							Map<String, Object> naInSysMap = ServerStateController.getNaHwData(ConstUtil.LOC_H);
-							
-							String naInfoStrArr[] = {naInfo.getVaccine(), naInfo.getVaccine_db(), naInSysMap.get("model").toString(), naInSysMap.get("temperature").toString()+"℃", naInSysMap.get("memory").toString()+"MB", naInSysMap.get("disk").toString()+"GB", naInSysMap.get("sud").toString()};
+							String naInfoStrArr[] = {
+												CommonUtil.getStringDefault(naInSysMap.get("vaccine"), "Unkown"), 
+												CommonUtil.getStringDefault(naInSysMap.get("vaccine_db").toString(), "Unkown"), 
+												CommonUtil.getStringDefault(naInSysMap.get("model").toString(), "Unkown"), 
+												CommonUtil.getStringDefault(naInSysMap.get("temperature").toString(),"0")+"℃", 
+												CommonUtil.getStringDefault(naInSysMap.get("memory").toString(),"0")+"MB", 
+												CommonUtil.getStringDefault(naInSysMap.get("disk").toString(),"0")+"GB", 
+												CommonUtil.getStringDefault(naInSysMap.get("sud").toString(), "Unkown")};
 							
 							if(serverDomain == 0 | serverDomain == 1) {
 								for(int i = 0; i < naNameStrArr.length; i++) {
@@ -199,11 +216,17 @@ public class ServiceDataMgmtController {
 							
 							if(userVO.getNa_pairmode() > 0) { 
 								if(serverDomain == 0 | serverDomain == 2) {
-									AdmUserVO naOutInfo = CommonService.getNaOutProxyVersion(cds_ip, ConstUtil.NA);
+									//AdmUserVO naOutInfo = CommonService.getNaOutProxyVersion(cds_ip, ConstUtil.NA);
 									Map<String, Object> naOutSysMap = ServerStateController.getNaHwData(ConstUtil.LOC_N);
-									
-									String naOutInfoStrArr[] = {naOutInfo.getVaccine(), naOutInfo.getVaccine_db(), naOutSysMap.get("model").toString(), naOutSysMap.get("temperature").toString()+"℃", naOutSysMap.get("memory").toString()+"MB", naOutSysMap.get("disk").toString()+"GB", naOutSysMap.get("sud").toString()};
-									
+									String naOutInfoStrArr[] = {
+											CommonUtil.getStringDefault(naOutSysMap.get("vaccine"), "Unkown"), 
+											CommonUtil.getStringDefault(naOutSysMap.get("vaccine_db").toString(), "Unkown"), 
+											CommonUtil.getStringDefault(naOutSysMap.get("model").toString(), "Unkown"), 
+											CommonUtil.getStringDefault(naOutSysMap.get("temperature").toString(),"0")+"℃", 
+											CommonUtil.getStringDefault(naOutSysMap.get("memory").toString(),"0")+"MB", 
+											CommonUtil.getStringDefault(naOutSysMap.get("disk").toString(),"0")+"GB", 
+											CommonUtil.getStringDefault(naOutSysMap.get("sud").toString(), "Unkown")};
+
 									for(int i = 0; i < naOutInfoStrArr.length; i++) {
 										ServiceDataMgmtVO dataVO = new ServiceDataMgmtVO();
 										dataVO.setService_server(svrStrArr[1]);

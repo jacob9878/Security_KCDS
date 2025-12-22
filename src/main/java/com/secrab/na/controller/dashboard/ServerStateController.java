@@ -489,7 +489,7 @@ public class ServerStateController {
 				map.put("sud", sudObject.get("mounted").toString());
 				map.put("time", time.substring(0, time.length() - 4));
 				map.put("vaccine", vaccineObject.get("product").toString()+" "+vaccineObject.get("version").toString());
-				map.put("vaccine_db", vaccineObject.get("license").toString());
+				map.put("vaccine_db", vaccineObject.get("database").toString());
 				map.put("scm_ver", scmObject.get("version").toString());
 			}catch(Exception e) {
 				logger.debug("getCdsHwData["+loc+"] Err : " + e.getMessage());
@@ -520,18 +520,24 @@ public class ServerStateController {
 		HashMap<String, Object> data = (loc == ConstUtil.LOC_H ?  MultiThreadUtil.atomicNaHData.get():MultiThreadUtil.atomicNaNData.get());
 		if( data!= null && data.get("sysinfo") != null ) {
 			try {
-				JSONObject naSysObj = (JSONObject) data.get("sysinfo");
-				JSONObject cpuObject = (JSONObject) jsonParser.parse(naSysObj.get("cpu").toString());
-				JSONObject memObject = (JSONObject) jsonParser.parse(naSysObj.get("memory").toString());
-				JSONObject diskObject = (JSONObject) jsonParser.parse(naSysObj.get("storage").toString());
-				JSONObject sudObject = (JSONObject) jsonParser.parse(naSysObj.get("sud").toString());
-
+				JSONObject naObj = (JSONObject) data.get("sysinfo");
+				JSONObject cpuObject = (JSONObject) jsonParser.parse(naObj.get("cpu").toString());
+				JSONObject memObject = (JSONObject) jsonParser.parse(naObj.get("memory").toString());
+				JSONObject diskObject = (JSONObject) jsonParser.parse(naObj.get("storage").toString());
+				JSONObject sudObject = (JSONObject) jsonParser.parse(naObj.get("sud").toString());
+				
+				naObj = (JSONObject) data.get("ver");
+				JSONObject vaccineObj = (JSONObject) jsonParser.parse(naObj.get("vaccine").toString());
+				//JSONObject proxyObj = (JSONObject) jsonParser.parse(naObj.get("proxy").toString());
+				
 				double diskTotal = Double.parseDouble(diskObject.get("total").toString());
 				map.put("model", cpuObject.get("model").toString());
 				map.put("temperature", cpuObject.get("temperature").toString());
 				map.put("memory", memObject.get("total"));
 				map.put("disk", String.format("%.1f", diskTotal/1024));
 				map.put("sud", sudObject.get("mounted").toString());
+				map.put("vaccine", vaccineObj.get("product").toString()+vaccineObj.get("version").toString());
+				map.put("vaccine_db", vaccineObj.get("database").toString());
 			}catch(Exception e) {
 				logger.debug("getNaHwData ["+loc+"] Err : " + e.getMessage());
 			}
@@ -542,6 +548,8 @@ public class ServerStateController {
 			map.put("memory", "0");
 			map.put("disk", "0");
 			map.put("sud", "false");
+			map.put("vaccine", "unknown");
+			map.put("vaccine_db", "unknown");
 		}
 		return map;
 	}

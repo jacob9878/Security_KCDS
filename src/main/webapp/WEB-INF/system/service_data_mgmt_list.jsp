@@ -106,19 +106,19 @@
 														<c:forEach var="serviceDataMgmt" items="${serviceDataMgmtListInfo.serviceDataMgmtList}" varStatus="log" >
 															<tr>	
 																<td><c:out value="${index}" /></td>
-																<c:if test="${serviceDataMgmt.service_domain eq 'H' && serviceDataMgmt.service_server eq '범용보안통제서버'}">
+																<c:if test="${serviceDataMgmt.service_domain eq msgs.TX225 && serviceDataMgmt.service_server eq msgs.MN034}">
 																	<td class="colorTd1"><c:out value="${serviceDataMgmt.service_server}" /></td>
 																</c:if>
-																<c:if test="${serviceDataMgmt.service_domain eq 'H' && serviceDataMgmt.service_server eq '체계연동통제서버'}">
+																<c:if test="${serviceDataMgmt.service_domain eq msgs.TX225 && serviceDataMgmt.service_server eq msgs.MN035}">
 																	<td class="colorTd2"><c:out value="${serviceDataMgmt.service_server}" /></td>
 																</c:if>
-																<c:if test="${serviceDataMgmt.service_domain eq 'N' && serviceDataMgmt.service_server eq '범용보안통제서버'}">
+																<c:if test="${serviceDataMgmt.service_domain eq msgs.TX226 && serviceDataMgmt.service_server eq msgs.MN034}">
 																	<td class="colorTd3"><c:out value="${serviceDataMgmt.service_server}" /></td>
 																</c:if>
-																<c:if test="${serviceDataMgmt.service_domain eq 'N' && serviceDataMgmt.service_server eq '체계연동통제서버'}">
+																<c:if test="${serviceDataMgmt.service_domain eq msgs.TX226 && serviceDataMgmt.service_server eq msgs.MN035}">
 																	<td class="colorTd4"><c:out value="${serviceDataMgmt.service_server}" /></td>
 																</c:if>
-																<td><c:out value="${serviceDataMgmt.service_domain}" /></td>
+																<td><c:out value="${fn:substring(serviceDataMgmt.service_domain,0,1)}" /></td>
 																<td><c:out value="${serviceDataMgmt.service_name}" /></td>
 																<td><c:out value="${serviceDataMgmt.service_info}" /></td>
 															</tr>

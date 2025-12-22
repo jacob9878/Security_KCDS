@@ -202,6 +202,8 @@ public class MultiThreadUtil {
                          hashMap.put("sysinfo", jsonParser.parse(result.trim()));
                          result = prox2Comm.NtpCommand();
                          hashMap.put("time", jsonParser.parse(result.trim()));
+                         result = prox2Comm.Version();
+                         hashMap.put("ver", jsonParser.parse(result.trim()));
                          Thread.sleep(1000);
                       }
                    } catch (TException x) {
