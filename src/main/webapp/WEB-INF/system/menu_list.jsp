@@ -77,7 +77,7 @@
 														<option value="0">${msgs.TX041}</option>
 							  							<option value="999" <c:if test="${menuListInfo.selectMenuLevel eq 999}">selected</c:if>>${msgs.TX191}</option>
 							  							<option value="1" <c:if test="${menuListInfo.selectMenuLevel eq 1}">selected</c:if>>${msgs.TX231}</option>
-													  	<option value="2" <c:if test="${menuListInfo.selectMenuLevel eq 2}">selected</c:if>>${msgs.TX242}</option>
+													  	<option value="2" <c:if test="${menuListInfo.selectMenuLevel eq 2}">selected</c:if>>${msgs.TX232}</option>
 													</select>
 											    </td>
 											</tr>
@@ -179,7 +179,7 @@
 																<td>${msgs.TX231}</td>
 															</c:if>
 															<c:if test="${menuList.level eq 2}">
-																<td>${msgs.TX242}</td>
+																<td>${msgs.TX232}</td>
 															</c:if>
 															<td><c:out value="${menuList.note}" /></td>
 														</tr>
@@ -263,12 +263,12 @@
 			        		<input class="form-control modalInput" type="text" id="modalMenuUrl" name="modalMenuUrl" />
 			        	</li>
 			        	<li>
-			        		<span class="madalSub">* ${msg.TX082}</span>
+			        		<span class="madalSub">* ${msgs.TX082}</span>
 			        		<select class="form-control modalInput" id="modalMenuLevel" name="modalMenuLevel">
 								<option value="">${msgs.TX041}</option>
 							  	<option value="999">${msgs.TX191}</option>
 							  	<option value="1">${msgs.TX231}</option>
-							  	<option value="2">${msgs.TX242}</option>
+							  	<option value="2">${msgs.TX232}</option>
 							</select>
 			        	</li>
 			        	<li>

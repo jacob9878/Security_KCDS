@@ -12,18 +12,14 @@ $(function() {
 	$("#pageNumList").change(function(){
 		var page = $("#page").val(),
 			listCount = $("#pageNumList option:selected").val();
-		
 		var form = document.getElementById("menuForm");
-		
 		document.getElementById("page").value = page;
-		
 		form.submit();
 	});
 	
 	//등록 버튼
 	$("#menuRegistBtn").click(function(){
 		modalClear();
-		
 		$('#menuModal').modal('show');
 	});
 
@@ -222,24 +218,14 @@ $(function() {
 });
 
 function search() {
-	var form = document.getElementById("menuForm"),
-	menuDiv = $("#selectMenuDiv option:selected").val(),
-	menuCode = $("#selectMenuCode").val(),
-	selectMenuName = $("#selectMenuName").val(),
-	selectMenuUse = $("#selectMenuUse option:selected").val(),
-	selectMenuLevel = $("#selectMenuLevel option:selected").val(); 
-	
-
+	var form = document.getElementById("menuForm");
 	form.submit();
-
 	return false;
 }
 
 function goPage(page) {
 	var form = document.getElementById("menuForm");
-	
 	document.getElementById("page").value = page;
-	
 	form.submit();
 }
 
