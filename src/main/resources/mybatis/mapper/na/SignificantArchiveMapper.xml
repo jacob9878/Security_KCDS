@@ -9,7 +9,7 @@
 		<if test="selectSignificant != '' and selectSignificant != null">AND significant like CONCAT('%',#{selectSignificant},'%')</if>
 		<if test="selectEnabled != '' and selectEnabled != null">AND enabled = #{selectEnabled}</if>
 		<if test="selectEditable != '' and selectEditable != null">AND editable = #{selectEditable}</if>
-		ORDER BY idx
+		ORDER BY significant
 		LIMIT #{pageIndex}, #{listCount} 
 	</select>
 	
