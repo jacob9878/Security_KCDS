@@ -186,11 +186,10 @@ public class SocketUtil {
 		String rpcResult = "fail";
 		
 		TTransport transport = null;
-        connTimeout = 1000; //ms
           
 		try {
 			// Thrift Transport 설정
-            transport = TSSLTransportFactory.getClientSocket(addr, port, connTimeout);
+            transport = TSSLTransportFactory.getClientSocket(addr, port, connTimeout*1000);
             
             if ( transport != null && transport.isOpen()) {
 	            TProtocol protocol = new TBinaryProtocol(transport);
@@ -237,7 +236,7 @@ public class SocketUtil {
 			addr = "localhost";
 		}
 		TTransport transport = null;
-        connTimeout = 1000; //ms
+        connTimeout = connTimeout* 1000; //ms
         String ret = "";
         
         try {
@@ -327,7 +326,7 @@ public class SocketUtil {
 			logger.debug("INFO :: Connect IP : "+addr+"/ Port : "+port);
 			SSLSocketFactory sslSocketFactory = CustomSSLSocketFactory.getContext(null).getSocketFactory();
 			SSLSocket sslSocket = (SSLSocket ) sslSocketFactory.createSocket(addr, port);
-			sslSocket.setSoTimeout(connTimeout);
+			sslSocket.setSoTimeout(connTimeout*1000);
 			SSLParameters sslParams = sslSocket.getSSLParameters();
             SNIHostName serverName = new SNIHostName("localhost6");
             List<SNIServerName> sniHostNames = Collections.singletonList(serverName);

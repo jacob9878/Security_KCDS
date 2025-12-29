@@ -99,6 +99,7 @@ public class CdsDBConfig {
         dataSource.setPassword(config.get("password"));
         dataSource.setDataSourceProperties(dsProperties);
         dataSource.setJdbcUrl(url);
+        dataSource.setConnectionTimeout(1000);
         
 		return dataSource;
     }
@@ -133,6 +134,7 @@ public class CdsDBConfig {
         dataSource.setPassword(config.get("password"));
         dataSource.setDataSourceProperties(dsProperties);
         dataSource.setJdbcUrl(url);
+        dataSource.setConnectionTimeout(5000);
         
 		return dataSource;
     }
@@ -165,6 +167,7 @@ public class CdsDBConfig {
         dataSource.setPassword(password);
         dataSource.setDataSourceProperties(dsProperties);
         dataSource.setJdbcUrl(url);
+        dataSource.setConnectionTimeout(1000);
         
 		return dataSource;
     }

@@ -39,6 +39,7 @@ import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.common.CommonService;
 import com.secrab.na.common.MailService;
+import com.secrab.na.controller.dashboard.ServerStateController;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
@@ -211,52 +212,34 @@ public class LoginChkController {
 	            
 	            //na 프록시 버전
 	            //String na_ip = proxyConfigMapper.selectProxyConfigValue("na_ip");
-	            String na_ip = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria", "host"), "localhost").split(",")[0];
-	            AdmUserVO naInVerVO = CommonService.getInProxyVersion(na_ip, ConstUtil.NA);
-	            
-	            String naProxyVerH = ( naInVerVO.getProxy_h_ver() == null ? "" : naInVerVO.getProxy_h_ver());
+	            Map<String, Object> inNaMap = ServerStateController.getNaHwData(ConstUtil.LOC_H);
+	            String naProxyVerH = CommonUtil.getStringDefault(inNaMap.get("proxy_ver"), "unknown");
 	            naProxyVerH = (naProxyVerH.equals("unknown")) ? naProxyVerH : "v"+naProxyVerH;
 	            
 	            //cds 프록시 버전
 	            String cds_ip = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
-	            AdmUserVO inVerVO = CommonService.getInProxyVersion(cds_ip, ConstUtil.CDS);
-	            AdmUserVO outVerVO = CommonService.getOutProxyVersion(cds_ip, ConstUtil.CDS);
 				ElasticUtil.setCDS_HOST(cds_ip);
+	            Map<String, Object> inCdsMap = ServerStateController.getCdsHwData(ConstUtil.LOC_H);
+	            Map<String, Object> outCdsMap = ServerStateController.getCdsHwData(ConstUtil.LOC_N);
 	            
 	            // pairMode인 경우 cds_Hip 1033번으로 통신함
-	            if(pairMode > 0) {
-	            	AdmUserVO naOutVerVO = CommonService.getOutProxyVersion(cds_ip,ConstUtil.NA);
-	            	
-	            	String naProxyVerN = naOutVerVO.getProxy_n_ver();
+	            if(pairMode == ConstUtil.PAIR_MODE) {
+	            	Map<String, Object> outNaMap = ServerStateController.getNaHwData(ConstUtil.LOC_N);
+	            	String naProxyVerN = CommonUtil.getStringDefault(outNaMap.get("proxy_ver"), "unknown");
 	            	naProxyVerN = (naProxyVerN.equals("unknown")) ? naProxyVerN : "v"+naProxyVerN;
 	            	admUserVO.setNa_proxy_n_ver(naProxyVerN);
 	            }
 	            
-	            String proxyVerH = inVerVO.getProxy_h_ver();
-	            String proxyVerN = outVerVO.getProxy_n_ver();
-	            
-	            
-	            // cds ip를 localhost로 넘길 때 nullpointerException이 발생하여 SocketUtil에서도 nullpointerException을 처리했으나 계속 CommonService의 sync와 proxyVerH에서 nullpointer가 계속 발생하고 있음.
-	            if(proxyVerH == null || proxyVerH.equals("")) {
-	            	proxyVerH = "unknown";
-	            	proxyVerH = (proxyVerH.equals("unknown")) ? proxyVerH : "v"+proxyVerH;
-	            }else {
-	            	proxyVerH = (proxyVerH.equals("unknown")) ? proxyVerH : "v"+proxyVerH;
-	            }
-	            if(proxyVerN == null || proxyVerN.equals("")) {
-	            	proxyVerN = "unknown";
-	            	proxyVerN = (proxyVerH.equals("unknown")) ? proxyVerN : "v"+proxyVerH;
-	            }else {
-	            	proxyVerN = (proxyVerH.equals("unknown")) ? proxyVerN : "v"+proxyVerH;
-	            }
-	            
-	            admUserVO.setProxy_h_ver(proxyVerH);
-	            admUserVO.setProxy_n_ver(proxyVerN);
+	            String cdsProxyVerH = CommonUtil.getStringDefault(inCdsMap.get("proxy_ver"), "unknown");
+	            String cdsProxyVerN = CommonUtil.getStringDefault(outCdsMap.get("proxy_ver"), "unknown");
+	            cdsProxyVerH = (cdsProxyVerH.equals("unknown")) ? cdsProxyVerH : "v"+cdsProxyVerH;
+	            cdsProxyVerN = (cdsProxyVerN.equals("unknown")) ? cdsProxyVerN : "v"+cdsProxyVerN;
+	            admUserVO.setProxy_h_ver(cdsProxyVerH);
+	            admUserVO.setProxy_n_ver(cdsProxyVerN);
 	            admUserVO.setNa_proxy_h_ver(naProxyVerH);
 	            
 	            //패스워드 최대길이
 	            admUserVO.setPswd_len(commonService.admPolicyPswdLen());
-				
 				admUserVO.setUserMenuList(commonService.getUserList(admUserVO));
 				
 				//로그인 브라우저
