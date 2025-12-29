@@ -53,7 +53,7 @@
 														<option value="2" <c:if test="${serviceDataMgmtListInfo.selectServiceDataMgmtType eq 2}">selected</c:if>>${msgs.MN035}</option>
 													</select>
 											    </td>
-											    <th>도메인</th>
+											    <th>${msgs.TX038}</th>
 											    <td>
 													<select id="selectServiceDataMgmtDomain" name="selectServiceDataMgmtDomain" class="form-control">
 														<option value="0">${msgs.TX036}</option>

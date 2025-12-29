@@ -150,23 +150,23 @@ public class ServiceDataMgmtController {
 							Map<String, Object> inSysMap = ServerStateController.getCdsHwData(ConstUtil.LOC_H);
 							Map<String, Object> outSysMap = ServerStateController.getCdsHwData(ConstUtil.LOC_N);
 							
-							String inInfoStrArr[] = {CommonUtil.getStringDefault(inSysMap.get("vaccine"), "Unkown"), 
-													 CommonUtil.getStringDefault(inSysMap.get("vaccine_db"), "Unkown"), 
-													 CommonUtil.getStringDefault(inSysMap.get("scm_ver"), "Unkown"), 
-													 CommonUtil.getStringDefault(inSysMap.get("model"), "Unkown"), 
+							String inInfoStrArr[] = {CommonUtil.getStringDefault(inSysMap.get("vaccine"), "unknown"), 
+													 CommonUtil.getStringDefault(inSysMap.get("vaccine_db"), "unknown"), 
+													 CommonUtil.getStringDefault(inSysMap.get("scm_ver"), "unknown"), 
+													 CommonUtil.getStringDefault(inSysMap.get("model"), "unknown"), 
 													 CommonUtil.getStringDefault(inSysMap.get("temperature"), "0")+"℃", 
 													 CommonUtil.getStringDefault(inSysMap.get("memory"), "0")+"MB", 
 													 CommonUtil.getStringDefault(inSysMap.get("disk"), "0")+"GB", 
-													 CommonUtil.getStringDefault(inSysMap.get("sud"), "Unkown")};
+													 CommonUtil.getStringDefault(inSysMap.get("sud"), "unknown")};
 							
-							String outInfoStrArr[] = {CommonUtil.getStringDefault(outSysMap.get("vaccine"), "Unkown"), 
-													  CommonUtil.getStringDefault(outSysMap.get("vaccine_db"), "Unkown"), 
-													  CommonUtil.getStringDefault(outSysMap.get("scm_ver"), "Unkown"), 
-													  CommonUtil.getStringDefault(outSysMap.get("model"), "Unkown"), 
+							String outInfoStrArr[] = {CommonUtil.getStringDefault(outSysMap.get("vaccine"), "unknown"), 
+													  CommonUtil.getStringDefault(outSysMap.get("vaccine_db"), "unknown"), 
+													  CommonUtil.getStringDefault(outSysMap.get("scm_ver"), "unknown"), 
+													  CommonUtil.getStringDefault(outSysMap.get("model"), "unknown"), 
 													  CommonUtil.getStringDefault(outSysMap.get("temperature"), "0")+"℃", 
 													  CommonUtil.getStringDefault(outSysMap.get("memory"), "0")+"MB", 
 													  CommonUtil.getStringDefault(outSysMap.get("disk"), "0")+"GB", 
-													  CommonUtil.getStringDefault(outSysMap.get("sud"), "Unkown")};
+													  CommonUtil.getStringDefault(outSysMap.get("sud"), "unknown")};
 							
 							if(serverDomain == 0 | serverDomain == 1) {
 								for(int i = 0; i < cdsNameStrArr.length; i++) {
@@ -192,16 +192,15 @@ public class ServiceDataMgmtController {
 						}
 						
 						if(serverType == 0 | serverType > 1) {//na
-							//AdmUserVO naInfo = CommonService.getInProxyVersion(na_ip, ConstUtil.NA);
 							Map<String, Object> naInSysMap = ServerStateController.getNaHwData(ConstUtil.LOC_H);
 							String naInfoStrArr[] = {
-												CommonUtil.getStringDefault(naInSysMap.get("vaccine"), "Unkown"), 
-												CommonUtil.getStringDefault(naInSysMap.get("vaccine_db").toString(), "Unkown"), 
-												CommonUtil.getStringDefault(naInSysMap.get("model").toString(), "Unkown"), 
+												CommonUtil.getStringDefault(naInSysMap.get("vaccine"), "unknown"), 
+												CommonUtil.getStringDefault(naInSysMap.get("vaccine_db").toString(), "unknown"), 
+												CommonUtil.getStringDefault(naInSysMap.get("model").toString(), "unknown"), 
 												CommonUtil.getStringDefault(naInSysMap.get("temperature").toString(),"0")+"℃", 
 												CommonUtil.getStringDefault(naInSysMap.get("memory").toString(),"0")+"MB", 
 												CommonUtil.getStringDefault(naInSysMap.get("disk").toString(),"0")+"GB", 
-												CommonUtil.getStringDefault(naInSysMap.get("sud").toString(), "Unkown")};
+												CommonUtil.getStringDefault(naInSysMap.get("sud").toString(), "unknown")};
 							
 							if(serverDomain == 0 | serverDomain == 1) {
 								for(int i = 0; i < naNameStrArr.length; i++) {
@@ -219,13 +218,13 @@ public class ServiceDataMgmtController {
 									//AdmUserVO naOutInfo = CommonService.getNaOutProxyVersion(cds_ip, ConstUtil.NA);
 									Map<String, Object> naOutSysMap = ServerStateController.getNaHwData(ConstUtil.LOC_N);
 									String naOutInfoStrArr[] = {
-											CommonUtil.getStringDefault(naOutSysMap.get("vaccine"), "Unkown"), 
-											CommonUtil.getStringDefault(naOutSysMap.get("vaccine_db").toString(), "Unkown"), 
-											CommonUtil.getStringDefault(naOutSysMap.get("model").toString(), "Unkown"), 
+											CommonUtil.getStringDefault(naOutSysMap.get("vaccine"), "unknown"), 
+											CommonUtil.getStringDefault(naOutSysMap.get("vaccine_db").toString(), "unknown"), 
+											CommonUtil.getStringDefault(naOutSysMap.get("model").toString(), "unknown"), 
 											CommonUtil.getStringDefault(naOutSysMap.get("temperature").toString(),"0")+"℃", 
 											CommonUtil.getStringDefault(naOutSysMap.get("memory").toString(),"0")+"MB", 
 											CommonUtil.getStringDefault(naOutSysMap.get("disk").toString(),"0")+"GB", 
-											CommonUtil.getStringDefault(naOutSysMap.get("sud").toString(), "Unkown")};
+											CommonUtil.getStringDefault(naOutSysMap.get("sud").toString(), "unknown")};
 
 									for(int i = 0; i < naOutInfoStrArr.length; i++) {
 										ServiceDataMgmtVO dataVO = new ServiceDataMgmtVO();
