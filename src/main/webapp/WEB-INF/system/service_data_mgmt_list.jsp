@@ -28,7 +28,7 @@
 						<ol>
 							<li><a href="#"><img src="/img/icon-home.png"/></a></li>
 						    <li><a href="#"><span>/ ${msgs.MN001}</span></a></li>
-						    <li><a href="#"><span>/ ${msgs.MN036}</span></a></li>
+						    <li><a href="#"><span>/ ${msgs.MN037}</span></a></li>
 						</ol>
 						
 						<div class="watermark_left"><img src="/img/img_info_kcds.png"></div>
@@ -36,7 +36,7 @@
 					
 					<section class="content">
 						<div class="box-header">
-							<h3 class="box-title">${msgs.MN036}</h3>
+							<h3 class="box-title">${msgs.MN037}</h3>
 						</div>
 						
 						<div class="box-body">
