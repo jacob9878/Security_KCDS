@@ -18,9 +18,9 @@
 		                	<div class="content">
 			                   <div class="mt-20">
 			                   		<div class="btnDiv">
-			                   			<span id="filterUserRegBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="buttom" title="${msgs.TX009}"></span>
+			                   			<span id="filterUserRegBtn" class="iconBtn registBtn" data-toggle="tooltip" data-placement="buttom" title="${msgs.TX008}"></span>
 					               		<span id="filterUserModifyBtn" class="iconBtn modifybtn" data-toggle="tooltip" data-placement="buttom" title="${msgs.TX009}"></span>
-			                      		<span id="filterUserDelBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="buttom" title="${msgs.TX009}"></span>
+			                      		<span id="filterUserDelBtn" class="iconBtn delBtn" data-toggle="tooltip" data-placement="buttom" title="${msgs.TX010}"></span>
 			                      	</div>
 			                     	<div class="listBox">
 			                          <div class="page_count2">
@@ -70,7 +70,7 @@
 																	<td><c:out value="${index}" /></td>
 																	<td><c:out value="${filterUserList.user}" /></td>
 																	<td><fmt:formatDate value="${filterUserList.start_date}" pattern="yyyy-MM-dd" /></td>
-																	<td class="${endYmd lt todayYmd ? 'colorTdGray' : ''}">
+																	<td class="${(endYmd lt todayYmd and endYmd != '') ? 'colorTdGray' : ''}">
 																		<fmt:formatDate value="${filterUserList.end_date}" pattern="yyyy-MM-dd" />
 																	</td>
 																	<td><c:out value="${filterUserList.ins_date}" /></td>

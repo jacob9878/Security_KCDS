@@ -46,6 +46,7 @@ start.on('cancel.daterangepicker', function () {
 	$("#filterUserRegBtn").click(function(){
 		filterUserModalClear(0);
 		$('#filterUserModal').modal('show');
+		$('input[name=modalStartDate]').val(getNowYYYYMMDD());
 	});
 	
 	// 수정 버튼
@@ -122,7 +123,7 @@ start.on('cancel.daterangepicker', function () {
 		var objArr = [
 			{ key : "ID_PATTERN", value : user, min:2, max:15, text:msgs.TX210 + msgs.TX001},
 			{ key : "DATE_PATTERN", value : start_date, min:2, max:15, text:msgs.TX211},
-			{ key : "DATE_PATTERN", value : end_date, min:2, max:15, text:msgs.TX212}
+			{ key : "DATE_PATTERN", required:false, value : end_date, min:2, max:15, text:msgs.TX212}
 		];
 		
 		var retObj = nullChk(objArr);

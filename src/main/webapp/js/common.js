@@ -745,3 +745,9 @@ function formatToUnifiedDate(dateString) {
     // 유효하지 않은 날짜 형식일 경우
     return null;
 }
+
+function getNowYYYYMMDD(){
+	var now = new Date();
+	var date = now.getFullYear()+"-"+ (now.getMonth() + 1).toString().padStart(2, '0')+"-"+now.getDate().toString().padStart(2, '0');
+	return date;
+}
