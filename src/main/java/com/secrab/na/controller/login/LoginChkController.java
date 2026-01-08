@@ -14,10 +14,6 @@ import java.util.stream.Collectors;
 
 import javax.sql.DataSource;
 
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +24,9 @@ import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.secrab.na.common.CommonService;
+import com.secrab.na.common.MailService;
+import com.secrab.na.controller.dashboard.ServerStateController;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.cds.CdsServerInfoMapper;
 import com.secrab.na.mapper.na.LogMapper;
@@ -35,23 +34,23 @@ import com.secrab.na.mapper.na.MessageMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
-import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
-import com.secrab.na.vo.ElasticLogVO;
-import com.secrab.na.common.CommonService;
-import com.secrab.na.common.MailService;
-import com.secrab.na.controller.dashboard.ServerStateController;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.util.CommonUtil;
-import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
+import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmIpVO;
+import com.secrab.na.vo.AdmPolicyVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
+import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MessagesVO;
-import com.secrab.na.vo.AdmPolicyVO;
 import com.secrab.na.vo.ReturnVO;
+
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 
 @Controller
 public class LoginChkController {
@@ -244,6 +243,8 @@ public class LoginChkController {
 				
 				//로그인 브라우저
 				admUserVO.setBrowser(commonService.getBrowser(req));
+				//언어 설정
+				admUserVO.setLanguage(ConstUtil.KOR);
 
 				result = chkFailCnt( admUserVO, sourceIP, 1);
 				reqUser.setFail_cnt(Integer.parseInt(result.get(2)));

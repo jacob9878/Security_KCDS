@@ -136,7 +136,7 @@
 										            <th width="10%">${msgs.TX066} ${msgs.TX234}</th>
 										            <th width="20%">${msgs.TX237} ${msgs.TX101}</th>
 										            <th width="4%">${msgs.TX098}</th>
-										            <th>${msgs.TX241}</th>
+										            <th>${msgs.TX239}</th>
 										            <th width="4%">${msgs.TX082}</th>
 										            <th width="10%">${msgs.TX024}</th>
 										          </tr>
@@ -259,7 +259,7 @@
 							</label>
 			        	</li>
 						<li>
-			        		<span class="madalSub">* ${msgs.TX241}</span>
+			        		<span class="madalSub">* ${msgs.TX239}</span>
 			        		<input class="form-control modalInput" type="text" id="modalMenuUrl" name="modalMenuUrl" />
 			        	</li>
 			        	<li>
@@ -279,11 +279,11 @@
 			        		<span class="madalSub">${msgs.TX024}</span>
 			        		<input class="form-control modalInput" type="text" id="modalMenuNote" name="modalMenuNote" />
 			        	</li>
-			        	
+			        	<li>
 			        	<!-- '메뉴 구분' 선택하지 않고, '상위 메뉴' 검색 시 경고 문구 -->
 			        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
-			        	
 			        	<input class="form-control modalInput" type="hidden" id="modalMenuIdx" name="modalMenuIdx" />
+			        	</li>
 			        </ul>
 			        
 			        <!-- 상위 메뉴 추가 --> 
@@ -294,7 +294,7 @@
 			        	
 			        	<li class="modalKeyLiDiv">
 			        		<div class="modalMenuTopTableSubDiv">	
-								<table class="modalMenuTopTable tableList" id="selectTable"> 
+								<table class="modalMenuTopTable tableList" id="menuTopTable"> 
 									<thead>
 								    	<tr class="modalSubTitle3 modalMenuTopSubTitle"> 
 								        	<th>&nbsp;</th>
@@ -318,7 +318,7 @@
 			        	
 			        	<li class="modalKeyLiDiv">
 			        		<div class="modalMessageCodeTableSubDiv">	
-								<table class="modalMessageCodeTable tableList" id="selectTable"> 
+								<table class="modalMessageCodeTable tableList" id="msgsTable"> 
 									<thead>
 								    	<tr class="modalSubTitle3 modalMessageCodeSubTitle"> 
 								        	<th>&nbsp;</th>

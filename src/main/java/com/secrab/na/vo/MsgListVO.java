@@ -18,6 +18,7 @@ public class MsgListVO {
 	private String selectMsgCode;
 	private String selectMsg;
 	private int selectMsgUse;
+	private int language;
 
 	/* 현재 페이지 */
 	private int page = 1;

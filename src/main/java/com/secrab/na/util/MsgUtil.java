@@ -14,11 +14,16 @@ public class MsgUtil {
 
 	private static Logger logger = LoggerFactory.getLogger(MsgUtil.class);
 	public static Map<String, MessagesVO> msgMap = new HashMap<String, MessagesVO>();
-	private static String lenguage = "kor";
+	private static int LANGUAGE = 0;
 
-	public static void setMsg(Map<String, MessagesVO> test) {
-		msgMap = test;
+	public static void setMsg(Map<String, MessagesVO> msgs) {
+		msgMap = msgs;
 	}
+	
+	public static void setLanguage(int language) {
+		LANGUAGE = language;
+	}
+
 
 	/**
 	 * 
@@ -92,17 +97,17 @@ public class MsgUtil {
 
 	private static String getMsg(String code) {
 		String retMsg = "";
-		switch (lenguage) {
-		case "kor":
+		switch (LANGUAGE) {
+		case ConstUtil.KOR:
 			retMsg = msgMap.get(code).getKor();
 			break;
-		case "cn":
+		case ConstUtil.CN:
 			retMsg = msgMap.get(code).getCn();
 			break;
-		case "jp":
+		case ConstUtil.JP:
 			retMsg = msgMap.get(code).getJp();
 			break;
-		case "eng":
+		case ConstUtil.ENG:
 			retMsg = msgMap.get(code).getEng();
 			break;
 		default:

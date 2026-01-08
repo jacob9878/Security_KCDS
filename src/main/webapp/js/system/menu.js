@@ -10,11 +10,7 @@ $(function() {
 	});
 	
 	$("#pageNumList").change(function(){
-		var page = $("#page").val(),
-			listCount = $("#pageNumList option:selected").val();
-		var form = document.getElementById("menuForm");
-		document.getElementById("page").value = page;
-		form.submit();
+		search();
 	});
 	
 	//등록 버튼
@@ -86,6 +82,22 @@ $(function() {
 		}
 	});*/
 	
+	// 상위메뉴 검색
+	$("#menuTopModalSvrKeySearch").on("keyup", function() {
+	    var value = $(this).val().toLowerCase();
+	    $("#menuTopTable > tbody > tr").filter(function() {
+	        $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+	    });
+	});
+	
+	// 메세지 코드 검색
+	$("#msgCodeModalSvrKeySearch").on("keyup", function() {
+	    var value = $(this).val().toLowerCase();
+	    $("#msgsTable > tbody > tr").filter(function() {
+	        $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+	    });
+	});
+	
 	//메시지 코드 검색 버튼
 	$("#modalMsgSearchBtn").click(function(){
 		
@@ -99,10 +111,11 @@ $(function() {
 		if(!menu_div){ 				// '상위메뉴' : '1', '메뉴' : '2'
 			$(".modalWarnText").show();
 			$(".modalWarnText > span").text(msgs.DI089);
-		} else if(menu_div == "1"){	// '상위메뉴(1)'인 경우, 하단에 위치한 '상위 메뉴' 영역 hide				
+		/*} 
+		else if(menu_div == "1"){	// '상위메뉴(1)'인 경우, 하단에 위치한 '상위 메뉴' 영역 hide				
 			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(msgs.DI090);
-		} else if(menu_div == "2"){	// '하위메뉴(2)'인 경우, 우측에 '메시지 코드' 목록 영역 show 
+			$(".modalWarnText > span").text(msgs.DI090);*/
+		} else {	// '하위메뉴(2)'인 경우, 우측에 '메시지 코드' 목록 영역 show 
 			//메시지 코드 리스트
 			$.ajax({
 				url: "/messageCodeList",
@@ -116,13 +129,9 @@ $(function() {
 				},
 				success: function(data){
 					var messageCodeListData = data.messageCodeList;
-					
-					console.log(messageCodeListData);
-					
 					$(".modalMessageCodeTable > tbody").find("tr").remove();
-					
 					$.each(messageCodeListData, function(i){
-						$(".modalMessageCodeTable > tbody").append("<tr><td><input type=radio name='selectMessageCode' value='"+messageCodeListData[i].code+"'/></td><td>"+messageCodeListData[i].code+"</td></tr>");
+						$(".modalMessageCodeTable > tbody").append("<tr><td><input type=radio name='selectMessageCode' value='"+messageCodeListData[i].code+"'/></td><td>"+messageCodeListData[i].msg+"</td></tr>");
 					});
 				},
 				complete: function(response, textStatus) {
@@ -166,19 +175,16 @@ $(function() {
 				},
 				success: function(data){
 					var menuTopListData = data.menuTopList;
-					//console.log(menuTopListData);
-					
 					$(".modalMenuTopTable > tbody").find("tr").remove();
 					
 					$.each(menuTopListData, function(i){ 
 						$(".modalMenuTopTable > tbody").append("<tr><td><input type=radio name='selectMenuTop' value='"+menuTopListData[i].menu_code+"'/></td><td>"+menuTopListData[i].menu_name+"</td></tr>");
 					});
 				},
-				complete: function(response, textStatus) {
+				complete: function() {
 					$(".modal-dialog").css({"width": "720px"});
 					$(".modalMessageCodeDiv").hide();
 					$(".modalMenuTopDiv").show();
-					
 					$(".modalWarnText").hide();
 					$(".modalWarnText > span").text("");
 				}
@@ -224,9 +230,8 @@ function search() {
 }
 
 function goPage(page) {
-	var form = document.getElementById("menuForm");
-	document.getElementById("page").value = page;
-	form.submit();
+	$("#page").val(page);
+	search();
 }
 
 //등록/수정 모달
@@ -274,7 +279,7 @@ function modalRegistBtn(){
 			    
 			   	if(result == "success"){
 			   		alert(msgs.TX008+msgs.AL001);
-			   		window.location.reload();
+			   		search();
 			   	} else {
 			   		alert(msgs.TX008+msgs.AL002);
 			   	}
@@ -298,7 +303,7 @@ function modalRegistBtn(){
 			    
 			   	if(result == "success"){
 			   		alert(msgs.TX009+msgs.AL001);
-			   		window.location.reload();
+			   		search();
 			   	} else {
 			   		alert(msgs.TX009+msgs.AL002);
 			   	}
@@ -332,7 +337,7 @@ function modalDeleteBtn(){
 		    
 		   	if(result == "success"){
 		   		alert(msgs.TX010+msgs.AL001);
-		   		window.location.reload();
+		   		search();
 		   	} else {
 		   		alert(msgs.TX010+msgs.AL002);
 		   	}
@@ -455,11 +460,7 @@ function messageCodeList(){
 				},
 				success: function(data){
 					var messageCodeListData = data.messageCodeList;
-					
-					console.log(messageCodeListData);
-					
 					$(".modalMessageCodeTable > tbody").find("tr").remove();
-					
 					$.each(messageCodeListData, function(i){
 						$(".modalMessageCodeTable > tbody").append("<tr><td><input type=radio name='selectMessageCode' value='"+messageCodeListData[i].msg_code+"'/></td><td>"+messageCodeListData[i].msg_code+"</td></tr>");
 					});

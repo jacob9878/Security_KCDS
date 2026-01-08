@@ -55,7 +55,11 @@
 	
 	<!-- 메시지 코드 리스트 추가--> 
 	<select id="selectMessageCodeList" resultType="MessagesVO">
-    	SELECT DISTINCT code
+    	SELECT code 
+    	<if test="language eq 0">,kor as msg</if>
+    	<if test="language eq 1">,eng as msg</if>
+    	<if test="language eq 2">,jp as msg</if>
+    	<if test="language eq 3">,cn as msg</if>
     	FROM messages
     	WHERE code like 'MN%'
 	</select>

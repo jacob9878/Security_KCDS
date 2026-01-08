@@ -10,20 +10,12 @@ $(function() {
 	 });
 	 
 	$("#pageNumList").change(function(){
-		var page = $("#page").val(),
-			listCount = $("#pageNumList option:selected").val();
-		
-		var form = document.getElementById("msgForm");
-		
-		document.getElementById("page").value = page;
-		
-		form.submit();
+		search();
 	});
 	
 	//등록 버튼
 	$("#msgRegistBtn").click(function(){
 		modalClear();
-		
 		$('#msgModal').modal('show');
 	});
 
@@ -48,7 +40,6 @@ $(function() {
 				
 				$(".modal-title").text(msgs.TX066+" " + msgs.TX009);
 				$("#modalRegistBtn").text("수정");
-				
 				$('#modalMsgCode').val(data[0].code);
 				$('#modalMsgCode').attr('disabled', true);
 				

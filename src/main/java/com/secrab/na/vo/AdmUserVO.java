@@ -56,4 +56,5 @@ public class AdmUserVO {
 	private String na_vaccine_db;
 	
 	private int na_pairmode;
+	private int language;
 }

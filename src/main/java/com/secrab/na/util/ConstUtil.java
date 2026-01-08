@@ -165,6 +165,12 @@ public class ConstUtil {
 	public static final String ADM_KEY="Key";
 	public static final String ADM_DATA="Data";
 	
+	//language
+	public static final int KOR=0;
+	public static final int ENG=1;
+	public static final int JP=2;
+	public static final int CN=3;
+	
 	public static String getCommand(String key) {
 		return getCommand(key, "");
 	}

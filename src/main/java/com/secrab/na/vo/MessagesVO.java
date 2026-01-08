@@ -9,6 +9,7 @@ import lombok.ToString;
 public class MessagesVO {
 
 	String code;
+	String msg;
 	int use_yn;
 	String kor;
 	String eng;

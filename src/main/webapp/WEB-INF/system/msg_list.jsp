@@ -101,19 +101,19 @@
 													<col width="15%" />
 													<col width="15%" />
 													<col width="15%" />
-													<col />
+													<col width="%"/>
 												</colgroup>
 												<thead>
 											          <tr class="title">
 											          	<th width="1%">&nbsp;</th>
 											            <th width="4%">${msgs.TX042}</th>
-											            <th width="4%">${msgs.TX242}</th>
+											            <th width="4%">${msgs.TX234}</th>
 											            <th width="4%">${msgs.TX098}</th>
 											            <th width="30%" id="text-left">${msgs.TX243}</th>
 											            <th width="15%" id="text-left">${msgs.TX244}</th>
 											            <th width="15%" id="text-left">${msgs.TX245}</th>
 											            <th width="15%" id="text-left">${msgs.TX246}</th>
-											            <th>${msgs.TX024}</th>
+											            <th width="%">${msgs.TX024}</th>
 											          </tr>
 											      </thead>
 											      <tbody>

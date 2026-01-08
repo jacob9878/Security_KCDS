@@ -1,18 +1,11 @@
 package com.secrab.na.controller.system;
 
 import java.io.IOException;
-import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import jakarta.annotation.Resource;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
-
-import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,8 +21,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
-import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.mapper.na.MessageMapper;
+import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.ConstUtil;
@@ -41,9 +34,14 @@ import com.secrab.na.vo.AdmUserVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuListVO;
 import com.secrab.na.vo.MenuVO;
-import com.secrab.na.vo.ReturnVO;
 import com.secrab.na.vo.MessagesVO;
 import com.secrab.na.vo.MsgListVO;
+import com.secrab.na.vo.ReturnVO;
+
+import jakarta.annotation.Resource;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpSession;
 
 
 @Controller
@@ -194,30 +192,22 @@ public class MenuController {
 	}
 	
 	@RequestMapping(value={"/menuRegist"}, method=RequestMethod.POST)
-	public ModelAndView menuRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> menu) throws Exception {
+	public @ResponseBody Map<String, String> menuRegistProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> menu) throws Exception {
 		String strResult = "fail";
+		Map<String, String> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Menu Insert Start");
-			
 			menuMapper.insMenu(menu);
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 			
 		} catch (Exception e) {
 			logger.error("Menu Insert Err " + e);
 		}
-		
+
+		retMap.put("result", strResult);
 		logger.info("Menu Insert End");
-		
-		return new ModelAndView("system/menu_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/menuModifyView"}, method=RequestMethod.POST)
@@ -239,57 +229,39 @@ public class MenuController {
 	}
 	
 	@RequestMapping(value={"/menuModify"}, method=RequestMethod.POST)
-	public ModelAndView menuModifyProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> menu) throws Exception {
+	public @ResponseBody Map<String, String> menuModifyProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> menu) throws Exception {
 		String strResult = "fail";
+		Map<String, String> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Menu Modify Start");
-			
 			menuMapper.uptMenu(menu);
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Menu Modify Err " + e);
 		}
-		
+
+		retMap.put("result", strResult);
 		logger.info("Menu Modify End");
-		
-		return new ModelAndView("system/menu_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/menuDelete"}, method=RequestMethod.POST)
-	public ModelAndView menuDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> menu) throws Exception {
+	public @ResponseBody Map<String, String> menuDeleteProcess (HttpServletRequest req, HttpServletResponse res, @RequestBody Map<String, Object> menu) throws Exception {
 		String strResult = "fail";
+		Map<String, String> retMap = new HashMap<>();
 		
 		try {
 			logger.info("Menu Delete Start");
-			
 			menuMapper.delMenu(menu);
-			
 			strResult = "success";
-			
-			JSONObject jsonObj = new JSONObject();
-			jsonObj.put("result", strResult);
-			
-			PrintWriter out = res.getWriter(); 
-			out.print(jsonObj.toJSONString());
-			out.flush();
-			out.close();
 		} catch (Exception e) {
 			logger.error("Menu Delete Err " + e);
 		}
-		
+
+		retMap.put("result", strResult);
 		logger.info("Menu Delete End");
-		
-		return new ModelAndView("system/menu_list");
+		return retMap;
 	}
 	
 	@RequestMapping(value={"/menuTopList"}, method= {RequestMethod.POST})
@@ -332,7 +304,7 @@ public class MenuController {
 			
 			MsgListVO msgListVO = new MsgListVO();
 			
-			msgListVO.setSelectMsgCode("2"); 		// 상위메뉴 : 1, 메뉴 : 2 
+			msgListVO.setLanguage(ConstUtil.KOR);
 			
 			messageCodeList = msgMapper.selectMessageCodeList(msgListVO);
 			map.put("messageCodeList", messageCodeList); 	 
