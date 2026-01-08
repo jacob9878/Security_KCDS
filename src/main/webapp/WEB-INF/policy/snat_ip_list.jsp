@@ -216,7 +216,7 @@
 													    <th>${msgs.TX098}</th>
 														<td>
 															<select id="selectNaSnatIpEnable" name="selectNaSnatIpEnable" class="form-control">
-																<option value="-1">${msgs.TX098}</option>
+																<option value="-1">${msgs.TX036}</option>
 																<option value="1" <c:if test="${snatIpListInfo.selectNaSnatIpEnable eq 1}">selected</c:if>>${msgs.TX099}</option>
 																<option value="0" <c:if test="${snatIpListInfo.selectNaSnatIpEnable eq 0}">selected</c:if>>${msgs.TX100}</option> 
 															</select>
@@ -390,7 +390,7 @@
 			                            </div>
 			                            <div class="listBox">
 			                            	<div class="page_count">
-											<div class="total_box">Total <c:out value="${snatIpListInfo.cdsCount}" /></div>  	
+											<div class="total_box">${msgs.TX033} <c:out value="${snatIpListInfo.cdsCount}" /></div>  	
 												<select class="page_box" id="cdsPageNumList" name="cdsListCount">
 													<option value="10" <c:out value="${snatIpListInfo.cdsListCount eq '10'?'selected':''}"/>>10${msgs.TX032}</option>
 													<option value="20" <c:out value="${snatIpListInfo.cdsListCount eq '20'?'selected':''}"/>>20${msgs.TX032}</option>
