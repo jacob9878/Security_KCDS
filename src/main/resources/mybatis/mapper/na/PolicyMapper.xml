@@ -127,11 +127,12 @@
 		FROM policy p 
 		JOIN policy_duplicate pd_ip 
 		ON p.policy_no = pd_ip.policy_idx 
-		AND pd_ip.type=1 
+		AND pd_ip.type=1
 		JOIN policy_duplicate pd_port
 		ON p.policy_no = pd_port.policy_idx 
 		AND pd_port.type=2 
 		WHERE p.direct = #{connection_dir}
+		AND p.use_yn = 1
 		AND pd_ip.value in
 		<foreach collection="src_ip" item="sip" open="(" separator="," close=")">
 	        #{sip}
@@ -371,6 +372,7 @@
 		AND pd_port.type=2 
 		WHERE p.policy_no != #{idx}
 		AND p.direct = #{connection_dir}
+		AND p.use_yn=1
 	   <if test="protocol != null and protocol != 'udp'">and p.protocol != 'udp'</if>
 	   <if test="protocol != null and protocol == 'udp'">and p.protocol = 'udp'</if>
 		AND IF( p.proxy_port =0 , pd_port.value, p.proxy_port) IN

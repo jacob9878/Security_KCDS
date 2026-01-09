@@ -3166,3 +3166,7 @@ input[type='number'] {
 .dashboard_time_na {
     color: #7f4d28;
 }
+/* 정책관리 더블 클릭 이벤트 */ 
+.dbclick{
+	text-decoration: underline;
+}

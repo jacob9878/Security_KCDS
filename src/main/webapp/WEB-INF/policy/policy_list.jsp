@@ -216,8 +216,8 @@
 																		<c:if test="${policyList.use_yn eq '0'}">${msgs.TX100}</c:if>
 																		<c:if test="${policyList.use_yn eq '1'}">${msgs.TX099}</c:if>
 																	</td>
-																	<!-- 사용여부 -->
-																	<td><c:out value="${policyList.name}" /></td>
+																	<!-- 정책이름 -->
+																	<td><span class="dbclick"><c:out value="${policyList.name}" /></span></td>
 																	<td>
 																		<c:if test="${policyList.flow_out != '2' and policyList.flow_in eq '2'}">${msgs.TX095}</c:if>
 																		<c:if test="${policyList.flow_in != '2' and policyList.flow_out eq '2'}">${msgs.TX094}</c:if>

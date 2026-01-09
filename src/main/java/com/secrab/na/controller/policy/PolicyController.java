@@ -943,9 +943,6 @@ public class PolicyController {
 			}
 			policy.replace("b_port", parseList(policy.get("b_port").toString()));
 			policy.replace("src_ip", parseList(policy.get("src_ip").toString()));
-			logger.info(policy.get("proxy_port").toString());
-			
-			logger.info(policy.get("proxy_port").toString());
 			//정책 중복여부 체크
 			if ( !policy.get("tabId").toString().equals("cdsPolicy") ) {
 				policy_exist = policyMapper.checkPolicyInfo(policy);
@@ -960,9 +957,8 @@ public class PolicyController {
 	            retMap.put("result", "fail");
         		retMap.put("msg", "sip");
 	        } else {
-	        	logger.info("policy_exist>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"+policy);
 	        	policy_exist = policyMapper.checkPolicyProxyport(policy);
-	        	logger.info("policy_exist>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"+policy_exist);
+	        	logger.debug("policy_exist>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"+policy_exist);
 	        	if ( policy_exist > 0 ) {
 	        		retMap.put("result", "fail");
 	        		retMap.put("msg", "proxy_port");

@@ -220,7 +220,7 @@ function clickListCheckboxEventHN(obj, name) {
     var isChecked = $checkbox.prop('checked');
 
 	// 체크박스를 직접 클릭한 경우는 무시 (중복처리 방지)
-    if (event && $(event.target).is("input[type='checkbox']")) {
+    if (event && ($(event.target).is("input[type='checkbox']") || $(event.target).is(".dbclick"))) {
         return;
     }
 

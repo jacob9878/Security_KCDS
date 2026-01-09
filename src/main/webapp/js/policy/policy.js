@@ -53,6 +53,14 @@ $(document).ready(function (){
 	
 	var tabId = $("#tabId").val().replace("#","");
 	$("#tab"+tabId).click();
+	
+	//정책 이름 클릭 시 수정 팝업 호출
+	$(".dbclick").dblclick(function(){
+		var tabId = $("#tabId").val().replace("#","");
+		$("input:checkbox[name=select"+tabId+"No]").prop("checked", false);
+		$(this).closest("tr").find("input[name='select"+tabId+"No']").prop("checked", true);
+		$(".modifybtn").trigger("click");
+	});
 });
 
 //filter_mime 삭제
@@ -163,7 +171,7 @@ $(function() {
 		modalClear();
 		$('#policyModal').modal('show');
 	});
-
+	
 	//수정 버튼
 	$(".modifybtn").click(function(){
 		modalClear();

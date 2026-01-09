@@ -151,6 +151,7 @@
 			    AND proxy_ip = #{b_ip}
 			    AND proxy_port = #{b_port}
 			    AND policy_no != #{idx}
+			    AND enabled = 1
 		) AS isExist
 	</select>
 	
