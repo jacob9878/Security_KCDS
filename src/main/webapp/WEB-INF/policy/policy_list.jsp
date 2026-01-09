@@ -156,11 +156,11 @@
 													<col width="4%" />
 													<col width="4%" />
 													<col width="4%" />
-													<col width="%" />
+													<col width="17%" />
 													<col width="4%" />
-													<col width="4%" />
-													<col width="6%" />
-													<col width="6%" />
+													<col width="5%" />
+													<col width="8%" />
+													<col width="8%" />
 													<col width="8%" />
 													<col width="8%" /> 
 													<col width="4%" />
@@ -176,11 +176,11 @@
 											            <th width="4%">${msgs.TX170}<br/>${msgs.TX042}</th>
 											            <th width="4%">${msgs.TX071}</th>
 											            <th width="4%">${msgs.TX098}</th>
-											            <th width="%">${msgs.TX170}${msgs.TX101}</th>
+											            <th width="17%">${msgs.TX170}${msgs.TX101}</th>
 											            <th width="4%">${msgs.TX082}</th>
-											            <th width="4%">${msgs.TX107}</th>
-											            <th width="6%">${msgs.TX095}${msgs.TX121}</th>
-											            <th width="6%">${msgs.TX094}${msgs.TX121}</th>
+											            <th width="5%">${msgs.TX107}</th>
+											            <th width="8%">${msgs.TX095}${msgs.TX121}</th>
+											            <th width="8%">${msgs.TX094}${msgs.TX121}</th>
 											            <th width="8%">${msgs.TX077}</th>
 											            <th width="8%">${msgs.TX171} ${msgs.TX175}</th>
 											            <th width="4%">${msgs.TX171}<br/>${msgs.TX174}</th>
@@ -191,60 +191,60 @@
 											          </tr>
 											      </thead>
 											      <tbody>
-												<c:choose>
-													<c:when test="${policyListInfo.count eq 0 }">
-														<tr>
-															<td colspan="12" class="nosearch_row">${msgs.TX022}</td>
-														</tr>
-													</c:when>
-													<c:otherwise>
-														<c:set var="index" value="${1 + ((policyListInfo.page - 1) * policyListInfo.listCount)}"/>
-														<c:forEach var="policyList" items="${policyListInfo.policyList}" varStatus="policy" >
-															<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListCheckboxEventHN(this, "selectcommonPolicyNo")'class="<c:if test='${policyList.is_copied eq 1}'>copied-row</c:if>">
-																<td class="hiddenRadio"><input type="checkbox" class="hiddenRadio" name="selectcommonPolicyNo" value="${policyList.policy_no}"></td>
-																<td><c:out value="${index}" /></td>
-																<td><c:out value="${policyList.policy_no}" /></td>
-																<!-- 접속방향 -->
-																<c:if test="${policyList.direct eq '1'}">
-																	<td class="colorTdH">H->N</td>
-																</c:if>
-																<c:if test="${policyList.direct eq '2'}">
-																	<td class="colorTdN">N->H</td>
-																</c:if>
-																<!-- 사용여부 -->
-																<td>
-																	<c:if test="${policyList.use_yn eq '0'}">${msgs.TX100}</c:if>
-																	<c:if test="${policyList.use_yn eq '1'}">${msgs.TX099}</c:if>
-																</td>
-																<!-- 사용여부 -->
-																<td><c:out value="${policyList.name}" /></td>
-																<td>
-																	<c:if test="${policyList.flow_out != '2' and policyList.flow_in eq '2'}">${msgs.TX095}</c:if>
-																	<c:if test="${policyList.flow_in != '2' and policyList.flow_out eq '2'}">${msgs.TX094}</c:if>
-																	<c:if test="${policyList.flow_in != '2' and policyList.flow_out != '2'}">${msgs.TX093}</c:if>
-																	<c:if test="${policyList.flow_in eq '2' and policyList.flow_out eq '2'}">-</c:if>
-																</td>
-																<td><c:out value="${policyList.protocol_text}" /></td>
-																<td><c:out value="${policyList.flow_out_ver}" /></td>
-																<td><c:out value="${policyList.flow_in_ver}" /></td>
-																<td class="tdEllipsis tooltip-col" data-tooltip="${policyList.s_ip}"><c:out value="${policyList.s_ip}" /></td>
-																<td><c:out value="${policyList.b_ip}" /></td>
-																<td><c:out value="${policyList.b_port}" /></td>
-																<td><c:out value="${policyList.src_options_text}" escapeXml="false"/></td>
-																<td><c:out value="${policyList.d_ip}" /></td>
-																<c:if test="${policyList.d_port eq '0'}">
-																	<td><c:out value="${policyList.b_port}" /></td>
-																</c:if>
-																<c:if test="${policyList.d_port != '0'}">
-																	<td><c:out value="${policyList.d_port}" /></td>
-																</c:if>
-																<td><c:out value="${policyList.dst_options_text}" escapeXml="false"/></td>
-																<td><input type="hidden" name="is_copied" value="${policyList.is_copied}"/></td>
+													<c:choose>
+														<c:when test="${policyListInfo.count eq 0 }">
+															<tr>
+																<td colspan="12" class="nosearch_row">${msgs.TX022}</td>
 															</tr>
-															<c:set var="index" value="${index+1}"/>
-														</c:forEach>
-													</c:otherwise>
-												</c:choose>
+														</c:when>
+														<c:otherwise>
+															<c:set var="index" value="${1 + ((policyListInfo.page - 1) * policyListInfo.listCount)}"/>
+															<c:forEach var="policyList" items="${policyListInfo.policyList}" varStatus="policy" >
+																<tr onMouseOver="mouseOverListRowHN(this);" onMouseOut="mouseOutListRowHN(this);" onclick='clickListCheckboxEventHN(this, "selectcommonPolicyNo")'class="<c:if test='${policyList.is_copied eq 1}'>copied-row</c:if>">
+																	<td class="hiddenRadio"><input type="checkbox" class="hiddenRadio" name="selectcommonPolicyNo" value="${policyList.policy_no}"></td>
+																	<td><c:out value="${index}" /></td>
+																	<td><c:out value="${policyList.policy_no}" /></td>
+																	<!-- 접속방향 -->
+																	<c:if test="${policyList.direct eq '1'}">
+																		<td class="colorTdH">H->N</td>
+																	</c:if>
+																	<c:if test="${policyList.direct eq '2'}">
+																		<td class="colorTdN">N->H</td>
+																	</c:if>
+																	<!-- 사용여부 -->
+																	<td>
+																		<c:if test="${policyList.use_yn eq '0'}">${msgs.TX100}</c:if>
+																		<c:if test="${policyList.use_yn eq '1'}">${msgs.TX099}</c:if>
+																	</td>
+																	<!-- 사용여부 -->
+																	<td><c:out value="${policyList.name}" /></td>
+																	<td>
+																		<c:if test="${policyList.flow_out != '2' and policyList.flow_in eq '2'}">${msgs.TX095}</c:if>
+																		<c:if test="${policyList.flow_in != '2' and policyList.flow_out eq '2'}">${msgs.TX094}</c:if>
+																		<c:if test="${policyList.flow_in != '2' and policyList.flow_out != '2'}">${msgs.TX093}</c:if>
+																		<c:if test="${policyList.flow_in eq '2' and policyList.flow_out eq '2'}">-</c:if>
+																	</td>
+																	<td><c:out value="${policyList.protocol_text}" /></td>
+																	<td><c:out value="${policyList.flow_out_ver}" /></td>
+																	<td><c:out value="${policyList.flow_in_ver}" /></td>
+																	<td class="tdEllipsis tooltip-col" data-tooltip="${policyList.s_ip}"><c:out value="${policyList.s_ip}" /></td>
+																	<td><c:out value="${policyList.b_ip}" /></td>
+																	<td><c:out value="${policyList.b_port}" /></td>
+																	<td><c:out value="${policyList.src_options_text}" escapeXml="false"/></td>
+																	<td><c:out value="${policyList.d_ip}" /></td>
+																	<c:if test="${policyList.d_port eq '0'}">
+																		<td><c:out value="${policyList.b_port}" /></td>
+																	</c:if>
+																	<c:if test="${policyList.d_port != '0'}">
+																		<td><c:out value="${policyList.d_port}" /></td>
+																	</c:if>
+																	<td><c:out value="${policyList.dst_options_text}" escapeXml="false"/></td>
+																	<td><input type="hidden" name="is_copied" value="${policyList.is_copied}"/></td>
+																</tr>
+																<c:set var="index" value="${index+1}"/>
+															</c:forEach>
+														</c:otherwise>
+													</c:choose>
 												</tbody>
 											</table>
 	                          			</div>

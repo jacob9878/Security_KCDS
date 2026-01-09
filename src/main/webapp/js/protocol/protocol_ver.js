@@ -433,7 +433,9 @@ function getL7Protocol( l4Protocol, l7Protocol, selecteKey){
 			$("#"+l7Protocol).find("option").remove().end().append("<option value=''>"+msgs.TX041+"</option>");
 			var protocolData = result.codeList;
 			$.each(protocolData, function(i){
-				$("#"+l7Protocol).append("<option value='"+protocolData[i].msg_code+"' "+(protocolData[i].msg_code == selecteKey? "selected" : "")+">"+protocolData[i].msg_code+"</option>")
+				if ( protocolData[i].msg_code != 'DSCMS'){ // DSCMS의 경우 Accept만 등록할수 있도록 하기 위해 추가
+					$("#"+l7Protocol).append("<option value='"+protocolData[i].msg_code+"' "+(protocolData[i].msg_code == selecteKey? "selected" : "")+">"+protocolData[i].msg_code+"</option>")
+				}
 			});
 		}
 	});

@@ -3075,7 +3075,7 @@ tr.modalSubTitle.modalSvrKeySubTitle.modalSrcIpTitle{
 	text-overflow: ellipsis;
     white-space: nowrap;
     overflow: hidden;
-    max-width: 165px;
+    max-width: 135px;
 }
 td.tooltip-col {
     cursor: help;

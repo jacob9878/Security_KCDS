@@ -62,7 +62,9 @@
 													<select id="selectL7Protocol" name="selectL7Protocol" class="form-control form-control12 l7Selectbox">
 													  <option value="">${msgs.TX036}</option>
 													  <c:forEach var="l7Options" items="${protocolVerListInfo.l7ProtocolCodeList}" varStatus="l7Opt" >
-													  		<option value="<c:out value="${l7Options.msg_code}" />" <c:if test="${l7Options.msg_code == protocolVerListInfo.selectL7Protocol}">selected</c:if>><c:out value="${l7Options.msg_code}" /></option>
+													  		<c:if test="${l7Options.msg_code != 'DSCMS'}"><!-- DSCMS의 경우 Accept만 등록할수 있도록 하기 위해 추가 -->
+													  			<option value="<c:out value="${l7Options.msg_code}" />" <c:if test="${l7Options.msg_code == protocolVerListInfo.selectL7Protocol}">selected</c:if>><c:out value="${l7Options.msg_code}" /></option>
+													  		</c:if>
 									        			</c:forEach>
 													</select>
 										    	</td>
