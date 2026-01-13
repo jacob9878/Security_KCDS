@@ -74,33 +74,20 @@ function modalProcessChkBtn(){
 			}
 		},
 		success: function(responseData) {
-			if(server < 2) { //cds
-				var myJObject = eval(responseData);
-				var result = myJObject.result,
-					outResult = myJObject.outResult;
-				
-				if ( result==outResult && result == "ok" ){
-					alert(msgs.TX069+" "+msgs.TX004);
-				} else if ( result==outResult && result == "ng" ){
-					alert(msgs.TX069+" "+ msgs.TX004 + "\n" + msgs.DI014 + "\n" + msgs.DI015);
-				} else {
-					alert(msgs.TX069+" "+msgs.TX005 + "\n" + msgs.DI016 + "Reason > H : "+ result +" / N : "+outResult);
-				}
-				
-				$(".integrityLodingDiv").hide();
-				$("#integrityLogChkBtn").show();
+			var myJObject = eval(responseData);
+			var result = myJObject.result,
+				outResult = myJObject.outResult;
+			
+			if ( result== "ok" && outResult == "ok" ){
+				alert(msgs.TX069+" "+msgs.TX004);
+			} else if ( result == "ng" && outResult == "ng" ){
+				alert(msgs.TX069+" "+ msgs.TX004 + "\n" + msgs.DI014 + "\n" + msgs.DI015);
 			} else {
-				var myJObject = eval(responseData);
-				var result = myJObject.result;
-				
-				if ( result == "ok" ){
-					alert(msgs.TX069+" "+msgs.TX004);
-				} else if ( result == "ng" ){
-					alert(msgs.TX069+" "+ msgs.TX004 + "\n" + msgs.DI014 + "\n" + msgs.DI015);
-				} else{
-					alert(msgs.TX069+" "+ msgs.TX005 + "\n" + msgs.DI016 + "Reason>"+result);
-				}
+				alert(msgs.TX069+" "+msgs.TX005 + "\n" + msgs.DI016 + "Reason > H : "+ result +" / N : "+outResult);
 			}
+			
+			$(".integrityLodingDiv").hide();
+			$("#integrityLogChkBtn").show();
 			search();
 		}
 	});

@@ -363,7 +363,6 @@ public class IntegrityLogController {
 				strResult = jsonObject.get("result").toString();
 				jsonObject = (JSONObject) jsonParser.parse(out);
 				outResult= jsonObject.get("result").toString();
-				logger.info("result toString : " + strResult+"/ out : "+outResult);
 				if(strResult.equals("fail")) {
 					elasticService.insertElsLogs(ConstUtil.ES_INTEGRITY, ConstUtil.NA, 
 							ElasticLogVO.builder().level(ConstUtil.INFO).node(1).location(ConstUtil.LOC_H)
