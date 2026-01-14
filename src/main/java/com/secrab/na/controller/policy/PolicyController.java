@@ -251,7 +251,7 @@ public class PolicyController {
 										}
 									}
 								}catch (Exception e) {
-									logger.error("CDS DB Connect Fail!");
+									logger.error("CDS DB Connect Fail! (1)");
 									e.printStackTrace();
 								}
 								
@@ -301,7 +301,7 @@ public class PolicyController {
 								try {
 									cdsTotalCount = cdsPolicyMapper.selectPolicyCnt(vo);
 								}catch (Exception e) {
-									logger.error("CDS DB Connect Fail!");
+									logger.error("CDS DB Connect Fail!(2)");
 								}
 								cdsTotalPages = (cdsTotalCount%vo.getCdsListCount()) > 0 ? (cdsTotalCount/vo.getCdsListCount()) + 1 : (cdsTotalCount/vo.getCdsListCount());
 								if ( cdsTotalPages < vo.getCdsPage() ) {
@@ -316,9 +316,8 @@ public class PolicyController {
 							try {
 								cdsPolicyList =  cdsPolicyMapper.selectPolicy(vo);
 							}catch (Exception e) {
-								logger.error("CDS DB Connect Fail!");
+								logger.error("CDS DB Connect Fail!(3)");
 							}
-	
 							//공통 정책 리스트 생성
 							for (int i = 0; i < commonPolicyList.size(); i++) {
 								PolicyVO pVO = commonPolicyList.get(i);
@@ -343,7 +342,7 @@ public class PolicyController {
 												}
 											}
 										}catch (Exception e) {
-											logger.error("CDS DB Connect Fail!");
+											logger.error("CDS DB Connect Fail!(4)");
 										}
 								}
 								//출발지 , 목적지 Option 텍스트 생성
@@ -384,13 +383,17 @@ public class PolicyController {
 								l7Code.put("grp_name", vo.getSelectL4Protocol());
 								vo.setL7ProtocolList(codeMapper.selectCodeLists(l7Code));
 							}
-							vo.setSrcProtocolList(cdsCodeMapper.selectPolicyCodeList("SRC_PROTOCOL"));
-							vo.setDstProtocolList(cdsCodeMapper.selectPolicyCodeList("DST_PROTOCOL"));
+							try {
+								vo.setSrcProtocolList(cdsCodeMapper.selectPolicyCodeList("SRC_PROTOCOL"));
+								vo.setDstProtocolList(cdsCodeMapper.selectPolicyCodeList("DST_PROTOCOL"));
+							}catch (Exception e) {
+								logger.error("CDS DB Connect Fail! (5)");
+							}
 							vo.setLogList(codeMapper.selectPolicyCodeList("LOG_MASK"));
 						}
 						catch( Exception e) {
 							logger.error("policyListInfo ERROR");
-							e.getStackTrace();
+							e.printStackTrace();
 							mav.setViewName("error/405");
 						}
 						mav.addObject("policyListInfo", vo);
@@ -497,6 +500,7 @@ public class PolicyController {
 				}
 			}
 		} catch (Exception e) {
+			logger.error("getEndPointOptionText error "+e.getMessage());
 			e.printStackTrace();
 		}
 		return str.toString();
