@@ -52,8 +52,8 @@ public class ServerStateController {
 	private static String naNDisk = "0/0";
 	private static String naNMemory = "0/0";
 
-	private static String naHTime = "";
-	private static String naNTime = "";
+	private static String naHTime = "unknown";
+	private static String naNTime = "unknown";
 	
 	private static String cdsHResult = "fail";
 	private static String cdsHCpu = "0/0.0";
@@ -63,8 +63,8 @@ public class ServerStateController {
 	private static String cdsNCpu = "0/0.0";
 	private static String cdsNDisk = "0/0";
 	private static String cdsNMemory = "0/0";
-	private static String cdsHTime = "";
-	private static String cdsNTime = "";
+	private static String cdsHTime = "unknown";
+	private static String cdsNTime = "unknown";
 	
 	private static String inTcp = "0";
 	private static String inUdp = "0";

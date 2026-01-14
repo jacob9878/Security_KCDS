@@ -3158,6 +3158,7 @@ input[type='number'] {
 .dashboard_time {
     font-size: 10px !important;
     font-weight: 600;
+    min-height: 14px;
 }
 
 .dashboard_time_cds {

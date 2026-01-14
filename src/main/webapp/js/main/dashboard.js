@@ -13,12 +13,11 @@ $(document).ready(function (){
 	}, 3000);
 	
 	 var windowWidth = $(window).width();
-    $('.content-wrapper').css('height', (windowWidth > 1800 ? "100%" : "138%") );
-    $('.left-content, .right-content').css('overflow-y', (windowWidth > 1800 ?  "hidden": "auto") );
+    $('.left-content, .right-content').css('height', (windowWidth > 1800 ? "100%" : "138%") );
+    $('.content-wrapper').css('overflow-y', (windowWidth > 1800 ?  "hidden": "auto") );
 
     $(window).resize(function(){ // 창 크기 변경 시 재계산
     	$('.left-content, .right-content').css('height', ($(window).width() > 1800 ? "100%" : "138%") );
-    	console.log("test");
     	$('.content-wrapper').css('overflow-y', ($(window).width() > 1800 ?  "hidden": "auto") );
     });
 });
@@ -1134,7 +1133,7 @@ function realTimePieOutChart(naPairmode) {
 		        const g = svg.append("g")
 			        .attr("transform",`translate(${svgDimensions.width / 2}, ${svgDimensions.height / 2})`);
 				const pie = d3.pie().sort(null);
-				const arc = d3.arc().innerRadius(42).outerRadius(radius);
+				const arc = d3.arc().innerRadius(32).outerRadius(radius);
 				const arcs = g.selectAll("arc")
 					.data(pie(data))
 					.enter()
@@ -1152,7 +1151,7 @@ function realTimePieOutChart(naPairmode) {
 				const g2 = svg2.append("g")
 					.attr("transform",`translate(${svgDimensions.width2 / 2}, ${svgDimensions.height2 / 2})`);
 				const pie2 = d3.pie().sort(null);
-				const arc2 = d3.arc().innerRadius(29).outerRadius(radius2);
+				const arc2 = d3.arc().innerRadius(19).outerRadius(radius2);
 				const arcs2 = g2.selectAll("arc")
 					.data(pie2(data2))
 					.enter()
@@ -1186,7 +1185,7 @@ function realTimePieOutChart(naPairmode) {
 		        const g = svg.append("g")
 			        .attr("transform",`translate(${svgDimensions.width / 2}, ${svgDimensions.height / 2})`);
 				const pie = d3.pie().sort(null);
-				const arc = d3.arc().innerRadius(52).outerRadius(radius);
+				const arc = d3.arc().innerRadius(42).outerRadius(radius);
 				const arcs = g.selectAll("arc")
 					.data(pie(data))
 					.enter()
@@ -1260,7 +1259,7 @@ function dashboard(){
 				outConnSocket = addComma(responseData.outConnSocket),
 				outConnEtc = addComma(responseData.outConnEtc);
 				
-			$(".naHTime").text(responseData.naHTime);
+			$(".naHTime").text((responseData.naHTime == '' ? 'unknown' : responseData.naHTime));
 			$(".naNTime").text(responseData.naNTime);
 			$(".cdsHTime").text(responseData.cdsHTime);
 			$(".cdsNTime").text(responseData.cdsNTime);
