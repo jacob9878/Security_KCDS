@@ -11,6 +11,16 @@ $(document).ready(function (){
 	setInterval(function(){ 
 		dashboard();
 	}, 3000);
+	
+	 var windowWidth = $(window).width();
+    $('.content-wrapper').css('height', (windowWidth > 1800 ? "100%" : "138%") );
+    $('.left-content, .right-content').css('overflow-y', (windowWidth > 1800 ?  "hidden": "auto") );
+
+    $(window).resize(function(){ // 창 크기 변경 시 재계산
+    	$('.left-content, .right-content').css('height', ($(window).width() > 1800 ? "100%" : "138%") );
+    	console.log("test");
+    	$('.content-wrapper').css('overflow-y', ($(window).width() > 1800 ?  "hidden": "auto") );
+    });
 });
 
 var duration = 1000;

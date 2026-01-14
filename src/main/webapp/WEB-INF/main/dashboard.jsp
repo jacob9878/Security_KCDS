@@ -26,7 +26,7 @@
 			
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
-			<div class="content-wrapper" style="overflow: hidden;">
+			<div class="content-wrapper">
 				<section class="left-content">
 					<div class="dashboardMargin">
 						<h3 class="box-title box-title2">${msgs.TX225}<img src="/img/icon-high.png"/></h3>

@@ -418,6 +418,7 @@ li.treeview.focus > a > .tree_drop {
 	height: 100%;
 	display: inline-block;
 }
+
 .left-content {
 	float: left;
 	background-color: #f1f0e8;
@@ -2176,7 +2177,7 @@ p.top_na {
 	background-color: #e0e8ea;
 }
 .dashboardSectionDiv2 {
-	height: 49%;
+	height: 44%;
 }
 .dashboardSectionDiv li {
 	display: inline-block;
@@ -2272,7 +2273,7 @@ p.top_na {
 .dashboardConnDiv li {
 	width: 13%;
     text-align: center;
-    min-width: 105px;
+    min-width: 104px;
 }
 .dashboardConnDiv li:nth-child(1) > p {
 	color: #2d99dc;
