@@ -290,8 +290,8 @@
 											    <th>${msgs.TX098}</th>
 											    <td>
 											    	<select id="selectNaPolicyUse" name="selectPolicyUse" class="form-control">
-													  <option value="0">${msgs.TX036}</option>
-													  <option value="2" <c:if test="${policyListInfo.selectPolicyUse eq 2}">selected</c:if>>${msgs.TX100}</option>
+													  <option value="-1">${msgs.TX036}</option>
+													  <option value="0" <c:if test="${policyListInfo.selectPolicyUse eq 2}">selected</c:if>>${msgs.TX100}</option>
 													  <option value="1" <c:if test="${policyListInfo.selectPolicyUse eq 1}">selected</c:if>>${msgs.TX099}</option>
 													</select>
 											    </td>
