@@ -834,7 +834,12 @@ public class PolicyController {
 				pVO.setProxy_options(pVO.getDst_options());
 				//싱글 모드일때 CDS DB정보 불러와서 리스트 조합
 				if (userVO.getNa_pairmode() == ConstUtil.SINGLE_MODE && reqMap.get("tabId").toString().equals("#commonPolicy")) {
-						List<PolicyVO> cdsPolicyList =  cdsPolicyMapper.selectPolicyModifyView(reqMap);
+						List<PolicyVO> cdsPolicyList = new ArrayList<>();  
+						try{
+							cdsPolicyList = cdsPolicyMapper.selectPolicyModifyView(reqMap);
+						}catch(Exception e) {
+							logger.error("CDS DB Connect error"+e.getMessage());
+						}
 						if ( cdsPolicyList.size() > 0) {
 							//접속 방향에 따라 넣어야할 데이터가 달라짐
 							if ( pVO.getDirect() == ConstUtil.CONN_HN) {

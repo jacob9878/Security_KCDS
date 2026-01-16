@@ -1260,7 +1260,6 @@ function dashboard(){
 				outConnEtc = addComma(responseData.outConnEtc);
 				
 			$(".naHTime").text((responseData.naHTime == '' ? 'unknown' : responseData.naHTime));
-			$(".naNTime").text(responseData.naNTime);
 			$(".cdsHTime").text(responseData.cdsHTime);
 			$(".cdsNTime").text(responseData.cdsNTime);
 			/* cds */
@@ -1307,6 +1306,7 @@ function dashboard(){
 			/* out */
 			if(naPairmode > 0) {
 				$(".outStatusTable > tbody > tr:nth-child(2)").show();
+				$(".naNTime").text(responseData.naNTime);
 				
 				if(naOutResult != "fail"){ //정상
 					$(".naOutResult > .states").append("<p class='state_na'></p><p class='state_back'><span class='state_success'></span></p>");
