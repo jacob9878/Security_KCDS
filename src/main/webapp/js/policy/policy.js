@@ -1016,7 +1016,7 @@ function modalRegistBtn(){
 	}
 	
 	if ( !sni ){
-		objArr.push({ key : "IPV46DOMAINDST_PATTERN", value : dst_ip, min:1, max:32, text:msgs.TX079 });
+		objArr.push({ key : "IPV46DOMAINDST_PATTERN", value : dst_ip, min:1, max:256, text:msgs.TX079 });
 	}
 	var retObj = nullChk(objArr);
 	if (!retObj.ret){
