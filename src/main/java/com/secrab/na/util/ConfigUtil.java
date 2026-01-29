@@ -1,10 +1,12 @@
 package com.secrab.na.util;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.nio.charset.Charset;
@@ -14,6 +16,14 @@ import java.nio.file.Paths;
 import java.util.HashMap;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.jcraft.jsch.Channel;
+import com.jcraft.jsch.ChannelExec;
+import com.jcraft.jsch.JSch;
+import com.jcraft.jsch.JSchException;
+import com.jcraft.jsch.Session;
 import com.secrab.na.crypt.Base64;
 import com.secrab.na.crypt.KISA_SEED_CBC;
 
@@ -23,7 +33,8 @@ import com.secrab.na.crypt.KISA_SEED_CBC;
  *
  */
 public class ConfigUtil {
-
+	private static Logger logger = LoggerFactory.getLogger(ConfigUtil.class);
+	
 	private static String MARIA_FILE_NAME = ConstUtil.CONFIG_DIR+ConstUtil.CONFIG_MARIA;
 	private static String MARIA_ROOT_FILE_NAME = ConstUtil.CONFIG_DIR+ConstUtil.CONFIG_MARIA_ROOT;
 	private static String ELASTIC_FILE_NAME = ConstUtil.CONFIG_DIR+ConstUtil.CONFIG_ELASTIC;
@@ -303,6 +314,124 @@ public class ConfigUtil {
 		}
 		
 		return result;
+	}
+	
+	/**
+	 * 서버 ssh 접속 excute
+	 */
+	public static String sshExec(String ip, String user, String pswd, String cmd) {
+	    Session session = null;
+	    ChannelExec channel = null;
+
+	    try {
+	        JSch jsch = new JSch();
+	        session = jsch.getSession(user, ip, 22);
+	        session.setPassword(pswd);
+	        session.setConfig("StrictHostKeyChecking", "no");
+	        session.connect(10_000);
+
+	        channel = (ChannelExec) session.openChannel("exec");
+	        channel.setCommand("sh -lc " + quoteForSh(cmd));
+
+	        // stdout / stderr 받기
+	        InputStream in = channel.getInputStream();
+	        InputStream err = channel.getErrStream();
+
+	        channel.connect(10_000);
+
+	        String stdout = readAll(in);
+	        String stderr = readAll(err);
+
+	        // 명령 종료 대기 (exitStatus -1 방지)
+	        while (!channel.isClosed()) {
+	            Thread.sleep(50);
+	        }
+	        int exit = channel.getExitStatus();
+
+	        // exit != 0 이어도 stdout은 리턴해주는 게 디버깅/판단에 유리함
+	        // 필요하면 stderr도 포함
+	        if (exit != 0 && (stdout == null || stdout.isBlank())) {
+	            return (stderr == null || stderr.isBlank()) ? "fail" : stderr;
+	        }
+	        return stdout == null ? "" : stdout;
+
+	    } catch (JSchException e) {
+	        String m = String.valueOf(e.getMessage()).toLowerCase();
+	        if (m.contains("auth fail") || m.contains("authentication failed")) {
+	            throw new RuntimeException("SSH_AUTH_FAIL", e);
+	        }
+	        // 연결 실패를 구분하고 싶으면 여기서 SSH_CONNECT_FAIL 같은 걸로 던져도 됨
+	        return "fail";
+	    } catch (Exception e) {
+	        return "fail";
+	    } finally {
+	        if (channel != null) channel.disconnect();
+	        if (session != null) session.disconnect();
+	    }
+	}
+
+	// util
+	private static String readAll(InputStream is) throws IOException {
+	    if (is == null) return "";
+	    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+	    byte[] buf = new byte[4096];
+	    int n;
+	    while ((n = is.read(buf)) != -1) {
+	        baos.write(buf, 0, n);
+	    }
+	    return baos.toString(StandardCharsets.UTF_8);
+	}
+
+
+
+
+	// 쉘 안전 quoting (단일따옴표 처리 포함)
+	public static String shQuote(String s) {
+	    if (s == null) return "''";
+	    return "'" + s.replace("'", "'\"'\"'") + "'";
+	}
+	
+	/**
+	 * sh -lc 인자용 안전 quoting
+	 */
+	private static String quoteForSh(String s) {
+	    // ' 를 '\'' 로 치환하고 전체를 '...'로 감싸기
+	    return "'" + s.replace("'", "'\"'\"'") + "'";
+	}
+	
+	/**
+	 * 스트림을 끝까지 읽되, 전체 timeout을 넘기면 중단
+	 */
+	private static String readAllWithTimeout(InputStream in, long timeoutMs, long start, Channel channel) throws IOException {
+	    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+	    byte[] buf = new byte[4096];
+
+	    while (true) {
+	        while (in.available() > 0) {
+	            int n = in.read(buf);
+	            if (n < 0) return baos.toString(StandardCharsets.UTF_8);
+	            baos.write(buf, 0, n);
+	        }
+
+	        // 채널이 닫혔고 더 읽을 게 없으면 종료
+	        if (channel.isClosed()) {
+	            // 남은 데이터 한 번 더
+	            while (in.available() > 0) {
+	                int n = in.read(buf);
+	                if (n < 0) break;
+	                baos.write(buf, 0, n);
+	            }
+	            break;
+	        }
+
+	        if (System.currentTimeMillis() - start > timeoutMs) {
+	            throw new IOException("Stream read timeout");
+	        }
+
+	        try { Thread.sleep(30); } catch (InterruptedException ignored) {}
+	    }
+
+	    return baos.toString(StandardCharsets.UTF_8);
 	}
 	
 	/**

@@ -6,10 +6,12 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -18,6 +20,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.Trigger;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskScheduler;
 import org.springframework.scheduling.support.PeriodicTrigger;
 import org.springframework.stereotype.Component;
@@ -25,11 +28,13 @@ import org.springframework.stereotype.Component;
 import com.secrab.na.elastic.ElasticService;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.cds.CdsCodeMapper;
+import com.secrab.na.mapper.na.DbBackupMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MessageMapper;
 import com.secrab.na.mapper.na.ProxyConfigMapper;
 import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
+import com.secrab.na.util.BackupUtil;
 import com.secrab.na.util.CommonUtil;
 import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
@@ -37,6 +42,7 @@ import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmPolicyVO;
 import com.secrab.na.vo.AdmUserVO;
+import com.secrab.na.vo.DbBackupManagementVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MessagesVO;
 import com.secrab.na.vo.SnapshotVO;
@@ -76,6 +82,9 @@ public class Scheduler {
 	@Resource(name="com.secrab.na.mapper.cds.CdsCodeMapper")
 	CdsCodeMapper cdsCodeMapper;
 	 
+	@Resource(name="com.secrab.na.mapper.na.DbBackupMapper")
+	DbBackupMapper dbBackupMapper;
+	
 	@Resource(name="com.secrab.na.elastic.ElasticUtil")
 	ElasticUtil elasticUtils = new ElasticUtil();
 	 
@@ -179,6 +188,22 @@ public class Scheduler {
 		    	//프로세스 상태체크
 		    	checkProcess();
 		    	checkCdsProcess(ip);
+		    	
+		    	// "HH:mm" 파싱
+		        LocalTime target;
+		        LocalTime now = LocalTime.now();
+		        try {
+		        	String value = userMapper.selectCleanupTime(); // "6"
+
+		            int hour = Integer.parseInt(value.trim());
+		            target = LocalTime.of(hour, 0);
+			        if (now.getHour() == target.getHour()) {
+			            deleteExpiredBackups();
+			        }
+		        } catch (Exception e) {
+		            return;
+		        }
+
 	        };
 	}
 	 
@@ -570,4 +595,52 @@ public class Scheduler {
          
         logger.info("CDS-Guard Process Status Check End");
 	}
+    
+    @Scheduled(cron = "0 */4 * * * ?")
+    public void deleteExpiredBackups() {
+    	
+    	String cmd = "";
+    	
+    	String backupFilePath = ConstUtil.CONFIG_DB_BAK_PATH;
+    	
+    	String password = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria_root", "password"), "").split(",")[0];
+    	
+    	String sshHost = "";
+        
+    	// 1. 만료된 백업 조회
+    	List<DbBackupManagementVO> dbDeleteList;
+		try {
+			dbDeleteList = dbBackupMapper.selectDbBackupEndDate();
+			
+        // 3. DB 레코드 삭제
+    	for (DbBackupManagementVO vo : dbDeleteList) {
+			dbBackupMapper.updateDbBackupDeleteYn(vo.getIdx());
+			
+			if(vo.getServer_type()!= 1) {
+				sshHost = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria_root", "host"), "localhost").split(",")[0];
+			}
+			if(vo.getServer_type() !=2) {
+				sshHost = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
+			}
+			
+			cmd = "rm -f " + backupFilePath + "/backup/" + vo.getBackup_key();
+	    	ConfigUtil.sshExec(sshHost, "root", password, cmd);
+		}
+		}catch (RuntimeException e) {
+	        // 인증 실패
+	        if ("SSH_AUTH_FAIL".equals(e.getMessage()) || BackupUtil.isJschAuthFail(e)) {
+	        	// TODO Auto-generated catch block
+				e.printStackTrace();
+	        }
+	        // 서버 다운/연결 실패
+	        if (BackupUtil.isSshConnectFail(e)) {
+	        	// TODO Auto-generated catch block
+				e.printStackTrace();
+	        }
+
+	    } catch (Exception e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+    }
 }

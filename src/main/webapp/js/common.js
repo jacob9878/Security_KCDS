@@ -129,6 +129,7 @@ $(function(){
 	$(".colorTdGray").parent().css("background-color", "#e8e8e8");
 	
 	//리스트 색상 초기화
+	$(".colorTdALL").parent().css("background-color", "#eef6ea");
 	$(".colorTdH").parent().css("background-color", "#f1f0e8");
 	$(".colorTdN").parent().css("background-color", "#e9eff1");
 	
@@ -153,6 +154,24 @@ function mouseOverListRowHN(obj) {
 		} 
 		obj.style.cursor = 'pointer';
 	}
+}
+
+/**
+ * Description : mouseOverListRow all, cds, na (3 colors)
+ * param1      : obj (tr)
+ */
+function mouseOverListRowThreeColor(obj) {
+    if (!obj) return;
+
+    if (obj.getElementsByClassName("colorTdALL").length > 0) {
+        obj.style.backgroundColor = "#e2f0dc";   // ALL hover (민트 진한 톤)
+    } else if (obj.getElementsByClassName("colorTdN").length > 0) {
+        obj.style.backgroundColor = "#e0e8ea";   // NA hover (기존값 유지)
+    } else if (obj.getElementsByClassName("colorTdH").length > 0) {
+        obj.style.backgroundColor = "#ede7d7";   // CDS hover (기존값 유지)
+    }
+
+    obj.style.cursor = "pointer";
 }
 
 function mouseOverListRow(obj) {
@@ -180,6 +199,31 @@ function mouseOutListRowHN(obj) {
 			obj.style.backgroundColor = '#e9eff1';
 		} 
 	}
+}
+
+/**
+ * Description : mouseOutListRow all, cds, na (3 colors)
+ * param1      : obj (tr)
+ */
+function mouseOutListRowThreeColor(obj) {
+    if (!obj) return;
+
+    // 첫 td에 라디오가 있다고 가정 (현재 구조 유지)
+    var radio = obj.querySelector('input[type="radio"][name="selectDbBackupNo"]');
+    var checked = radio ? radio.checked : false;
+
+    // 선택된 행은 색 유지(선택색을 따로 쓰고 있다면 여기서 return)
+    if (checked) return;
+
+    if (obj.getElementsByClassName("colorTdALL").length > 0) {
+        obj.style.backgroundColor = "#eef6ea";   // ALL 추천색(연한 민트)
+    } else if (obj.getElementsByClassName("colorTdN").length > 0) {
+        obj.style.backgroundColor = "#e9eff1";   // NA
+    } else if (obj.getElementsByClassName("colorTdH").length > 0) {
+        obj.style.backgroundColor = "#f1f0e8";   // CDS
+    } else {
+        obj.style.backgroundColor = "";          // 혹시 모를 예외
+    }
 }
 
 function mouseOutListRow(obj) {
@@ -212,6 +256,35 @@ function clickListEventHN(obj, name){
 	} else {
 		obj.style.backgroundColor = '#e0e8ea';
 	} 
+}
+
+function clickListEventThreeColor(obj, name){
+    var objValue = obj.firstChild.nextSibling.firstChild.value;
+
+    // 1) 전체 row 기본색으로 초기화
+    for (var i = 0; i < obj.parentNode.children.length; i++) {
+        var row = obj.parentNode.children[i];
+
+        if (row.getElementsByClassName("colorTdALL").length > 0) {
+            row.style.backgroundColor = '#eef6ea';   // ALL base
+        } else if (row.getElementsByClassName("colorTdH").length > 0) {
+            row.style.backgroundColor = '#f1f0e8';   // CDS base
+        } else {
+            row.style.backgroundColor = '#e9eff1';   // NA base (기본)
+        }
+    }
+
+    // 2) 라디오 체크
+    $("input:radio[name="+name+"]:radio[value='"+objValue+"']").prop('checked', true).trigger('change');
+
+    // 3) 클릭한 row 진하게(선택색)
+    if (obj.getElementsByClassName("colorTdALL").length > 0) {
+        obj.style.backgroundColor = '#e2f0dc';       // ALL selected
+    } else if (obj.getElementsByClassName("colorTdH").length > 0) {
+        obj.style.backgroundColor = '#ede7d7';       // CDS selected
+    } else {
+        obj.style.backgroundColor = '#e0e8ea';       // NA selected
+    }
 }
 
 function clickListCheckboxEventHN(obj, name) {

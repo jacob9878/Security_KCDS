@@ -101,6 +101,10 @@ public class ConstUtil {
 	public static final String CONFIG_PROXY = "na-proxy.conf";
 	public static final String CONFIG_SUD = "na-sud.conf";
 	public static final String CONFIG_WEB = "web.conf";
+	public static final String CONFIG_DB_BAK_PATH = "/opt/secrab/data";
+	public static final String CONFIG_DBNAME_NA = "na";
+	public static final String CONFIG_DBNAME_CDS = "cds";
+	public static final String CONFIG_DBNAME_ALL = "all";
 	
 	
 	//socket connect port

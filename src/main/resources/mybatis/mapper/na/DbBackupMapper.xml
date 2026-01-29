@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    
+<mapper namespace="com.secrab.na.mapper.na.DbBackupMapper">
+	<select id="selectDbBackupList" resultType="DbBackupManagementVO">
+		SELECT * FROM db_bak
+	 	WHERE 1=1 AND delete_yn = 0 
+	 	<if test="selectServer > 0"> AND server_type = #{selectServer}</if>
+		ORDER BY bak_date DESC
+		LIMIT #{pageIndex}, #{listCount}
+	</select>
+	
+	<select id="selectDbBackupCnt" resultType="int">
+		SELECT count(*) FROM db_bak
+		<if test="selectServer > 0"> WHERE server_type = #{selectServer}</if>
+	</select>
+	
+	<select id="selectDbBackupByIdx" resultType="DbBackupManagementVO">
+		SELECT path, backup_key FROM db_bak
+		WHERE idx = #{idx}
+	</select>
+	
+	<select id="selectDbBackupEndDate" resultType="DbBackupManagementVO">
+	    <![CDATA[
+	        SELECT idx, backup_key
+	        FROM db_bak
+	        WHERE end_date < NOW()
+	    ]]>
+	</select>
+
+	
+	<select id="insertDbBackup" parameterType="DbBackupManagementVO">
+	    INSERT INTO db_bak (
+	        path,
+	        backup_key,
+	        server_type,
+	        bak_date,
+	        end_date
+	    ) VALUES (
+	        #{path},
+	        #{backup_key},
+	        #{server_type},
+	        now(),
+	        #{end_date}
+	    )
+	</select>
+	
+	<update id="updateDbBackupDeleteYn" parameterType="int">
+	    UPDATE db_bak
+	    SET delete_yn = 1
+	    WHERE idx = #{idx}
+	</update>
+
+	
+</mapper>

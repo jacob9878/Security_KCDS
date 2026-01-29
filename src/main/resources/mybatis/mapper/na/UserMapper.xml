@@ -131,4 +131,10 @@
 	<select id="updNaPairMode" parameterType="int"> 
 		UPDATE policy_config SET conf_value = #{mode} WHERE conf_key= 'PAIR_MODE'
 	</select>
+	
+	<select id="selectCleanupTime" resultType="String">
+	  SELECT value FROM adm_policy
+	  WHERE pkey = 'db_policy_backup'
+	  LIMIT 1
+	</select>
 </mapper>
