@@ -1,5 +1,6 @@
 package com.secrab.na;
 
+import java.io.IOException;
 import java.util.Arrays;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,7 +33,7 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
 	private static Logger logger = LoggerFactory.getLogger(CheckUrlInterceptor.class);
 	private final IpAddressMatcherManager ipAddressMatcherManager;
 	
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler){
     	//접근 IP
     	String clientIpAddress = CommonUtil.getIp(request);
     	String requestURI = request.getRequestURI();
@@ -42,6 +43,7 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
 //    		return true;
 //    	}
     	
+    	try {
     	if(!ipAddressMatcherManager.isAccessible(clientIpAddress)) { //웹페이지 접근 IP 제어.
     		requestURI = request.getRequestURI();
     		logger.warn("Forbidden access. request uri={}, client ip={}", requestURI, clientIpAddress);
@@ -119,7 +121,6 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
             			logger.info("url path : {}, pass success2", urlPath);
             		}
             	}
-
             	return true;
             }
         }
@@ -128,6 +129,17 @@ public class CheckUrlInterceptor implements HandlerInterceptor {
 		request.getSession().setAttribute("ret", retVO);
         response.sendRedirect("/error/error4");
         return false;
+    	}
+    	catch (Exception e) {
+			e.printStackTrace();
+	        try {
+				response.sendRedirect("/error/error4");
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+	        return false;
+			
+		}
     }
     
     public void postHandle(HttpServletRequest request, HttpServletResponse response, Object handler, ModelAndView modelAndView) throws Exception {

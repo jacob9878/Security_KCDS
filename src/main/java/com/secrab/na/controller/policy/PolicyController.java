@@ -624,8 +624,11 @@ public class PolicyController {
 			}
 
 			logger.info("Policy Insert Start ("+naMap.get("idx")+")");
-			duplicateMap.put("src_ip", parseList(policy.get("src_ip").toString()));
-			duplicateMap.put("b_port", parseList(policy.get("b_port").toString(),2));
+			//Source-IP 전체 허용 문구 임시 예외처리
+			if ( !policy.get("src_ip").toString().equals("1.1.1.1-255.255.255.255")) {
+				duplicateMap.put("src_ip", parseList(policy.get("src_ip").toString()));
+				duplicateMap.put("b_port", parseList(policy.get("b_port").toString(),2));
+			}
 			//cds protocol 설정
 			if ( !policy.get("tabId").toString().equals("#cdsPolicy") ) {
 				cdsMap.put("src_protocol", policy.get("cds_protocol"));
@@ -769,8 +772,11 @@ public class PolicyController {
 				if ( !policy.get("tabId").toString().equals("#cdsPolicy")) {
 					logger.info("Insert Na policy");
 					policyMapper.insUpdPolicy(naMap);
-					policyMapper.delDuplicatePolicy(Integer.parseInt(duplicateMap.get("idx").toString()));
-					policyMapper.insDuplicatePolicy(duplicateMap);
+					//Source-IP 전체 허용 문구 임시 예외처리
+					if ( !policy.get("src_ip").toString().equals("1.1.1.1-255.255.255.255")) {
+						policyMapper.delDuplicatePolicy(Integer.parseInt(duplicateMap.get("idx").toString()));
+						policyMapper.insDuplicatePolicy(duplicateMap);
+					}
 					strResult = "success";
 				}
 			} catch (Exception e) {
