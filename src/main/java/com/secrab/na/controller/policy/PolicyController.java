@@ -949,6 +949,11 @@ public class PolicyController {
 		HashMap<String, String> retMap = new HashMap<>();
 		logger.info("Policy checkPolicyInfo Start");
 		try {
+			//임시 전역 아이피 예외처리
+			if ( policy.get("src_ip").toString().equals("1.1.1.1-255.255.255.255")) {
+				retMap.put("result", "ok");
+				return retMap;
+			}
 			int policy_exist = 0;
 			if ( policy.get("proxy_port").toString().equals("0")) {
 				policy.replace("proxy_port", parseList(policy.get("b_port").toString()));

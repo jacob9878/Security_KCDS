@@ -1086,7 +1086,6 @@ function modalRegistBtn(){
 			var myJObject = eval(responseData);
 		    var result = myJObject.result;
 		    var msg = myJObject.msg;
-		    console.log(result);
 			if (result === "fail") {
 				if (msg === "proxy_port"){
 					$("#modalDetailShowBtn").trigger('click');
