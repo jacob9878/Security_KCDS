@@ -77,7 +77,7 @@ public class BackupController {
 	@Resource(name="com.secrab.na.mapper.na.DbBackupMapper")
 	DbBackupMapper dbBackupMapper;
 	
-	@Resource(name="com.secrab.na.mapper.na.CdsDbBackupMapper")
+	@Resource(name="com.secrab.na.mapper.cds.CdsDbBackupMapper")
 	CdsDbBackupMapper cdsDbBackupMapper;
 	
 	@Resource(name="com.secrab.na.mapper.na.MenuMapper")
@@ -226,6 +226,31 @@ public class BackupController {
 		return "redirect:/dbbackup?"+encdeSessionID;
 	}
 	
+	@RequestMapping(value = {"showTable"}, method = RequestMethod.POST)
+	public @ResponseBody Map<String, Object> dbBackupShowTables( 
+			HttpServletRequest req,
+	        HttpServletResponse res,
+	        @RequestBody Map<String, Object> serverTypeInfo,
+	        HttpSession httpSession
+	) throws Exception {
+		
+		Map<String, Object> retMap = new HashMap<>();
+	    String serverType = String.valueOf(serverTypeInfo.get("serverType"));
+	    
+	    // 백업을 할 서버 타겟
+	    BackupUtil.BackupTarget target = BackupUtil.BackupTarget.from(serverType);
+
+	    if (!"1".equals(target)) {
+	    	retMap.put("naTables", dbBackupMapper.showNaTables());
+	    }
+
+	    if (!"2".equals(target)) {
+	    	List<String> cdsTables = cdsDbBackupMapper.showCdsTables();
+	    	retMap.put("cdsTables", cdsTables);
+	    }
+        return retMap;
+	}
+	
 	@RequestMapping(value = {"/dbBackupProcess"}, method = RequestMethod.POST)
 	public @ResponseBody Map<String, String> dbBackupProcess(
 	        HttpServletRequest req,
@@ -240,53 +265,20 @@ public class BackupController {
 	    // "1"=CDS, "2"=NA "0"=ALL
 	    String serverType = String.valueOf(db_backup.get("server_type")); 
 	    String msg = String.valueOf(db_backup.getOrDefault("msg", ""));
-	    String sshPassword = String.valueOf(db_backup.get("pswd"));
-	    
-	    logger.info("db_backup : " + db_backup.toString());
+	    String dbPassword = String.valueOf(db_backup.get("pswd"));
 
 	    Map<String, String> retMap = new HashMap<>();
 	    String strResult = "fail";
 
 	    
-	    // 백업을 할 서버 타겟(해당 서버의 ip, 서버 종류(NA인지 CDS인지 ALL인지), .sql 파일명 앞에 codMsg를 위함)
+	    // 백업을 할 서버 타겟(해당 서버의 ip, 서버 종류(NA인지 CDS인지 ALL인지), 여기선 선택한 서버의 타겟을 codeMsg로 불러와 실패, 성공 여부를 관리자 이력 로그에 남기기위함.)
 	    BackupUtil.BackupTarget target = BackupUtil.BackupTarget.from(serverType);
 
 	    try {
-	    	
-		    if (serverType.equals("0")) {
-			    // ️CDS 서버
-				BackupUtil.BackupResult cdsR = backupUtil.backupPolicy("1", sshPassword);
-		
-			    // NA 서버
-				BackupUtil.BackupResult naR = backupUtil.backupPolicy("2", sshPassword);
-				 
-				if(cdsR.equals("success") && naR.equals("success")) {
-					strResult = "success";
-				}else {
-					strResult = "fail";
-				}
-		    }else {
-			    BackupUtil.BackupResult r = backupUtil.backupPolicy(serverType, sshPassword);
-		        strResult = r.result;
-		    }
-	    	 
-	    	//insertDbBackupHistory(hostTag, backupDir, backupKey);
- 
-	        retMap.put("result", strResult);
+			BackupUtil.BackupResult r = backupUtil.backupPolicy(serverType, dbPassword);
+		    strResult = r.result;
 
-	    } catch (RuntimeException e) {
-	        // 인증 실패
-	        if ("SSH_AUTH_FAIL".equals(e.getMessage()) || BackupUtil.isJschAuthFail(e)) {
-	            retMap.put("result", strResult);
-	            retMap.put("msg", MsgUtil.getCodeMsg("AL015"));
-	            return retMap;
-	        }
-	        // 서버 다운/연결 실패
-	        if (BackupUtil.isSshConnectFail(e)) {
-	            retMap.put("result", strResult);
-	            retMap.put("msg", MsgUtil.getCodeMsg("AL016"));
-	            return retMap;
-	        }
+	        retMap.put("result", strResult);
 
 	    } catch (Exception e) { 
 	    	logger.error("dbBackupProcess Err", e);
@@ -316,14 +308,14 @@ public class BackupController {
 	    AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 
 	    String msg = String.valueOf(payload.getOrDefault("msg", ""));
-	    String sshPassword = String.valueOf(payload.get("pswd"));
+	    String dbPassword = String.valueOf(payload.get("pswd"));
 	    int idx = Integer.parseInt(String.valueOf(payload.get("idx")));
 	    String strResult = "fail";
 
 	    Map<String, String> retMap = new HashMap<>();
 
 	    try {
-	        BackupUtil.RestoreResult rr = backupUtil.restoreByIdx(idx, sshPassword);
+	        BackupUtil.RestoreResult rr = backupUtil.restoreByIdx(idx, dbPassword);
 	        strResult = rr.result;
 	        
 	        retMap.put("result", strResult);
@@ -332,18 +324,6 @@ public class BackupController {
 	        }
 
 	        logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "DbRestore_" + rr.result, msg));
-
-	    } catch (RuntimeException e) {
-	        if ("SSH_AUTH_FAIL".equals(e.getMessage()) || BackupUtil.isJschAuthFail(e)) {
-	            retMap.put("result", strResult);
-	            retMap.put("msg", MsgUtil.getCodeMsg("AL015"));
-	            return retMap;
-	        }
-	        if (BackupUtil.isSshConnectFail(e)) {
-	            retMap.put("result", strResult);
-	            retMap.put("msg", MsgUtil.getCodeMsg("AL016"));
-	            return retMap;
-	        }
 
 	    } catch (Exception e) {
 	        logger.error("dbRestoreProcess Err", e);

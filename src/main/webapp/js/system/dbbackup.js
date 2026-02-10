@@ -163,7 +163,13 @@ $(function() {
 			   		alert(msgs.TX274+msgs.AL001);
 			   		window.location.reload();
 			   	} else {
-			   		alert(msgs.TX274+msgs.AL002);
+			   		// 서버가 준 메시지가 있으면 그걸 우선 표시
+			        var serverMsg = responseData.msg;
+			        if (serverMsg && serverMsg.length > 0) {
+			            alert(serverMsg);
+			        } else {
+			            alert(msgs.TX274 + msgs.AL002);
+			        }
 			   	}
 			}
 		});

@@ -259,7 +259,8 @@ function clickListEventHN(obj, name){
 }
 
 function clickListEventThreeColor(obj, name){
-    var objValue = obj.firstChild.nextSibling.firstChild.value;
+    var $radio = $(obj).find("input:radio[name='"+name+"']");
+    if ($radio.length === 0) return;
 
     // 1) 전체 row 기본색으로 초기화
     for (var i = 0; i < obj.parentNode.children.length; i++) {
@@ -275,7 +276,8 @@ function clickListEventThreeColor(obj, name){
     }
 
     // 2) 라디오 체크
-    $("input:radio[name="+name+"]:radio[value='"+objValue+"']").prop('checked', true).trigger('change');
+    $radio.prop("checked", true).trigger("change");
+
 
     // 3) 클릭한 row 진하게(선택색)
     if (obj.getElementsByClassName("colorTdALL").length > 0) {

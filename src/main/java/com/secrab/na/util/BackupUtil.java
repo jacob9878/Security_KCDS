@@ -1,6 +1,5 @@
 package com.secrab.na.util;
 
-import com.jcraft.jsch.JSchException;
 import com.secrab.na.mapper.na.DbBackupMapper;
 import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.vo.DbBackupManagementVO;
@@ -9,11 +8,18 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import java.io.BufferedInputStream;
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
-import java.util.stream.Stream;
 
 @Component
 public class BackupUtil {
@@ -30,129 +36,170 @@ public class BackupUtil {
     }
 
     /** 백업 실행 (정책 관련 테이블) */
-    public BackupResult backupPolicy(String serverType, String sshPassword) throws Exception {
-        BackupTarget target = BackupTarget.from(serverType);
+    public BackupResult backupPolicy(String serverType, String dbPassword) throws Exception {
+        BackupTarget group = BackupTarget.from(serverType);
 
-        
-        // db 정보를 불러온다.
         DbConnInfo dbInfo = loadDbConnInfo();
-        
-        // servterType에 따른 호스트 정보를 불러온다(전체의 경우 List형태로 둘다 불러옴.)
-        List<String> hosts = resolveSshHosts(target, dbInfo);
+
+        // ALL이면 hosts는 [NA host, CDS host] 혹은 그 반대가 올 수 있음
+        List<String> hosts = resolveDbHosts(group, dbInfo);
 
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
-
         String basePath = ConstUtil.CONFIG_DB_BAK_PATH;
-        String backupDir = joinPath(basePath, "backup");
 
         BackupResult result = null;
 
-        for (String sshHost : hosts) {
-            // host별로 key를 다르게 (덮어쓰기 방지) => all 선택 케이스
-            String hostTag = (sshHost.equals(dbInfo.host) ? "NA" : "CDS");
-            
-            String backupKey = hostTag+ "_" + timestamp;
+        // ALL일 때 저장/표시용 키(한 컬럼)
+        String cdsKey = null;
+        String naKey  = null;
+        String displayKey = null;
 
-            String outFile = joinPath(backupDir, backupKey + ".sql");
+        if (group == BackupTarget.ALL) {
+            cdsKey = "cds_" + timestamp;
+            naKey  = "na_"  + timestamp;
+            displayKey = cdsKey + ", " + naKey;  // 화면 요구사항 그대로
+        }
 
-            // backup 디렉토리 존재 여부 후 존재하지 않으면 mkdir
-            ensureRemoteBackupDir(sshHost, dbInfo.user, sshPassword, backupDir);
+        for (int i = 0; i < hosts.size(); i++) {
+            String dbhost = hosts.get(i);
 
-            // 여기서 "policy만" 덤프하려면 runMysqlDumpOverSsh 내부에서 --tables policy 넣거나,
-            //    파라미터로 tableName을 받아서 구성해야 함.
-            runMysqlDumpOverSsh(sshHost, dbInfo, target.dbName, outFile, sshPassword, serverType);
+            boolean isNaHost = dbhost.equals(dbInfo.host);
 
-            // 2) 히스토리 insert는 별도 처리 (여기서 실패하면 SSH_AUTH로 오판됨.)
-            try {
-                insertDbBackupHistory(serverType, backupDir, backupKey);
-            } catch (Exception ex) {
-                logger.error("insertDbBackupHistory failed. backupKey={}", backupKey, ex);
+            // 실행 타겟 결정: ALL이면 host에 따라 NA/CDS로 결정, 단일이면 group 자체
+            BackupTarget execTarget;
+            if (group == BackupTarget.ALL) {
+                execTarget = isNaHost ? BackupTarget.NA : BackupTarget.CDS;
+            } else {
+                execTarget = group; // NA or CDS
             }
 
-            result = new BackupResult("success", backupKey, backupDir, outFile, target);
+            // ALL이면 실제 파일명은 host별 key 사용 (두 파일로 분리)
+            String fileKey;
+            if (group == BackupTarget.ALL) {
+                fileKey = (execTarget == BackupTarget.NA) ? naKey : cdsKey;
+            } else {
+                // 단일일 때는 기존 규칙 유지
+                fileKey = execTarget.codeMsg + "_" + timestamp;
+            }
+
+            String outFile = basePath + fileKey + ".sql";
+
+            ensureBackupDir(basePath);
+
+            // dbName은 execTarget 기준으로 (ALL이면 NA/CDS 각각 dbName 존재)
+            runMysqlDump(dbInfo,dbPassword, dbhost, execTarget.dbName, outFile, serverType);
+
+            // insert는 NA에서만 1번
+            if (isNaHost) {
+                try {
+                    String keyToSave = (group == BackupTarget.ALL) ? displayKey : fileKey;
+                    insertDbBackupHistory(serverType, basePath, keyToSave);
+                } catch (Exception ex) {
+                    logger.error("insertDbBackupHistory failed. backupKey={}", (group == BackupTarget.ALL ? displayKey : fileKey), ex);
+                    result = new BackupResult("fail", (group == BackupTarget.ALL ? displayKey : fileKey), basePath, outFile, group);
+                }
+            }
+
+            result = new BackupResult("success", (group == BackupTarget.ALL ? displayKey : fileKey), basePath, outFile, group);
         }
 
-        return result; // 또는 결과를 리스트로 묶어 반환하는 게 더 정확함
+        return result;
     }
 
+    //전체 복구 진행
+    private void restoreAll(DbBackupManagementVO bak,DbConnInfo dbInfo,String dbpassword, List<String> failed) {
+		
+		String backupKey = bak.getBackup_key();
+		
+		String cdsKey = findKeyByPrefix(backupKey, "cds_");
+		String naKey  = findKeyByPrefix(backupKey, "na_");
+		
+		if (cdsKey == null || naKey == null) {
+		throw new IllegalArgumentException("Invalid ALL backup_key format: " + backupKey);
+		}
+		restoreOneTarget(RestoreTarget.CDS, cdsKey, bak, dbInfo, dbpassword, failed);
+		restoreOneTarget(RestoreTarget.NA,  naKey,  bak, dbInfo, dbpassword, failed);
+    }
+    
+    private void restoreSingle(RestoreTarget target,DbBackupManagementVO bak,DbConnInfo dbInfo,String dbpassword, List<String> failed) {
+    	String backupKey = bak.getBackup_key();
+		restoreOneTarget(target, backupKey, bak, dbInfo, dbpassword, failed);
+    }
+    
+    private void restoreOneTarget(
+            RestoreTarget target,
+            String keyForFileName,
+            DbBackupManagementVO bak,
+            DbConnInfo dbInfo,
+            String dbpassword,
+            List<String> failed) {
 
-    /** 복구 실행 */
-    public RestoreResult restoreByIdx(int idx, String sshPassword) throws Exception {
-        DbBackupManagementVO bak = dbBackupMapper.selectDbBackupByIdx(idx);
-        if (bak == null) {
-            return RestoreResult.fail("Backup record not found. idx=" + idx);
+        List<String> hosts;
+
+        try {
+            hosts = resolveDbHosts(target, dbInfo);
+            String dbName = resolveDbName(target);
+            String sqlFilePath = joinPath(bak.getPath(), keyForFileName + ".sql");
+
+            // 파일 존재 체크
+            try {
+                assertLocalFileExists(sqlFilePath);
+            } catch (Exception ex) {
+                logger.error(ex.getMessage(), ex);
+                failed.add(target.name() + "@FILE_NOT_FOUND");
+                return;
+            }
+
+            for (int i = 0; i < hosts.size(); i++) {
+                String host = hosts.get(i);
+                try {
+                    runMysqlRestore(host, dbInfo, dbpassword, dbName, sqlFilePath);
+                } catch (Exception ex) {
+                    // 비밀번호 오류면 즉시 사용자에게 알려야 함
+                    if (isPasswordAuthError(ex.getMessage())) {
+                        logger.warn("Password authentication failed. target={}, host={}", target, host);
+                        failed.add(MsgUtil.getCodeMsg("AL015"));
+                    }
+
+                    logger.error(ex.getMessage(), ex);
+                    failed.add(target.name() + "@" + host);
+                }
+            }
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+            failed.add(target.name() + "@UNKNOWN_ERROR");
         }
+    }
+    
+    /** 복구 실행 */
+    public RestoreResult restoreByIdx(int idx, String dbpassword) throws Exception {
+        DbBackupManagementVO bak = dbBackupMapper.selectDbBackupByIdx(idx);
+        if (bak == null) return RestoreResult.fail("Backup record not found. idx=" + idx);
 
-        // 파일명
         String backupKey = bak.getBackup_key();
-        
-        // 파일 경로
-        String sqlFilePath = joinPath(bak.getPath(), backupKey + ".sql");
-
         RestoreTarget target = resolveTargetFromBackupKey(backupKey);
-
         DbConnInfo dbInfo = loadDbConnInfo();
-
-        List<RestoreTarget> targets =
-                (target == RestoreTarget.ALL)
-                        ? Arrays.asList(RestoreTarget.NA, RestoreTarget.CDS)
-                        : Collections.singletonList(target);
 
         List<String> failed = new ArrayList<>();
 
-        for (RestoreTarget t : targets) {
-        	
-        	// all 선택의 케이스인 경우 host가 두개 필요하기 때문에 List로 host정보를 불러온다.
-            List<String> hosts = resolveSshHosts(t, dbInfo);
-            String dbName = resolveDbName(t);
-
-            for (String host : hosts) {
-                try {
-                	logger.info("host : " + host+", sshPassword : " + sshPassword+", sqlFilePath : " + sqlFilePath);
-                    assertRemoteFileExists(host, "root", sshPassword, sqlFilePath);
-                    dropPolicyTable(host, dbInfo, dbName, sshPassword);
-                    runMysqlRestore(host, dbInfo, dbName, sqlFilePath, sshPassword);
-                } catch (Exception ex) {
-                    if (isJschAuthFail(ex)) failed.add(t.name() + "@" + host + "(AUTH_FAIL)");
-                    else if (isSshConnectFail(ex)) failed.add(t.name() + "@" + host + "(CONNECT_FAIL)");
-                    else failed.add(t.name() + "@" + host + "(FAIL)");
-                }
+        try {
+            if (target == RestoreTarget.ALL) restoreAll(bak, dbInfo, dbpassword, failed);
+            else restoreSingle(target, bak, dbInfo, dbpassword, failed);
+        } catch (IllegalArgumentException e) {
+            // 비밀번호 오류 메시지 그대로 사용자에게
+            if (MsgUtil.getCodeMsg("AL015").equals(e.getMessage())) {
+                return RestoreResult.fail(e.getMessage());
             }
+            throw e;
         }
+
         if (!failed.isEmpty()) {
             return RestoreResult.partialFail("Restore failed: " + String.join(", ", failed));
         }
-
         return RestoreResult.success("success");
     }
 
-    /* =========================
-     * Error classifiers (컨트롤러/서비스 공통 사용)
-     * ========================= */
 
-    public static boolean isJschAuthFail(Throwable t) {
-        return hasThrowableWithMessage(t, JSchException.class, "Auth fail");
-    }
-
-    public static boolean isSshConnectFail(Throwable t) {
-        Throwable cur = t;
-        while (cur != null) {
-            if (cur instanceof java.net.ConnectException) return true;
-            if (cur instanceof java.net.NoRouteToHostException) return true;
-            if (cur instanceof java.net.SocketTimeoutException) return true;
-            if (cur instanceof java.net.UnknownHostException) return true;
-
-            String m = String.valueOf(cur.getMessage()).toLowerCase();
-            if (m.contains("connection refused")) return true;
-            if (m.contains("connect timed out")) return true;
-            if (m.contains("no route to host")) return true;
-            if (m.contains("socket is not established")) return true;
-            if (m.contains("timeout")) return true;
-
-            cur = cur.getCause();
-        }
-        return false;
-    }
 
     public static boolean hasThrowableWithMessage(Throwable t, Class<? extends Throwable> type, String contains) {
         String needle = contains.toLowerCase();
@@ -169,62 +216,118 @@ public class BackupUtil {
     public interface HostResolvableTarget<T extends Enum<T>> {
         List<T> expand(); // ALL이면 [NA, CDS], 아니면 [this]
     }
+    
     /*
      * 백업할 경로에 해당 폴더가 있는지 없는지 체크 후 없으면 생성 있으면 그대로 둠.
      */
-    public void ensureRemoteBackupDir(String sshHost, String sshUser, String sshPassword, String backupDir) throws Exception {
-        String cmd = String.format("mkdir -p %s", ConfigUtil.shQuote(backupDir));
-        logger.info("ensure backup dir cmd : {}", cmd);
-        ConfigUtil.sshExec(sshHost, sshUser, sshPassword, cmd);
+    public void ensureBackupDir(String backupDir) throws Exception {
+    	Files.createDirectories(Path.of(backupDir));
     }
 
-    public String resolveSshHost(BackupTarget target, DbConnInfo dbInfo) throws Exception {
+
+    public String resolveDbHost(BackupTarget target, DbConnInfo dbInfo) throws Exception {
         if (target == BackupTarget.CDS) {
             return CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
         } 
         return dbInfo.host;
     }
 
-    public void runMysqlDumpOverSsh(String sshHost, DbConnInfo dbInfo,String dbName,String outFile, String sshPassword,String serverType) throws Exception {
+    public void runMysqlDump(DbConnInfo dbInfo,String dbpassword,String dbhost, String dbName, String outFile, String serverType) throws Exception {
 
-		// 공통 테이블
-		List<String> tables = new ArrayList<>(Arrays.asList(
-			"policy",
-			"snat_ip",
-			"filter_src",
-			"config_proxy",
-			"protocol_version",
-			"policy_duplicate"
-		));
-		
-		// 서버 타입별 테이블 분기
-		if("1".equalsIgnoreCase(serverType)) {
-			// cds는 ipmac 사용
-			tables.add("ipmac");     
-		} 
-		if("2".equalsIgnoreCase(serverType)) {
-			// na는 policy_ip 사용
-			tables.add("policy_ip");  
-		}
-		
-		String tableArgs = String.join(" ", tables);
-		
-		String cmd = String.format(
-			"MYSQL_PWD=%s mysqldump -P %d -u %s " +
-			"--single-transaction --routines --triggers %s %s > %s",
-			ConfigUtil.shQuote(dbInfo.password),
-			dbInfo.port,
-			ConfigUtil.shQuote(dbInfo.user),
-			ConfigUtil.shQuote(dbName),
-			tableArgs,
-			ConfigUtil.shQuote(outFile)
-		);
-		
-		logger.info("cmd : {}", maskMysqlPwd(cmd));
-		ConfigUtil.sshExec(sshHost, dbInfo.user, sshPassword, cmd);
+        // mysqldump 커맨드 (shell 없이 안전하게)
+        List<String> cmd = new ArrayList<>();
+        cmd.add("mysqldump");
+
+        // 원격 DB면 host 꼭 포함 (네가 성공한 케이스)
+        if (dbhost != null && !dbhost.isBlank()) {
+            cmd.add("-h"); cmd.add(dbhost.trim());
+        }
+
+        cmd.add("-P"); cmd.add(String.valueOf(dbInfo.port));
+        cmd.add("-u"); cmd.add(dbInfo.user);
+
+        cmd.add("--single-transaction");
+        cmd.add("--routines");
+        cmd.add("--triggers");
+
+        // SSL 옵션 (네가 성공한 옵션 그대로)
+        // (ca도 필요하면 여기에 추가)
+        if (dbInfo.sslCertPath != null && !dbInfo.sslCertPath.isBlank()) {
+            cmd.add("--ssl-cert=" + dbInfo.sslCertPath.trim());
+        }
+        if (dbInfo.sslKeyPath != null && !dbInfo.sslKeyPath.isBlank()) {
+            cmd.add("--ssl-key=" + dbInfo.sslKeyPath.trim());
+        }
+        if (dbInfo.sslCaPath != null && !dbInfo.sslCaPath.isBlank()) {
+            cmd.add("--ssl-ca=" + dbInfo.sslCaPath.trim());
+        }
+        cmd.add(dbName);
+
+        // 테이블 args는 "한 덩어리 문자열"로 넣으면 mysqldump가 1개 인자로 받아버림
+        // 그래서 테이블을 각각 인자로 넣어야 가장 안전함
+        for (String t : getPolicyRelatedTables(serverType)) {
+            cmd.add(t); // 백틱/이스케이프 없이 "이름"만 넣는 게 보통 안전
+        }
+
+        logger.info("cmd : " + cmd.toString());
+        
+        ProcessBuilder pb = new ProcessBuilder(cmd);
+
+        // 비번은 커맨드에 넣지 말고 env로
+        pb.environment().put("MYSQL_PWD", dbpassword);
+
+        pb.redirectOutput(new File(outFile));                 // dump 내용
+        pb.redirectError(new File(outFile + ".err"));         // 에러 로그
+
+        Process process = pb.start();
+        int exitCode = process.waitFor();
+
+        File err = new File(outFile + ".err");
+        String errMsg = "";
+        try {
+            if (err.exists()) {
+                errMsg = java.nio.file.Files.readString(err.toPath());
+            }
+        } catch (Exception ignore) {}
+
+        if (exitCode != 0) {
+
+            // 비밀번호 오류면 명확한 예외로
+            if (isPasswordAuthError(errMsg)) {
+                throw new IllegalArgumentException(MsgUtil.getCodeMsg("AL015"));
+            }
+
+            // 그 외 mysqldump 실패
+            throw new RuntimeException(
+                "mysqldump failed. exitCode=" + exitCode +
+                "\nCMD=" + cmd +
+                "\nERR=" + errMsg
+            );
+        }
     }
 
 
+
+    // 백업, 복구 둘다 사용됨.(공통 테이블은 같이 넣고 다른 테이블만 나눔.)
+    private List<String> getPolicyRelatedTables(String serverType) {
+        List<String> tables = new ArrayList<>(Arrays.asList(
+            "policy",
+            "snat_ip",
+            "config_proxy"
+        ));
+
+        if ("1".equalsIgnoreCase(serverType)) {
+            tables.add("ipmac");      // CDS
+        }
+        if ("2".equalsIgnoreCase(serverType)) {
+            tables.add("policy_ip");  // NA
+            tables.add("protocol_version");
+            tables.add("policy_duplicate");
+            tables.add("filter_src");
+        }
+        return tables;
+    }
+  
     public String maskMysqlPwd(String cmd) {
         return cmd.replaceAll("MYSQL_PWD=('[^']*'|\"[^\"]*\"|\\S+)", "MYSQL_PWD='****'");
     }
@@ -239,12 +342,47 @@ public class BackupUtil {
     }
 
     public DbConnInfo loadDbConnInfo() {
-        String user = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria_root", "user"), "root").split(",")[0];
-        String host = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria_root", "host"), "localhost").split(",")[0];
-        String password = CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria_root", "password"), "").split(",")[0];
-        int port = Integer.parseInt(CommonUtil.getStringDefault(ConfigUtil.getConfigDataValue("maria_root", "port"), "3306").split(",")[0]);
-        return new DbConnInfo(user, host, password, port);
+
+        String user = CommonUtil.getStringDefault(
+                ConfigUtil.getConfigDataValue("maria", "user"), "root"
+        ).split(",")[0].trim();
+
+        String host = CommonUtil.getStringDefault(
+                ConfigUtil.getConfigDataValue("maria", "host"), "localhost"
+        ).split(",")[0].trim();
+
+        String password = CommonUtil.getStringDefault(
+                ConfigUtil.getConfigDataValue("maria", "password"), ""
+        ).split(",")[0];
+
+        int port = Integer.parseInt(CommonUtil.getStringDefault(
+                ConfigUtil.getConfigDataValue("maria", "port"), "3306"
+        ).split(",")[0].trim());
+
+        String sslCert = CommonUtil.getStringDefault(
+                ConfigUtil.getConfigDataValue("maria", "ssl-cert"), ""
+        ).split(",")[0].trim();
+
+        String sslKey = CommonUtil.getStringDefault(
+                ConfigUtil.getConfigDataValue("maria", "ssl-key"), ""
+        ).split(",")[0].trim();
+
+        String sslCa = CommonUtil.getStringDefault(
+                ConfigUtil.getConfigDataValue("maria", "ssl-ca"), ""
+        ).split(",")[0].trim();
+
+        DbConnInfo.Builder b = DbConnInfo.builder()
+                .user(user)
+                .host(host)
+                .password(password)
+                .port(port)
+                .sslCertPath(sslCert)
+                .sslKeyPath(sslKey)
+                .sslCaPath(sslCa);
+
+        return b.build();
     }
+
 
     // 파일 경로를 "/" 기준으로 불러온다.
     public String joinPath(String dir, String file) {
@@ -256,67 +394,151 @@ public class BackupUtil {
     }
 
     
-    // ssh를 통해 서버에 접속했을때 파일의 존재를 체크한다.
-    public void assertRemoteFileExists(String host, String sshUser, String sshPassword, String filePath) throws Exception {
-        String cmd = String.format("test -f %s && echo OK || echo NO", ConfigUtil.shQuote(filePath));
-        String out = ConfigUtil.sshExec(host, sshUser, sshPassword, cmd);
-
-        if (out == null) {
-            throw new IllegalStateException("SSH exec returned null");
+    // 서버에 접속했을때 파일의 존재를 체크한다.
+    public void assertLocalFileExists(String filePath) {
+        if (filePath == null || filePath.isBlank()) {
+            throw new IllegalArgumentException("filePath is null or empty");
         }
-        out = out.trim();
 
-        if (!out.equals("OK")) {
-            throw new IllegalStateException("SQL file not found or not accessible. host=" + host +
-                    ", user=" + sshUser + ", path=" + filePath + ", out=[" + out + "]");
+        Path path = Paths.get(filePath);
+
+        // 존재 여부
+        if (!Files.exists(path)) {
+            throw new IllegalStateException("File does not exist. path=" + filePath);
+        }
+
+        // 일반 파일인지 (디렉토리 X)
+        if (!Files.isRegularFile(path)) {
+            throw new IllegalStateException("Path is not a regular file. path=" + filePath);
+        }
+
+        // 읽기 권한
+        if (!Files.isReadable(path)) {
+            throw new IllegalStateException("File is not readable. path=" + filePath);
         }
     }
-    
-    private void dropPolicyTable(String host, DbConnInfo dbInfo, String dbName, String sshPassword) throws Exception {
-        String dropCmd = String.format(
-            "MYSQL_PWD=%s mysql -P %d -u %s %s -e %s",
-            ConfigUtil.shQuote(dbInfo.password),
-            dbInfo.port,
-            ConfigUtil.shQuote(dbInfo.user),
-            ConfigUtil.shQuote(dbName),
-            ConfigUtil.shQuote("DROP TABLE IF EXISTS policy;")
-        );
-        ConfigUtil.sshExec(host, dbInfo.user, sshPassword, dropCmd);
+
+    public void runMysqlRestore(String host, DbConnInfo dbInfo, String dbPassword, String dbName, String sqlFilePath) throws Exception {
+    	// 1) 입력 파일 체크
+        Path p = Path.of(sqlFilePath);
+        if (!Files.exists(p)) {
+            throw new IllegalStateException("SQL file does not exist. path=" + sqlFilePath);
+        }
+        if (!Files.isRegularFile(p)) {
+            throw new IllegalStateException("Not a regular file. path=" + sqlFilePath);
+        }
+        if (!Files.isReadable(p)) {
+            throw new IllegalStateException("SQL file not readable. path=" + sqlFilePath);
+        }
+
+        // 2) mysql 커맨드 구성 (shell 없이 안전하게)
+        List<String> cmd = new ArrayList<>();
+        cmd.add("mysql");
+
+        // 원격 DB 접속 (네가 성공한 케이스)
+        if (dbInfo.host != null && !dbInfo.host.isBlank()) {
+            cmd.add("-h"); cmd.add(dbInfo.host.trim());
+        }
+
+        cmd.add("-P"); cmd.add(String.valueOf(dbInfo.port));
+        cmd.add("-u"); cmd.add(dbInfo.user);
+
+        // (중요) DB 지정: "mysql ... dbname"
+        cmd.add(dbName);
+
+        // SSL 옵션 (dump와 동일한 패턴)
+        if (dbInfo.sslCertPath != null && !dbInfo.sslCertPath.isBlank()) {
+            cmd.add("--ssl-cert=" + dbInfo.sslCertPath.trim());
+        }
+        if (dbInfo.sslKeyPath != null && !dbInfo.sslKeyPath.isBlank()) {
+            cmd.add("--ssl-key=" + dbInfo.sslKeyPath.trim());
+        }
+        if (dbInfo.sslCaPath != null && !dbInfo.sslCaPath.isBlank()) {
+            cmd.add("--ssl-ca=" + dbInfo.sslCaPath.trim());
+        }
+
+        ProcessBuilder pb = new ProcessBuilder(cmd);
+
+        // 3) 비번은 env로 (커맨드에 -pxxx 넣지 않음)
+        pb.environment().put("MYSQL_PWD", dbPassword);
+
+        // stderr 처리: 한 군데로 합치기
+        pb.redirectErrorStream(true);
+
+        // 4) 프로세스 시작
+        Process process = pb.start();
+
+        // 5) .sql 파일 내용을 mysql stdin으로 밀어넣기 (= "< sqlFilePath" 대체)
+        try (OutputStream procIn = process.getOutputStream();
+             InputStream fileIn = new BufferedInputStream(new FileInputStream(sqlFilePath))) {
+
+            fileIn.transferTo(procIn);
+            // procIn 닫혀야 mysql이 EOF를 받고 종료함
+        }
+
+        // 6) 에러/로그 읽기 (실패 시 메시지에 포함)
+        String output;
+        try (InputStream is = process.getInputStream()) {
+            output = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        }
+
+        int exitCode = process.waitFor();
+        if (exitCode != 0) {
+            throw new RuntimeException(
+                    "mysql restore failed. exitCode=" + exitCode +
+                    ", cmd=" + cmd +
+                    ", output=\n" + output
+            );
+        }
     }
 
-
-    public void runMysqlRestore(String host, DbConnInfo dbInfo, String dbName, String sqlFilePath, String sshPassword) throws Exception {
-        String restoreCmd = String.format(
-                "MYSQL_PWD=%s mysql -P %d -u %s %s < %s",
-                ConfigUtil.shQuote(dbInfo.password),
-                dbInfo.port,
-                ConfigUtil.shQuote(dbInfo.user),
-                ConfigUtil.shQuote(dbName),
-                ConfigUtil.shQuote(sqlFilePath)
-        );
-
-        logger.info("restoreCmd : {}", maskMysqlPwd(restoreCmd));
-        ConfigUtil.sshExec(host, dbInfo.user, sshPassword, restoreCmd);
-    }
-
+    // 앞에 붙은게 ALL, CDS, NA인지 체크하는 로직
     public RestoreTarget resolveTargetFromBackupKey(String backupKey) {
-        if (backupKey == null || !backupKey.contains("_")) {
+        if (backupKey == null) {
+            throw new IllegalArgumentException("Invalid backup_key: null");
+        }
+        String s = backupKey.trim();
+
+        // "cds_..., na_..."면 ALL
+        if (s.indexOf(',') >= 0) {
+            return RestoreTarget.ALL;
+        }
+
+        if (!s.contains("_")) {
             throw new IllegalArgumentException("Invalid backup_key: " + backupKey);
         }
-        String prefix = backupKey.substring(0, backupKey.indexOf('_')).toUpperCase();
 
-        switch (prefix) {
-            case "NA":  return RestoreTarget.NA;
-            case "CDS": return RestoreTarget.CDS;
-            case "ALL": return RestoreTarget.ALL;
-            default:
-                throw new IllegalArgumentException("Unknown backup_key prefix: " + prefix + " (backup_key=" + backupKey + ")");
-        }
+        String prefix = s.substring(0, s.indexOf('_')).toUpperCase();
+
+        if ("NA".equals(prefix))  return RestoreTarget.NA;
+        if ("CDS".equals(prefix)) return RestoreTarget.CDS;
+        if ("ALL".equals(prefix)) return RestoreTarget.ALL;
+
+        throw new IllegalArgumentException("Unknown backup_key prefix: " + prefix + " (backup_key=" + backupKey + ")");
     }
+
+
+    
+    private String[] splitKeys(String backupKey) {
+        if (backupKey == null) return new String[0];
+        return backupKey.split(",");
+    }
+
+    private String findKeyByPrefix(String backupKey, String prefixLower) {
+        String[] parts = splitKeys(backupKey);
+        for (int i = 0; i < parts.length; i++) {
+            String k = parts[i].trim();
+            if (k.toLowerCase().startsWith(prefixLower)) {
+                return k;
+            }
+        }
+        return null;
+    }
+
 
     
     // 여기서 Enum은 서버 타겟을 의미함.
-    public <T extends Enum<T> & HostResolvableTarget<T>> List<String> resolveSshHosts(
+    public <T extends Enum<T> & HostResolvableTarget<T>> List<String> resolveDbHosts(
             T target,
             DbConnInfo dbInfo
     ) throws Exception {
@@ -325,14 +547,16 @@ public class BackupUtil {
 
         // expand 함수를 통해 all이 타겟인 경우 cds와 na의 두개의 호스트를 List에 담는다. 
         for (T t : target.expand()) {
-            String host;
+            String host = null;
             // enum 타입별로 CDS host를 구하는 방법이 다르면 여기서 분기
-            // (BackupTarget/RestoreTarget이 구조가 같으면 아래처럼 instanceof로 OK)
-            if ((t instanceof BackupTarget bt && bt == BackupTarget.CDS) ||
-                (t instanceof RestoreTarget rt && rt == RestoreTarget.CDS)) {
-                host = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost");
-            } else {
+            // (BackupTarget/RestoreTarget이 구조가 같으면 아래처럼 instanceof로 OK) => 클래스 여부 체크
+            if ((t instanceof BackupTarget bt && bt != BackupTarget.CDS) ||
+                (t instanceof RestoreTarget rt && rt != RestoreTarget.CDS)) {
                 host = dbInfo.host; // NA
+            } 
+            if((t instanceof BackupTarget bt && bt != BackupTarget.NA) ||
+                    (t instanceof RestoreTarget rt && rt != RestoreTarget.NA)){
+            	  host = CommonUtil.getStringDefault(serverInfoMapper.selectCdsIp(), "localhost"); //CDS
             }
 
             if (host != null) {
@@ -359,32 +583,57 @@ public class BackupUtil {
      * ========================= */
  
     public enum BackupTarget implements HostResolvableTarget<BackupTarget> {
-        NA("2", MsgUtil.getCodeMsg("TX272"), ConstUtil.CONFIG_DBNAME_NA),
-        CDS("1", MsgUtil.getCodeMsg("TX273"), ConstUtil.CONFIG_DBNAME_CDS),
+        NA("2", MsgUtil.getCodeMsg("TX272"), ConstUtil.CONFIG_DBNAME_NA, "NA", "na"),
+        CDS("1", MsgUtil.getCodeMsg("TX273"), ConstUtil.CONFIG_DBNAME_CDS, "CDS", "cds"),
 
-        // ALL은 실제 DB/호스트 대상이 아니라 "그룹"이라서 dbName 없음
-        ALL("0", "ALL", null, new BackupTarget[]{NA, CDS});
+        // ALL: 논리 그룹 (실행 불가), children만 가짐
+        ALL("0", "ALL", null, null, null, new BackupTarget[]{NA, CDS});
 
         public final String serverType;
         public final String codeMsg;
         public final String dbName;
+
+        // 저장/표시용 메타 (실행 타겟에만 의미 있음)
+        private final String dirName;     // 예: "NA", "CDS"
+        private final String filePrefix;  // 예: "na", "cds"
+
         private final BackupTarget[] children;
 
-        BackupTarget(String serverType, String codeMsg, String dbName) {
-            this(serverType, codeMsg, dbName, new BackupTarget[0]);
+        BackupTarget(String serverType, String codeMsg, String dbName,
+                     String dirName, String filePrefix) {
+            this(serverType, codeMsg, dbName, dirName, filePrefix, new BackupTarget[0]);
         }
 
-        BackupTarget(String serverType, String codeMsg, String dbName, BackupTarget[] children) {
+        BackupTarget(String serverType, String codeMsg, String dbName,
+                     String dirName, String filePrefix, BackupTarget[] children) {
             this.serverType = serverType;
             this.codeMsg = codeMsg;
             this.dbName = dbName;
+            this.dirName = dirName;
+            this.filePrefix = filePrefix;
             this.children = children;
         }
 
         /** 실행 단위 타겟들 반환 (ALL이면 NA+CDS, 그 외는 자기 자신) */
         public List<BackupTarget> expand() {
-            if (this == ALL) return Arrays.asList(children);
-            return List.of(this);
+            return (this == ALL) ? Arrays.asList(children) : List.of(this);
+        }
+
+        /** 실제 실행 가능한 타겟인가? (ALL은 false) */
+        public boolean isExecutable() {
+            return this != ALL;
+        }
+
+        /** 서버별 저장 폴더명 (ALL 호출하면 예외로 실수 방지) */
+        public String dirName() {
+            if (!isExecutable()) throw new IllegalStateException("ALL has no dirName");
+            return dirName;
+        }
+
+        /** 파일 prefix (ALL 호출하면 예외로 실수 방지) */
+        public String filePrefix() {
+            if (!isExecutable()) throw new IllegalStateException("ALL has no filePrefix");
+            return filePrefix;
         }
 
         public static BackupTarget from(String serverType) {
@@ -396,6 +645,17 @@ public class BackupUtil {
             };
         }
     }
+
+    
+    private boolean isPasswordAuthError(String ex) {
+        if (ex != null) return false;
+        return ex.contains("access denied")
+            || ex.contains("using password")
+            || ex.contains("authentication failed")
+            || ex.contains("auth fail")
+            || ex.contains("userauth fail");
+    }
+
 
 
     public enum RestoreTarget implements HostResolvableTarget<RestoreTarget> {
@@ -415,17 +675,105 @@ public class BackupUtil {
     }
 
     public static class DbConnInfo {
-        final String user;
-        final String host;
-        final String password;
-        final int port;
+        private final String user;
+        private final String host;
+        private final String password;
+        private final int port;
 
-        DbConnInfo(String user, String host, String password, int port) {
-            this.user = user;
-            this.host = host;
-            this.password = password;
-            this.port = port;
+        // 선택 (SSL/TLS)
+        private final boolean useSsl;
+        private final String sslCertPath;
+        private final String sslKeyPath;
+        private final String sslCaPath;
+        private final boolean verifyServerCert; // MariaDB용
+
+        private DbConnInfo(Builder b) {
+            this.user = b.user;
+            this.host = b.host;
+            this.password = b.password;
+            this.port = b.port;
+            this.useSsl = b.useSsl;
+            this.sslCertPath = b.sslCertPath;
+            this.sslKeyPath = b.sslKeyPath;
+            this.sslCaPath = b.sslCaPath;
+            this.verifyServerCert = b.verifyServerCert;
         }
+
+        public static Builder builder() {
+            return new Builder();
+        }
+
+        public static class Builder {
+            private String user;
+            private String host;
+            private String password;
+            private int port = 3306;
+
+            private boolean useSsl = false;
+            private String sslCertPath;
+            private String sslKeyPath;
+            private String sslCaPath;
+            private boolean verifyServerCert = false;
+
+            public Builder user(String user) {
+                this.user = user; return this;
+            }
+
+            public Builder host(String host) {
+                this.host = host; return this;
+            }
+
+            public Builder password(String password) {
+                this.password = password; return this;
+            }
+
+            public Builder port(int port) {
+                this.port = port; return this;
+            }
+
+            public Builder useSsl(boolean useSsl) {
+                this.useSsl = useSsl; return this;
+            }
+
+            public Builder sslCertPath(String path) {
+                this.sslCertPath = path; return this;
+            }
+
+            public Builder sslKeyPath(String path) {
+                this.sslKeyPath = path; return this;
+            }
+
+            public Builder sslCaPath(String path) {
+                this.sslCaPath = path; return this;
+            }
+
+            public Builder verifyServerCert(boolean verify) {
+                this.verifyServerCert = verify; return this;
+            }
+
+            public DbConnInfo build() {
+                if (user == null || host == null || password == null) {
+                    throw new IllegalStateException("DB user/host/password required");
+                }
+                if (useSsl) {
+                    if (sslCertPath == null || sslKeyPath == null) {
+                        throw new IllegalStateException("SSL enabled but cert/key missing");
+                    }
+                }
+                return new DbConnInfo(this);
+            }
+        }
+
+        // getter만 제공 (immutable 유지)
+        public String getUser() { return user; }
+        public String getHost() { return host; }
+        public String getPassword() { return password; }
+        public int getPort() { return port; }
+        public boolean isUseSsl() { return useSsl; }
+        public String getSslCertPath() { return sslCertPath; }
+        public String getSslKeyPath() { return sslKeyPath; }
+        public String getSslCaPath() { return sslCaPath; }
+        public boolean isVerifyServerCert() { return verifyServerCert; }
     }
 
     public static class BackupResult {

@@ -9,10 +9,7 @@ import com.secrab.na.vo.DbBackupManagementListVO;
 import com.secrab.na.vo.DbBackupManagementVO;
 
 
-@Repository("com.secrab.na.mapper.na.CdsDbBackupMapper")
+@Repository("com.secrab.na.mapper.cds.CdsDbBackupMapper")
 public interface CdsDbBackupMapper {
-	public List<DbBackupManagementVO> selectCdsDbBackupList(DbBackupManagementListVO vo) throws Exception;
-	public int selectCdsDbBackupCnt(DbBackupManagementListVO vo) throws Exception;
-	public void insertCdsDbBackup(DbBackupManagementVO vo) throws Exception;
-	public DbBackupManagementVO selectCdsDbBackupByIdx(int idx) throws Exception;
+	List<String> showCdsTables()throws Exception;
 }

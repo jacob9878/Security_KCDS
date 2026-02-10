@@ -4,7 +4,7 @@
 <mapper namespace="com.secrab.na.mapper.na.DbBackupMapper">
 	<select id="selectDbBackupList" resultType="DbBackupManagementVO">
 		SELECT * FROM db_bak
-	 	WHERE 1=1 AND delete_yn = 0 
+	 	WHERE 1=1 
 	 	<if test="selectServer > 0"> AND server_type = #{selectServer}</if>
 		ORDER BY bak_date DESC
 		LIMIT #{pageIndex}, #{listCount}
@@ -16,7 +16,7 @@
 	</select>
 	
 	<select id="selectDbBackupByIdx" resultType="DbBackupManagementVO">
-		SELECT path, backup_key FROM db_bak
+		SELECT path, backup_key, server_type FROM db_bak
 		WHERE idx = #{idx}
 	</select>
 	
@@ -27,8 +27,11 @@
 	        WHERE end_date < NOW()
 	    ]]>
 	</select>
-
 	
+	<select id="showNaTables" resultType="String">
+		SHOW TABLES;
+	</select>
+
 	<select id="insertDbBackup" parameterType="DbBackupManagementVO">
 	    INSERT INTO db_bak (
 	        path,

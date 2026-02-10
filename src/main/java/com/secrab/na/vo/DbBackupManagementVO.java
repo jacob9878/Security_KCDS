@@ -15,6 +15,7 @@ public class DbBackupManagementVO {
 		// TODO Auto-generated constructor stub
 	}
 	private int idx;
+	private int delete_yn;
 	private String path;
 	private String backup_key;
 	private int server_type;

@@ -17,4 +17,5 @@ public interface DbBackupMapper {
 	public DbBackupManagementVO selectDbBackupByIdx(int idx) throws Exception;
 	public List<DbBackupManagementVO> selectDbBackupEndDate()throws Exception;
 	public void updateDbBackupDeleteYn(int idx) throws Exception;
+	public List<String>showNaTables()throws Exception;
 }

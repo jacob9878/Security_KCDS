@@ -24,7 +24,7 @@
 			<%@ include file="/WEB-INF/includes/info.jsp" %>
 			
 			<div class="content-wrapper">
-				<form id="DbBackupForm" action="dbbackup" method="POST">	
+				<form id="dbBackupForm" action="dbbackup" method="POST">	
 					<input type="hidden" name="${_csrf.parameterName}" value="${_csrf.token}" />
 					<input type="hidden" id="page" name="page" value="${dbBackupManagementListInfo.page}"/>
 			
@@ -110,41 +110,48 @@
 											          </tr>
 											      </thead>
 											      <tbody>
-												<c:choose>
-													<c:when test="${dbBackupManagementListInfo.count eq 0 }">
-														<tr>
-															<td colspan="6" class="nosearch_row">${msgs.TX022}</td>
-														</tr>
-													</c:when>
-													<c:otherwise>
-														<c:set var="index" value="${1 + ((dbBackupManagementListInfo.page - 1) * dbBackupManagementListInfo.listCount)}"/>
-														<c:forEach var="DbBackupList" items="${dbBackupManagementListInfo.dbBackupManagementList}" varStatus="DbBackup" >
-															<tr onMouseOver="mouseOverListRowThreeColor(this);" onMouseOut="mouseOutListRowThreeColor(this);" onclick='clickListEventThreeColor(this, "selectDbBackupNo")'>	
-																<td class="hiddenRadio"><input type="radio" class="hiddenRadio" name="selectDbBackupNo" value="${DbBackupList.idx}"></td>
-																<td><c:out value="${index}" /></td>
-																<c:if test="${DbBackupList.server_type eq '0'}">
-																		<td class="colorTdALL">${msgs.TX036}</td>
-																	</c:if>
-																	<c:if test="${DbBackupList.server_type eq '1'}">
-																		<td class="colorTdN">${msgs.MN034}</td>
-																	</c:if>
-																	<c:if test="${DbBackupList.server_type eq '2'}">
-																		<td class="colorTdH">${msgs.MN035}</td>
-																</c:if>
-																<td><c:out value="${DbBackupList.backup_key}" /></td>
-																<td><c:out value="${DbBackupList.bak_date}" /></td>
-																<td><c:out value="${DbBackupList.end_date}" /></td>
+													<c:choose>
+														<c:when test="${dbBackupManagementListInfo.count eq 0 }">
+															<tr>
+																<td colspan="6" class="nosearch_row">${msgs.TX022}</td>
 															</tr>
-															<c:set var="index" value="${index+1}"/>
-														</c:forEach>
-													</c:otherwise>
-												</c:choose>
+														</c:when>
+														<c:otherwise>
+															<c:set var="index" value="${1 + ((dbBackupManagementListInfo.page - 1) * dbBackupManagementListInfo.listCount)}"/>
+															<c:forEach var="DbBackupList" items="${dbBackupManagementListInfo.dbBackupManagementList}" varStatus="DbBackup" >
+																<tr onMouseOver="mouseOverListRowThreeColor(this);" onMouseOut="mouseOutListRowThreeColor(this);" onclick='clickListEventThreeColor(this, "selectDbBackupNo")'>	
+																	<td class="hiddenRadio">
+																		 <c:if test="${DbBackupList.delete_yn ne '1'}">
+																	        <input type="radio"
+																	               class="hiddenRadio"
+																	               name="selectDbBackupNo"
+																	               value="${DbBackupList.idx}">
+   																	 	 </c:if>
+																	</td>
+																	<td><c:out value="${index}" /></td>
+																	<c:if test="${DbBackupList.server_type eq '0'}">
+																			<td class="colorTdALL">${msgs.TX036}</td>
+																		</c:if>
+																		<c:if test="${DbBackupList.server_type eq '1'}">
+																			<td class="colorTdN">${msgs.MN034}</td>
+																		</c:if>
+																		<c:if test="${DbBackupList.server_type eq '2'}">
+																			<td class="colorTdH">${msgs.MN035}</td>
+																	</c:if>
+																	<td><c:out value="${DbBackupList.backup_key}" /></td>
+																	<td><c:out value="${DbBackupList.bak_date}" /></td>
+																	<td><c:out value="${DbBackupList.end_date}" /></td>
+																</tr>
+																<c:set var="index" value="${index+1}"/>
+															</c:forEach>
+														</c:otherwise>
+													</c:choose>
 												</tbody>
 											</table>
 										</div>
 										
 										<div class="pagingWrap">
-											<c:if test="${admKeyListInfo.count ne 0}">
+											<c:if test="${dbBackupManagementListInfo.count ne 0}">
 												<div class="paging">
 													<navi:pager totalCnt="${dbBackupManagementListInfo.count}" pg="${dbBackupManagementListInfo.page}"
 														groupSize="${dbBackupManagementListInfo.listCount}" pagingSize="10"
@@ -218,9 +225,9 @@
 			      <div class="modal-body">
 			      	<img class="modalImg" src="/img/img-notice.png" />
 			      	<p class="modalInitMsg">${msgs.DI114}</p>
-			      	<%-- <ul class="modalInitSubMsgDiv">
-			      		<li class="modalDelSubMsg">* ${msgs.DI115}</li>
-			      	</ul> --%>
+			      	<ul class="modalInitSubMsgDiv">
+			      		<li class="modalDelSubMsg">* 주의 : DB 복구 진행됩니다</li>
+			      	</ul> 
 			      	<hr class="modal-hr2"/>
 			      </div>
 			      <div class="modal-footer2">
