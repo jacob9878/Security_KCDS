@@ -607,7 +607,7 @@ public class PolicyController {
 		HashMap<String, String> retMap = new HashMap<>();
 		policy.replace("msg", "");
 		Map<String, Object> naMap = new HashMap<>(policy);
-		Map<String, Object> duplicateMap = new HashMap<>(policy);
+//		Map<String, Object> duplicateMap = new HashMap<>(policy);
 		Map<String, Object> cdsMap = new HashMap<>(policy);
 		try {
 			logger.info("Policy Insert Start");
@@ -620,15 +620,15 @@ public class PolicyController {
 				logger.debug("node : "+node+" naIdx:"+naIdx+" cdsIdx:"+cdsIdx);
 				naMap.replace("idx", idx);
 				cdsMap.replace("idx", idx);
-				duplicateMap.replace("idx", idx);
+//				duplicateMap.replace("idx", idx);
 			}
 
 			logger.info("Policy Insert Start ("+naMap.get("idx")+")");
 			//Source-IP 전체 허용 문구 임시 예외처리
-			if ( !policy.get("src_ip").toString().equals("1.1.1.1-255.255.255.255")) {
-				duplicateMap.put("src_ip", parseList(policy.get("src_ip").toString()));
-				duplicateMap.put("b_port", parseList(policy.get("b_port").toString(),2));
-			}
+//			if ( !policy.get("src_ip").toString().equals("1.1.1.1-255.255.255.255")) {
+//				duplicateMap.put("src_ip", parseList(policy.get("src_ip").toString()));
+//				duplicateMap.put("b_port", parseList(policy.get("b_port").toString(),2));
+//			}
 			//cds protocol 설정
 			if ( !policy.get("tabId").toString().equals("#cdsPolicy") ) {
 				cdsMap.put("src_protocol", policy.get("cds_protocol"));
@@ -773,10 +773,10 @@ public class PolicyController {
 					logger.info("Insert Na policy");
 					policyMapper.insUpdPolicy(naMap);
 					//Source-IP 전체 허용 문구 임시 예외처리
-					if ( !policy.get("src_ip").toString().equals("1.1.1.1-255.255.255.255")) {
-						policyMapper.delDuplicatePolicy(Integer.parseInt(duplicateMap.get("idx").toString()));
-						policyMapper.insDuplicatePolicy(duplicateMap);
-					}
+//					if ( !policy.get("src_ip").toString().equals("1.1.1.1-255.255.255.255")) {
+//						policyMapper.delDuplicatePolicy(Integer.parseInt(duplicateMap.get("idx").toString()));
+//						policyMapper.insDuplicatePolicy(duplicateMap);
+//					}
 					strResult = "success";
 				}
 			} catch (Exception e) {
@@ -917,7 +917,7 @@ public class PolicyController {
 				//상세 정책 삭제
 				if ( !policy.get("tabId").toString().equals("#cdsPolicy") ) {
 					policyMapper.delPolicy(idx);
-					policyMapper.delDuplicatePolicy(idx);
+//					policyMapper.delDuplicatePolicy(idx);
 				}
 				if ( !policy.get("tabId").toString().equals("#naPolicy") ) {
 					cdsPolicyMapper.delPolicy(idx);
@@ -944,57 +944,57 @@ public class PolicyController {
 	 * @return
 	 * @throws Exception
 	 */
-	@RequestMapping(value={"/checkPolicyInfo"}, method=RequestMethod.POST)
-	public @ResponseBody Map<String, String> checkPolicyInfoProcess(HttpServletRequest req, HttpServletResponse res,  @RequestBody Map<String, Object> policy, HttpSession httpSession) {
-		HashMap<String, String> retMap = new HashMap<>();
-		logger.info("Policy checkPolicyInfo Start");
-		try {
-			//임시 전역 아이피 예외처리
-			if ( policy.get("src_ip").toString().equals("1.1.1.1-255.255.255.255")) {
-				retMap.put("result", "ok");
-				return retMap;
-			}
-			int policy_exist = 0;
-			if ( policy.get("proxy_port").toString().equals("0")) {
-				policy.replace("proxy_port", parseList(policy.get("b_port").toString()));
-			}
-			else {
-				policy.replace("proxy_port", parseList(policy.get("proxy_port").toString()));
-			}
-			policy.replace("b_port", parseList(policy.get("b_port").toString()));
-			policy.replace("src_ip", parseList(policy.get("src_ip").toString()));
-			//정책 중복여부 체크
-			if ( !policy.get("tabId").toString().equals("cdsPolicy") ) {
-				policy_exist = policyMapper.checkPolicyInfo(policy);
-			}
-			else {
-				policy_exist = cdsPolicyMapper.checkPolicyInfo(policy);
-//				if ( policy_exist > 0 ) {
-//					policy_exist = policyMapper.checkPolicyProxyport(policy);
-//				}
-			}
-	        if (policy_exist > 0) {
-	            retMap.put("result", "fail");
-        		retMap.put("msg", "sip");
-	        } else {
-	        	policy_exist = policyMapper.checkPolicyProxyport(policy);
-	        	logger.debug("policy_exist>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"+policy_exist);
-	        	if ( policy_exist > 0 ) {
-	        		retMap.put("result", "fail");
-	        		retMap.put("msg", "proxy_port");
-	        	}
-	        	else{
-	        		retMap.put("result", "ok");
-	        	}
-	        }
-		} catch(Exception e) {
-			e.printStackTrace();
-    		retMap.put("result", "fail");
-    		retMap.put("msg", e.getMessage());
-		}
-		logger.info("Policy checkPolicyInfo End");
-		return retMap;
-	}
+//	@RequestMapping(value={"/checkPolicyInfo"}, method=RequestMethod.POST)
+//	public @ResponseBody Map<String, String> checkPolicyInfoProcess(HttpServletRequest req, HttpServletResponse res,  @RequestBody Map<String, Object> policy, HttpSession httpSession) {
+//		HashMap<String, String> retMap = new HashMap<>();
+//		logger.info("Policy checkPolicyInfo Start");
+//		try {
+//			//임시 전역 아이피 예외처리
+//			if ( policy.get("src_ip").toString().equals("1.1.1.1-255.255.255.255")) {
+//				retMap.put("result", "ok");
+//				return retMap;
+//			}
+//			int policy_exist = 0;
+//			if ( policy.get("proxy_port").toString().equals("0")) {
+//				policy.replace("proxy_port", parseList(policy.get("b_port").toString()));
+//			}
+//			else {
+//				policy.replace("proxy_port", parseList(policy.get("proxy_port").toString()));
+//			}
+//			policy.replace("b_port", parseList(policy.get("b_port").toString()));
+//			policy.replace("src_ip", parseList(policy.get("src_ip").toString()));
+//			//정책 중복여부 체크
+//			if ( !policy.get("tabId").toString().equals("cdsPolicy") ) {
+//				policy_exist = policyMapper.checkPolicyInfo(policy);
+//			}
+//			else {
+//				policy_exist = cdsPolicyMapper.checkPolicyInfo(policy);
+////				if ( policy_exist > 0 ) {
+////					policy_exist = policyMapper.checkPolicyProxyport(policy);
+////				}
+//			}
+//	        if (policy_exist > 0) {
+//	            retMap.put("result", "fail");
+//        		retMap.put("msg", "sip");
+//	        } else {
+//	        	policy_exist = policyMapper.checkPolicyProxyport(policy);
+//	        	logger.debug("policy_exist>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>"+policy_exist);
+//	        	if ( policy_exist > 0 ) {
+//	        		retMap.put("result", "fail");
+//	        		retMap.put("msg", "proxy_port");
+//	        	}
+//	        	else{
+//	        		retMap.put("result", "ok");
+//	        	}
+//	        }
+//		} catch(Exception e) {
+//			e.printStackTrace();
+//    		retMap.put("result", "fail");
+//    		retMap.put("msg", e.getMessage());
+//		}
+//		logger.info("Policy checkPolicyInfo End");
+//		return retMap;
+//	}
 	
 	/**
 	 * 정책 복사
