@@ -994,9 +994,7 @@ function modalRegistBtn(){
 	var objArr = [
 		{ key : "NUM", value : direct, min:1, max:32, text:msgs.TX071 },
 		{ key : "TEXT02_PATTERN", value : label, min:1, max:25, text:msgs.TX213 },
-		{ key : "IPTEXT_PATTERN", value : src_ip, min:1, max:511, text:msgs.TX077 },
 		{ key : "TEXT02_PATTERN", value : label, min:1, max:32, text:msgs.TX213 },
-		{ key : "IPV46_RANGE_PATTERN", value : src_ip, min:1, max:511, text:msgs.TX077 },
 		{ key : "IPTEXT_PATTERN", value : b_ip, min:1, max:256, required:false, text:msgs.TX216},
 		{ key : "PROXYPORT_PATTERN", value : b_port, min:1, max:32, text:msgs.TX217 },
 		{ key : "PROXYPORT_PATTERN", value : b_port, min:1, max:32, text:msgs.TX078 },
@@ -1013,6 +1011,14 @@ function modalRegistBtn(){
 	else{
 		objArr.push({ key : "TEXT02_PATTERN", value : src_protocol, min:1, max:32, text:msgs.TX084 });
 		objArr.push({ key : "TEXT02_PATTERN", value : dst_protocol, min:1, max:32, text:msgs.TX086 });
+	}
+	
+	if ( userlevel < 999 ){
+		objArr.push({ key : "IPV46_RANGE_PATTERN", value : src_ip, min:1, max:511, text:msgs.TX077 });
+	}
+	else{
+		objArr.push({ key : "ANY_IPV46_RANGE_PATTERN", value : src_ip, min:1, max:511, text:msgs.TX077 });
+		console.log(src_ip);
 	}
 	
 	if ( !sni ){

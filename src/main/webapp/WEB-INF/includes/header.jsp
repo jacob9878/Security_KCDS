@@ -93,6 +93,7 @@
 </section>
 <script>
 	var msgs = ${scriptMsgs};
+	var userlevel = ${userlevel};
 	var adm_policy=${adm_policy};
 	
 	//세션 타임 아웃 설정
