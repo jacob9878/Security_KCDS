@@ -1070,64 +1070,30 @@ function modalRegistBtn(){
         }
     }
     
-    
-    // 출발지 ip, 중계port, 방향, 중계ip 완전 동일 여부 체크 
     $.ajax({
 		contentType: "application/json; charset=utf-8",
-		url: "/checkPolicyInfo",
+		url: "/policyRegist",
 		type: "POST",
 		cache: false,
 		dataType: "json",
 		data: JSON.stringify(dataObj),
 		error: function(e){
-			console.log("checkPolicyInfo err : "+e.responseText);
-			alert(msgs.TX240+msgs.AL002)
-		},success: function(responseData) {
+			console.log("regist err : "+e.responseText);
+			alert(mode_text+msgs.AL002)
+		},
+		success: function(responseData) {
 			var myJObject = eval(responseData);
 		    var result = myJObject.result;
-		    var msg = myJObject.msg;
-			if (result === "fail") {
-				if (msg === "proxy_port"){
-					$("#modalDetailShowBtn").trigger('click');
-					$("#proxyPortCheckbox").trigger('click');
-					$(".modalWarnText").show();
-					$(".modalWarnText > span").text(getMsg(msgs.LO009, [msgs.TX171+" "+msgs.TX174])+"\n"
-					                                +getMsg(msgs.LO007, [msgs.TX183+" "+msgs.TX171+" "+msgs.TX174]));
-				}
-				else{
-					$(".modalWarnText").show();
-					$(".modalWarnText > span").text(msgs.DI095);
-            	}
-            	return; // 요청 중단
-            }
-            else{
-				$.ajax({
-					contentType: "application/json; charset=utf-8",
-					url: "/policyRegist",
-					type: "POST",
-					cache: false,
-					dataType: "json",
-					data: JSON.stringify(dataObj),
-					error: function(e){
-						console.log("regist err : "+e.responseText);
-						alert(mode_text+msgs.AL002)
-					},
-					success: function(responseData) {
-						var myJObject = eval(responseData);
-					    var result = myJObject.result;
-					    
-					   	if(result == "success"){
-					   		alert(mode_text+msgs.AL001);
-					   		$("#policyModal").modal('hide');
-					   		$("#syncTag").val(false);
-					   		search();
-					   		
-					   	} else {
-					   		alert(mode_text+msgs.AL002);
-					   	}
-					}
-				});
-			}
+		    
+		   	if(result == "success"){
+		   		alert(mode_text+msgs.AL001);
+		   		$("#policyModal").modal('hide');
+		   		$("#syncTag").val(false);
+		   		search();
+		   		
+		   	} else {
+		   		alert(mode_text+msgs.AL002);
+		   	}
 		}
 	});
 }
