@@ -1,17 +1,8 @@
 package com.secrab.na.controller.system;
 
 import java.io.IOException;
-import java.security.KeyFactory;
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.PrivateKey;
-import java.security.PublicKey;
-import java.security.SecureRandom;
-import java.security.spec.RSAPublicKeySpec;
-import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,24 +19,19 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.jcraft.jsch.JSchException;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.cds.CdsDbBackupMapper;
 import com.secrab.na.mapper.na.DbBackupMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
-import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.BackupUtil;
-import com.secrab.na.util.BackupUtil.BackupTarget;
 import com.secrab.na.util.CommonUtil;
-import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
-import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
@@ -140,14 +126,29 @@ public class BackupController {
 						
 						mav.setViewName("system/dbbackup_list");
 						
+						String bakDate = vo.getSelectBackupDate();
+						if ( bakDate == null ) {
+							LocalDate today = LocalDate.now();
+							DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+							bakDate = today.minusDays(7).format(formatter)+" 00:00:00"+" - "+today.format(formatter)+" 23:59:59";
+						}
+						if(bakDate != null && bakDate != "") {
+							String bakDateArr[] = bakDate.split("-");
+							String startDate = bakDateArr[0].trim();
+							String endDate = bakDateArr[1].trim();
+							
+							String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+" "+startDate.substring(9,17)+".000";
+							String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+" "+endDate.substring(9,17)+".999";
+							
+							vo.setSearchStartDate(startfullDate);
+							vo.setSearchEndDate(endfullDate);
+						}
+						
+						vo.setSelectBackupDate(bakDate);
+						
+						
 						//dbbackup_list start
 						int dTotalCount = dbBackupMapper.selectDbBackupCnt(vo);
-						
-						try {
-							
-						}catch (Exception e) {
-							logger.error(e.getMessage());
-						}
 						
 						int dTotalPages = (dTotalCount%vo.getListCount()) > 0 ?(dTotalCount/vo.getListCount()) + 1 : (dTotalCount/vo.getListCount());
 						
@@ -159,12 +160,6 @@ public class BackupController {
 						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 						
 						List<DbBackupManagementVO> dbBackupList = dbBackupMapper.selectDbBackupList(vo);
-						try {
-							
-						}catch (Exception e) {
-							logger.error(e.getMessage());
-						}
-						
 						vo.setDbBackupManagementList(dbBackupList);
 						vo.setCount(dTotalCount);
 						vo.setPages(dTotalPages);
