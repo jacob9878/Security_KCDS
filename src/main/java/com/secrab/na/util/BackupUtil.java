@@ -38,16 +38,15 @@ public class BackupUtil {
     /** 백업 실행 (정책 관련 테이블) */
     public BackupResult backupPolicy(String serverType, String dbPassword) throws Exception {
         BackupTarget group = BackupTarget.from(serverType);
-
         DbConnInfo dbInfo = loadDbConnInfo();
 
-        // ALL이면 hosts는 [NA host, CDS host] 혹은 그 반대가 올 수 있음
+        // ALL이면 [NA host, CDS host] 혹은 반대 순서 가능
         List<String> hosts = resolveDbHosts(group, dbInfo);
 
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
         String basePath = ConstUtil.CONFIG_DB_BAK_PATH;
 
-        BackupResult result = null;
+        ensureBackupDir(basePath);
 
         // ALL일 때 저장/표시용 키(한 컬럼)
         String cdsKey = null;
@@ -60,8 +59,14 @@ public class BackupUtil {
             displayKey = cdsKey + ", " + naKey;  // 화면 요구사항 그대로
         }
 
-        for (int i = 0; i < hosts.size(); i++) {
-            String dbhost = hosts.get(i);
+        // 단일(NA/CDS)일 때 사용할 key, 그리고 대표 outFile
+        String singleFileKey = null;
+        String representativeOutFile = null;
+
+        // (선택) ALL일 때 실제 파일 경로를 담고 싶으면 리스트로 보관
+        // List<String> allOutFiles = new ArrayList<>();
+
+        for (String dbhost : hosts) {
 
             boolean isNaHost = dbhost.equals(dbInfo.host);
 
@@ -73,38 +78,42 @@ public class BackupUtil {
                 execTarget = group; // NA or CDS
             }
 
-            // ALL이면 실제 파일명은 host별 key 사용 (두 파일로 분리)
+            // 파일명 키 결정
             String fileKey;
             if (group == BackupTarget.ALL) {
-                fileKey = (execTarget == BackupTarget.NA) ? naKey : cdsKey;
+                fileKey = (execTarget == BackupTarget.NA) ? naKey : cdsKey; // host별 분리
             } else {
-                // 단일일 때는 기존 규칙 유지
-                fileKey = execTarget.codeMsg + "_" + timestamp;
+                fileKey = execTarget.codeMsg + "_" + timestamp; // 단일일 때 기존 규칙 유지
+                singleFileKey = fileKey;                        // 루프 밖 insert를 위한 보관
             }
 
             String outFile = basePath + fileKey + ".sql";
 
-            ensureBackupDir(basePath);
+            // dump 실행 (dbName은 execTarget 기준)
+            runMysqlDump(dbInfo, dbPassword, dbhost, execTarget.dbName, outFile, serverType);
 
-            // dbName은 execTarget 기준으로 (ALL이면 NA/CDS 각각 dbName 존재)
-            runMysqlDump(dbInfo,dbPassword, dbhost, execTarget.dbName, outFile, serverType);
-
-            // insert는 NA에서만 1번
-            if (isNaHost) {
-                try {
-                    String keyToSave = (group == BackupTarget.ALL) ? displayKey : fileKey;
-                    insertDbBackupHistory(serverType, basePath, keyToSave);
-                } catch (Exception ex) {
-                    logger.error("insertDbBackupHistory failed. backupKey={}", (group == BackupTarget.ALL ? displayKey : fileKey), ex);
-                    result = new BackupResult("fail", (group == BackupTarget.ALL ? displayKey : fileKey), basePath, outFile, group);
-                }
+            // 결과용 대표 outFile 세팅
+            if (representativeOutFile == null) {
+                representativeOutFile = outFile;
             }
 
-            result = new BackupResult("success", (group == BackupTarget.ALL ? displayKey : fileKey), basePath, outFile, group);
+            // (선택) ALL일 때 파일들 보관
+            // allOutFiles.add(outFile);
         }
 
-        return result;
+        // insert는 루프 밖에서 딱 1번만 (항상 NA DB에 저장되는 구현이어야 함)
+        String keyToSave = (group == BackupTarget.ALL) ? displayKey : singleFileKey;
+
+        try {
+            insertDbBackupHistory(serverType, basePath, keyToSave);
+        } catch (Exception ex) {
+            logger.error("insertDbBackupHistory failed. backupKey={}", keyToSave, ex);
+            return new BackupResult("fail", keyToSave, basePath, representativeOutFile, group);
+        }
+
+        return new BackupResult("success", keyToSave, basePath, representativeOutFile, group);
     }
+
 
     //전체 복구 진행
     private void restoreAll(DbBackupManagementVO bak,DbConnInfo dbInfo,String dbpassword, List<String> failed) {
@@ -434,10 +443,10 @@ public class BackupUtil {
         // 2) mysql 커맨드 구성 (shell 없이 안전하게)
         List<String> cmd = new ArrayList<>();
         cmd.add("mysql");
-
+        
         // 원격 DB 접속 (네가 성공한 케이스)
-        if (dbInfo.host != null && !dbInfo.host.isBlank()) {
-            cmd.add("-h"); cmd.add(dbInfo.host.trim());
+        if (host != null && !host.isBlank()) {
+            cmd.add("-h"); cmd.add(host);
         }
 
         cmd.add("-P"); cmd.add(String.valueOf(dbInfo.port));
