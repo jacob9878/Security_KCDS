@@ -176,38 +176,88 @@
 			    <div class="modal-content">
 			      <div class="modal-header">
 			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="dbBackupPswdModal-title">${msgs.TX002} ${msgs.TX202}</h4>
+			        <h4 class="admPswdMadal-title">${msgs.TX271}</h4>
 			        <hr class="modal-hr"/>
 			      </div>
 			      <div class="modal-body">
-			        <ul>
-			        	<li>
+			        <ul class="modalNoPadding" id="dataInput">
+			        	<li class="modalDelSubMsg">
 			        		<p class="dbBackupPswdChkModalText">${msgs.DI112}</p>
 			        	</li>
 			        	<li>
-			        		<span class="dbBackupPswdMadalSub">* ${msgs.TX002}</span>
+			        		<span class="dataMgmtPswdMadalSub">* ${msgs.TX002}</span>
 							<input class="form-control modalInput" type="password" id="dbBackupPswdChk" name="dbBackupPswdChk" />
 						</li>
+			        	<li class="selectLiChkBtn">
+			        		<span class="dataMgmtPswdMadalSub">* ${msgs.TX204}</span>
+				        	<div class="selectChkBtn">
+				      			<input type="checkbox" name="selectServerType" id="selectCheckNa" value="2"><label for="selectCheckNa">${msgs.MN035}</label>
+	     						<input type="checkbox" name="selectServerType" id="selectCheckCds" value="1"><label for="selectCheckCds">${msgs.MN034}</label>
+				      		</div>
+			        	</li>
+			        	<li>
+							<input class="form-control modalInput" type="hidden" id="modalDbBackupMsg" name="modalDbBackupMsg" />
+				        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
+			        	</li>
 			        	<li>
 							<div class="keyProgressDiv">
 								<div class="loadingDiv"><img src="/img/loading.gif"/></div>
 								<p>${msgs.DI113}</p>
 							</div>
-				        	<div class="selectRestoreDiv" style="top: auto;left: 10px;">
-				        		<span class="dbBackupPswdMadalSub" style="margin-right: 10px;">* ${msgs.TX204}</span>
-				        		<input type="radio" id="selectCheckAll" name="selectServerType" value="0"><label for="selectCheckAll">${msgs.TX036}</label>
-	     						<input type="radio" id="selectCheckCds" name="selectServerType" value="1"><label for="selectCheckCds">${msgs.MN034}</label>
-				      			<input type="radio" id="selectCheckNa" name="selectServerType" value="2"><label for="selectCheckNa">${msgs.MN035}</label>
-				      		</div>
-				        	
-				        	<input class="form-control modalInput" type="hidden" id="modalDbBackupMsg" name="modalDbBackupMsg" />
-				        	<p class="dbBackupChkModalWarnText" style="display: none;">* ${msgs.TX030} : <span></span></p>
+			        	</li>
+			        </ul>
+			        <ul class="modalNoPadding" id="tableLists">
+			        	<li class="modalDelSubMsg">
+			        		<p class="dbBackupPswdChkModalText">* 백업할 테이블을 선택 해주세요.</p>
+			        	</li>
+			        	<li class="liTableLists">
+			        		<ul id="naTableListUl">
+			        			<li>
+					        		<input class="form-control modalInput modalInput99" type="text" id="modalNaSearch"/>
+					        	</li>
+					        	<li class="modalKeyLiDiv">
+					        		<div class="modalTableList">
+										<table class="table-bordered tableList" id="naTableList">
+											<thead>
+										    	<tr class="modalSubTitle modalListSubTitle">
+										        	<th>&nbsp;</th>
+										            <th>${msgs.MN035}</th>
+										        </tr>
+										     </thead>
+										     <tbody></tbody>
+										</table>
+					        		</div>
+					        	</li>
+			        		</ul>
+			        		<ul id="cdsTableListUl">
+			        			<li>
+					        		<input class="form-control modalInput modalInput99" type="text" id="modalCdsSearch" />
+					        	</li>
+					        	<li class="modalKeyLiDiv">
+					        		<div class="modalTableList">
+										<table class="table-bordered tableList" id="cdsTableList">
+											<thead>
+										    	<tr class="modalSubTitle modalListSubTitle">
+										        	<th>&nbsp;</th>
+										            <th>${msgs.MN034}</th>
+										        </tr>
+										     </thead>
+										     <tbody></tbody>
+										</table>
+					        		</div>
+					        	</li>
+			        		</ul>
+			        	</li>
+			        	<li>
+				        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
 			        	</li>
 			        </ul>
 			      </div>
-			      <div class="modal-footer">
+			      <div class="modal-footer3">
+			        <button type="button" class="btn btn-cancle" id="dbBackupBackBtn">이전</button>
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
-			        <button type="button" class="btn btn-default" id="dbBackupPswdModalBtn">${msgs.DI002}</button>
+			        <button type="button" class="btn btn-default" id="dbBackupNextBtn">다음</button>
+			        <button type="button" class="btn btn-default" id="dbBackupBtn">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>

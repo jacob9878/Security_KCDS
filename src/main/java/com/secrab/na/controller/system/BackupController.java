@@ -1,17 +1,6 @@
 package com.secrab.na.controller.system;
 
 import java.io.IOException;
-import java.security.KeyFactory;
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.PrivateKey;
-import java.security.PublicKey;
-import java.security.SecureRandom;
-import java.security.spec.RSAPublicKeySpec;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -28,29 +17,24 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.servlet.ModelAndView;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import com.jcraft.jsch.JSchException;
 import com.secrab.na.elastic.ElasticUtil;
 import com.secrab.na.mapper.cds.CdsDbBackupMapper;
 import com.secrab.na.mapper.na.DbBackupMapper;
 import com.secrab.na.mapper.na.LogMapper;
 import com.secrab.na.mapper.na.MenuMapper;
-import com.secrab.na.mapper.na.ServerInfoMapper;
 import com.secrab.na.mapper.na.UserMapper;
 import com.secrab.na.session.SessionConfig;
 import com.secrab.na.session.UserSessionChk;
 import com.secrab.na.util.BackupUtil;
-import com.secrab.na.util.BackupUtil.BackupTarget;
 import com.secrab.na.util.CommonUtil;
-import com.secrab.na.util.ConfigUtil;
 import com.secrab.na.util.ConstUtil;
 import com.secrab.na.util.MsgUtil;
 import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
-import com.secrab.na.util.SocketUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
-import com.secrab.na.vo.DbBackupManagementVO;
 import com.secrab.na.vo.DbBackupManagementListVO;
+import com.secrab.na.vo.DbBackupManagementVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.ReturnVO;
@@ -227,27 +211,26 @@ public class BackupController {
 	}
 	
 	@RequestMapping(value = {"showTable"}, method = RequestMethod.POST)
-	public @ResponseBody Map<String, Object> dbBackupShowTables( 
-			HttpServletRequest req,
-	        HttpServletResponse res,
-	        @RequestBody Map<String, Object> serverTypeInfo,
-	        HttpSession httpSession
-	) throws Exception {
-		
+	public @ResponseBody Map<String, Object> dbBackupShowTables( @RequestBody Map<String, Object> serverTypeInfo){
 		Map<String, Object> retMap = new HashMap<>();
 	    String serverType = String.valueOf(serverTypeInfo.get("serverType"));
-	    
-	    // 백업을 할 서버 타겟
-	    BackupUtil.BackupTarget target = BackupUtil.BackupTarget.from(serverType);
-
-	    if (!"1".equals(target)) {
-	    	retMap.put("naTables", dbBackupMapper.showNaTables());
+	    String result = "fail";
+	    try {
+	    	// 백업을 할 서버 타겟
+	    	if ( serverType.equals( Integer.toString(ConstUtil.CDS))) {
+	    		retMap.put("tables", cdsDbBackupMapper.showCdsTables());
+	    		result = "success";	    	}
+	    	else {
+	    		retMap.put("tables", dbBackupMapper.showNaTables());
+	    		result = "success";
+	    	}
 	    }
-
-	    if (!"2".equals(target)) {
-	    	List<String> cdsTables = cdsDbBackupMapper.showCdsTables();
-	    	retMap.put("cdsTables", cdsTables);
-	    }
+	    catch (Exception e) {
+	    	e.printStackTrace();
+	    	logger.error(e.getMessage());
+	    	retMap.put("msg", e.getMessage());
+		}
+	    retMap.put("result", result);
         return retMap;
 	}
 	

@@ -167,9 +167,11 @@
 			      </div>
 			      <div class="modal-body">
 			        <ul>
-	        	        <ul class="modalDataMgmtMsgDiv">
-                        	<li class="dataMgmtPswdChkModalText">${msgs.DI098}</li>
-                        </ul>
+			        	<li>
+		        	        <ul class="modalDataMgmtMsgDiv">
+	                        	<li class="dataMgmtPswdChkModalText">${msgs.DI098}</li>
+	                        </ul>
+                        </li>
                         <li id="userLi">
 			        		<span class="dataMgmtPswdMadalSub">* ${msgs.TX210}</span>
 							<select id="dataMngtModalSelect" class="form-control modalInput">
