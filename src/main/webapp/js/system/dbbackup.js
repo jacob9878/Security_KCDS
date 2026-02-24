@@ -149,7 +149,7 @@ $(function() {
 			$("#dataInput").show();
 			$("#tableLists").hide();
 			$(".keyProgressDiv").show();
-			/*$.ajax({
+			$.ajax({
 				contentType: "application/json; charset=utf-8",
 				url: "/dbBackupProcess",
 				type: "POST",
@@ -169,7 +169,7 @@ $(function() {
 					
 					if ( result == "success" ){
 						alert(msg+msgs.TX004);
-						window.location.reload();
+						search();
 					} else {
 						alert(result+ " : "+myJObject.msg);
 						return;
@@ -177,7 +177,7 @@ $(function() {
 					$("#dbBackupPswdModal").modal("hide");
 					search();
 				}
-			});*/
+			});
 		}, 1);  
 	});
 	

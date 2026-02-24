@@ -52,9 +52,9 @@
 											    <th>${msgs.TX197}</th>
 											    <td>
 													<select id="selectServer" name="selectServer" class="form-control">
-														<option value="0">${msgs.TX036}</option>
-														<option value="2" <c:if test="${dbBackupManagementListInfo.selectServer eq 2}">selected</c:if>>${msgs.MN035}</option>
-														<option value="1" <c:if test="${dbBackupManagementListInfo.selectServer eq 1}">selected</c:if>>${msgs.MN034}</option>
+														<option value=0>${msgs.TX036}</option>
+														<option value=2 <c:if test="${dbBackupManagementListInfo.selectServer eq 2}">selected</c:if>>${msgs.MN035}</option>
+														<option value=1 <c:if test="${dbBackupManagementListInfo.selectServer eq 1}">selected</c:if>>${msgs.MN034}</option>
 													</select>
 											    </td>
 											    <th></th>
