@@ -14,7 +14,7 @@
 	<select id="selectDbBackupCnt" resultType="int">
 		SELECT count(*) FROM db_bak
 		WHERE 1 = 1
-		<if test="selectServer > 0"> server_type = #{selectServer}</if>
+		<if test="selectServer > 0"> AND server_type = #{selectServer}</if>
 		<if test="selectBackupDate != '' and selectBackupDate != null">AND date_format(bak_date, '%Y-%m-%d %H:%i:%s.%f') between #{searchStartDate} and #{searchEndDate}</if>
 	</select>
 	
