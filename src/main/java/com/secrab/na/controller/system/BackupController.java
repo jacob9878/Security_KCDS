@@ -124,14 +124,29 @@ public class BackupController {
 						
 						mav.setViewName("system/dbbackup_list");
 						
+						String bakDate = vo.getSelectBackupDate();
+						if ( bakDate == null ) {
+							LocalDate today = LocalDate.now();
+							DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyyMMdd");
+							bakDate = today.minusDays(7).format(formatter)+" 00:00:00"+" - "+today.format(formatter)+" 23:59:59";
+						}
+						if(bakDate != null && bakDate != "") {
+							String bakDateArr[] = bakDate.split("-");
+							String startDate = bakDateArr[0].trim();
+							String endDate = bakDateArr[1].trim();
+							
+							String startfullDate = startDate.substring(0, 4)+"-"+startDate.substring(4, 6)+"-"+startDate.substring(6, 8)+" "+startDate.substring(9,17)+".000";
+							String endfullDate = endDate.substring(0, 4)+"-"+endDate.substring(4, 6)+"-"+endDate.substring(6, 8)+" "+endDate.substring(9,17)+".999";
+							
+							vo.setSearchStartDate(startfullDate);
+							vo.setSearchEndDate(endfullDate);
+						}
+						
+						vo.setSelectBackupDate(bakDate);
+						
+						
 						//dbbackup_list start
 						int dTotalCount = dbBackupMapper.selectDbBackupCnt(vo);
-						
-						try {
-							
-						}catch (Exception e) {
-							logger.error(e.getMessage());
-						}
 						
 						int dTotalPages = (dTotalCount%vo.getListCount()) > 0 ?(dTotalCount/vo.getListCount()) + 1 : (dTotalCount/vo.getListCount());
 						
@@ -143,12 +158,6 @@ public class BackupController {
 						vo.setPageIndex((vo.getPage() - 1) * vo.getListCount());
 						
 						List<DbBackupManagementVO> dbBackupList = dbBackupMapper.selectDbBackupList(vo);
-						try {
-							
-						}catch (Exception e) {
-							logger.error(e.getMessage());
-						}
-						
 						vo.setDbBackupManagementList(dbBackupList);
 						vo.setCount(dTotalCount);
 						vo.setPages(dTotalPages);

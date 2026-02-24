@@ -15,6 +15,10 @@ public class DbBackupManagementListVO {
 	
 	private int selectServer = 0;
 	
+	private String selectBackupDate;
+	private String searchStartDate;
+	private String searchEndDate;
+	
 	/* 현재 페이지 */
 	private int page = 1;
 	/* 한페이지에 보여줄 목록수 */
