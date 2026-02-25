@@ -90,7 +90,7 @@ public class BackupUtil {
             String outFile = basePath + fileKey + ".sql";
 
             // dump 실행 (dbName은 execTarget 기준)
-            runMysqlDump(dbInfo, dbPassword, dbhost, execTarget.dbName, outFile, serverType);
+            runMysqlDump(dbInfo, dbPassword, dbhost, execTarget.dbName, outFile, getPolicyRelatedTables(execTarget.serverType));
 
             // 결과용 대표 outFile 세팅
             if (representativeOutFile == null) {
@@ -114,6 +114,72 @@ public class BackupUtil {
         return new BackupResult("success", keyToSave, basePath, representativeOutFile, group);
     }
 
+
+    /** 선택된 테이블로 백업 (UI에서 호출) */
+    public BackupResult backupPolicy(String serverType, String dbPassword, List<String> naTables, List<String> cdsTables) throws Exception {
+        BackupTarget group = BackupTarget.from(serverType);
+        DbConnInfo dbInfo = loadDbConnInfo();
+        List<String> hosts = resolveDbHosts(group, dbInfo);
+
+        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+        String basePath = ConstUtil.CONFIG_DB_BAK_PATH;
+        ensureBackupDir(basePath);
+
+        String cdsKey = null;
+        String naKey  = null;
+        String displayKey = null;
+
+        if (group == BackupTarget.ALL) {
+            cdsKey = "cds_" + timestamp;
+            naKey  = "na_"  + timestamp;
+            displayKey = cdsKey + ", " + naKey;
+        }
+
+        String singleFileKey = null;
+        String representativeOutFile = null;
+
+        for (String dbhost : hosts) {
+            boolean isNaHost = dbhost.equals(dbInfo.host);
+            BackupTarget execTarget;
+            if (group == BackupTarget.ALL) {
+                execTarget = isNaHost ? BackupTarget.NA : BackupTarget.CDS;
+            } else {
+                execTarget = group;
+            }
+
+            String fileKey;
+            if (group == BackupTarget.ALL) {
+                fileKey = (execTarget == BackupTarget.NA) ? naKey : cdsKey;
+            } else {
+                fileKey = execTarget.codeMsg + "_" + timestamp;
+                singleFileKey = fileKey;
+            }
+
+            String outFile = basePath + fileKey + ".sql";
+
+            // 선택된 테이블 결정 (비어있으면 기본 테이블 사용)
+            List<String> tablesToBackup = (execTarget == BackupTarget.NA)
+                    ? (naTables != null && !naTables.isEmpty() ? naTables : getPolicyRelatedTables(execTarget.serverType))
+                    : (cdsTables != null && !cdsTables.isEmpty() ? cdsTables : getPolicyRelatedTables(execTarget.serverType));
+
+            runMysqlDump(dbInfo, dbPassword, dbhost, execTarget.dbName, outFile, tablesToBackup);
+
+            if (representativeOutFile == null) {
+                representativeOutFile = outFile;
+            }
+        }
+
+        String keyToSave = (group == BackupTarget.ALL) ? displayKey : singleFileKey;
+
+        try {
+            insertDbBackupHistory(serverType, basePath, keyToSave);
+        } catch (Exception ex) {
+            logger.error("insertDbBackupHistory failed. backupKey={}", keyToSave, ex);
+            return new BackupResult("fail", keyToSave, basePath, representativeOutFile, group);
+        }
+
+        return new BackupResult("success", keyToSave, basePath, representativeOutFile, group);
+    }
 
     //전체 복구 진행
     private void restoreAll(DbBackupManagementVO bak,DbConnInfo dbInfo,String dbpassword, List<String> failed) {
@@ -241,7 +307,7 @@ public class BackupUtil {
         return dbInfo.host;
     }
 
-    public void runMysqlDump(DbConnInfo dbInfo,String dbpassword,String dbhost, String dbName, String outFile, String serverType) throws Exception {
+    public void runMysqlDump(DbConnInfo dbInfo, String dbpassword, String dbhost, String dbName, String outFile, List<String> tables) throws Exception {
 
         // mysqldump 커맨드 (shell 없이 안전하게)
         List<String> cmd = new ArrayList<>();
@@ -274,7 +340,7 @@ public class BackupUtil {
 
         // 테이블 args는 "한 덩어리 문자열"로 넣으면 mysqldump가 1개 인자로 받아버림
         // 그래서 테이블을 각각 인자로 넣어야 가장 안전함
-        for (String t : getPolicyRelatedTables(serverType)) {
+        for (String t : tables) {
             cmd.add(t); // 백틱/이스케이프 없이 "이름"만 넣는 게 보통 안전
         }
 

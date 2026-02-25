@@ -257,9 +257,16 @@ public class BackupController {
 	    AdmUserVO userVO = (AdmUserVO) httpSession.getAttribute(SessionConfig.USER_INFO_KEY);
 
 	    // "1"=CDS, "2"=NA "0"=ALL
-	    String serverType = String.valueOf(db_backup.get("server_type")); 
+	    String serverType = String.valueOf(db_backup.get("server_type"));
 	    String msg = String.valueOf(db_backup.getOrDefault("msg", ""));
 	    String dbPassword = String.valueOf(db_backup.get("pswd"));
+
+	    Object naTablesObj = db_backup.get("naTables");
+	    Object cdsTablesObj = db_backup.get("cdsTables");
+	    @SuppressWarnings("unchecked")
+	    List<String> naTables = (naTablesObj instanceof List) ? (List<String>) naTablesObj : List.of();
+	    @SuppressWarnings("unchecked")
+	    List<String> cdsTables = (cdsTablesObj instanceof List) ? (List<String>) cdsTablesObj : List.of();
 
 	    Map<String, String> retMap = new HashMap<>();
 	    String strResult = "fail";
@@ -269,7 +276,7 @@ public class BackupController {
 	    BackupUtil.BackupTarget target = BackupUtil.BackupTarget.from(serverType);
 
 	    try {
-			BackupUtil.BackupResult r = backupUtil.backupPolicy(serverType, dbPassword);
+			BackupUtil.BackupResult r = backupUtil.backupPolicy(serverType, dbPassword, naTables, cdsTables);
 		    strResult = r.result;
 
 	        retMap.put("result", strResult);

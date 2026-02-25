@@ -32,9 +32,24 @@ $(function() {
 	$("#dbBackupNextBtn").click(function(){
 		var serverType = $('input:checkbox[name="selectServerType"]:checked');
 		if (serverType.length < 1) {
-	        alert(msgs.TX267+msgs.AL009); 
+	        alert(msgs.TX267+msgs.AL009);
 	        return;
 	    }
+
+		// 비밀번호 유효성 검사
+		var pswd = $("#dbBackupPswdChk").val();
+		var pswdLen = $("#modalPswdLen").val();
+		var objArr = [
+			{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:msgs.TX002}
+		];
+		var retObj = nullChk(objArr);
+		if (!retObj.ret) {
+			$("#dataInput .modalWarnText").show();
+			$("#dataInput .modalWarnText > span").text(retObj.msg);
+			return;
+		}
+		$("#dataInput .modalWarnText").hide();
+
 		$("#naTableListUl").hide();
 		$("#cdsTableListUl").hide();
 		
@@ -108,22 +123,46 @@ $(function() {
 	
 	// db 백업
 	$("#dbBackupBtn").click(function(){
-		var serverType = $('input:checkbox[name="selectServerType"]:checked').val();
-		if (!serverType) {
-	        alert(msgs.TX267+msgs.AL009); 
+		var checkedServers = $('input:checkbox[name="selectServerType"]:checked');
+		if (checkedServers.length < 1) {
+	        alert(msgs.TX267+msgs.AL009);
 	        return;
 	    }
-		
+		// 두 서버 모두 선택 시 ALL(0), 단일 선택 시 해당 값
+		var serverType = checkedServers.length === 2 ? "0" : checkedServers.val();
+
 		var pswd = $("#dbBackupPswdChk").val(),
 			msg = $("#modalDbBackupMsg").text();
-		
+
 		//패스워드 최대 길이
 		var pswdLen = $("#modalPswdLen").val();
-		
+
+		// 선택된 테이블 목록 수집
+		var naTables = [];
+		var cdsTables = [];
+		$('#naTableList tbody input[type=checkbox]:checked').each(function() {
+			naTables.push($(this).val());
+		});
+		$('#cdsTableList tbody input[type=checkbox]:checked').each(function() {
+			cdsTables.push($(this).val());
+		});
+
+		// 선택된 테이블 없을 경우 경고
+		if ($("#selectCheckNa").is(":checked") && naTables.length === 0) {
+			alert(msgs.MN035 + " 백업할 테이블을 1개 이상 선택해 주세요.");
+			return;
+		}
+		if ($("#selectCheckCds").is(":checked") && cdsTables.length === 0) {
+			alert(msgs.MN034 + " 백업할 테이블을 1개 이상 선택해 주세요.");
+			return;
+		}
+
 		var dataObj = {
 			server_type: serverType,
 			pswd: pswd,
-			msg: msg
+			msg: msg,
+			naTables: naTables,
+			cdsTables: cdsTables
 		}
 		//필수 값 체크
 		var objArr = [
