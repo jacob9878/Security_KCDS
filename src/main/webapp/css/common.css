@@ -1204,7 +1204,7 @@ li.treeview.focus > a > .tree_drop {
     margin-top: 31px;
     border-bottom: 1px solid #c3c3c3;
 }
-.modalSvrKeyTableSubDiv, .modalAdmIpTableSubDiv, .modalIpmacNetListTableSubDiv, .modalSrcIpcListTableSubDiv {
+.modalSvrKeyTableSubDiv, .modalAdmIpTableSubDiv, .modalIpmacNetListTableSubDiv, .modalSrcIpcListTableSubDiv, .modalTableList {
 	overflow-y: scroll;
 	width: 100%;
     height: 155px;
@@ -1230,7 +1230,7 @@ li.treeview.focus > a > .tree_drop {
 	height: 317px;
 	margin-left: -20px;
 }
-.modalAdmIpTableSubDiv, .modalMenuTopTableSubDiv, .modalMessageCodeTableSubDiv {
+.modalAdmIpTableSubDiv, .modalMenuTopTableSubDiv, .modalMessageCodeTableSubDiv, .modalTableList {
 	height: 301px;
 }
 tr.title {
@@ -1373,7 +1373,7 @@ tr.modalSubTitle3 {
 	border-bottom: 1px solid #c3c3c3;
 	border-top: 1px solid;
 }
-tr.modalSvrKeySubTitle, tr.modalAdmIpSubTitle, tr.modalMenuTopSubTitle, tr.modalMessageCodeSubTitle, tr.modalProxySubTitle {
+tr.modalSvrKeySubTitle, tr.modalAdmIpSubTitle, tr.modalMenuTopSubTitle, tr.modalMessageCodeSubTitle, tr.modalProxySubTitle, tr.modalListSubTitle, tr.modalListSubFullTitle {
 	margin: -39px 0px 0px 0px;
 }
 tr.modalSvrKeySubTitle2 {
@@ -1389,6 +1389,15 @@ tr.modalIpmacSubTitle {
 tr.modalProxySubTitle {
     width: 285px;
 }
+
+tr.modalListSubTitle{
+	width: 40%;
+}
+
+tr.modalListSubFullTitle{
+	width: 80%;
+}
+
 .modalSvrKeyTable > thead > tr, .modalSvrKeyTable > tbody > tr > td > input, .modalIpmacTable > thead > tr {
 	text-align: center;
 }
@@ -2014,10 +2023,10 @@ p.top_na {
     left: 115px;
     top: -22px;
 }
-.selectRestoreDiv input[type=checkbox]{
+.selectRestoreDiv input[type=checkbox], .selectChkBtn input[type=checkbox]{
     display: none;
 }
-.selectRestoreDiv input[type=checkbox]+label{
+.selectRestoreDiv input[type=checkbox]+label, .selectChkBtn input[type=checkbox]+label{
     display: inline-block;
     cursor: pointer;
     height: 34px;
@@ -2028,21 +2037,21 @@ p.top_na {
     font-size:13px;
     border-radius: 20px;
 }
-.selectRestoreDiv input[type=checkbox]+label{
+.selectRestoreDiv input[type=checkbox]+label, .selectChkBtn input[type=checkbox]+label{
     background-color: #e7e7e7;
     color: #333;
 }
-.selectRestoreDiv input[type=checkbox]+label > img {
+.selectRestoreDiv input[type=checkbox]+label > img, .selectChkBtn input[type=checkbox]+label > img {
 	display: none;
 	width: 12px;
     margin-left: -5px;
     margin-right: 2px;
 }
-.selectRestoreDiv input[type=checkbox]:checked+label {
+.selectRestoreDiv input[type=checkbox]:checked+label , .selectChkBtn input[type=checkbox]:checked+label{
     background-color: #0055cc;
     color: #fff;
 }
-.selectRestoreDiv input[type=checkbox]:checked+label > img {
+.selectRestoreDiv input[type=checkbox]:checked+label > img , .selectChkBtn input[type=checkbox]:checked+label > img{
 	display: inline-block;
 }
 .dashboardStatusDiv th, .dashboardStatusDiv td {
@@ -2054,6 +2063,13 @@ p.top_na {
     margin-left: 5px;
     cursor: pointer;
 }
+
+.selectLiChkBtn{
+	display: flex;
+    padding-top: 10px;
+    align-items: center;
+}
+
 .dashboardStatusDiv > ul {
 	float: right;
     margin-right: 10px;
@@ -2470,6 +2486,10 @@ p.top_na {
 	width: 123px;
 	display: inline-block;
 }
+
+.modalInput99 {
+    width: 99%;
+}
 .modalJsonSchemaTextarea {			/* [프로토콜 설정 > JSON 관리] 화면의 'Json 관리' 탭에서 'Json Schema 등록' 버튼 클릭 시 'Json Data(Textarea)' 영역 */
 	display: inline-block;
 	vertical-align: middle;
@@ -2533,7 +2553,7 @@ p.top_na {
 .modal-header {
 	border: none;
 }
-.modal-footer, .modal-footer2 {
+.modal-footer, .modal-footer2, .modal-footer3 {
 	border: none;
 	padding-bottom: 19px;
 }
@@ -2595,9 +2615,15 @@ p.top_na {
 .modal-footer2 .btn-cancle {
 	margin-left: 234px;
 }
+.modal-footer3{
+	padding: 15px;
+	padding-right:35px;
+    text-align: right;
+}
 .modal-svrPolicy-dialog .modal-ipmac-dialog .modal-footer {
 	padding-right: 35px;
 }
+
 .modalChkBtn, .modalChkBtn2, .modalChkBtn8{
 	background: #b9aea2;
 	color: #40352a;
@@ -2700,6 +2726,12 @@ p.top_na {
 }
 .modalKeyLiDiv {
 	width: 201px;
+	display: inline-block;
+}
+
+.modalKeyLiFullDiv {
+	width:402px;
+	display: inline-block;
 }
 .modalJsonSchemaTestListDiv {	/* [프로토콜 설정 > JSON 관리] 화면 내 'Json 관리' 탭에서 Json Schema 등록 버튼 클릭 시 우측 'URI List' 데이터 영역 */
 	width: 382px;
@@ -3171,4 +3203,19 @@ input[type='number'] {
 /* 정책관리 더블 클릭 이벤트 */ 
 .dbclick{
 	text-decoration: underline;
+}
+
+.liTableLists{
+	display: flex;
+}
+
+.liTableLists > ul:nth-child(1){
+	padding-left: 0px;
+}
+.liTableLists > ul:nth-child(2){
+	padding-left: 5px;
+}
+
+.modalNoPadding{
+	margin: -10px 0px;
 }

@@ -35,8 +35,8 @@ import com.secrab.na.util.Pbkdf2PasswordEncoderUtil;
 import com.secrab.na.vo.AdmActionLogVO;
 import com.secrab.na.vo.AdmSessionVO;
 import com.secrab.na.vo.AdmUserVO;
-import com.secrab.na.vo.DbBackupManagementVO;
 import com.secrab.na.vo.DbBackupManagementListVO;
+import com.secrab.na.vo.DbBackupManagementVO;
 import com.secrab.na.vo.ElasticLogVO;
 import com.secrab.na.vo.MenuVO;
 import com.secrab.na.vo.ReturnVO;
@@ -222,27 +222,26 @@ public class BackupController {
 	}
 	
 	@RequestMapping(value = {"showTable"}, method = RequestMethod.POST)
-	public @ResponseBody Map<String, Object> dbBackupShowTables( 
-			HttpServletRequest req,
-	        HttpServletResponse res,
-	        @RequestBody Map<String, Object> serverTypeInfo,
-	        HttpSession httpSession
-	) throws Exception {
-		
+	public @ResponseBody Map<String, Object> dbBackupShowTables( @RequestBody Map<String, Object> serverTypeInfo){
 		Map<String, Object> retMap = new HashMap<>();
 	    String serverType = String.valueOf(serverTypeInfo.get("serverType"));
-	    
-	    // 백업을 할 서버 타겟
-	    BackupUtil.BackupTarget target = BackupUtil.BackupTarget.from(serverType);
-
-	    if (!"1".equals(target)) {
-	    	retMap.put("naTables", dbBackupMapper.showNaTables());
+	    String result = "fail";
+	    try {
+	    	// 백업을 할 서버 타겟
+	    	if ( serverType.equals( Integer.toString(ConstUtil.CDS))) {
+	    		retMap.put("tables", cdsDbBackupMapper.showCdsTables());
+	    		result = "success";	    	}
+	    	else {
+	    		retMap.put("tables", dbBackupMapper.showNaTables());
+	    		result = "success";
+	    	}
 	    }
-
-	    if (!"2".equals(target)) {
-	    	List<String> cdsTables = cdsDbBackupMapper.showCdsTables();
-	    	retMap.put("cdsTables", cdsTables);
-	    }
+	    catch (Exception e) {
+	    	e.printStackTrace();
+	    	logger.error(e.getMessage());
+	    	retMap.put("msg", e.getMessage());
+		}
+	    retMap.put("result", result);
         return retMap;
 	}
 	

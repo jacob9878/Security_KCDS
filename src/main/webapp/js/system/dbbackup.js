@@ -10,14 +10,7 @@ $(function() {
 	});
 	
 	$("#pageNumList").change(function(){
-		var page = $("#page").val(),
-			listCount = $("#pageNumList option:selected").val();
-		
-		var form = document.getElementById("DbBackupForm");
-		
-		document.getElementById("page").value = page;
-		
-		form.submit();
+		search();
 	});
 	
 	$(".colorTd").parent().css("background-color", "#E7E2DD");
@@ -35,86 +28,159 @@ $(function() {
 		$('#DbBackupRestoreModal').modal('show');
 	});
 	
-	// db 백업
-	$("#dbBackupPswdModalBtn").click(function(){
-		    var chkValue = $('input:radio[name="selectServerType"]:checked').val();
-			
-			if (!chkValue) {
-		        alert(msgs.TX267+msgs.AL009); 
-		        return;
-		    }
-
-			
-			var pswd = $("#dbBackupPswdChk").val(),
-				msg = $("#modalDbBackupMsg").text();
-			
-			//패스워드 최대 길이
-			var pswdLen = $("#modalPswdLen").val();
-			
-			var dataObj = {
-				server_type: chkValue,
-				pswd: pswd,
-				msg: msg
-			}
-			
-			//필수 값 체크
-			var objArr = [
-				{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:msgs.TX002}
-			 ];
-			
-			var retObj = nullChk(objArr);
-			if (!retObj.ret){
-				$(".dbBackupChkModalWarnText").show();
-				$(".dbBackupChkModalWarnText > span").text(retObj.msg);
-				
-				return;
-			}
-					
-			//유효성 검사
-			if (!retObj.ret){
-				$(".dbBackupChkModalWarnText").show();
-				$(".dbBackupChkModalWarnText > span").text(retObj.msg);
-				
-				vaildChk = 0;
-				return;
-		    }		
-			
-			setTimeout(function(){
-				$(".keyProgressDiv").show();
-				
-				$.ajax({
-					contentType: "application/json; charset=utf-8",
-					url: "/dbBackupProcess",
-					type: "POST",
-					cache: false,
-					dataType: "json",
-					data: JSON.stringify(dataObj),
-					async : false,
-					error: function(e){
-						alert("dbBackupProcess err : "+e.responseText);
-						window.location.reload();
-					},
-					success: function(responseData) {
-						$(".keyProgressDiv").hide();
-						
-						var myJObject = eval(responseData);
-						var result = myJObject.result;
-						
-						if ( result == "success" ){
-							alert(msg+msgs.TX004);
-							window.location.reload();
-						} else {
-							alert(result+ " : "+myJObject.msg);
-							return;
-						}
-						$("#dbBackupPswdModal").modal("hide");
-						search();
-					}
-				});
-			}, 1);
-			
+	// db 백업 다음 버튼
+	$("#dbBackupNextBtn").click(function(){
+		var serverType = $('input:checkbox[name="selectServerType"]:checked');
+		if (serverType.length < 1) {
+	        alert(msgs.TX267+msgs.AL009); 
+	        return;
+	    }
+		$("#naTableListUl").hide();
+		$("#cdsTableListUl").hide();
 		
-		});
+	    if ( $("#selectCheckNa").is(":checked") ){
+			if ( serverType.length == 1 ){
+				$("#naTableListUl li:nth-child(2)").removeClass("modalKeyLiDiv");
+				$("#naTableListUl li:nth-child(2)").addClass("modalKeyLiFullDiv");
+				$("#naTableList tr").removeClass("modalListSubTitle");
+				$("#naTableList tr").addClass("modalListSubFullTitle");
+			}
+			else{
+				$("#naTableListUl li:nth-child(2)").removeClass("modalKeyLiFullDiv");
+				$("#naTableListUl li:nth-child(2)").addClass("modalKeyLiDiv");
+				$("#naTableList tr").removeClass("modalListSubFullTitle");
+				$("#naTableList tr").addClass("modalListSubTitle");
+			}
+			getTableLists("naTableList",$("#selectCheckNa").val());
+			//ajax 호출 function 호출
+			$("#naTableListUl").show();
+		}
+		if ( $("#selectCheckCds").is(":checked") ){
+			if ( serverType.length == 1 ){
+				$("#cdsTableListUl li:nth-child(2)").removeClass("modalKeyLiDiv");
+				$("#cdsTableListUl li:nth-child(2)").addClass("modalKeyLiFullDiv");
+				$("#cdsTableList tr").removeClass("modalListSubTitle");
+				$("#cdsTableList tr").addClass("modalListSubFullTitle");
+			}
+			else{
+				$("#cdsTableListUl li:nth-child(2)").removeClass("modalKeyLiFullDiv");
+				$("#cdsTableListUl li:nth-child(2)").addClass("modalKeyLiDiv");
+				$("#cdsTableList tr").removeClass("modalListSubFullTitle");
+				$("#cdsTableList tr").addClass("modalListSubTitle");
+			}
+			getTableLists("cdsTableList",$("#selectCheckCds").val());
+			//ajax 호출 function 호출
+			$("#cdsTableListUl").show();
+		}
+		$("#dbBackupNextBtn").hide();
+		$("#dataInput").hide();
+		$("#dbBackupBackBtn").show();
+		$("#dbBackupBtn").show();
+		$("#tableLists").show();
+	});
+	
+	// db 백업 이전 버튼
+	$("#dbBackupBackBtn").click(function(){
+		$("#dbBackupNextBtn").show();
+		$("#dataInput").show();
+		$("#dbBackupBackBtn").hide();
+		$("#dbBackupBtn").hide();
+		$("#tableLists").hide();
+		$("#naTableList tbody tr").remove();
+		$("#cdsTableList tbody tr").remove();
+	});
+	
+	// 체계연동서버 리스트 검색
+	$("#modalNaSearch").on("keyup", function() {
+	    var value = $(this).val().toLowerCase();
+        $('#naTableList tbody tr').filter(function() {
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        });
+	});
+	
+	// 범용보안 통제서버 리스트 검색
+	$("#modalCdsSearch").on("keyup", function() {
+	    var value = $(this).val().toLowerCase();
+        $('#cdsTableList tbody tr').filter(function() {
+            $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1);
+        });
+	});
+	
+	// db 백업
+	$("#dbBackupBtn").click(function(){
+		var serverType = $('input:checkbox[name="selectServerType"]:checked').val();
+		if (!serverType) {
+	        alert(msgs.TX267+msgs.AL009); 
+	        return;
+	    }
+		
+		var pswd = $("#dbBackupPswdChk").val(),
+			msg = $("#modalDbBackupMsg").text();
+		
+		//패스워드 최대 길이
+		var pswdLen = $("#modalPswdLen").val();
+		
+		var dataObj = {
+			server_type: serverType,
+			pswd: pswd,
+			msg: msg
+		}
+		//필수 값 체크
+		var objArr = [
+			{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:msgs.TX002}
+		 ];
+		
+		var retObj = nullChk(objArr);
+		if (!retObj.ret){
+			$(".modalWarnText").show();
+			$(".modalWarnText > span").text(retObj.msg);
+			return;
+		}
+				
+		//유효성 검사
+		if (!retObj.ret){
+			$(".modalWarnText").show();
+			$(".modalWarnText > span").text(retObj.msg);
+			vaildChk = 0;
+			return;
+	    }		
+		
+		setTimeout(function(){
+			$("#dataInput").show();
+			$("#tableLists").hide();
+			$(".keyProgressDiv").show();
+			$.ajax({
+				contentType: "application/json; charset=utf-8",
+				url: "/dbBackupProcess",
+				type: "POST",
+				cache: false,
+				dataType: "json",
+				data: JSON.stringify(dataObj),
+				async : false,
+				error: function(e){
+					alert("dbBackupProcess err : "+e.responseText);
+					window.location.reload();
+				},
+				success: function(responseData) {
+					$(".keyProgressDiv").hide();
+					
+					var myJObject = eval(responseData);
+					var result = myJObject.result;
+					
+					if ( result == "success" ){
+						alert(msg+msgs.TX004);
+						search();
+					} else {
+						alert(result+ " : "+myJObject.msg);
+						return;
+					}
+					$("#dbBackupPswdModal").modal("hide");
+					search();
+				}
+			});
+		}, 1);  
+	});
+	
 	
 	// db 복구 버튼 클릭
 	$("#DbRestoreBtn").click(function(){
@@ -136,7 +202,6 @@ $(function() {
 		var idx = $(":input:radio[name=selectDbBackupNo]:checked").val(),
 		msg = msgs.TX274,
 		pswd = $("#dbRestorePswdChk").val();
-		console.log(pswd);
 	
 		var dataObj = {
 				idx: idx,
@@ -174,22 +239,23 @@ $(function() {
 			}
 		});
 	});
+	
+	//tr 선택
+	$(document).on("click", ".tableList tbody tr", function() {
+	    const checkbox = $(this).find("input[type='checkbox']");
+	    checkbox.prop("checked", !(checkbox.is(":checked")));
+	});
 });
 
 function search() {
 	var form = document.getElementById("dbBackupForm");
-
 	form.submit();
-
 	return false;
 }
 
 function goPage(page) {
-	var form = document.getElementById("dbBackupForm");
-	
-	document.getElementById("page").value = page;
-	
-	form.submit();
+	$("#page").val(page);
+	search();
 }
 
 function enterKeyEvent(key) {
@@ -204,7 +270,47 @@ function enterKeyEvent(key) {
 function modalRestorePswdBtn(){
 	modalClear();
 	$("#dbRestorePswdModal").modal('show');
-
+}
+// 테이블 정보 불러오기
+function getTableLists( id, serverType ){
+	var chkTables = ["code", "config_proxy", "ipmac", "kcds_ip", "policy", "snat_ip", "cvip", "filter", "http", "json", "kmtf", "messages", "policy_ip", "res_content"]
+	var dataObj = {
+			serverType: serverType
+	}
+	$.ajax({
+			contentType: "application/json; charset=utf-8",
+			url: "/showTable",
+			type: "POST",
+			cache: false,
+			dataType: "json",
+			data: JSON.stringify(dataObj),
+			error: function(e){
+				console.log("dataRestore err : "+e.responseText);
+				alert(msgs.TX274+msgs.AL002);
+			},
+			success: function(responseData) {
+				var myJObject = eval(responseData);
+			    var result = myJObject.result;
+			   	if(result == "success"){
+					var tables = myJObject.tables;
+					$.each(tables, function(i){
+						var isChecked = false;
+						$.each(chkTables, function(j){
+							if ( tables[i].includes(chkTables[j]) ){
+								isChecked = true;
+								return false;
+							}						
+						});
+						$("#"+id+" > tbody").append("<tr>"+
+													 "<td><input type=checkbox name='selectTable' value='"+tables[i]+"' "+(isChecked ? "checked" : "" )+"/></td>"+
+													 "<td>"+tables[i]+"</td></tr>");
+					});
+			   	} else {
+			   		// 서버가 준 메시지가 있으면 그걸 우선 표시
+			       alert(msgs.TX274 + msgs.AL002+"/"+myJObject.msg);
+			   	}
+			}
+		});
 }
 
 //모달 초기화
@@ -213,11 +319,29 @@ function modalClear(){
 	
 	$(".madalSub").hide();
 	
-	$('.dbBackupChkModalWarnText').hide();
+	$('.modalWarnText').hide();
 	
 	$(".keyProgressDiv").hide();
 	$('.modal-footer').show();
 	$('.close').show();
 	$('#dbBackupPswdChk').attr('disabled', false);
-	$('input[name="selectServerType"]').prop('checked', false);
+	$('input[name="selectServerType"]').prop('checked', true);
+	$("#dbBackupNextBtn").show();
+	$("#dbBackupBackBtn").hide();
+	$("#dbBackupBtn").hide();
+	$("#dataInput").show();
+	$("#tableLists").hide();
+	
+	$("#naTableListUl li:nth-child(2)").removeClass("modalKeyLiFullDiv");
+	$("#naTableListUl li:nth-child(2)").addClass("modalKeyLiDiv");
+	$("#naTableList > tr").removeClass("modalListSubFullTitle");
+	$("#naTableList > tr").addClass("modalListSubTitle");
+	
+	$("#cdsTableListUl li:nth-child(2)").removeClass("modalKeyLiFullDiv");
+	$("#cdsTableListUl li:nth-child(2)").addClass("modalKeyLiDiv");
+	$("#cdsTableList > tr").removeClass("modalListSubFullTitle");
+	$("#cdsTableList > tr").addClass("modalListSubTitle");
+	
+	$("#naTableList tbody tr").remove();
+	$("#cdsTableList tbody tr").remove();
 }

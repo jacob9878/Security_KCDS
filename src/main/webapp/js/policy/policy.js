@@ -994,9 +994,7 @@ function modalRegistBtn(){
 	var objArr = [
 		{ key : "NUM", value : direct, min:1, max:32, text:msgs.TX071 },
 		{ key : "TEXT02_PATTERN", value : label, min:1, max:25, text:msgs.TX213 },
-		{ key : "IPTEXT_PATTERN", value : src_ip, min:1, max:511, text:msgs.TX077 },
 		{ key : "TEXT02_PATTERN", value : label, min:1, max:32, text:msgs.TX213 },
-		{ key : "IPV46_RANGE_PATTERN", value : src_ip, min:1, max:511, text:msgs.TX077 },
 		{ key : "IPTEXT_PATTERN", value : b_ip, min:1, max:256, required:false, text:msgs.TX216},
 		{ key : "PROXYPORT_PATTERN", value : b_port, min:1, max:32, text:msgs.TX217 },
 		{ key : "PROXYPORT_PATTERN", value : b_port, min:1, max:32, text:msgs.TX078 },
@@ -1013,6 +1011,14 @@ function modalRegistBtn(){
 	else{
 		objArr.push({ key : "TEXT02_PATTERN", value : src_protocol, min:1, max:32, text:msgs.TX084 });
 		objArr.push({ key : "TEXT02_PATTERN", value : dst_protocol, min:1, max:32, text:msgs.TX086 });
+	}
+	
+	if ( userlevel < 999 ){
+		objArr.push({ key : "IPV46_RANGE_PATTERN", value : src_ip, min:1, max:511, text:msgs.TX077 });
+	}
+	else{
+		objArr.push({ key : "ANY_IPV46_RANGE_PATTERN", value : src_ip, min:1, max:511, text:msgs.TX077 });
+		console.log(src_ip);
 	}
 	
 	if ( !sni ){
@@ -1070,64 +1076,30 @@ function modalRegistBtn(){
         }
     }
     
-    
-    // 출발지 ip, 중계port, 방향, 중계ip 완전 동일 여부 체크 
     $.ajax({
 		contentType: "application/json; charset=utf-8",
-		url: "/checkPolicyInfo",
+		url: "/policyRegist",
 		type: "POST",
 		cache: false,
 		dataType: "json",
 		data: JSON.stringify(dataObj),
 		error: function(e){
-			console.log("checkPolicyInfo err : "+e.responseText);
-			alert(msgs.TX240+msgs.AL002)
-		},success: function(responseData) {
+			console.log("regist err : "+e.responseText);
+			alert(mode_text+msgs.AL002)
+		},
+		success: function(responseData) {
 			var myJObject = eval(responseData);
 		    var result = myJObject.result;
-		    var msg = myJObject.msg;
-			if (result === "fail") {
-				if (msg === "proxy_port"){
-					$("#modalDetailShowBtn").trigger('click');
-					$("#proxyPortCheckbox").trigger('click');
-					$(".modalWarnText").show();
-					$(".modalWarnText > span").text(getMsg(msgs.LO009, [msgs.TX171+" "+msgs.TX174])+"\n"
-					                                +getMsg(msgs.LO007, [msgs.TX183+" "+msgs.TX171+" "+msgs.TX174]));
-				}
-				else{
-					$(".modalWarnText").show();
-					$(".modalWarnText > span").text(msgs.DI095);
-            	}
-            	return; // 요청 중단
-            }
-            else{
-				$.ajax({
-					contentType: "application/json; charset=utf-8",
-					url: "/policyRegist",
-					type: "POST",
-					cache: false,
-					dataType: "json",
-					data: JSON.stringify(dataObj),
-					error: function(e){
-						console.log("regist err : "+e.responseText);
-						alert(mode_text+msgs.AL002)
-					},
-					success: function(responseData) {
-						var myJObject = eval(responseData);
-					    var result = myJObject.result;
-					    
-					   	if(result == "success"){
-					   		alert(mode_text+msgs.AL001);
-					   		$("#policyModal").modal('hide');
-					   		$("#syncTag").val(false);
-					   		search();
-					   		
-					   	} else {
-					   		alert(mode_text+msgs.AL002);
-					   	}
-					}
-				});
-			}
+		    
+		   	if(result == "success"){
+		   		alert(mode_text+msgs.AL001);
+		   		$("#policyModal").modal('hide');
+		   		$("#syncTag").val(false);
+		   		search();
+		   		
+		   	} else {
+		   		alert(mode_text+msgs.AL002);
+		   	}
 		}
 	});
 }

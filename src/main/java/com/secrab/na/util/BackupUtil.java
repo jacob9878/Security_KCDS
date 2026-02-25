@@ -657,12 +657,14 @@ public class BackupUtil {
 
     
     private boolean isPasswordAuthError(String ex) {
-        if (ex != null) return false;
+        if (ex == null) {
+        	return false;
+        }
         return ex.contains("access denied")
-            || ex.contains("using password")
-            || ex.contains("authentication failed")
-            || ex.contains("auth fail")
-            || ex.contains("userauth fail");
+	            || ex.contains("using password")
+	            || ex.contains("authentication failed")
+	            || ex.contains("auth fail")
+	            || ex.contains("userauth fail");
     }
 
 
