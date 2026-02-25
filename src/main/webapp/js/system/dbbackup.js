@@ -279,10 +279,13 @@ $(function() {
 		});
 	});
 	
-	//tr 선택
-	$(document).on("click", ".tableList tbody tr", function() {
+	//tr 선택 (체크박스 직접 클릭 시 브라우저 기본 동작 유지, 행 클릭 시 토글)
+	$(document).on("click", ".tableList tbody tr", function(e) {
+	    if ($(e.target).is("input[type='checkbox']")) {
+	        return;
+	    }
 	    const checkbox = $(this).find("input[type='checkbox']");
-	    checkbox.prop("checked", !(checkbox.is(":checked")));
+	    checkbox.prop("checked", !checkbox.is(":checked"));
 	});
 });
 
