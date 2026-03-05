@@ -1,4 +1,4 @@
-$(function() {
+﻿$(function() {
 	var csrfToken = $("meta[name='_csrf']").attr("content");
 	$.ajaxPrefilter(function(options, originalOptions, jqXHR){
 		if (options['type'].toLowerCase() === "post") {
@@ -45,6 +45,8 @@ $(function() {
 						$('#modalAdmPolicyValue').val(data[0].mail_user);
 						$('#modalAdmPolicyValue').prop("type", "text");
 					} else{
+						$('#modalValueLi').show();
+						$('#sqlDelDaysLi').hide();
 						$('#modalAdmPolicyValue').val(data[0].value);
 						$('#modalAdmPolicyValue').prop("type", "text");
 					}
@@ -97,6 +99,9 @@ function modalRegistBtn(){
 	if(pkey == "log_cycle_type" || pkey == "log_cycle_num") {
 		value = $("#modalAdmPolicyValue").val();
 		value_chk = 2;
+	} else if(pkey == "db_sqlDel_days") {
+		value = $("input[name='sqlDelDaysRadio']:checked").val();
+		value_chk = 0;
 	} else {
 		value = $("#modalAdmPolicyValue").val();
 		value_chk = 0;
@@ -110,7 +115,9 @@ function modalRegistBtn(){
 		{ key: filter, value : value, range:true, min:1, max:256, text:msgs.TX122 }
 	 ];
 	
-	if((pkey == "default_pswd" || pkey == "mail_pswd") && $("#modalAdmPolicyValue").val() == "*****************"){
+	if(pkey == "db_sqlDel_days") {
+		objArr[1].key = "";
+	} else if((pkey == "default_pswd" || pkey == "mail_pswd") && $("#modalAdmPolicyValue").val() == "*****************"){
 		value = $(".hidden_pswd").val();
 		objArr[1].key = "";
 		value_chk = 0;

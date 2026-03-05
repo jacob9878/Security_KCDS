@@ -25,9 +25,10 @@
 	
 	<select id="selectDbBackupEndDate" resultType="DbBackupManagementVO">
 	    <![CDATA[
-	        SELECT idx, backup_key
+	        SELECT idx, path, backup_key
 	        FROM db_bak
 	        WHERE end_date < NOW()
+	        AND delete_yn = 0
 	    ]]>
 	</select>
 	

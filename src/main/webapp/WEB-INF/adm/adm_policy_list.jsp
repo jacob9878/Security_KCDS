@@ -1,4 +1,4 @@
-<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
+﻿<%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c"%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt"%>
 <%@ taglib prefix="navi" uri="/tld/navi.tld"%>
@@ -190,13 +190,24 @@
 			        		<span class="madalSub">* ${msgs.TX195} ${msgs.TX196}</span>
 			        		<input class="form-control modalInput" type="text" id="modalAdmPolicyKeyNote" name="modalAdmPolicyKeyNote" disabled="disabled"/>
 			        	</li>
-			        	<li>
+			        	<li id="modalValueLi">
 			        		<span class="madalSub">* ${msgs.TX122}</span>
 			        		<input class="form-control modalInput" type="text" id="modalAdmPolicyValue" name="modalAdmPolicyValue" />
 			        		<input type="hidden" class="hidden_pswd" />
 			        		<input type="hidden" id="valueFilter" />
 			        		<input type="hidden" id="RSAModulus" value="${RSAModulus}" />
 							<input type="hidden" id="RSAExponent" value="${RSAExponent}" />
+			        	</li>
+			        	<li id="sqlDelDaysLi" style="display:none;">
+			        		<span class="madalSub">* ${msgs.TX122}</span>
+			        		<div style="margin-top: 8px;">
+			        			<label class="radio-inline" style="margin-right: 20px;">
+			        				<input type="radio" name="sqlDelDaysRadio" id="sqlDelDays7" value="7"> 1주일
+			        			</label>
+			        			<label class="radio-inline">
+			        				<input type="radio" name="sqlDelDaysRadio" id="sqlDelDays30" value="30"> 한달
+			        			</label>
+			        		</div>
 			        	</li>
 			        	<!-- <li>
 			        		<span class="madalSub">사용여부</span>

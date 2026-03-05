@@ -1,4 +1,4 @@
-package com.secrab.na.scheduler;
+﻿package com.secrab.na.scheduler;
 
 import java.io.BufferedReader;
 import java.io.File;
@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -189,20 +190,8 @@ public class Scheduler {
 		    	checkProcess();
 		    	checkCdsProcess(ip);
 		    	
-		    	// "HH:mm" 파싱
-		        LocalTime target;
-		        LocalTime now = LocalTime.now();
-		        try {
-		        	String value = userMapper.selectCleanupTime(); // "6"
-
-		            int hour = Integer.parseInt(value.trim());
-		            target = LocalTime.of(hour, 0);
-			        if (now.getHour() == target.getHour()) {
-			            deleteExpiredBackups();
-			        }
-		        } catch (Exception e) {
-		            return;
-		        }
+		    	// 만료 백업 자동 삭제 (cleanupTimeValue 새벽 시간에 실행, sqlDelDays일 이상 된 파일 삭제)
+		    	runBackupCleanupIfDue();
 
 	        };
 	}
@@ -596,36 +585,74 @@ public class Scheduler {
         logger.info("CDS-Guard Process Status Check End");
 	}
    
-    public void deleteExpiredBackups() {
-
-        String backupBasePath = ConstUtil.CONFIG_DB_BAK_PATH;
-
+    /**
+     * db_sqlDel_days 주기, cleanupHour 시에 end_date 만료 백업 파일을 삭제.
+     */
+    private void runBackupCleanupIfDue() {
         try {
-            // 1. 만료된 백업 조회 delete_yn이 1인거 조회
-            List<DbBackupManagementVO> dbDeleteList =
-                    dbBackupMapper.selectDbBackupEndDate();
+            int sqlDelDays  = CommonUtil.getStringtoIntDefault(pswdPolicy.get("db_sqlDel_days"), 30);
+            int cleanupHour = Integer.parseInt(userMapper.selectCleanupTime().trim());
+            boolean isDue   = (LocalDate.now().toEpochDay() % sqlDelDays == 0)
+                           && (LocalTime.now().getHour() == cleanupHour);
+            if (!isDue) return;
 
-            for (DbBackupManagementVO vo : dbDeleteList) {
-
-                // 2. 물리 파일 삭제
-                Path backupFile = Path.of(backupBasePath, vo.getBackup_key());
-
-                try {
-                    Files.deleteIfExists(backupFile);
-                } catch (Exception e) {
-                    // 파일 삭제 실패해도 DB 정리는 진행할지 정책 결정
-                    // 보통은 로그만 남기고 계속 진행
-                    logger.error("Failed to delete file: " + backupFile);
-                    e.printStackTrace();
-                }
-
-                // 3. DB 레코드 삭제 처리
-                dbBackupMapper.updateDbBackupDeleteYn(vo.getIdx());
-            }
-
+            logger.info("========> deleteExpiredBackups Start (sqlDelDays={}, hour={})", sqlDelDays, cleanupHour);
+            deleteExpiredBackups();
+            logger.info("========> deleteExpiredBackups End");
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("runBackupCleanupIfDue failed", e);
         }
     }
+
+    /**
+     * end_date 가 경과한 백업 레코드의 물리 파일 삭제 및 delete_yn 플래그 업데이트.
+     */
+    private void deleteExpiredBackups() {
+        List<DbBackupManagementVO> expiredList;
+        try {
+            expiredList = dbBackupMapper.selectDbBackupEndDate();
+        } catch (Exception e) {
+            logger.error("Failed to query expired backups", e);
+            return;
+        }
+
+        for (DbBackupManagementVO vo : expiredList) {
+            deletePhysicalBackupFiles(vo);
+            markBackupDeleted(vo.getIdx());
+        }
+    }
+
+    /** backup_key 의 각 파일(.sql, .sql.err) 물리 삭제. */
+    private void deletePhysicalBackupFiles(DbBackupManagementVO vo) {
+        String basePath = (vo.getPath() != null && !vo.getPath().isBlank())
+                ? vo.getPath() : ConstUtil.CONFIG_DB_BAK_PATH;
+
+        for (String key : vo.getBackup_key().split(",")) {
+            String fileKey = key.trim();
+            tryDeleteFile(Path.of(basePath, fileKey + ".sql"));
+            tryDeleteFile(Path.of(basePath, fileKey + ".sql.err"));
+        }
+    }
+
+    /** 파일 삭제 - 없으면 무시. */
+    private void tryDeleteFile(Path path) {
+        try {
+            boolean deleted = Files.deleteIfExists(path);
+            logger.info("Delete backup file: {} / result: {}", path, deleted);
+        } catch (Exception e) {
+            logger.error("Failed to delete backup file: {}", path, e);
+        }
+    }
+
+    /** DB 에서 delete_yn = 1 업데이트. */
+    private void markBackupDeleted(int idx) {
+        try {
+            dbBackupMapper.updateDbBackupDeleteYn(idx);
+            logger.info("Marked backup as deleted. idx={}", idx);
+        } catch (Exception e) {
+            logger.error("Failed to mark backup as deleted. idx={}", idx, e);
+        }
+    }
+
 
 }
