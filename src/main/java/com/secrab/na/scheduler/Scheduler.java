@@ -592,6 +592,8 @@ public class Scheduler {
         try {
             int sqlDelDays  = CommonUtil.getStringtoIntDefault(pswdPolicy.get("db_sqlDel_days"), 30);
             int cleanupHour = Integer.parseInt(userMapper.selectCleanupTime().trim());
+            
+            // 사용자가 정책 관리에서 설정한 실행주기, 새벽 시간대가 아니면 return 시킨다
             boolean isDue   = (LocalDate.now().toEpochDay() % sqlDelDays == 0)
                            && (LocalTime.now().getHour() == cleanupHour);
             if (!isDue) return;
@@ -627,6 +629,7 @@ public class Scheduler {
         String basePath = (vo.getPath() != null && !vo.getPath().isBlank())
                 ? vo.getPath() : ConstUtil.CONFIG_DB_BAK_PATH;
 
+        // backup_key로 서버 물리적 경로에 있는 파일명을 체크한다.
         for (String key : vo.getBackup_key().split(",")) {
             String fileKey = key.trim();
             tryDeleteFile(Path.of(basePath, fileKey + ".sql"));

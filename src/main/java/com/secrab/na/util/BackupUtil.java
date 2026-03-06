@@ -46,26 +46,33 @@ public class BackupUtil {
         if (!target.isExecutable()) {
             throw new IllegalArgumentException("backupPolicy requires executable target (CDS or NA), not ALL");
         }
+        // db 정보를 불러온다
         DbConnInfo dbInfo   = loadDbConnInfo();
         String timestamp    = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
         String basePath     = ConstUtil.CONFIG_DB_BAK_PATH;
+        
+        // 경로가 없으면 생성, 있으면 그대로 둠.
         ensureBackupDir(basePath);
 
         String host = null;
         try {
+        	// db host를 불러온다.
             host = resolveDbHost(target, dbInfo);
         } catch (Exception e) {
             e.printStackTrace();
         }
 
+        // 백업할 테이블을 셋팅(선택한 테이블을 불러올 수 있으면 tables, 없어서 null이면 기본 정책 테이블만 설정)
         List<String> effectiveTables = (tables != null && !tables.isEmpty())
                 ? tables : getPolicyRelatedTables(target);
         String fileKey = target.filePrefix() + "_" + timestamp;
         String outFile = basePath + fileKey + ".sql";
 
+        // mysql dump 명령어를 실행한다.
         runMysqlDump(dbInfo, host, target.dbName, outFile, effectiveTables);
 
         try {
+        	// mysqldump 명령 이력을 db_bak테이블에 남긴다.
             insertDbBackupHistory(target, basePath, fileKey);
         } catch (Exception ex) {
             logger.error("insertDbBackupHistory failed. backupKey={}", fileKey, ex);
@@ -84,6 +91,7 @@ public class BackupUtil {
     public RestoreResult restoreByIdx(int idx) {
         DbBackupManagementVO bak = null;
 		try {
+			// 사용자가 선택한 db_bak 이력을 불러온다.(선택한 idx값)
 			bak = dbBackupMapper.selectDbBackupByIdx(idx);
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
@@ -91,14 +99,25 @@ public class BackupUtil {
 		}
         if (bak == null) return RestoreResult.fail("Backup record not found. idx=" + idx);
 
+        // backup_key를 통해 복구할 타겟을 구한다.
         RestoreTarget target = resolveTargetFromBackupKey(bak.getBackup_key());
+        
+        // db정보를 불러온다
         DbConnInfo dbInfo    = loadDbConnInfo();
+        
         List<String> failed  = new ArrayList<>();
 
+        
+        // TODO 더 나은 로직 방향이 있을까요? 
+        /* 1. 컨트롤러에서 target 결정해서 파라미터로 target을 미리 지정해서 넘기고 restore 함수를 한번만 사용하는 방안?
+         * 2. 아니면 더 좋은방안이 있을까요?
+         */
         try {
             if (target == RestoreTarget.ALL) {
+            	// cds, na 둘다 복구
                 restoreAll(bak, dbInfo, failed);
             } else {
+            	// cds or na 둘중 하나만 복구
                 restoreOneTarget(target, bak.getBackup_key(), bak.getPath(), dbInfo, failed);
             }
         } catch (IllegalArgumentException e) {
@@ -390,9 +409,13 @@ public class BackupUtil {
 
     /** SQL 파일 존재/권한 체크 */
     public void assertLocalFileExists(String filePath) {
+    	
+    	// 파일 경로 존재 여부 체크
         if (filePath == null || filePath.isBlank()) {
             throw new IllegalArgumentException("filePath is null or empty");
         }
+        
+        // 파일 경로에서 파일 존재 여부, 읽기 권한이 존재하는가?
         Path path = Paths.get(filePath);
         if (!Files.exists(path))        throw new IllegalStateException("File does not exist. path="       + filePath);
         if (!Files.isRegularFile(path)) throw new IllegalStateException("Path is not a regular file. path=" + filePath);
