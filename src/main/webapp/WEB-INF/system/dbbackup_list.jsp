@@ -8,10 +8,6 @@
 		<meta name="_csrf" content="${_csrf.token}"/>
 		<%@ include file="/WEB-INF/includes/common.jsp" %>
 		<script src="/js/system/dbbackup.js"></script>
-		<script src="/js/include/crypto/jsbn.js"></script>
-		<script src="/js/include/crypto/rsa.js"></script>
-		<script src="/js/include/crypto/prng4.js"></script>
-		<script src="/js/include/crypto/rng.js"></script>
 	</head>
 	<body>
 		<div class="wrapper">
@@ -181,13 +177,6 @@
 			      </div>
 			      <div class="modal-body">
 			        <ul class="modalNoPadding" id="dataInput">
-			        	<li class="modalDelSubMsg">
-			        		<p class="dbBackupPswdChkModalText">${msgs.DI112}</p>
-			        	</li>
-			        	<li>
-			        		<span class="dataMgmtPswdMadalSub">* ${msgs.TX002}</span>
-							<input class="form-control modalInput" type="password" id="dbBackupPswdChk" name="dbBackupPswdChk" />
-						</li>
 			        	<li class="selectLiChkBtn">
 			        		<span class="dataMgmtPswdMadalSub">* ${msgs.TX204}</span>
 				        	<div class="selectChkBtn">
@@ -197,7 +186,6 @@
 			        	</li>
 			        	<li>
 							<input class="form-control modalInput" type="hidden" id="modalDbBackupMsg" name="modalDbBackupMsg" />
-				        	<p class="modalWarnText" style="display: none;">* ${msgs.TX030} <span></span></p>
 			        	</li>
 			        	<li>
 							<div class="keyProgressDiv">
@@ -282,44 +270,7 @@
 			      </div>
 			      <div class="modal-footer2">
 			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
-			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="modalRestorePswdBtn()">${msgs.DI002}</button>
-			      </div>
-			    </div>
-			  </div>
-			</div>
-			
-			<!-- 복구 Password 입력 모달 -->
-			<div class="modal fade" id="dbRestorePswdModal" role="dialog" data-keyboard="false" data-backdrop="static">
-			  <div class="pswdModal-dialog">
-			    <div class="modal-content">
-			      <div class="modal-header">
-			        <button type="button" class="close" data-dismiss="modal"><img src="/img/close.png"/></button>
-			        <h4 class="dbBackupPswdModal-title">${msgs.TX002} ${msgs.TX202}</h4>
-			        <hr class="modal-hr"/>
-			      </div>
-			      <div class="modal-body">
-			        <ul>
-			        	<li>
-			        		<p class="dbBackupPswdChkModalText">${msgs.DI118}</p>
-			        	</li>
-			        	<li>
-			        		<span class="dbBackupPswdMadalSub">* ${msgs.TX002}</span>
-							<input class="form-control modalInput" type="password" id="dbRestorePswdChk" name="dbRestorePswdChk" />
-						</li>
-			        	<li>
-							<div class="keyProgressDiv">
-								<div class="loadingDiv"><img src="/img/loading.gif"/></div>
-								<p>${msgs.DI119}</p>
-							</div>
-			        	
-				        	<input class="form-control modalInput" type="hidden" id="modalDbBackupMsg" name="modalDbBackupMsg" />
-				        	<p class="dbBackupChkModalWarnText" style="display: none;">* ${msgs.TX030} : <span></span></p>
-			        	</li>
-			        </ul>
-			      </div>
-			      <div class="modal-footer">
-			        <button type="button" class="btn btn-cancle" data-dismiss="modal">${msgs.DI003}</button>
-			        <button type="button" class="btn btn-default" id="dbRestorePswdModalBtn">${msgs.DI002}</button>
+			        <button type="button" class="btn btn-default" data-dismiss="modal" onclick="doRestore()">${msgs.DI002}</button>
 			      </div>
 			    </div>
 			  </div>

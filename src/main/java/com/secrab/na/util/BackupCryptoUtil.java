@@ -80,9 +80,11 @@ public class BackupCryptoUtil {
         byte[] iv = new byte[GCM_IV_LEN];
         new SecureRandom().nextBytes(iv);
 
+        // ARIA 암호화 알고리즘을 사용함.
         Cipher cipher = Cipher.getInstance(ARIA_ALGORITHM, BC_PROVIDER);
         cipher.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(GCM_TAG_BITS, iv));
 
+        // 암호화 파일 작성
         try (InputStream  in  = new BufferedInputStream(Files.newInputStream(src));
              OutputStream out = new BufferedOutputStream(Files.newOutputStream(dst))) {
             out.write(iv);
@@ -103,11 +105,13 @@ public class BackupCryptoUtil {
      */
     public static void decryptFile(Path src, Path dst, SecretKey key) throws Exception {
         try (InputStream  in  = new BufferedInputStream(Files.newInputStream(src));
-             OutputStream out = new BufferedOutputStream(Files.newOutputStream(dst))) {
+            OutputStream out = new BufferedOutputStream(Files.newOutputStream(dst))) {
             byte[] iv = in.readNBytes(GCM_IV_LEN);
             if (iv.length != GCM_IV_LEN) {
                 throw new IllegalStateException("Invalid encrypted file: nonce too short");
             }
+            
+            // ARIA 복호화 알고리즘을 사용함.
             Cipher cipher = Cipher.getInstance(ARIA_ALGORITHM, BC_PROVIDER);
             cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(GCM_TAG_BITS, iv));
 

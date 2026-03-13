@@ -36,20 +36,6 @@ $(function() {
 	        return;
 	    }
 
-		// 비밀번호 유효성 검사
-		var pswd = $("#dbBackupPswdChk").val();
-		var pswdLen = $("#modalPswdLen").val();
-		var objArr = [
-			{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:msgs.TX002}
-		];
-		var retObj = nullChk(objArr);
-		if (!retObj.ret) {
-			$("#dataInput .modalWarnText").show();
-			$("#dataInput .modalWarnText > span").text(retObj.msg);
-			return;
-		}
-		$("#dataInput .modalWarnText").hide();
-
 		$("#naTableListUl").hide();
 		$("#cdsTableListUl").hide();
 		
@@ -130,12 +116,7 @@ $(function() {
 	    }
 		// 두 서버 모두 선택 시 ALL(0), 단일 선택 시 해당 값
 		var serverType = checkedServers.length === 2 ? "0" : checkedServers.val();
-
-		var pswd = $("#dbBackupPswdChk").val(),
-			msg = $("#modalDbBackupMsg").text();
-
-		//패스워드 최대 길이
-		var pswdLen = $("#modalPswdLen").val();
+		var msg = $("#modalDbBackupMsg").val();
 
 		// 선택된 테이블 목록 수집
 		var naTables = [];
@@ -159,31 +140,11 @@ $(function() {
 
 		var dataObj = {
 			server_type: serverType,
-			pswd: pswd,
 			msg: msg,
 			naTables: naTables,
 			cdsTables: cdsTables
 		}
-		//필수 값 체크
-		var objArr = [
-			{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:msgs.TX002}
-		 ];
-		
-		var retObj = nullChk(objArr);
-		if (!retObj.ret){
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			return;
-		}
-				
-		//유효성 검사
-		if (!retObj.ret){
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			vaildChk = 0;
-			return;
-	    }		
-		
+
 		setTimeout(function(){
 			$("#dataInput").show();
 			$("#tableLists").hide();
@@ -237,60 +198,6 @@ $(function() {
 		}
 	});
 	
-	$("#dbRestorePswdModalBtn").click(function(){
-		var idx = $(":input:radio[name=selectDbBackupNo]:checked").val(),
-		msg = msgs.TX274,
-		pswd = $("#dbRestorePswdChk").val();
-
-		// 비밀번호 유효성 검사
-		var pswdLen = $("#modalPswdLen").val();
-		var objArr = [
-			{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:msgs.TX002}
-		];
-		var retObj = nullChk(objArr);
-		if (!retObj.ret) {
-			$(".modalWarnText").show();
-			$(".modalWarnText > span").text(retObj.msg);
-			return;
-		}
-		$(".modalWarnText").hide();
-
-		var dataObj = {
-				idx: idx,
-				msg: msg,
-				pswd: pswd
-		}
-
-		$.ajax({
-			contentType: "application/json; charset=utf-8",
-			url: "/dbRestoreProcess",
-			type: "POST",
-			cache: false,
-			dataType: "json",
-			data: JSON.stringify(dataObj),
-			error: function(e){
-				console.log("dataRestore err : "+e.responseText);
-				alert(msgs.TX274+msgs.AL002);
-			},
-			success: function(responseData) {
-				var myJObject = eval(responseData);
-			    var result = myJObject.result;
-			    
-			   	if(result == "success"){
-			   		alert(msgs.TX274+msgs.AL001);
-			   		window.location.reload();
-			   	} else {
-			   		// 서버가 준 메시지가 있으면 그걸 우선 표시
-			        var serverMsg = responseData.msg;
-			        if (serverMsg && serverMsg.length > 0) {
-			            alert(serverMsg);
-			        } else {
-			            alert(msgs.TX274 + msgs.AL002);
-			        }
-			   	}
-			}
-		});
-	});
 	
 	//tr 선택 (체크박스 직접 클릭 시 브라우저 기본 동작 유지, 행 클릭 시 토글)
 	$(document).on("click", ".tableList tbody tr", function(e) {
@@ -321,10 +228,38 @@ function enterKeyEvent(key) {
 	}
 }
 
-//Data 복구 비밀번호
-function modalRestorePswdBtn(){
-	modalClear();
-	$("#dbRestorePswdModal").modal('show');
+// DB 복구 실행
+function doRestore(){
+	var idx = $(":input:radio[name=selectDbBackupNo]:checked").val();
+	var dataObj = { idx: idx, msg: msgs.TX274 };
+
+	$.ajax({
+		contentType: "application/json; charset=utf-8",
+		url: "/dbRestoreProcess",
+		type: "POST",
+		cache: false,
+		dataType: "json",
+		data: JSON.stringify(dataObj),
+		error: function(e){
+			console.log("dataRestore err : "+e.responseText);
+			alert(msgs.TX274+msgs.AL002);
+		},
+		success: function(responseData) {
+			var myJObject = eval(responseData);
+			var result = myJObject.result;
+			if(result == "success"){
+				alert(msgs.TX274+msgs.AL001);
+				window.location.reload();
+			} else {
+				var serverMsg = myJObject.msg;
+				if (serverMsg && serverMsg.length > 0) {
+					alert(serverMsg);
+				} else {
+					alert(msgs.TX274 + msgs.AL002);
+				}
+			}
+		}
+	});
 }
 // 테이블 정보 불러오기
 function getTableLists( id, serverType ){
@@ -370,16 +305,11 @@ function getTableLists( id, serverType ){
 
 //모달 초기화
 function modalClear(){
-	$('#dbBackupPswdChk').val("");
-	
 	$(".madalSub").hide();
-	
 	$('.modalWarnText').hide();
-	
 	$(".keyProgressDiv").hide();
 	$('.modal-footer').show();
 	$('.close').show();
-	$('#dbBackupPswdChk').attr('disabled', false);
 	$('input[name="selectServerType"]').prop('checked', true);
 	$("#dbBackupNextBtn").show();
 	$("#dbBackupBackBtn").hide();
