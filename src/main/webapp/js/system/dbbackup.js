@@ -241,13 +241,26 @@ $(function() {
 		var idx = $(":input:radio[name=selectDbBackupNo]:checked").val(),
 		msg = msgs.TX274,
 		pswd = $("#dbRestorePswdChk").val();
-	
+
+		// 비밀번호 유효성 검사
+		var pswdLen = $("#modalPswdLen").val();
+		var objArr = [
+			{ key : "PASSWORD01_PATTERN", value : pswd, min:9, max:pswdLen, text:msgs.TX002}
+		];
+		var retObj = nullChk(objArr);
+		if (!retObj.ret) {
+			$(".modalWarnText").show();
+			$(".modalWarnText > span").text(retObj.msg);
+			return;
+		}
+		$(".modalWarnText").hide();
+
 		var dataObj = {
 				idx: idx,
 				msg: msg,
 				pswd: pswd
 		}
-		
+
 		$.ajax({
 			contentType: "application/json; charset=utf-8",
 			url: "/dbRestoreProcess",

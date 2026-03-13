@@ -381,6 +381,7 @@ public class BackupController {
 		}
 
 		try {
+			// 복구 프로세스 실행(파라미터 : 사용자가 선택한 idx)
 			BackupUtil.RestoreResult rr = backupUtil.restoreByIdx(idx);
 			strResult = rr.result;
 			retMap.put("result", strResult);

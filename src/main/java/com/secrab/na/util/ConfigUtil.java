@@ -41,6 +41,7 @@ public class ConfigUtil {
 	private static String NAPROXY_FILE_NAME = ConstUtil.CONFIG_DIR+ConstUtil.CONFIG_PROXY;
 	private static String NASUD_FILE_NAME = ConstUtil.CONFIG_DIR+ConstUtil.CONFIG_SUD;
 	private static String WEB_FILE_NAME = ConstUtil.CONFIG_DIR+ConstUtil.CONFIG_WEB;
+	private static String BAK_FILE_NAME = ConstUtil.CONFIG_DIR+ConstUtil.CONFIG_BAK;
 	
 	private static String CHARSET ="utf-8";
 	private static byte[] KEY ="secrab$korea212$".getBytes(Charset.forName(CHARSET));

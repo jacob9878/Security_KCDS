@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
+import javax.crypto.SecretKey;
 import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
@@ -41,6 +42,9 @@ public class BackupUtil {
      * 단일 타겟(CDS 또는 NA) 백업.
      * tables가 비어 있으면 기본 정책 테이블 사용.
      * DB 비밀번호는 CONFIG_MARIA 설정파일에서 읽어 사용.
+     * 백업 파일은 ARIA-256-GCM 으로 암호화 후 .enc 확장자로 저장되며,
+     * 암호화 키는 web.conf 의 secretkey 에서 파생한다.
+     * 원본 .sql 파일은 암호화 완료 후 삭제된다.
      */
     public BackupResult backupPolicy(BackupTarget target, List<String> tables) {
         if (!target.isExecutable()) {
@@ -50,7 +54,7 @@ public class BackupUtil {
         DbConnInfo dbInfo   = loadDbConnInfo();
         String timestamp    = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
         String basePath     = ConstUtil.CONFIG_DB_BAK_PATH;
-        
+
         // 경로가 없으면 생성, 있으면 그대로 둠.
         ensureBackupDir(basePath);
 
@@ -65,15 +69,24 @@ public class BackupUtil {
         // 백업할 테이블을 셋팅(선택한 테이블을 불러올 수 있으면 tables, 없어서 null이면 기본 정책 테이블만 설정)
         List<String> effectiveTables = (tables != null && !tables.isEmpty())
                 ? tables : getPolicyRelatedTables(target);
-        String fileKey = target.filePrefix() + "_" + timestamp;
-        String outFile = basePath + fileKey + ".sql";
+        String fileKey  = target.filePrefix() + "_" + timestamp;
+        String sqlFile  = basePath + fileKey + ".sql";
+        String encFile  = basePath + fileKey + ".enc";
 
         // mysql dump 명령어를 실행한다.
-        runMysqlDump(dbInfo, host, target.dbName, outFile, effectiveTables);
+        runMysqlDump(dbInfo, host, target.dbName, sqlFile, effectiveTables);
+
+        // ── ARIA-256-GCM 암호화 (key: web.conf secretkey) ──
+        try {
+            encryptSqlFile(sqlFile, encFile);
+        } catch (Exception e) {
+            logger.error("SQL 파일 암호화 실패. sqlFile={}", sqlFile, e);
+            return new BackupResult("fail", fileKey, basePath, target);
+        }
 
         try {
-        	// mysqldump 명령 이력을 db_bak테이블에 남긴다.
-            insertDbBackupHistory(target, basePath, fileKey);
+        	// mysqldump 명령 이력을 db_bak테이블에 남긴다. (암호화 키는 web.conf에서 관리하므로 DB 미저장)
+            insertDbBackupHistory(target, basePath, fileKey, "");
         } catch (Exception ex) {
             logger.error("insertDbBackupHistory failed. backupKey={}", fileKey, ex);
             return new BackupResult("fail", fileKey, basePath, target);
@@ -101,17 +114,12 @@ public class BackupUtil {
 
         // backup_key를 통해 복구할 타겟을 구한다.
         RestoreTarget target = resolveTargetFromBackupKey(bak.getBackup_key());
-        
+
         // db정보를 불러온다
         DbConnInfo dbInfo    = loadDbConnInfo();
-        
+
         List<String> failed  = new ArrayList<>();
 
-        
-        // TODO 더 나은 로직 방향이 있을까요? 
-        /* 1. 컨트롤러에서 target 결정해서 파라미터로 target을 미리 지정해서 넘기고 restore 함수를 한번만 사용하는 방안?
-         * 2. 아니면 더 좋은방안이 있을까요?
-         */
         try {
             if (target == RestoreTarget.ALL) {
             	// cds, na 둘다 복구
@@ -133,8 +141,9 @@ public class BackupUtil {
     /** ALL 복구: backup_key에서 cds_, na_ 분리하여 각각 복구 */
     private void restoreAll(DbBackupManagementVO bak, DbConnInfo dbInfo, List<String> failed) {
         String backupKey = bak.getBackup_key();
-        String cdsKey    = findKeyByPrefix(backupKey, "cds_");
-        String naKey     = findKeyByPrefix(backupKey, "na_");
+
+        String cdsKey = findKeyByPrefix(backupKey, "cds_");
+        String naKey  = findKeyByPrefix(backupKey, "na_");
 
         if (cdsKey == null || naKey == null) {
             throw new IllegalArgumentException("Invalid ALL backup_key format: " + backupKey);
@@ -147,17 +156,27 @@ public class BackupUtil {
     /** 단일 타겟 복구 (CDS 또는 NA) */
     private void restoreOneTarget(RestoreTarget target, String keyForFileName, String backupPath,
                                   DbConnInfo dbInfo, List<String> failed) {
-        String sqlFilePath = joinPath(backupPath, keyForFileName + ".sql");
+        String encFilePath = joinPath(backupPath, keyForFileName + ".enc");
 
         try {
-            assertLocalFileExists(sqlFilePath);
+            assertLocalFileExists(encFilePath);
         } catch (IllegalArgumentException | IllegalStateException ex) {
-            logger.error("File check failed. path={}", sqlFilePath, ex);
+            logger.error("File check failed. path={}", encFilePath, ex);
             failed.add(target.name() + "@FILE_NOT_FOUND");
             return;
         }
 
-        String host = null;
+        // ARIA 복호화 (key: web.conf secretkey) → 임시 SQL 파일 → mysql restore
+        Path tmpSqlPath = Paths.get(backupPath, keyForFileName + "_restore_tmp.sql");
+        try {
+            decryptEncFile(encFilePath, tmpSqlPath.toString());
+        } catch (Exception e) {
+            logger.error("복호화 실패. encFile={}", encFilePath, e);
+            failed.add(target.name() + "@DECRYPT_FAILED");
+            return;
+        }
+
+        String host   = null;
         String dbName = resolveDbName(target);
 
         try {
@@ -167,7 +186,7 @@ public class BackupUtil {
 				// TODO Auto-generated catch block
 				e.printStackTrace();
 			}
-            runMysqlRestore(host, dbInfo, dbName, sqlFilePath);
+            runMysqlRestore(host, dbInfo, dbName, tmpSqlPath.toString());
         } catch (RuntimeException ex) {
             if (isPasswordAuthError(ex.getMessage())) {
                 logger.warn("Password authentication failed. target={}, host={}", target, host);
@@ -175,7 +194,84 @@ public class BackupUtil {
             }
             logger.error("Restore failed. target={}, host={}", target, host, ex);
             failed.add(target.name() + "@" + host);
+        } finally {
+            // 복호화된 임시 SQL 파일 삭제
+            try {
+                Files.deleteIfExists(tmpSqlPath);
+            } catch (IOException e) {
+                logger.warn("임시 SQL 파일 삭제 실패. path={}", tmpSqlPath, e);
+            }
         }
+    }
+
+    // ==================== 암호화 / 복호화 헬퍼 ====================
+
+    /**
+     * SQL 파일을 ARIA-256-GCM 으로 암호화하여 .enc 파일로 저장.
+     * 암호화 키: SHA-256(secretkey + 파일생성일시)
+     * 파일생성일시는 sqlFile 파일명에서 자동 추출한다.
+     * 암호화 성공 후 원본 .sql 파일을 삭제한다.
+     */
+    private void encryptSqlFile(String sqlFile, String encFile) throws Exception {
+        // 파일명에서 파일생성일시 추출 후 secretkey와 조합하여 ARIA-256 키 파생
+        String timestamp = extractTimestampFromPath(sqlFile);
+        SecretKey ariaKey = BackupCryptoUtil.deriveAriaKey(loadSecretKey(), timestamp);
+
+        // SQL 파일 ARIA-256-GCM 암호화 → .enc 파일
+        BackupCryptoUtil.encryptFile(Paths.get(sqlFile), Paths.get(encFile), ariaKey);
+
+        // 원본 SQL 파일 삭제
+        Files.deleteIfExists(Paths.get(sqlFile));
+        logger.info("SQL 파일 암호화 완료. encFile={}, timestamp={}", encFile, timestamp);
+    }
+
+    /**
+     * .enc 파일을 ARIA-256-GCM 복호화하여 임시 SQL 파일로 저장.
+     * 복호화 키: SHA-256(secretkey + 파일생성일시)
+     * 파일생성일시는 encFilePath 파일명에서 자동 추출한다.
+     *
+     * @param encFilePath  암호화된 .enc 파일 경로
+     * @param tmpSqlPath   복호화 결과를 저장할 임시 .sql 경로
+     */
+    private void decryptEncFile(String encFilePath, String tmpSqlPath) throws Exception {
+        // 파일명에서 파일생성일시 추출 후 secretkey와 조합하여 ARIA-256 키 파생
+        String timestamp = extractTimestampFromPath(encFilePath);
+        SecretKey ariaKey = BackupCryptoUtil.deriveAriaKey(loadSecretKey(), timestamp);
+
+        // .enc 파일 복호화 → 임시 SQL 파일
+        BackupCryptoUtil.decryptFile(Paths.get(encFilePath), Paths.get(tmpSqlPath), ariaKey);
+        logger.info("복호화 완료. tmpSql={}, timestamp={}", tmpSqlPath, timestamp);
+    }
+
+    /**
+     * web.conf 섹션에서 secretkey 읽기.
+     */
+    private String loadSecretKey() {
+        String secretKey = ConfigUtil.getConfigData("web", "account").get("secretkey");
+        if (secretKey == null || secretKey.isBlank()) {
+            throw new IllegalStateException("web.conf에 secretkey 가 설정되지 않았습니다.");
+        }
+        return secretKey.trim();
+    }
+
+    /**
+     * 백업 파일 경로에서 파일생성일시(yyyyMMddHHmmss)를 추출한다.
+     * 파일명 형식: {prefix}_{yyyyMMddHHmmss}.{ext}
+     * 예) na_20241201120000.sql   → "20241201120000"
+     *     cds_20241201120000.enc  → "20241201120000"
+     */
+    private String extractTimestampFromPath(String filePath) {
+        String filename = Paths.get(filePath).getFileName().toString();
+        // 확장자 제거
+        int dotIdx = filename.lastIndexOf('.');
+        String base = (dotIdx > 0) ? filename.substring(0, dotIdx) : filename;
+        // 마지막 '_' 이후가 타임스탬프
+        int underscoreIdx = base.lastIndexOf('_');
+        if (underscoreIdx < 0 || underscoreIdx == base.length() - 1) {
+            throw new IllegalArgumentException(
+                "파일명에서 파일생성일시를 추출할 수 없습니다. filename=" + filename);
+        }
+        return base.substring(underscoreIdx + 1);
     }
 
     // ==================== MySQL 프로세스 실행 ====================
@@ -328,7 +424,7 @@ public class BackupUtil {
         }
     }
 
-    /** BackupTarget에 따른 DB 호스트 결정 
+    /** BackupTarget에 따른 DB 호스트 결정
      * @throws Exception */
     public String resolveDbHost(BackupTarget target, DbConnInfo dbInfo) throws Exception {
         return (target == BackupTarget.CDS)
@@ -336,7 +432,7 @@ public class BackupUtil {
             : dbInfo.host;
     }
 
-    /** RestoreTarget에 따른 DB 호스트 결정 
+    /** RestoreTarget에 따른 DB 호스트 결정
      * @throws Exception */
     private String resolveRestoreHost(RestoreTarget target, DbConnInfo dbInfo) throws Exception {
         return (target == RestoreTarget.CDS)
@@ -350,12 +446,13 @@ public class BackupUtil {
     }
 
     /** 백업 이력 DB 저장 */
-    public void insertDbBackupHistory(BackupTarget group, String path, String backupKey) {
+    public void insertDbBackupHistory(BackupTarget group, String path, String backupKey, String encryptKey) {
         DbBackupManagementVO vo = new DbBackupManagementVO();
         vo.setServer_type(Integer.parseInt(group.serverType));
         vo.setPath(path);
         vo.setBackup_key(backupKey);
         vo.setEnd_date(LocalDateTime.now().plusDays(30).toString());
+        vo.setEncrypt_key(encryptKey);
         try {
 			dbBackupMapper.insertDbBackup(vo);
 		} catch (Exception e) {
@@ -407,14 +504,14 @@ public class BackupUtil {
         return dir.replaceAll("/+$", "") + "/" + file.replaceAll("^/+", "");
     }
 
-    /** SQL 파일 존재/권한 체크 */
+    /** 파일 존재/권한 체크 */
     public void assertLocalFileExists(String filePath) {
-    	
+
     	// 파일 경로 존재 여부 체크
         if (filePath == null || filePath.isBlank()) {
             throw new IllegalArgumentException("filePath is null or empty");
         }
-        
+
         // 파일 경로에서 파일 존재 여부, 읽기 권한이 존재하는가?
         Path path = Paths.get(filePath);
         if (!Files.exists(path))        throw new IllegalStateException("File does not exist. path="       + filePath);

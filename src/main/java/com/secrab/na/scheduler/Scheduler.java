@@ -4,6 +4,7 @@ import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
@@ -14,8 +15,10 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
@@ -608,6 +611,7 @@ public class Scheduler {
 
     /**
      * end_date 가 경과한 백업 레코드의 물리 파일 삭제 및 delete_yn 플래그 업데이트.
+     * 만료 파일 삭제 후, DB에 등록되지 않은 미추적 파일도 함께 삭제한다.
      */
     private void deleteExpiredBackups() {
         List<DbBackupManagementVO> expiredList;
@@ -619,12 +623,58 @@ public class Scheduler {
         }
 
         for (DbBackupManagementVO vo : expiredList) {
+        	// 서버에 존재하는 물리적 파일 삭제
             deletePhysicalBackupFiles(vo);
+
+            // DB 백업 이력에서 삭제 되었다고 UPDATE 시켜줌.
             markBackupDeleted(vo.getIdx());
+        }
+
+        // DB에 backup_key로 등록되지 않은 미추적 파일 삭제
+        deleteUntrackedBackupFiles();
+    }
+
+    /**
+     * 백업 디렉토리를 스캔하여 DB에 등록되지 않은 파일을 삭제.
+     * DB의 모든 backup_key에서 기대되는 파일명(.enc, .sql, .sql.err)을 구성하고,
+     * 그 외의 파일은 미추적 파일로 간주하여 삭제한다.
+     */
+    private void deleteUntrackedBackupFiles() {
+        Path bakDir = Path.of(ConstUtil.CONFIG_DB_BAK_PATH);
+        if (!Files.exists(bakDir)) return;
+
+        // DB에 등록된 모든 backup_key에서 유효한 파일명 집합 구성
+        Set<String> trackedFiles = new HashSet<>();
+        try {
+            List<String> allKeys = dbBackupMapper.selectAllBackupKeys();
+            for (String key : allKeys) {
+                for (String part : key.split(",")) {
+                    String base = part.trim();
+                    trackedFiles.add(base + ".enc");
+                    trackedFiles.add(base + ".sql");
+                    trackedFiles.add(base + ".sql.err");
+                }
+            }
+        } catch (Exception e) {
+            logger.error("미추적 파일 삭제를 위한 backup_key 조회 실패", e);
+            return;
+        }
+
+        // 디렉토리 스캔 - 추적되지 않은 파일 삭제
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(bakDir)) {
+            for (Path file : stream) {
+                if (Files.isRegularFile(file)
+                        && !trackedFiles.contains(file.getFileName().toString())) {
+                    logger.info("미추적 백업 파일 삭제: {}", file);
+                    tryDeleteFile(file);
+                }
+            }
+        } catch (IOException e) {
+            logger.error("백업 디렉토리 스캔 실패. dir={}", bakDir, e);
         }
     }
 
-    /** backup_key 의 각 파일(.sql, .sql.err) 물리 삭제. */
+    /** backup_key 의 각 파일(.enc, .sql, .sql.err) 물리 삭제. */
     private void deletePhysicalBackupFiles(DbBackupManagementVO vo) {
         String basePath = (vo.getPath() != null && !vo.getPath().isBlank())
                 ? vo.getPath() : ConstUtil.CONFIG_DB_BAK_PATH;
@@ -632,8 +682,9 @@ public class Scheduler {
         // backup_key로 서버 물리적 경로에 있는 파일명을 체크한다.
         for (String key : vo.getBackup_key().split(",")) {
             String fileKey = key.trim();
-            tryDeleteFile(Path.of(basePath, fileKey + ".sql"));
-            tryDeleteFile(Path.of(basePath, fileKey + ".sql.err"));
+            tryDeleteFile(Path.of(basePath, fileKey + ".enc"));     // 암호화 파일
+            tryDeleteFile(Path.of(basePath, fileKey + ".sql"));     // 혹시 남아있는 경우
+            tryDeleteFile(Path.of(basePath, fileKey + ".sql.err")); // 에러 로그
         }
     }
 
