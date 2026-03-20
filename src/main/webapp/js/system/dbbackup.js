@@ -231,7 +231,7 @@ function enterKeyEvent(key) {
 // DB 복구 실행
 function doRestore(){
 	var idx = $(":input:radio[name=selectDbBackupNo]:checked").val();
-	var dataObj = { idx: idx, msg: msgs.TX274 };
+	var dataObj = { idx: idx, msg: msgs.TX271 };
 
 	$.ajax({
 		contentType: "application/json; charset=utf-8",

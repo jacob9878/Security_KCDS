@@ -345,7 +345,7 @@ public class BackupController {
 
 		try {
 			logMapper.insAdmActionLog(
-				new AdmActionLogVO(userVO.getId(), sourceIP, "DbBackup_" + target.codeMsg, msg));
+				new AdmActionLogVO(userVO.getId(), sourceIP, msg, MsgUtil.getCodeMsg("TX271") + " " + strResult));
 		} catch (Exception e) {
 			logger.error("insAdmActionLog failed", e);
 		}
@@ -391,7 +391,7 @@ public class BackupController {
 			}
 
 			logMapper.insAdmActionLog(
-				new AdmActionLogVO(userVO.getId(), sourceIP, "DbRestore_" + rr.result, msg));
+				new AdmActionLogVO(userVO.getId(), sourceIP, msg, MsgUtil.getCodeMsg("TX274") + " "+ rr.result));
 
 		} catch (Exception e) {
 			logger.error("dbRestoreProcess failed", e);

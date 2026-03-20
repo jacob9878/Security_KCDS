@@ -38,23 +38,25 @@
 		SHOW TABLES;
 	</select>
 
-	<select id="insertDbBackup" parameterType="DbBackupManagementVO">
+	<insert id="insertDbBackup" parameterType="DbBackupManagementVO">
 	    INSERT INTO db_bak (
 	        path,
 	        backup_key,
 	        server_type,
 	        bak_date,
 	        end_date,
-	        encrypt_key
+	        encrypt_key,
+	        backup_tables
 	    ) VALUES (
 	        #{path},
 	        #{backup_key},
 	        #{server_type},
 	        now(),
 	        #{end_date},
-	        #{encrypt_key}
+	        #{encrypt_key},
+	        #{backup_tables}
 	    )
-	</select>
+	</insert>
 	
 	<update id="updateDbBackupDeleteYn" parameterType="int">
 	    UPDATE db_bak
@@ -64,6 +66,11 @@
 
 	<select id="selectAllBackupKeys" resultType="String">
 	    SELECT backup_key FROM db_bak
+	</select>
+
+	<!-- delete_yn = 1 인 레코드 중 가장 최근 end_date 조회 (마지막 만료 삭제 기준일) -->
+	<select id="selectLastDeletedDate" resultType="String">
+	    SELECT DATE_FORMAT(MAX(end_date), '%Y-%m-%d') FROM db_bak WHERE delete_yn = 1
 	</select>
 
 </mapper>

@@ -9,7 +9,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.SimpleDateFormat;
 import java.time.Duration;
-import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -296,7 +295,13 @@ public class Scheduler {
      * @throws Exception 
      */
     private void logDeleteByDisk( int min_percents, int logFullDays, int delCnt, String server ) {
-        
+    	// 디스크 포화 시 만료된 백업 파일 먼저 삭제
+    	try {
+    	    deleteExpiredBackups();
+    	} catch (Exception e) {
+    	    logger.error("logDeleteByDisk: deleteExpiredBackups failed", e);
+    	}
+
     	SimpleDateFormat format = new SimpleDateFormat ( "yyyy-MM-dd HH:mm:ss");
         ArrayList<String> fileNames = new ArrayList<String>();
         int cnt = 0, admCnt = 0, intergrityCnt=0, systemCnt=0, processCnt=0, connCnt=0, backupCnt=0;
@@ -595,15 +600,36 @@ public class Scheduler {
         try {
             int sqlDelDays  = CommonUtil.getStringtoIntDefault(pswdPolicy.get("db_sqlDel_days"), 30);
             int cleanupHour = Integer.parseInt(userMapper.selectCleanupTime().trim());
-            
-            // 사용자가 정책 관리에서 설정한 실행주기, 새벽 시간대가 아니면 return 시킨다
-            boolean isDue   = (LocalDate.now().toEpochDay() % sqlDelDays == 0)
-                           && (LocalTime.now().getHour() == cleanupHour);
-            if (!isDue) return;
 
-            logger.info("========> deleteExpiredBackups Start (sqlDelDays={}, hour={})", sqlDelDays, cleanupHour);
-            deleteExpiredBackups();
-            logger.info("========> deleteExpiredBackups End");
+            // 설정한 시간대가 아니면 실행하지 않음
+            if (LocalTime.now().getHour() != cleanupHour) return;
+
+            String lastDeletedDate = dbBackupMapper.selectLastDeletedDate();
+
+            // 마지막 삭제 이력이 없으면 최초 실행
+            if (lastDeletedDate == null || lastDeletedDate.isBlank()) {
+                logger.info("========> deleteExpiredBackups Start (최초 실행, sqlDelDays={})", sqlDelDays);
+                deleteExpiredBackups();
+                logger.info("========> deleteExpiredBackups End");
+                return;
+            }
+
+            Calendar getToday = Calendar.getInstance();
+            getToday.setTime(new Date()); // 금일 날짜
+
+            Date date = new SimpleDateFormat("yyyy-MM-dd").parse(lastDeletedDate);
+            Calendar cmpDate = Calendar.getInstance();
+            cmpDate.setTime(date);
+
+            long diffSec  = (getToday.getTimeInMillis() - cmpDate.getTimeInMillis()) / 1000;
+            long diffDays = diffSec / (24 * 60 * 60); // 일자수 차이
+
+            // 마지막 삭제일로부터 sqlDelDays 일 이상 경과 시 실행
+            if (diffDays >= sqlDelDays) {
+                logger.info("========> deleteExpiredBackups Start (sqlDelDays={}, diffDays={})", sqlDelDays, diffDays);
+                deleteExpiredBackups();
+                logger.info("========> deleteExpiredBackups End");
+            }
         } catch (Exception e) {
             logger.error("runBackupCleanupIfDue failed", e);
         }

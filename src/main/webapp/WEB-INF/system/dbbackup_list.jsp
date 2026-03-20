@@ -8,6 +8,17 @@
 		<meta name="_csrf" content="${_csrf.token}"/>
 		<%@ include file="/WEB-INF/includes/common.jsp" %>
 		<script src="/js/system/dbbackup.js"></script>
+		<style>
+			.backup-tables-cell {
+				display: inline-block;
+				max-width: 180px;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+				vertical-align: middle;
+				cursor: default;
+			}
+		</style>
 	</head>
 	<body>
 		<div class="wrapper">
@@ -92,8 +103,8 @@
 													<col width="10%" />
 													<col width="10%" />
 													<col width="20%" />
+													<col width="20%" />
 													<col width="10%" />
-													<col />
 												</colgroup>
 												<thead>
 											          <tr class="title">
@@ -101,6 +112,7 @@
 											          	<th width="4%">No</th>
 											            <th width="10%">${msgs.TX267}</th>
 											            <th width="10%">${msgs.TX101}</th>
+											            <th width="20%">백업 테이블</th>
 											            <th width="20%">${msgs.TX268}</th>
 											            <th width="10%">${msgs.TX270}</th>
 											          </tr>
@@ -109,7 +121,7 @@
 													<c:choose>
 														<c:when test="${dbBackupManagementListInfo.count eq 0 }">
 															<tr>
-																<td colspan="6" class="nosearch_row">${msgs.TX022}</td>
+																<td colspan="7" class="nosearch_row">${msgs.TX022}</td>
 															</tr>
 														</c:when>
 														<c:otherwise>
@@ -135,6 +147,7 @@
 																			<td class="colorTdH">${msgs.MN035}</td>
 																	</c:if>
 																	<td><c:out value="${DbBackupList.backup_key}" /></td>
+																	<td><span class="backup-tables-cell" data-toggle="tooltip" data-placement="top" title="${DbBackupList.backup_tables}"><c:out value="${DbBackupList.backup_tables}" /></span></td>
 																	<td><c:out value="${DbBackupList.bak_date}" /></td>
 																	<td><c:out value="${DbBackupList.end_date}" /></td>
 																</tr>

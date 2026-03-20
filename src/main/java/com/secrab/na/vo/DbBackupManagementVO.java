@@ -23,4 +23,6 @@ public class DbBackupManagementVO {
 	private String end_date;
 	/** RSA 공개키로 암호화된 AES 대칭키 (Base64). 복구 시 RSA 개인키로 복호화하여 사용. */
 	private String encrypt_key;
+	/** 백업된 테이블 목록 (콤마로 구분). */
+	private String backup_tables;
 }

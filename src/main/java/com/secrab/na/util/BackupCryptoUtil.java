@@ -23,7 +23,7 @@ import java.security.Security;
  * 암호화 구조:
  *   ARIA-256-GCM 으로 SQL 파일 암호화 (KISA ARIA 알고리즘, BouncyCastle 제공)
  *   암호화 키: SHA-256(secretkey + 파일생성일시) → 256비트 ARIA 키
- *   - secretkey : web.conf [jksConfig] 의 secretkey 값
+ *   - secretkey : web.conf secretkey 값
  *   - 파일생성일시: 백업 파일명에서 추출한 yyyyMMddHHmmss 타임스탬프
  *   파일마다 고유한 키가 생성되므로 키 재사용 위험이 없다.
  *
@@ -53,7 +53,7 @@ public class BackupCryptoUtil {
      * SHA-256(secretkey + timestamp) → 32 bytes → SecretKeySpec("ARIA")
      * 파일마다 타임스탬프가 다르므로 백업 파일별로 고유한 키가 생성된다.
      *
-     * @param secretKey web.conf [jksConfig] 의 secretkey 값
+     * @param secretKey web.conf secretkey 값
      * @param timestamp 백업 파일명에서 추출한 파일생성일시 (yyyyMMddHHmmss)
      * @return ARIA-256 SecretKey
      */

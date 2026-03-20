@@ -78,7 +78,7 @@ public class BackupUtil {
 
         // ── ARIA-256-GCM 암호화 (key: web.conf secretkey) ──
         try {
-            encryptSqlFile(sqlFile, encFile);
+            encryptSqlFile(sqlFile, encFile, timestamp);
         } catch (Exception e) {
             logger.error("SQL 파일 암호화 실패. sqlFile={}", sqlFile, e);
             return new BackupResult("fail", fileKey, basePath, target);
@@ -86,7 +86,7 @@ public class BackupUtil {
 
         try {
         	// mysqldump 명령 이력을 db_bak테이블에 남긴다. (암호화 키는 web.conf에서 관리하므로 DB 미저장)
-            insertDbBackupHistory(target, basePath, fileKey, "");
+            insertDbBackupHistory(target, basePath, fileKey, "", effectiveTables);
         } catch (Exception ex) {
             logger.error("insertDbBackupHistory failed. backupKey={}", fileKey, ex);
             return new BackupResult("fail", fileKey, basePath, target);
@@ -212,9 +212,8 @@ public class BackupUtil {
      * 파일생성일시는 sqlFile 파일명에서 자동 추출한다.
      * 암호화 성공 후 원본 .sql 파일을 삭제한다.
      */
-    private void encryptSqlFile(String sqlFile, String encFile) throws Exception {
+    private void encryptSqlFile(String sqlFile, String encFile, String timestamp) throws Exception {
         // 파일명에서 파일생성일시 추출 후 secretkey와 조합하여 ARIA-256 키 파생
-        String timestamp = extractTimestampFromPath(sqlFile);
         SecretKey ariaKey = BackupCryptoUtil.deriveAriaKey(loadSecretKey(), timestamp);
 
         // SQL 파일 ARIA-256-GCM 암호화 → .enc 파일
@@ -316,6 +315,10 @@ public class BackupUtil {
         }
 
         String errMsg = readErrFile(outFile + ".err");
+        // .err 파일 내용이 없으면 삭제
+        if (errMsg == null || errMsg.isBlank()) {
+            try { Files.deleteIfExists(Paths.get(outFile + ".err")); } catch (IOException ignore) {}
+        }
         if (exitCode != 0) {
             if (isPasswordAuthError(errMsg)) {
                 throw new IllegalArgumentException(MsgUtil.getCodeMsg("AL015"));
@@ -446,13 +449,14 @@ public class BackupUtil {
     }
 
     /** 백업 이력 DB 저장 */
-    public void insertDbBackupHistory(BackupTarget group, String path, String backupKey, String encryptKey) {
+    public void insertDbBackupHistory(BackupTarget group, String path, String backupKey, String encryptKey, List<String> tables) {
         DbBackupManagementVO vo = new DbBackupManagementVO();
         vo.setServer_type(Integer.parseInt(group.serverType));
         vo.setPath(path);
         vo.setBackup_key(backupKey);
         vo.setEnd_date(LocalDateTime.now().plusDays(30).toString());
         vo.setEncrypt_key(encryptKey);
+        vo.setBackup_tables((tables != null && !tables.isEmpty()) ? String.join(",", tables) : "");
         try {
 			dbBackupMapper.insertDbBackup(vo);
 		} catch (Exception e) {
