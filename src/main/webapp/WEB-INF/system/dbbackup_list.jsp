@@ -65,8 +65,8 @@
 													</select>
 											    </td>
 											    <th></th>
-											    <th>${msgs.TX020}</th>
-                                     <td><input class="form-control form-control3" type="text" id="reservation" name="selectBackupDate" value="${systemLogListInfo.selectSystemLogDate}"></td>
+											    <th>${msgs.TX268}</th>
+                                     			<td><input class="form-control form-control3" type="text" id="reservation" name="selectBackupDate" value="${systemLogListInfo.selectSystemLogDate}"></td>
 											</tr>
 										</tbody>
 									</table>
