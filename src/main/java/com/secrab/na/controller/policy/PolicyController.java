@@ -915,11 +915,11 @@ public class PolicyController {
 			for (int idx : idxList) {
 				
 				//상세 정책 삭제
-				if ( !policy.get("tabId").toString().equals("#cdsPolicy") ) {
+				if ( !policy.get("tabId").toString().equals("cdsPolicy") ) {
 					policyMapper.delPolicy(idx);
 //					policyMapper.delDuplicatePolicy(idx);
 				}
-				if ( !policy.get("tabId").toString().equals("#naPolicy") ) {
+				if ( !policy.get("tabId").toString().equals("naPolicy") ) {
 					cdsPolicyMapper.delPolicy(idx);
 				}
 			}
