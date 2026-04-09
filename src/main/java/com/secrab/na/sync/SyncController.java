@@ -77,6 +77,8 @@ public class SyncController {
 					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, command, cds_ip);
 					if ( !socketRet.contains("ok") ){
 						strResult = "ReloadPolicy config : Fail CDS (H)";
+					}else {
+						 strResult = "success";
 					}
 				}else {
 					 strResult = "ReloadPolicy config : Fail CDS (N)";
@@ -110,7 +112,7 @@ public class SyncController {
 			logger.error("Policy Sync Err " + e);
 			retMap.put("msg", e.getMessage());
 		}
-		
+	
 		logger.info("Policy Sync End");
 		retMap.put("result", strResult);
 		return retMap;
