@@ -77,11 +77,17 @@ public class SyncController {
 					socketRet = SocketUtil.syncRequest(ConstUtil.CONN_IN_H_PORT, command, cds_ip);
 					if ( !socketRet.contains("ok") ){
 						strResult = "ReloadPolicy config : Fail CDS (H)";
+						retMap.put("result", strResult);
+						logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
+						return retMap;
 					}else {
 						 strResult = "success";
 					}
 				}else {
 					 strResult = "ReloadPolicy config : Fail CDS (N)";
+					 retMap.put("result", strResult);
+					 logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Sync", msg));
+					 return retMap;
 				}
 			}
 			//NA 동기화
