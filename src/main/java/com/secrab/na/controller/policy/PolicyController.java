@@ -268,8 +268,39 @@ public class PolicyController {
 									}
 								}
 							}
+							
+							// 검색 조건이 없는경우(searchflag란것은 검색이 있나 없나의 여부를 따짐.)
 							else {
 								commonPolicyList = policyMapper.selectPolicy(vo);
+								// isBlocked(송수신권한없음) NH 방향 정책은 CDS에만 저장되므로
+								// CDS에서 별도 조회하여 공용탭 목록에 합산
+								if (userVO2.getNa_pairmode() == ConstUtil.SINGLE_MODE) {
+									try {
+										
+										// 추가된 이유 : 기존에는 검색 조건이 없을때 Na에서만 조회해오고 있어 cds db에 있는 데이터가 조회되지 않고 있었음
+										List<PolicyVO> cdsBlockedList = cdsPolicyMapper.selectBlockedOnlyPolicy();
+										Set<Integer> naIdxSet = new HashSet<>();
+										for (PolicyVO pvo : commonPolicyList) {
+											naIdxSet.add(pvo.getPolicy_no());
+										}
+										int addedCount = 0;
+										for (PolicyVO cdsVo : cdsBlockedList) {
+											if (!naIdxSet.contains(cdsVo.getIdx())) {
+												commonPolicyList.add(cdsVo);
+												addedCount++;
+											}
+										}
+										if (addedCount > 0) {
+											nTotalCount += addedCount;
+											nTotalPages = (nTotalCount % listCount) > 0
+													? (nTotalCount / listCount) + 1
+													: (nTotalCount / listCount);
+										}
+									} catch (Exception e) {
+										logger.error("CDS DB Connect Fail! (blocked policy fetch)");
+										e.printStackTrace();
+									}
+								}
 							}
 						
 							//NA
@@ -339,6 +370,13 @@ public class PolicyController {
 													pVO.setSrc_options(cdsPolicy.get(0).getSrc_options());
 													pVO.setB_ip(cdsPolicy.get(0).getProxy_ip());
 													pVO.setB_port(cdsPolicy.get(0).getProxy_port());
+													// isBlocked NH(CDS-only): dst_ip='localhost' → d_ip, d_port 표시
+													// dst_port=0은 dstPortCheckbox 체크 상태(b_port와 동일)이며
+													// JSP의 "d_port eq '0' → b_port 표시" 로직이 자동 처리
+													if ("localhost".equals(cdsPolicy.get(0).getDst_ip())) {
+														pVO.setD_ip(cdsPolicy.get(0).getDst_ip());
+														pVO.setD_port(String.valueOf(cdsPolicy.get(0).getDst_port()));
+													}
 												}
 											}
 										}catch (Exception e) {
@@ -605,6 +643,8 @@ public class PolicyController {
 		String msg = (String) policy.get("msg");
 		String strResult = "fail";
 		HashMap<String, String> retMap = new HashMap<>();
+		boolean blockedOnNa = false; // isBlocked 시 naMap에 localhost 적용 여부 (false면 cdsMap에 적용)
+		boolean isBlocked = "2".equals(policy.get("flow_in").toString()) && "2".equals(policy.get("flow_out").toString());
 		policy.replace("msg", "");
 		Map<String, Object> naMap = new HashMap<>(policy);
 //		Map<String, Object> duplicateMap = new HashMap<>(policy);
@@ -635,7 +675,6 @@ public class PolicyController {
 				cdsMap.put("dst_protocol", policy.get("cds_protocol"));
 			}
 			
-			//공통일 경우 변경
 			if ( policy.get("tabId").toString().equals("#commonPolicy") ) {
 				if (userVO.getNa_pairmode() == ConstUtil.SINGLE_MODE) {
 					if ( (int)policy.get("connection_dir") == ConstUtil.CONN_HN ) {
@@ -671,6 +710,10 @@ public class PolicyController {
 						if (!policy.get("proxy_port").toString().equals("0") && policy.get("dst_port").toString().equals("0") ) {
 							cdsMap.replace("dst_port",  Integer.parseInt(policy.get("b_port").toString()));
 						}
+						
+						// 송수신 권한이 미체크인 경우 목적지 ip를 localhost로 변경
+						if (isBlocked) { naMap.replace("dst_ip", "localhost"); blockedOnNa = true; }
+
 					}
 					else { // Singel / N > H
 						//* NA DATA
@@ -688,8 +731,10 @@ public class PolicyController {
 						}
 						
 						//* CDS DATA
-						//목적지가 NA이므로 KCDS_IP 볼 수 있도록 빈값 전달 
+						//목적지가 NA이므로 KCDS_IP 볼 수 있도록 빈값 전달
 						cdsMap.replace("dst_ip", "");
+						// 송수신 권한이 미체크인 경우 목적지 ip를 localhost로 변경
+						if (isBlocked) cdsMap.replace("dst_ip", "localhost");
 						//proxy port가 설정된 경우 목적지 port 변경하여 전달
 						cdsMap.replace("dst_port", (policy.get("proxy_port").toString().equals("0") ? 0 : Integer.parseInt(policy.get("proxy_port").toString())));
 						//목적지가 NA 이므로 내부 프록시 옵션 전달
@@ -715,6 +760,8 @@ public class PolicyController {
 					cdsMap.replace("multicast_ip", "");
 					// 목적지 IP는 NA기 때문에 빈값으로 초기화
 					cdsMap.replace("dst_ip", "");
+					// 송수신 권한이 미체크인 경우 목적지 ip를 localhost로 변경
+					if (isBlocked) { naMap.replace("dst_ip", "localhost"); blockedOnNa = true; }
 					cdsMap.replace("dst_port", (policy.get("proxy_port").toString().equals("0") ? 0 : Integer.parseInt(policy.get("proxy_port").toString())));
 					cdsMap.replace("src_options", changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS));
 					cdsMap.replace("dst_options", changeCdsOptions(policy.get("proxy_options"), ConstUtil.SRC_OPTION_IN_TLS, ConstUtil.SRC_OPTION_TLS));
@@ -755,8 +802,8 @@ public class PolicyController {
 		}
 
 		try {
-			//CDS 정책 등록
-			if ( !policy.get("tabId").toString().equals("#naPolicy")){
+			//CDS 정책 등록 (isBlocked 시 naMap에 저장하는 케이스라면 cds는 skip)
+			if ( !policy.get("tabId").toString().equals("#naPolicy") && !(isBlocked && blockedOnNa)){
 				logger.info("Insert Cds policy");
 				cdsPolicyMapper.insUpdPolicy(cdsMap);
 			}
@@ -768,8 +815,9 @@ public class PolicyController {
 
 		if ( strResult == "success" ) {
 			try {
-				// NA 정책 등록
-				if ( !policy.get("tabId").toString().equals("#cdsPolicy")) {
+				// NA 정책 등록 (isBlocked 시 cdsMap에 저장하는 케이스라면 na는 skip)
+				boolean isCommonBlocked = isBlocked && policy.get("tabId").toString().equals("#commonPolicy");
+				if ( !policy.get("tabId").toString().equals("#cdsPolicy") && !(isCommonBlocked && !blockedOnNa)) {
 					logger.info("Insert Na policy");
 					policyMapper.insUpdPolicy(naMap);
 					//Source-IP 전체 허용 문구 임시 예외처리
@@ -793,7 +841,23 @@ public class PolicyController {
 		else {
 			strResult = "fail";
 		}
-		
+
+		// isBlocked 수정(update) 시, 저장 대상 외 서버에 기존 정책이 남아있으면 삭제
+		if (strResult.equals("success") && isBlocked && policy.get("tabId").toString().equals("#commonPolicy") && (int)policy.get("idx") != 0) {
+			try {
+				if (blockedOnNa) {
+					// NA만 저장 -> CDS 기존 정책 삭제
+					cdsPolicyMapper.delPolicy((Integer)naMap.get("idx"));
+				} else {
+					// CDS만 저장 -> NA 기존 정책 삭제
+					policyMapper.delPolicy((Integer)cdsMap.get("idx"));
+				}
+			} catch (Exception e) {
+				logger.error("isBlocked policy cleanup err : " + e.getMessage());
+				e.printStackTrace();
+			}
+		}
+
 		try {
 			logMapper.insAdmActionLog(new AdmActionLogVO(userVO.getId(), sourceIP, "Ins", msg));
 		}catch (Exception e) {

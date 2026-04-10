@@ -1018,7 +1018,6 @@ function modalRegistBtn(){
 	}
 	else{
 		objArr.push({ key : "ANY_IPV46_RANGE_PATTERN", value : src_ip, min:1, max:511, text:msgs.TX077 });
-		console.log(src_ip);
 	}
 	
 	if ( !sni ){

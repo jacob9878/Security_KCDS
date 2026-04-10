@@ -218,6 +218,7 @@
 																	</td>
 																	<!-- 정책이름 -->
 																	<td><span class="dbclick"><c:out value="${policyList.name}" /></span></td>
+																	<!-- 송수신 권한 -->
 																	<td>
 																		<c:if test="${policyList.flow_out != '2' and policyList.flow_in eq '2'}">${msgs.TX095}</c:if>
 																		<c:if test="${policyList.flow_in != '2' and policyList.flow_out eq '2'}">${msgs.TX094}</c:if>
@@ -225,7 +226,9 @@
 																		<c:if test="${policyList.flow_in eq '2' and policyList.flow_out eq '2'}">-</c:if>
 																	</td>
 																	<td><c:out value="${policyList.protocol_text}" /></td>
+																	<!-- 송신 필터 -->
 																	<td><c:out value="${policyList.flow_out_ver}" /></td>
+																	<!-- 수신 필터 -->
 																	<td><c:out value="${policyList.flow_in_ver}" /></td>
 																	<td class="tdEllipsis tooltip-col" data-tooltip="${policyList.s_ip}"><c:out value="${policyList.s_ip}" /></td>
 																	<td><c:out value="${policyList.b_ip}" /></td>

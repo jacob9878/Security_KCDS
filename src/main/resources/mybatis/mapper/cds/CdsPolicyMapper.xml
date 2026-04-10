@@ -222,9 +222,46 @@
 	</select>
 	
 	<select id="selectPolicyModifyView" resultType="PolicyVO" parameterType="PolicyVO">
-		SELECT * 
+		SELECT *
 		FROM policy
 		WHERE idx = #{idx}
+	</select>
+
+	<!-- isBlocked(송수신권한없음) NH 방향 정책: CDS에만 저장되는 케이스를 공용탭 목록에 포함하기 위한 조회 -->
+	<select id="selectBlockedOnlyPolicy" resultType="PolicyVO">
+		SELECT
+			p.idx,
+			p.idx              AS policy_no,
+			p.enabled,
+			p.enabled          AS use_yn,
+			p.connection_dir,
+			p.connection_dir   AS direct,
+			p.label,
+			p.label            AS name,
+			p.permission,
+			p.src_protocol,
+			p.src_ip,
+			p.src_options,
+			p.multicast_ip,
+			p.proxy_ip,
+			p.proxy_ip         AS b_ip,
+			p.proxy_port       AS b_port,
+			p.dst_protocol,
+			p.dst_ip,
+			p.dst_port,
+			p.dst_options,
+			p.log_mask,
+			p.is_copied,
+			2                  AS flow_in,
+			2                  AS flow_out,
+			src.msg_code       AS protocol_text
+		FROM policy p
+		LEFT JOIN code src
+			ON p.src_protocol = src.key_code
+			AND src.grp = 'policy'
+			AND src.grp_name = 'SRC_PROTOCOL'
+		WHERE p.dst_ip = 'localhost'
+		ORDER BY p.idx
 	</select>
 	
 	<select id="selectPolicyData" resultType="PolicyVO" parameterType="int">

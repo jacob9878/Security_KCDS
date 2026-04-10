@@ -31,4 +31,5 @@ public interface CdsPolicyMapper {
 	public List<PolicyVO> selectPolicyExcel(CdsPolicyListVO vo) throws Exception;
 	public int selectCdsPolicyNo() throws Exception;
 	public int selectCdsNodePolicyNo(Map<String, Object> node) throws Exception;
+	public List<PolicyVO> selectBlockedOnlyPolicy() throws Exception;
 }
