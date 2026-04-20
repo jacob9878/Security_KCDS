@@ -188,7 +188,7 @@
 	        proxy_ip,
 	        proxy_port,
 	        dst_protocol,
-	        IF(dst_ip = 'localhost', 'localhost', ''),
+	        '',
 	        dst_port,
 	        dst_options,
 	        log_mask,

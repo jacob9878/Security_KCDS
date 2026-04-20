@@ -8,7 +8,6 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -291,15 +290,7 @@ public class PolicyController {
 												addedCount++;
 											}
 										}
-										
-										// addedCount > 0 일 때만 정렬하는 이유
-										//CDS에서 추가된 항목이 없으면, commonPolicyList는 이미 NA DB에서 정렬되어 온 상태 그대로이므로 불필요한 정렬 연산을 하지 않도록 조건을 걸었습니다.
-										if (addedCount > 0) {		
-											//방향이 N->H 고 송수신 권한이 flow_in=2, flow_out=2 (Block) 정책은 CDS 테이블에만 저장됩니다.
-											// is_copied=1 이면 0, is_copied=0 이면 1로 변환하여 복사된 정책이 앞에 오도록 정렬 (DESC 효과)
-											commonPolicyList.sort(Comparator
-												.comparingInt((PolicyVO p) -> p.getIs_copied() == 1 ? 0 : 1)
-												.thenComparingInt(PolicyVO::getPolicy_no));
+										if (addedCount > 0) {
 											nTotalCount += addedCount;
 											nTotalPages = (nTotalCount % listCount) > 0
 													? (nTotalCount / listCount) + 1
