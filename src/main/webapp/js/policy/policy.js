@@ -118,6 +118,9 @@ $(function() {
 	// L4 protocol 선택시 L7프로토콜 선택
 	$(".l4Selectbox").change(function(){
 		var id = $(this).attr("id");
+		if (id == "modalL4Protocol") {
+			updateProxyOptionByL4Protocol();
+		}
 		var l7Check = $("#l7Protocol").val();
 		var l4Protocol = $("#"+id+" option:selected").text().replace(/\n|\r|\s*/g, '');
 		var l7Protocol = $(this).closest('li, tr').find('.l7Selectbox').attr("id");
@@ -345,6 +348,7 @@ $(function() {
 							}
 					    }
 				    });
+				    updateProxyOptionByL4Protocol();
 				    
 				    //CDS일 경우 처리.
 				    if ( tabId == "cdsPolicy"){
@@ -1269,6 +1273,9 @@ function modalClear(){
 	$("input[name='logOptions'][value='1']").prop("checked", true); //INFO LOG check
 	$("input[name='logOptions'][value='8']").prop("checked", true); //ERROR LOG check
 	$("input[name='proxyOptions']").prop("checked", true);
+	$("input[name='proxyOptions'][value='4']").prop('disabled', false)
+		.css({'pointer-events': '', 'opacity': ''})
+		.closest('label').css({'pointer-events': '', 'opacity': ''});
 	$(".modal-footer").show();
 	$("#modalDetailHideBtn").trigger('click');
 	$(".modalWarnText").hide();
@@ -1288,9 +1295,23 @@ function getFormId(){
 	var activeTab = $("#tabId").val(), retStr="commonPolicyForm";
 	if(activeTab=="#cdsPolicy"){
 		retStr = "cdsPolicyForm";
-	} 
+	}
 	else if (activeTab=="#naPolicy"){
 		retStr = "naPolicyForm";
 	}
 	return retStr;
+}
+
+function updateProxyOptionByL4Protocol(){
+	var l4Val = $("#modalL4Protocol").val();
+	var kcdsCheckbox = $("input[name='proxyOptions'][value='4']");
+	if (l4Val == "2") {
+		kcdsCheckbox.prop('checked', true).prop('disabled', false)
+			.css({'pointer-events': 'none', 'opacity': '0.6'})
+			.closest('label').css({'pointer-events': 'none', 'opacity': '0.6'});
+	} else {
+		kcdsCheckbox.prop('disabled', false)
+			.css({'pointer-events': '', 'opacity': ''})
+			.closest('label').css({'pointer-events': '', 'opacity': ''});
+	}
 }
